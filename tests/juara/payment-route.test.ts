@@ -52,6 +52,18 @@ function fakeDb(overrides: Record<string, any> = {}): { db: PaymentDb; calls: Ca
       state.attempt = { ...state.attempt, status: "pending" }
       return { data: state.attempt, error: null }
     },
+    claimIntent: async (key: string) => {
+      calls.push({ name: "claimIntent", args: [key] })
+      if (state.intent?.status === "provider_created") {
+        return { data: { ok: false, reason: "already_created",
+          payment_url: state.intent.payment_url, invoice: state.intent.invoice_number }, error: null }
+      }
+      return { data: { ok: true, invoice: state.intent?.invoice_number }, error: null }
+    },
+    finalizeOfflineRefund: async (key: string) => {
+      calls.push({ name: "finalizeOfflineRefund", args: [key] }); state.finalized = true
+      return { data: { ok: true, duplicate: false }, error: null }
+    },
     finalizeRefund: async (key: string) => {
       calls.push({ name: "finalizeRefund", args: [key] })
       if (state.attempt?.provider_result?.status !== "SUCCESS") return { data: { ok: false, reason: "not_ready" }, error: null }
@@ -203,7 +215,7 @@ test("create: unauthorized payer rejected; membership amount from plan", async (
 function refundPost(db: PaymentDb, provider: any) {
   return makeRefundPOST({
     db, sessionUserId: async () => "u1", venueRole: async () => "owner",
-    providerRefund: provider, userEmailForBooking: async () => "u@test",
+    providerRefund: provider, lookupRefund: async () => null, userEmailForBooking: async () => "u@test",
   })
 }
 function refundRequest() {
@@ -327,4 +339,39 @@ test("refund classification and canonical reference conflict rules", () => {
   assert.deepEqual(canonicalReference({ bookingId: "b", referenceType: "booking" }), { type: "booking", id: "b" })
   assert.throws(() => canonicalReference({ bookingId: "b", referenceId: "m" }), /Konflik/)
   assert.throws(() => canonicalReference({ referenceId: "m" }), /Jenis referensi/)
+})
+
+test("create: provider_created replay repairs missing payment record before 200", async () => {
+  const { db, state, calls } = fakeDb()
+  state.intent = { idempotency_key: "k", invoice_number: "INV-REPAIR", status: "provider_created", payment_url: "https://pay" }
+  const post = makeCreatePOST({ db, sessionUserId: async () => "u1",
+    createPayment: (async () => { throw new Error("must not call provider") }) as any, siteUrl: "https://x" })
+  const req = new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "b1" }) })
+  const res = await post(req)
+  assert.equal(res.status, 200)
+  assert.equal((await res.json()).replayed, true)
+  assert.equal(calls.some((c) => c.name === "insertPayment"), true)
+})
+
+test("refund: offline txn uses offline finalize (no DOKU invoice required)", async () => {
+  const { db, calls } = fakeDb({ posTransaction: { data: { id: "t1", amount: 50000, payment_method: "cash",
+    reference_id: "ref1", shifts: { venue_id: "v1" }, status: "completed" }, error: null } })
+  const post = makeRefundPOST({ db, sessionUserId: async () => "u1", venueRole: async () => "owner",
+    providerRefund: (async () => ({ refund_id: "offline", status: "SUCCESS" })) as any,
+    lookupRefund: async () => null, userEmailForBooking: async () => "" })
+  const res = await post(new Request("http://localhost/api/payment/refund", { method: "POST", body: JSON.stringify({ transactionId: "t1" }) }))
+  assert.equal(res.status, 200)
+  assert.equal(calls.some((c) => c.name === "finalizeOfflineRefund"), true)
+})
+
+test("refund: stored PROCESSING polls provider then finalizes (no permanent 202)", async () => {
+  const { db, calls } = fakeDb({ refundAttempt: { data: { status: "pending", provider_refund_id: "rf1",
+    original_invoice: "INV-ORIG", provider_result: { status: "PROCESSING" } }, error: null } })
+  const post = makeRefundPOST({ db, sessionUserId: async () => "u1", venueRole: async () => "owner",
+    providerRefund: (async () => ({ refund_id: "rf1", status: "PROCESSING" })) as any,
+    lookupRefund: async () => ({ refund_id: "rf1", status: "SUCCESS" }), userEmailForBooking: async () => "" })
+  const res = await post(new Request("http://localhost/api/payment/refund", { method: "POST", body: JSON.stringify({ transactionId: "t1" }) }))
+  assert.equal(res.status, 200)
+  assert.equal((await res.json()).reconciled, true)
+  assert.equal(calls.some((c) => c.name === "finalizeRefund"), true)
 })

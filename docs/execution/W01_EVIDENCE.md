@@ -73,3 +73,24 @@ Full `npm run build` (dengan `.env.local`) **exit 0** — compiled + TypeScript 
 - Reviewer wajib membuka bukti ini; PM tidak self-accept.
 - Worktree: `/home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety`,
   branch `feat/pod/S3/W01-payment-safety`.
+
+## 5. Audit `OWNER_REP_W01_FOCUSED_AUDIT.md` — partial progress, not closed
+
+Addressed in this worktree (uncommitted until this commit):
+- `provider_created` replay now **repairs a missing `payment_records` row before returning 200**;
+  `paymentByInvoice` error → 503, never 200. Test: replay repairs missing record.
+- Exclusive durable intent claim (`claim_payment_intent` RPC, migration `20260730000014`);
+  losing concurrent caller gets 409, or reconciles from the winner's stored URL.
+- Refund: stored PROCESSING is **polled** via injected `lookupRefund` and finalized on SUCCESS;
+  empty/failed results no longer produce permanent 202; DB error → 503.
+- Offline/cash refund uses `finalize_offline_refund` — no DOKU invoice requirement.
+- Additive migration widens `pos_transactions.payment_method` to include `doku` (verified against
+  deployed baseline CHECK) and adds `settlement_status` with backward-compatible default `settled`;
+  callback syncs settlement on verified SUCCESS.
+- POS checkout now records `doku_invoice_id` + invoice linkage before receipt; failed checkout
+  stops the flow instead of showing a false successful receipt.
+- Tests: 104 total (101 + 3 new), full `npm run build` exit 0.
+
+**Still open (no false claim):** real provider sandbox/idempotency proof, exact invoice/tenant
+fixtures against deployed schema, late-link recovery test, and mandatory POS UI screenshots at
+1440/1024/768/390 with pending/provider-failure/settled/refund states. Not merged or deployed.

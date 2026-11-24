@@ -7,6 +7,7 @@ export interface RefundDeps {
   sessionUserId: () => Promise<string | null>
   venueRole: (userId: string, venueId: string) => Promise<string | null>
   providerRefund: (input: any) => Promise<DokuRefundResult>
+  lookupRefund: (refundId: string, invoice: string) => Promise<DokuRefundResult | null>
   userEmailForBooking: (bookingId: string) => Promise<string>
 }
 
@@ -32,6 +33,7 @@ export function makeRefundPOST(deps: RefundDeps) {
     const role = await deps.venueRole(user, venueId)
     if (role !== "owner" && role !== "manager") return bad("Tidak berhak refund", 403)
 
+    const online = ["qris", "transfer", "debit", "doku"].includes(txn.payment_method)
     const key = `REFUND-${body.transactionId}`
     const prior = await deps.db.refundAttempt(key)
     if (prior.error) return bad("Gagal membaca attempt", 503)
@@ -40,13 +42,34 @@ export function makeRefundPOST(deps: RefundDeps) {
     if (prior.data?.status === "pending") {
       const stored = prior.data.provider_result
       if (stored?.status === "SUCCESS") {
-        const fin = await deps.db.finalizeRefund(key)
+        const fin = online ? await deps.db.finalizeRefund(key) : await deps.db.finalizeOfflineRefund(key)
         if (fin.error) return bad("Finalisasi gagal; retry", 503)
         if (fin.data?.ok === false) return bad(`Finalisasi ditolak: ${fin.data.reason}`, 409)
         return Response.json({ success: true, refund_id: fin.data?.refund_id, reconciled: true })
       }
-      if (stored?.status === "PROCESSING" || stored?.status === "PENDING") {
-        return Response.json({ success: true, pending: true, refund_id: prior.data.provider_refund_id }, { status: 202 })
+      if (stored?.status === "PROCESSING" || stored?.status === "PENDING" || !stored) {
+        // Real reconciliation: poll the provider, never a terminal 202.
+        const polled = await deps.lookupRefund(prior.data.provider_refund_id || "", prior.data.original_invoice || "")
+        if (!polled) return bad("Status provider tidak dapat diverifikasi; retry", 503)
+        const pstate = classifyRefundResult(polled, false)
+        if (pstate === "failed") {
+          await deps.db.updateRefundAttempt(key, { status: "failed", updated_at: new Date().toISOString() })
+          return bad("Refund provider gagal", 502)
+        }
+        const saved = await deps.db.updateRefundAttempt(key, {
+          provider_result: { ...(polled || {}), status: polled.status,
+            original_invoice_number: prior.data.original_invoice,
+            reason: prior.data.provider_result?.reason || "Refund" },
+          updated_at: new Date().toISOString(),
+        })
+        if (saved.error) return bad("Hasil polling gagal dicatat", 503)
+        if (pstate === "pending") {
+          return Response.json({ success: true, pending: true, refund_id: polled.refund_id }, { status: 202 })
+        }
+        const rf = await deps.db.finalizeRefund(key)
+        if (rf.error) return bad("Finalisasi gagal; retry", 503)
+        if (rf.data?.ok === false) return bad(`Finalisasi ditolak: ${rf.data.reason}`, 409)
+        return Response.json({ success: true, refund_id: rf.data?.refund_id, reconciled: true })
       }
       // FAILED stored: fall through to a fresh eligible retry.
       const retried = await deps.db.retryRefundAttempt(key)
@@ -62,7 +85,6 @@ export function makeRefundPOST(deps: RefundDeps) {
       ? await deps.db.paymentByReference(txn.reference_id)
       : { data: null }
     const invoice = paymentRecord?.doku_invoice_id
-    const online = ["qris", "transfer", "debit", "doku"].includes(txn.payment_method)
     if (online && (!invoice || paymentRecord?.status !== "paid")) {
       return bad("Invoice paid tidak ditemukan; refund tidak diproses", 409)
     }
@@ -117,7 +139,7 @@ export function makeRefundPOST(deps: RefundDeps) {
     }
 
     // Atomic local finalize via RPC; a partial write never returns settled success.
-    const fin = await deps.db.finalizeRefund(key)
+    const fin = online ? await deps.db.finalizeRefund(key) : await deps.db.finalizeOfflineRefund(key)
     if (fin.error) return bad("Finalisasi lokal gagal; retry akan merekonsiliasi", 503)
     if (fin.data?.ok === false) return bad(`Finalisasi ditolak: ${fin.data.reason}`, 409)
     return Response.json({ success: true, refund_id: fin.data?.refund_id || result?.refund_id || null })
@@ -137,6 +159,10 @@ export async function POST(request: Request) {
       return getUserVenueRole(userId, venueId)
     },
     providerRefund: createDokuRefund,
+    lookupRefund: async (refundId, invoice) => {
+      const { checkDokuRefundStatus } = await import("@/lib/doku/refund")
+      return checkDokuRefundStatus(refundId, invoice)
+    },
     userEmailForBooking: async (bookingId) => {
       const { createAdminClient } = await import("@/lib/supabase/admin")
       const admin = createAdminClient()

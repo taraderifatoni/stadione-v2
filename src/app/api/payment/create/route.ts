@@ -73,9 +73,43 @@ export function makeCreatePOST(deps: CreateDeps) {
       } else intent = created
     }
     const invoiceNumber = intent.data!.invoice_number
+
+    // Durable record repair on EVERY path (including provider_created replay).
+    async function ensurePaymentRecord(): Promise<number | null> {
+      const existing = await deps.db.paymentByInvoice(invoiceNumber)
+      if (existing.error) return 503
+      if (!existing.data) {
+        const ins = await deps.db.insertPayment({
+          user_id: userId, venue_id: venueId,
+          reference_type: ref.type, reference_id: ref.id,
+          amount, status: "pending", doku_invoice_id: invoiceNumber,
+        })
+        if (ins.error) return 503
+      }
+      return null
+    }
+
     if (intent.data!.status === "provider_created" && intent.data!.payment_url) {
+      const repair = await ensurePaymentRecord()
+      if (repair) return bad("Gagal memulihkan catatan pembayaran", repair)
       return Response.json({ success: true, payment_url: intent.data!.payment_url,
         invoice: invoiceNumber, replayed: true })
+    }
+
+    // Exclusive claim: only one caller may invoke the external provider for this intent.
+    const claim = await deps.db.claimIntent(key)
+    if (claim.error) return bad("Gagal mengklaim intent", 503)
+    if (claim.data?.ok === false) {
+      if (claim.data.reason === "already_created" && claim.data.payment_url) {
+        const repair = await ensurePaymentRecord()
+        if (repair) return bad("Gagal memulihkan catatan pembayaran", repair)
+        const upd = await deps.db.updateIntent(key, { status: "provider_created",
+          payment_url: claim.data.payment_url, updated_at: new Date().toISOString() })
+        if (upd.error) return bad("Gagal menyelaraskan intent", 503)
+        return Response.json({ success: true, payment_url: claim.data.payment_url,
+          invoice: invoiceNumber, replayed: true })
+      }
+      return bad("Intent sedang diproses permintaan lain", 409)
     }
 
     const result = await deps.createPayment({
@@ -94,15 +128,8 @@ export function makeCreatePOST(deps: CreateDeps) {
     })
     if (marked.error) return bad("Checkout dibuat tapi gagal dicatat; retry aman", 503)
 
-    const existing = await deps.db.paymentByInvoice(invoiceNumber)
-    if (!existing.error && !existing.data) {
-      const insert = await deps.db.insertPayment({
-        user_id: userId, venue_id: venueId,
-        reference_type: ref.type, reference_id: ref.id,
-        amount, status: "pending", doku_invoice_id: invoiceNumber,
-      })
-      if (insert.error) return bad("Checkout dibuat tapi catatan gagal; retry aman", 503)
-    }
+    const repair = await ensurePaymentRecord()
+    if (repair) return bad("Checkout dibuat tapi catatan gagal; retry aman", repair)
 
     return Response.json({ success: true, payment_url: result.payment_url, invoice: invoiceNumber })
   }
