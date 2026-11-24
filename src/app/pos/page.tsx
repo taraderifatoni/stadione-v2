@@ -284,8 +284,8 @@ export default function PosPage() {
     if (be || !booking) { setMsg(be?.message || "Gagal booking"); setMsgType("error"); setLoading(false); return }
 
     let dokuUrl = ""
-    // Invoice identity is server-owned (create route); never accepted from the browser.
-    let dokuInvoice = ""
+    // Invoice identity is server-owned; POS supplies only the validated POS transaction id.
+    let posTxnId = ""
 
     if (paymentMethod === "split") {
       await createSplitTxns(booking.id, "booking", booking.id)
@@ -301,36 +301,20 @@ export default function PosPage() {
         payment_details: Object.keys(details).length > 0 ? details : undefined,
       }).select().single()
       if (posErr || !posTxn) { setMsg(posErr?.message || "Gagal menyimpan transaksi"); setMsgType("error"); setLoading(false); return }
+      posTxnId = posTxn.id
     }
 
     if (paymentMethod === "doku") {
       try {
         const dokuRes = await fetch("/api/payment/create", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ bookingId: booking.id, invoiceNumber: dokuInvoice,
+          body: JSON.stringify({ bookingId: booking.id, posTransactionId: posTxnId,
             itemName: `${selectedCourt.name} - ${selectedSlot.start_time?.substring(0, 5)}`,
             userName: user.email, userEmail: user.email }),
         })
         const dokuData = await dokuRes.json()
         if (!dokuRes.ok || !dokuData.payment_url) throw new Error(dokuData.error || "Payment URL tidak tersedia")
         dokuUrl = dokuData.payment_url
-        dokuInvoice = dokuData.invoice || ""
-        if (dokuInvoice) {
-          const posRow = await supabase.from("pos_transactions").select("id")
-            .eq("reference_id", booking.id).eq("payment_method", "doku").maybeSingle()
-          if (posRow.data?.id) {
-            await supabase.from("invoices").insert({
-              venue_id: selectedVenue.id, pos_transaction_id: posRow.data.id,
-              invoice_number: dokuInvoice, total_amount: price,
-            })
-          }
-        }
-        // Guarded merge: never overwrite a callback that already settled this transaction.
-        const { error: detErr } = await supabase.from("pos_transactions")
-          .update({ payment_details: { doku_invoice_id: dokuInvoice, doku_url: dokuUrl, doku_status: "PENDING" } })
-          .eq("reference_id", booking.id).eq("payment_method", "doku")
-          .eq("settlement_status", "pending")
-        if (detErr) { setMsg("Checkout dibuat tapi detail gagal dicatat: " + detErr.message); setMsgType("error"); setLoading(false); return }
       } catch (e) {
         await supabase.from("pos_transactions")
           .update({ settlement_status: "failed" }).eq("reference_id", booking.id)
@@ -345,7 +329,7 @@ export default function PosPage() {
       : paymentMethod.toUpperCase()
 
     setInvoice({
-      number: dokuInvoice || `INV-${new Date().toISOString().split("T")[0].replace(/-/g, "")}-${String(Math.floor(Math.random() * 1000)).padStart(3, "0")}`,
+      number: `INV-${new Date().toISOString().split("T")[0].replace(/-/g, "")}-${String(Math.floor(Math.random() * 1000)).padStart(3, "0")}`,
       venue: selectedVenue.name, court: selectedCourt.name, date: bookingDate,
       time: `${selectedSlot.start_time}-${selectedSlot.end_time}`, price, method: methodLabel,
       dokuUrl,

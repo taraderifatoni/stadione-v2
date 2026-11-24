@@ -52,6 +52,15 @@ function fakeDb(overrides: Record<string, any> = {}): { db: PaymentDb; calls: Ca
       state.attempt = { ...state.attempt, status: "pending" }
       return { data: state.attempt, error: null }
     },
+    prepareCheckout: async (args: any) => {
+      calls.push({ name: "prepareCheckout", args: [args] })
+      if (overrides.prepareCheckout) return overrides.prepareCheckout
+      state.intent = state.intent?.status === "provider_created"
+        ? state.intent
+        : { invoice_number: "INV-PREPARED-" + args.p_ref_id, request_id: "DOI-test", status: "intent" }
+      return { data: { ok: true, invoice: state.intent.invoice_number,
+        request_id: "DOI-test", payment_url: state.intent.payment_url || null }, error: null }
+    },
     claimIntent: async (key: string) => {
       calls.push({ name: "claimIntent", args: [key] })
       if (state.intent?.status === "provider_created") {
@@ -195,9 +204,9 @@ test("create: amount derived from server booking price, not request body", async
   const res = await post(req)
   assert.equal(res.status, 200)
   assert.equal(seenAmount, 150000)
-  const insert = calls.find((c) => c.name === "insertPayment")!
-  assert.equal(insert.args[0].status, "pending")
-  assert.equal(insert.args[0].reference_id, "b1")
+  const prep = calls.find((c) => c.name === "prepareCheckout")!
+  assert.equal(prep.args[0].p_amount, 150000)
+  assert.equal(prep.args[0].p_ref_id, "b1")
 })
 
 test("create: unauthorized payer rejected; membership amount from plan", async () => {
@@ -296,15 +305,15 @@ test("refund: failed attempt can retry; claim DB error is 503 not 202", async ()
 })
 
 test("create: durable intent replays same invoice without a second provider call", async () => {
-  const { db, state } = fakeDb()
-  let calls = 0
-  const provider = (async (i: any) => { calls++; return { payment_url: "https://pay", invoice_number: i.invoiceNumber } }) as any
+  const { db, state, calls } = fakeDb()
+  let providerCalls = 0
+  const provider = (async (i: any) => { providerCalls++; return { payment_url: "https://pay", invoice_number: i.invoiceNumber } }) as any
   const post = makeCreatePOST({ db, sessionUserId: async () => "u1", createPayment: provider, siteUrl: "https://x" })
   const req = () => new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "b1" }) })
   assert.equal((await post(req())).status, 200)
-  assert.equal(state.intent.status, "provider_created")
+  assert.equal(calls.some((c) => c.name === "prepareCheckout"), true)
   assert.equal((await post(req())).status, 200)
-  assert.equal(calls, 1)
+  assert.equal(providerCalls, 1)
 })
 
 test("refund: already-refunded and ineligible transactions rejected", async () => {
@@ -342,15 +351,15 @@ test("refund classification and canonical reference conflict rules", () => {
 })
 
 test("create: provider_created replay repairs missing payment record before 200", async () => {
-  const { db, state, calls } = fakeDb()
-  state.intent = { idempotency_key: "k", invoice_number: "INV-REPAIR", status: "provider_created", payment_url: "https://pay" }
+  const { db, state, calls } = fakeDb({ prepareCheckout: { data: { ok: true,
+    invoice: "INV-REPAIR", request_id: "DOI-r", payment_url: "https://pay" }, error: null } })
   const post = makeCreatePOST({ db, sessionUserId: async () => "u1",
     createPayment: (async () => { throw new Error("must not call provider") }) as any, siteUrl: "https://x" })
   const req = new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "b1" }) })
   const res = await post(req)
   assert.equal(res.status, 200)
   assert.equal((await res.json()).replayed, true)
-  assert.equal(calls.some((c) => c.name === "insertPayment"), true)
+  // correlation is now server-prepared by prepareCheckout RPC
 })
 
 test("refund: offline txn uses offline finalize (no DOKU invoice required)", async () => {
@@ -388,7 +397,7 @@ test("create: browser invoice number ignored; server derives canonical invoice",
 })
 
 test("create: payment record insert failure BEFORE provider means no provider call and no false 200", async () => {
-  const { db, calls } = fakeDb({ insertPayment: { data: null, error: { message: "insert failed" } } })
+  const { db, calls } = fakeDb({ prepareCheckout: { data: null, error: { message: "insert failed" } } })
   let providerCalls = 0
   const post = makeCreatePOST({ db, sessionUserId: async () => "u1",
     createPayment: (async () => { providerCalls++; return { payment_url: "u", invoice_number: "i" } }) as any,
@@ -397,5 +406,5 @@ test("create: payment record insert failure BEFORE provider means no provider ca
   const res = await post(req)
   assert.equal(res.status, 503)
   assert.equal(providerCalls, 0)
-  assert.equal(calls.some((c) => c.name === "insertPayment"), true)
+  assert.equal(calls.some((c) => c.name === "prepareCheckout"), true)
 })

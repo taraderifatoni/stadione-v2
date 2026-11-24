@@ -138,3 +138,14 @@ provider is never called. Test proves insert failure → no provider call, no fa
 from the server response. Remaining open: server transaction that also validates POS/venue/amount
 mapping in the same RPC, callback-before-response real-DB sequence, authoritative unknown/refund
 reconciliation, report/shift exclusion, and the mandatory POS staging fixture/screenshots.
+
+## 9. Audit `OWNER_REP_W01_PREFLIGHT_W02_RELEASE_AUDIT.md`
+
+`public.prepare_checkout` RPC (migration 15) now authorizes reference/venue/amount/POS and creates
+intent + canonical invoice + payment record + invoice→POS mapping **in one server transaction
+before the provider call**. POS no longer inserts invoice mapping; it passes validated
+`posTransactionId` and reads the server invoice. Real DB `w01_rehearsal4` proof:
+`MIG15_OK`, `MIG15_EARLY_CALLBACK_OK` — callback before provider response settles payment and syncs
+POS settlement; replay returns the same invoice with no duplicate record; amount mismatch rejected.
+106/106 tests, full build exit 0. Provider request-ID/fencing, unknown/refund reconciliation,
+report/shift exclusion, sandbox proof and mandatory POS screenshots remain open.

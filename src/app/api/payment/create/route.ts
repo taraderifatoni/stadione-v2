@@ -19,7 +19,7 @@ export function makeCreatePOST(deps: CreateDeps) {
   return async function POST(request: Request) {
     const body = await request.json().catch(() => null) as {
       bookingId?: string; referenceId?: string; referenceType?: string
-      itemName?: string; userName?: string; userEmail?: string
+      itemName?: string; userName?: string; userEmail?: string; posTransactionId?: string
     } | null
     if (!body) return bad("Invalid JSON body", 400)
 
@@ -56,66 +56,27 @@ export function makeCreatePOST(deps: CreateDeps) {
     let amount: number
     try { amount = resolvePaymentAmount(amountSource) } catch (e) { return bad((e as Error).message, 422) }
 
-    // Durable intent BEFORE the external call: a local failure never creates an
-    // unrecoverable orphan checkout or a second collectible invoice.
+    // One authenticated server transaction creates intent + canonical invoice + payment
+    // record + exact POS mapping BEFORE any provider call. Replays return the same mapping.
     const key = `PAY-${ref.type}-${ref.id}`
-    let intent = await deps.db.paymentIntent(key)
-    if (intent.error) return bad("Gagal membaca intent", 503)
-    if (!intent.data) {
-      const created = await deps.db.insertIntent({
-        idempotency_key: key, reference_type: ref.type, reference_id: ref.id,
-        user_id: userId, venue_id: venueId, amount,
-        invoice_number: buildDokuInvoice(ref.id), status: "intent",
-      })
-      if (created.error) {
-        intent = await deps.db.paymentIntent(key) // concurrent creator won
-        if (!intent.data) return bad("Gagal menyimpan intent", 503)
-      } else intent = created
-    }
-    const invoiceNumber = intent.data!.invoice_number
-
-    // Durable record repair on EVERY path (including provider_created replay).
-    async function ensurePaymentRecord(): Promise<number | null> {
-      const existing = await deps.db.paymentByInvoice(invoiceNumber)
-      if (existing.error) return 503
-      if (!existing.data) {
-        const ins = await deps.db.insertPayment({
-          user_id: userId, venue_id: venueId,
-          reference_type: ref.type, reference_id: ref.id,
-          amount, status: "pending", doku_invoice_id: invoiceNumber,
-        })
-        if (ins.error) return 503
-      }
-      return null
-    }
-
-    if (intent.data!.status === "provider_created" && intent.data!.payment_url) {
-      const repair = await ensurePaymentRecord()
-      if (repair) return bad("Gagal memulihkan catatan pembayaran", repair)
-      return Response.json({ success: true, payment_url: intent.data!.payment_url,
+    const prepared = await deps.db.prepareCheckout({
+      p_key: key, p_ref_type: ref.type, p_ref_id: ref.id,
+      p_pos_id: body.posTransactionId || null,
+      p_amount: amount, p_venue_id: venueId, p_user_id: userId,
+    })
+    if (prepared.error) return bad("Gagal menyiapkan checkout", 503)
+    if (!prepared.data?.ok) return bad(`Referensi/POS tidak valid: ${prepared.data?.reason || "unknown"}`, 422)
+    const invoiceNumber = prepared.data.invoice as string
+    const providerRequestId = prepared.data.request_id as string
+    if (prepared.data.payment_url) {
+      return Response.json({ success: true, payment_url: prepared.data.payment_url,
         invoice: invoiceNumber, replayed: true })
     }
 
     // Exclusive claim: only one caller may invoke the external provider for this intent.
     const claim = await deps.db.claimIntent(key)
     if (claim.error) return bad("Gagal mengklaim intent", 503)
-    if (claim.data?.ok === false) {
-      if (claim.data.reason === "already_created" && claim.data.payment_url) {
-        const repair = await ensurePaymentRecord()
-        if (repair) return bad("Gagal memulihkan catatan pembayaran", repair)
-        const upd = await deps.db.updateIntent(key, { status: "provider_created",
-          payment_url: claim.data.payment_url, updated_at: new Date().toISOString() })
-        if (upd.error) return bad("Gagal menyelaraskan intent", 503)
-        return Response.json({ success: true, payment_url: claim.data.payment_url,
-          invoice: invoiceNumber, replayed: true })
-      }
-      return bad("Intent sedang diproses permintaan lain", 409)
-    }
-
-    // Durable correlation BEFORE any external side effect: a callback arriving early
-    // can always resolve the invoice to an owned payment record.
-    const preflight = await ensurePaymentRecord()
-    if (preflight) return bad("Gagal menyiapkan catatan pembayaran", preflight)
+    if (claim.data?.ok === false) return bad("Intent sedang diproses permintaan lain", 409)
 
     const result = await deps.createPayment({
       amount,

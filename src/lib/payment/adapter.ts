@@ -26,6 +26,7 @@ export interface PaymentDb {
   retryRefundAttempt(key: string): Promise<DbResult<any>>
   claimIntent(key: string): Promise<DbResult<any>>
   finalizeOfflineRefund(key: string): Promise<DbResult<any>>
+  prepareCheckout(args: Record<string, unknown>): Promise<DbResult<any>>
 }
 
 export function supabasePaymentDb(): PaymentDb {
@@ -123,6 +124,10 @@ export function supabasePaymentDb(): PaymentDb {
     },
     async finalizeOfflineRefund(key) {
       const r = await db.rpc("finalize_offline_refund", { p_key: key })
+      return ok(r.data, r.error)
+    },
+    async prepareCheckout(args) {
+      const r = await db.rpc("prepare_checkout", args)
       return ok(r.data, r.error)
     },
   }
