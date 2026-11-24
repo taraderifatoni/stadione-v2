@@ -23,7 +23,12 @@ ssh -o ConnectTimeout=15 "$HOST" "mkdir -p $LOCK" >/dev/null 2>&1 || { echo "AUT
 if ! ssh -o ConnectTimeout=15 "$HOST" "mkdir $LOCK/exec 2>/dev/null"; then
   echo "AUTH_CONCURRENT_RUN_REFUSED owner=$OWNER"; exit 5
 fi
-release_exec() { ssh -o ConnectTimeout=15 "$HOST" "rmdir $LOCK/exec 2>/dev/null" >/dev/null 2>&1 || true; }
+release_exec() {
+  if ! ssh -o ConnectTimeout=15 "$HOST" "rmdir $LOCK/exec 2>/dev/null" >/dev/null 2>&1; then
+    echo "AUTH_RELEASE_FAIL: exec lease not released" >&2
+    exit 1
+  fi
+}
 trap release_exec EXIT
 # Re-read the FULL manifest while holding the lease (avoid stale empty-read adoption).
 set +e

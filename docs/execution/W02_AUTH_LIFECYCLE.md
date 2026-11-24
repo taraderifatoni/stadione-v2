@@ -62,3 +62,12 @@ All release paths now return nonzero on lease-release failure (including release
 owner is mandatory and must match exactly; manifest must have exactly five valid fields; manifest
 replacement is atomic (tmp+rename). Test `CLEANUP_LIFECYCLE 10/10` includes injected rmdir failure
 on released state. AUTH/cleanup/orch suites still pass. Staging routing/login is the next milestone.
+
+## Audit `OWNER_REP_EXACT_POS_STAGING_FOUNDATION_AUDIT.md`
+
+Fixed actual release failure propagation (`release_lease` sets RELEASE_FAILED=1), bootstrap trap now
+exits nonzero on release failure, and the regression test now injects a real exec-rmdir fault with
+state-isolated seed, verifying the failure path is reached and no success marker is emitted.
+`CLEANUP_LIFECYCLE 12/12`, `AUTH 10/10`. Sanitized staging setup/seed tooling persisted under
+docs/execution/W02_STAGING_FOUNDATION.md and rehearsals. Next: JUARA schema + QA memberships/shift,
+candidate routing, authenticated journeys and screenshots.

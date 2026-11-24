@@ -19,7 +19,7 @@ RELEASE_FAILED=0
 release_lease() {
   [ "$LEASE_HELD" -eq 1 ] || return 0
   if ssh_cmd "rmdir $LOCK/exec"; then LEASE_HELD=0; echo "CLEANUP_EXEC_RELEASED" | tee -a "$LOG"
-  else note_fail "exec lease release failed"; fi
+  else RELEASE_FAILED=1; note_fail "exec lease release failed"; fi
 }
 trap release_lease EXIT
 
