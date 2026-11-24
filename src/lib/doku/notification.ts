@@ -5,7 +5,9 @@ import crypto from "node:crypto"
  * Official source: https://developers.doku.com/get-started-with-doku-api/notification/best-practice
  * Components: Client-Id, Request-Id, Request-Timestamp, Request-Target, Digest (SHA256 base64 of raw JSON),
  * signed with HMAC-SHA256 base64 using Secret Key, prefixed `HMACSHA256=`.
+ * The components are joined by a REAL newline (U+000A), never a literal `\n` pair.
  */
+export const DOKU_CALLBACK_TARGET = "/api/payment/callback"
 
 export interface DokuHeaders {
   clientId: string
@@ -55,7 +57,7 @@ export function buildDokuStringToSign(
     `Request-Timestamp:${headers.timestamp}`,
     `Request-Target:${target}`,
     `Digest:${digest}`,
-  ].join("\\n")
+  ].join("\n")
 }
 
 export function computeDokuSignature(secret: string, stringToSign: string): string {

@@ -1,0 +1,234 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import fs from "node:fs"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+import { buildDokuStringToSign, verifyDokuNotification, DOKU_CALLBACK_TARGET } from "../../src/lib/doku/notification.ts"
+import { nextPaymentStatus, validateCorrelation, classifyRefundResult, canonicalReference, posTransactionForInvoice } from "../../src/lib/payment/decisions.ts"
+import type { PaymentDb } from "../../src/lib/payment/adapter.ts"
+import { makeCallbackPOST } from "../../src/app/api/payment/callback/route.ts"
+import { makeCreatePOST } from "../../src/app/api/payment/create/route.ts"
+import { makeRefundPOST } from "../../src/app/api/payment/refund/route.ts"
+
+const dir = path.dirname(fileURLToPath(import.meta.url))
+const KAT = JSON.parse(fs.readFileSync(path.join(dir, "../fixtures/doku-notification-kat.json"), "utf8"))
+
+type Call = { name: string; args: any }
+function fakeDb(overrides: Record<string, any> = {}): { db: PaymentDb; calls: Call[] } {
+  const calls: Call[] = []
+  const ret = (name: string, value: any) => async (...args: any[]) => {
+    calls.push({ name, args })
+    return overrides[name] ?? { data: value, error: null }
+  }
+  const db: PaymentDb = {
+    processNotification: ret("processNotification", { ok: true, status: "paid" }),
+    paymentByInvoice: ret("paymentByInvoice", { id: "pay1", amount: 150000, doku_invoice_id: "INV-KAT-1", venue_id: "v1", reference_type: "booking", reference_id: "b1", user_id: "u1" }),
+    booking: ret("booking", { id: "b1", user_id: "u1", venue_id: "v1", final_price: 150000 }),
+    member: ret("member", { id: "m1", user_id: "u1", venue_id: "v1", plan_id: "p1" }),
+    plan: ret("plan", { id: "p1", price: 99000 }),
+    venueRole: ret("venueRole", null),
+    paymentByReference: ret("paymentByReference", { doku_invoice_id: "INV-ORIG" }),
+    insertPayment: ret("insertPayment", { id: "pay1" }),
+    refundAttempt: ret("refundAttempt", null),
+    insertRefundAttempt: ret("insertRefundAttempt", { idempotency_key: "k" }),
+    updateRefundAttempt: ret("updateRefundAttempt", { ok: true }),
+    posTransaction: ret("posTransaction", { id: "t1", amount: 150000, payment_method: "qris", reference_id: "ref1", shifts: { venue_id: "v1" }, booking_id: "b1", payment_details: { keep: true } }),
+    updatePosTransaction: ret("updatePosTransaction", { id: "t1" }),
+    updateBooking: ret("updateBooking", { id: "b1" }),
+    insertRefund: ret("insertRefund", { id: "r1" }),
+  }
+  return { db, calls }
+}
+function signedRequest(body = KAT.rawBody, signature = KAT.signature, target = KAT.target) {
+  const canonical = buildDokuStringToSign(body, target, {
+    clientId: KAT.clientId, requestId: KAT.requestId, timestamp: KAT.timestamp, signature: "",
+  })
+  const h = { ...KAT, canonical }
+  void h
+  return new Request("http://localhost/api/payment/callback", {
+    method: "POST",
+    headers: {
+      "Client-Id": KAT.clientId, "Request-Id": KAT.requestId,
+      "Request-Timestamp": KAT.timestamp, Signature: signature,
+    },
+    body,
+  })
+}
+
+// ---- Independent known-answer canonicalization (catches literal \n regression) ----
+test("KAT: canonical string uses real newlines and matches external Python fixture", () => {
+  const got = buildDokuStringToSign(KAT.rawBody, KAT.target, {
+    clientId: KAT.clientId, requestId: KAT.requestId, timestamp: KAT.timestamp, signature: "",
+  })
+  assert.equal(got, KAT.canonical)
+  assert.ok(got.includes("\n"))
+  assert.ok(!got.includes("\\n"))
+})
+
+test("KAT: external signature accepted; tampered body / wrong target / expired rejected", () => {
+  const headers = { clientId: KAT.clientId, requestId: KAT.requestId, timestamp: KAT.timestamp, signature: KAT.signature }
+  const now = new Date(KAT.timestamp)
+  assert.equal(verifyDokuNotification({ secret: KAT.secret, target: KAT.target, rawBody: KAT.rawBody, headers, now }), true)
+  assert.equal(verifyDokuNotification({ secret: KAT.secret, target: KAT.target, rawBody: KAT.rawBody + " ", headers, now }), false)
+  assert.equal(verifyDokuNotification({ secret: KAT.secret, target: "/payments/notifications", rawBody: KAT.rawBody, headers, now }), false)
+  assert.equal(verifyDokuNotification({ secret: KAT.secret, target: KAT.target, rawBody: KAT.rawBody, headers, now: new Date("2020-08-11T09:00:00Z") }), false)
+})
+
+test("callback target must be actual route, not example path", () => {
+  assert.equal(DOKU_CALLBACK_TARGET, "/api/payment/callback")
+})
+
+// ---- Callback route (DB adapter injected) ----
+test("callback: invalid signature → 401, zero DB writes", async () => {
+  const { db, calls } = fakeDb()
+  const post = makeCallbackPOST({ db, secret: KAT.secret, target: KAT.target, now: new Date(KAT.timestamp) })
+  const res = await post(signedRequest(KAT.rawBody, "HMACSHA256=bad"))
+  assert.equal(res.status, 401)
+  assert.equal(calls.length, 0)
+})
+
+test("callback: valid event invokes atomic RPC with invoice/amount/currency; success 200", async () => {
+  const { db, calls } = fakeDb()
+  const post = makeCallbackPOST({ db, secret: KAT.secret, target: KAT.target, now: new Date(KAT.timestamp) })
+  const res = await post(signedRequest())
+  assert.equal(res.status, 200)
+  const rpc = calls.find((c) => c.name === "processNotification")!
+  assert.equal(rpc.args[0].p_invoice, "INV-KAT-1")
+  assert.equal(rpc.args[0].p_amount, 150000)
+  assert.equal(rpc.args[0].p_currency, "IDR")
+  assert.equal(rpc.args[0].p_request_id, KAT.requestId)
+})
+
+test("callback: DB error → 500 (retryable), never acknowledged as success", async () => {
+  const { db } = fakeDb({ processNotification: { data: null, error: { message: "db out" } } })
+  const post = makeCallbackPOST({ db, secret: KAT.secret, target: KAT.target, now: new Date(KAT.timestamp) })
+  assert.equal((await post(signedRequest())).status, 500)
+})
+
+test("callback: retry vs mismatch vs duplicate/ignored results", async () => {
+  for (const [override, expected] of [
+    [{ data: { ok: false, retry: true }, error: null }, 503],
+    [{ data: { ok: false, reason: "correlation_mismatch" }, error: null }, 422],
+    [{ data: { ok: true, duplicate: true }, error: null }, 200],
+    [{ data: { ok: true, ignored: true }, error: null }, 200],
+  ] as any[]) {
+    const { db } = fakeDb({ processNotification: override })
+    const post = makeCallbackPOST({ db, secret: KAT.secret, target: KAT.target, now: new Date(KAT.timestamp) })
+    assert.equal((await post(signedRequest())).status, expected)
+  }
+})
+
+// ---- Create route: canonical typed reference, no cheap-booking bypass ----
+test("create: conflicting bookingId+referenceId rejected before any lookup", async () => {
+  const { db, calls } = fakeDb()
+  const post = makeCreatePOST({ db, sessionUserId: async () => "u1", createPayment: (async () => ({ payment_url: "u", invoice_number: "i" })) as any, siteUrl: "https://x" })
+  const req = new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "cheap", referenceId: "expensive", referenceType: "booking" }) })
+  assert.equal((await post(req)).status, 400)
+  assert.equal(calls.length, 0)
+})
+
+test("create: amount derived from server booking price, not request body", async () => {
+  const { db, calls } = fakeDb()
+  let seenAmount = 0
+  const post = makeCreatePOST({
+    db, sessionUserId: async () => "u1", siteUrl: "https://x",
+    createPayment: (async (input: any) => { seenAmount = input.amount; return { payment_url: "https://pay", invoice_number: input.invoiceNumber } }) as any,
+  })
+  const req = new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "b1", amount: 1, itemName: "x" }) })
+  const res = await post(req)
+  assert.equal(res.status, 200)
+  assert.equal(seenAmount, 150000)
+  const insert = calls.find((c) => c.name === "insertPayment")!
+  assert.equal(insert.args[0].status, "pending")
+  assert.equal(insert.args[0].reference_id, "b1")
+})
+
+test("create: unauthorized payer rejected; membership amount from plan", async () => {
+  const { db } = fakeDb({ venueRole: { data: null, error: null } })
+  const post = makeCreatePOST({ db, sessionUserId: async () => "attacker", createPayment: (async () => ({ payment_url: "u", invoice_number: "i" })) as any, siteUrl: "https://x" })
+  const req = new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "b1" }) })
+  assert.equal((await post(req)).status, 403)
+  const { db: db2 } = fakeDb()
+  const post2 = makeCreatePOST({ db: db2, sessionUserId: async () => "u1", createPayment: (async (i: any) => ({ payment_url: "u", invoice_number: i.invoiceNumber })) as any, siteUrl: "https://x" })
+  const res = await post2(new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ referenceType: "membership", referenceId: "m1" }) }))
+  assert.equal(res.status, 200)
+})
+
+// ---- Refund route: provider state machine + idempotency ----
+function refundPost(db: PaymentDb, provider: any) {
+  return makeRefundPOST({
+    db, sessionUserId: async () => "u1", venueRole: async () => "owner",
+    providerRefund: provider, userEmailForBooking: async () => "u@test",
+  })
+}
+function refundRequest() {
+  return new Request("http://localhost/api/payment/refund", { method: "POST", body: JSON.stringify({ transactionId: "t1", reason: "x" }) })
+}
+
+test("refund: provider FAILED → 502, no local settlement writes", async () => {
+  const { db, calls } = fakeDb()
+  const post = refundPost(db, async () => { throw new Error("provider down") })
+  assert.equal((await post(refundRequest())).status, 502)
+  assert.equal(calls.some((c) => c.name === "updatePosTransaction"), false)
+  assert.equal(calls.some((c) => c.name === "insertRefund"), false)
+})
+
+test("refund: PROCESSING → 202 pending, transaction NOT marked refunded", async () => {
+  const { db, calls } = fakeDb()
+  const post = refundPost(db, async () => ({ refund_id: "rf1", status: "PROCESSING" }))
+  assert.equal((await post(refundRequest())).status, 202)
+  assert.equal(calls.some((c) => c.name === "updatePosTransaction"), false)
+  assert.equal(calls.some((c) => c.name === "insertRefund"), false)
+})
+
+test("refund: SUCCESS → settled, preserves payment_details; repeat is duplicate (no 2nd provider call)", async () => {
+  const { db, calls } = fakeDb()
+  let providerCalls = 0
+  const post = refundPost(db, async () => { providerCalls++; return { refund_id: "rf1", status: "SUCCESS" } })
+  assert.equal((await post(refundRequest())).status, 200)
+  assert.equal(providerCalls, 1)
+  assert.equal(calls.some((c) => c.name === "insertRefund"), true)
+  const patched = calls.find((c) => c.name === "updatePosTransaction")!
+  assert.equal(patched.args[1].payment_details.keep, true)
+  const { db: db2 } = fakeDb({ refundAttempt: { data: { status: "settled", provider_refund_id: "rf1" }, error: null } })
+  const post2 = refundPost(db2, async () => { providerCalls++; return { refund_id: "rf1", status: "SUCCESS" } })
+  const res = await post2(refundRequest())
+  assert.equal((await res.json()).duplicate, true)
+  assert.equal(providerCalls, 1)
+})
+
+// ---- Pure decision edge cases from audit ----
+test("status: Checkout FAILED ignored; paid never regresses to pending/failed", () => {
+  assert.equal(nextPaymentStatus("pending", "FAILED"), null)
+  assert.equal(nextPaymentStatus("paid", "PENDING"), null)
+  assert.equal(nextPaymentStatus("paid", "FAILED"), null)
+  assert.equal(nextPaymentStatus("paid", "REFUNDED"), "refunded")
+  assert.equal(nextPaymentStatus("pending", "SUCCESS"), "paid")
+})
+
+test("correlation: amount/currency/invoice/reference mismatch rejected", () => {
+  const p = { doku_invoice_id: "INV1", amount: 100, venue_id: "v1", reference_type: "booking", reference_id: "b1" }
+  assert.equal(validateCorrelation(p, { invoice: "INV1", amount: 100, currency: "IDR" }).ok, true)
+  assert.equal(validateCorrelation(p, { invoice: "INV2", amount: 100, currency: "IDR" }).ok, false)
+  assert.equal(validateCorrelation(p, { invoice: "INV1", amount: 1, currency: "IDR" }).ok, false)
+  assert.equal(validateCorrelation(p, { invoice: "INV1", amount: 100, currency: "USD" }).ok, false)
+  assert.equal(validateCorrelation(p, { invoice: "INV1", amount: 100, currency: "IDR", venue_id: "v2" }).ok, false)
+})
+
+test("POS: one invoice maps to exactly one transaction; two pending invoices stay isolated", () => {
+  const invoices = [{ invoice_number: "INV-A", pos_transaction_id: "tA" }, { invoice_number: "INV-B", pos_transaction_id: "tB" }]
+  assert.equal(posTransactionForInvoice(invoices, "INV-A"), "tA")
+  assert.equal(posTransactionForInvoice(invoices, "INV-B"), "tB")
+  assert.equal(posTransactionForInvoice(invoices, "INV-X"), null)
+  assert.equal(posTransactionForInvoice([...invoices, { invoice_number: "INV-A", pos_transaction_id: "tC" }], "INV-A"), null)
+})
+
+test("refund classification and canonical reference conflict rules", () => {
+  assert.equal(classifyRefundResult({ status: "FAILED" }, false), "failed")
+  assert.equal(classifyRefundResult({ status: "PROCESSING" }, false), "pending")
+  assert.equal(classifyRefundResult({ status: "SUCCESS" }, false), "settled")
+  assert.equal(classifyRefundResult(null, true), "failed")
+  assert.deepEqual(canonicalReference({ bookingId: "b", referenceType: "booking" }), { type: "booking", id: "b" })
+  assert.throws(() => canonicalReference({ bookingId: "b", referenceId: "m" }), /Konflik/)
+  assert.throws(() => canonicalReference({ referenceId: "m" }), /Jenis referensi/)
+})

@@ -1,83 +1,94 @@
-import { NextRequest, NextResponse } from "next/server"
 import { createDokuPayment } from "@/lib/doku/client"
-import { createAdminClient } from "@/lib/supabase/admin"
-import { getSessionUser, getUserVenueRole } from "@/lib/auth"
+import { supabasePaymentDb, type PaymentDb } from "@/lib/payment/adapter"
+import { canonicalReference, type CanonicalRef } from "@/lib/payment/decisions"
 import { resolvePaymentAmount, buildDokuInvoice } from "@/lib/payment/amount"
 
-export async function POST(request: NextRequest) {
-  const body = await request.json().catch(() => null) as {
-    bookingId?: string
-    referenceType?: string
-    referenceId?: string
-    itemName?: string
-    userName?: string
-    userEmail?: string
-  } | null
-  if (!body) return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 })
+/** Only these injected dependencies; no ambient admin client in the handler. */
+export interface CreateDeps {
+  db: PaymentDb
+  sessionUserId: () => Promise<string | null>
+  createPayment: typeof createDokuPayment
+  siteUrl: string
+}
 
-  const user = await getSessionUser()
-  if (!user) return NextResponse.json({ error: "Butuh sesi login" }, { status: 401 })
+function bad(message: string, status: number) {
+  return Response.json({ error: message }, { status })
+}
 
-  const referenceId = body.referenceId || body.bookingId
-  if (!referenceId) return NextResponse.json({ error: "Referensi pembayaran wajib" }, { status: 400 })
+export function makeCreatePOST(deps: CreateDeps) {
+  return async function POST(request: Request) {
+    const body = await request.json().catch(() => null) as {
+      bookingId?: string; referenceId?: string; referenceType?: string
+      itemName?: string; userName?: string; userEmail?: string
+    } | null
+    if (!body) return bad("Invalid JSON body", 400)
 
-  const supabase = createAdminClient()
-  let userId = ""
-  let venueId = ""
-  let amountSource: { bookingFinalPrice?: number | string | null; planPrice?: number | string | null } = {}
+    const user = await deps.sessionUserId()
+    if (!user) return bad("Butuh sesi login", 401)
 
-  if (body.referenceType === "membership") {
-    const { data: member } = await supabase.from("members")
-      .select("user_id, venue_id, plan_id").eq("id", referenceId).maybeSingle()
-    if (!member) return NextResponse.json({ error: "Member tidak ditemukan" }, { status: 404 })
-    userId = member.user_id
-    venueId = member.venue_id
-    if (member.plan_id) {
-      const { data: plan } = await supabase.from("membership_plans")
-        .select("price").eq("id", member.plan_id).maybeSingle()
+    let ref: CanonicalRef
+    try { ref = canonicalReference(body) } catch (e) { return bad((e as Error).message, 400) }
+
+    let userId = ""
+    let venueId = ""
+    let amountSource: { bookingFinalPrice?: number | string | null; planPrice?: number | string | null } = {}
+    if (ref.type === "booking") {
+      const { data: booking } = await deps.db.booking(ref.id)
+      if (!booking) return bad("Booking tidak ditemukan", 404)
+      userId = booking.user_id; venueId = booking.venue_id
+      amountSource = { bookingFinalPrice: booking.final_price }
+    } else {
+      const { data: member } = await deps.db.member(ref.id)
+      if (!member) return bad("Member tidak ditemukan", 404)
+      userId = member.user_id; venueId = member.venue_id
+      const { data: plan } = member.plan_id ? await deps.db.plan(member.plan_id) : { data: null }
       amountSource = { planPrice: plan?.price }
     }
-  } else if (body.bookingId) {
-    const { data: booking } = await supabase.from("bookings")
-      .select("user_id, venue_id, final_price").eq("id", body.bookingId).maybeSingle()
-    if (!booking) return NextResponse.json({ error: "Booking tidak ditemukan" }, { status: 404 })
-    userId = booking.user_id
-    venueId = booking.venue_id
-    amountSource = { bookingFinalPrice: booking.final_price }
-  } else {
-    return NextResponse.json({ error: "Jenis referensi tidak didukung" }, { status: 400 })
-  }
 
-  const role = userId === user.id ? "owner_ref" : await getUserVenueRole(user.id, venueId)
-  if (role !== "owner_ref" && role !== "owner" && role !== "manager") {
-    return NextResponse.json({ error: "Tidak berhak membayar referensi ini" }, { status: 403 })
-  }
+    // The payer is the referenced user, or a venue owner/manager acting for them.
+    if (userId !== user) {
+      const { data: role } = await deps.db.venueRole(user, venueId)
+      if (role?.role !== "owner" && role?.role !== "manager") {
+        return bad("Tidak berhak membayar referensi ini", 403)
+      }
+    }
 
-  let amount: number
-  try { amount = resolvePaymentAmount(amountSource) } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 422 })
-  }
+    let amount: number
+    try { amount = resolvePaymentAmount(amountSource) } catch (e) { return bad((e as Error).message, 422) }
 
-  const invoiceNumber = buildDokuInvoice(referenceId)
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://stadione.pro"
-  const result = await createDokuPayment({
-    amount,
-    invoiceNumber,
-    itemName: body.itemName || "Stadione Pembayaran",
-    customerName: body.userName || user.email || "Customer",
-    customerEmail: body.userEmail || user.email || "customer@stadione.pro",
-    callbackUrl: `${siteUrl}/my-bookings`,
+    const invoiceNumber = buildDokuInvoice(ref.id)
+    const result = await deps.createPayment({
+      amount,
+      invoiceNumber,
+      itemName: body.itemName || "Stadione Pembayaran",
+      customerName: body.userName || user,
+      customerEmail: body.userEmail || "customer@stadione.pro",
+      callbackUrl: `${deps.siteUrl}/my-bookings`,
+    })
+    if (!result.payment_url) return bad("Payment URL tidak tersedia", 502)
+
+    const insert = await deps.db.insertPayment({
+      user_id: userId, venue_id: venueId,
+      reference_type: ref.type, reference_id: ref.id,
+      amount, status: "pending", doku_invoice_id: invoiceNumber,
+    })
+    if (insert.error) return bad("Gagal menyimpan catatan pembayaran", 500)
+
+    return Response.json({ success: true, payment_url: result.payment_url, invoice: invoiceNumber })
+  }
+}
+
+let _post: ((request: Request) => Promise<Response>) | null = null
+export async function POST(request: Request) {
+  if (!_post) _post = makeCreatePOST({
+  db: supabasePaymentDb(),
+  sessionUserId: async () => {
+    // Lazy import keeps the handler boundary testable and avoids client init at module load.
+    const { getSessionUser } = await import("@/lib/auth")
+    return (await getSessionUser())?.id ?? null
+  },
+    createPayment: createDokuPayment,
+    siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://stadione.pro",
   })
-
-  if (!result.payment_url) {
-    return NextResponse.json({ error: "Payment URL tidak tersedia" }, { status: 502 })
-  }
-
-  await supabase.from("payment_records").insert({
-    user_id: userId, venue_id: venueId,
-    reference_type: body.referenceType || "booking", reference_id: referenceId,
-    amount, status: "pending", doku_invoice_id: invoiceNumber,
-  })
-
-  return NextResponse.json({ success: true, payment_url: result.payment_url, invoice: invoiceNumber })
+  return _post(request)
 }
