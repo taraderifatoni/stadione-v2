@@ -1,0 +1,446 @@
+{
+  "capture_source": "e9bbb0dc6139e2262294d3fb508c510db64723f8",
+  "build_id": "pyfUDwLU8dfxR96r6CKvC",
+  "files": [
+    {
+      "file": "closure-conflict-1024.png",
+      "sha256": "88f093f0e3db745ed8ad6617eb63b6a56d66dc59866ea294670aba318de8cdfd",
+      "width": 1024,
+      "height": 768,
+      "size_bytes": 85566,
+      "mtime_utc": "2026-11-24T16:44:32Z"
+    },
+    {
+      "file": "closure-conflict-1440.png",
+      "sha256": "80d95d9408ef9b708caf1b074503034bb146940a3d9acb262ad83437c6918270",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 98924,
+      "mtime_utc": "2026-11-24T16:44:32Z"
+    },
+    {
+      "file": "closure-conflict-375.png",
+      "sha256": "f06ef536d7865c9e60c13e4bf82248e6c38b6bfc5ac3b0c968ba8325e2b4e2e2",
+      "width": 375,
+      "height": 812,
+      "size_bytes": 49410,
+      "mtime_utc": "2026-11-24T16:44:32Z"
+    },
+    {
+      "file": "closure-conflict-390.png",
+      "sha256": "147bf56b048d16bcd5191527e7c59001aff8f22be211776b9e54f94691b19f6c",
+      "width": 390,
+      "height": 844,
+      "size_bytes": 50333,
+      "mtime_utc": "2026-11-24T16:44:32Z"
+    },
+    {
+      "file": "closure-conflict-768.png",
+      "sha256": "b900cb01645dd4097dcbbc1941d6ad03aea42f2d5e32b3af61ad85b5153394be",
+      "width": 768,
+      "height": 1024,
+      "size_bytes": 77312,
+      "mtime_utc": "2026-11-24T16:44:32Z"
+    },
+    {
+      "file": "closure-local-restored-1024.png",
+      "sha256": "e986a468b8bad692c7e79a2e6da68e0c0d781e05de2a1cb52490bee0aea7d8db",
+      "width": 1024,
+      "height": 768,
+      "size_bytes": 91133,
+      "mtime_utc": "2026-11-24T16:44:45Z"
+    },
+    {
+      "file": "closure-local-restored-1440.png",
+      "sha256": "c7f16aede87d70cc4ff5ad5e7fa124b9048e4bcf5d90738ac7f92bde288fcfe2",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 102735,
+      "mtime_utc": "2026-11-24T16:44:45Z"
+    },
+    {
+      "file": "closure-local-restored-375.png",
+      "sha256": "69394f480ec316ba4b033dbbe015675cd5478d31d34d51cc192b157cdc672087",
+      "width": 375,
+      "height": 812,
+      "size_bytes": 52311,
+      "mtime_utc": "2026-11-24T16:44:46Z"
+    },
+    {
+      "file": "closure-local-restored-390.png",
+      "sha256": "8a6d5a81909c56718015fcfea48cc4a8003ea65fca8bedf11f6728afd0cc421d",
+      "width": 390,
+      "height": 844,
+      "size_bytes": 52671,
+      "mtime_utc": "2026-11-24T16:44:46Z"
+    },
+    {
+      "file": "closure-local-restored-768.png",
+      "sha256": "73307a561dbedee09c61de7229e542adf338c7d03f0777e8ca1de02f11729914",
+      "width": 768,
+      "height": 1024,
+      "size_bytes": 82283,
+      "mtime_utc": "2026-11-24T16:44:46Z"
+    },
+    {
+      "file": "closure-owner-conflict-1440.png",
+      "sha256": "17a6a3960206596808cda63991b75e0f74fb993c5f0fbe513a993874d5f7efd9",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 98907,
+      "mtime_utc": "2026-11-24T16:43:26Z"
+    },
+    {
+      "file": "closure-owner-dashboard-390-bottom.png",
+      "sha256": "fdc9bef42717631004352405a60d81b2599860b6b0f57fdb54acc2cbb439a879",
+      "width": 390,
+      "height": 844,
+      "size_bytes": 37530,
+      "mtime_utc": "2026-11-24T16:46:21Z"
+    },
+    {
+      "file": "closure-owner-dashboard-390-full.png",
+      "sha256": "3d7ea6fdc4e96a97a18b9a34ffb3f40b0f8b8dc4397cfb6e0df92cf3f1024337",
+      "width": 390,
+      "height": 1564,
+      "size_bytes": 74185,
+      "mtime_utc": "2026-11-24T16:46:21Z"
+    },
+    {
+      "file": "closure-owner-drawer-closed-390.png",
+      "sha256": "89a996d2ad82ee1f556d01068371df7c49455d81dfcea26bad3649a7bd8e6c20",
+      "width": 390,
+      "height": 844,
+      "size_bytes": 27491,
+      "mtime_utc": "2026-11-24T16:46:48Z"
+    },
+    {
+      "file": "closure-owner-drawer-focus-390.png",
+      "sha256": "e18c0bb8659268ba1a0173b721428fe4c96ceff73abd1fdfa61c23ab5ee75e63",
+      "width": 390,
+      "height": 844,
+      "size_bytes": 19579,
+      "mtime_utc": "2026-11-24T16:47:01Z"
+    },
+    {
+      "file": "closure-owner-drawer-open-390.png",
+      "sha256": "f09bcec225c7eff142991d74d232a8ef81c75ec6f1ae1af251ea49ac5c329c0e",
+      "width": 390,
+      "height": 844,
+      "size_bytes": 18687,
+      "mtime_utc": "2026-11-24T16:46:45Z"
+    },
+    {
+      "file": "closure-owner-local-restored-1440.png",
+      "sha256": "247534de0c8159264ade26a1a67a0e0628da9d95ad8093f97515b6ceca50f120",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 102722,
+      "mtime_utc": "2026-11-24T16:43:53Z"
+    },
+    {
+      "file": "closure-owner-reloaded-1440.png",
+      "sha256": "6d7ebed9a35dc1aa696b8d0d6c9332f36e4adba752824d00943b4875bb20ad64",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 84838,
+      "mtime_utc": "2026-11-24T16:44:12Z"
+    },
+    {
+      "file": "closure-owner-saved-1440.png",
+      "sha256": "92a4a26b8b535bb9289bb8faa82e22417b4652b0cfc41b4393f28ba70e79a308",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 85422,
+      "mtime_utc": "2026-11-24T16:44:09Z"
+    },
+    {
+      "file": "closure-owner-server-loaded-1440.png",
+      "sha256": "185a829dd5780a16a5576817a732ad81f8693375a2de7462952753ff64ad896e",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 102846,
+      "mtime_utc": "2026-11-24T16:43:39Z"
+    },
+    {
+      "file": "closure-sd-finance-step-1440.png",
+      "sha256": "cf6636bc115b463e13685d9ab6ad406ecc9f9104477a82ebd27e410b7758b64f",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 104528,
+      "mtime_utc": "2026-11-24T16:48:39Z"
+    },
+    {
+      "file": "closure-sd-finance-step-390.png",
+      "sha256": "5804287a0e56495dd11f963aaa5b3b175cdd60263e84925a26bd8885388ecea2",
+      "width": 390,
+      "height": 844,
+      "size_bytes": 48361,
+      "mtime_utc": "2026-11-24T16:48:39Z"
+    },
+    {
+      "file": "closure-sd-finance-visibility-1440.png",
+      "sha256": "1c0a4a2977c010c48d0cdb6f2f9c77765f68a56c726f8080a30076c29df63600",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 90286,
+      "mtime_utc": "2026-11-24T16:49:06Z"
+    },
+    {
+      "file": "closure-sd-finance-visibility-390.png",
+      "sha256": "2843e8c8576d1f223e978f5646afa09d74ed6ab8aa0a1f7e5395a25f40c990e6",
+      "width": 390,
+      "height": 844,
+      "size_bytes": 48413,
+      "mtime_utc": "2026-11-24T16:49:06Z"
+    },
+    {
+      "file": "closure-sd-vision-1440.png",
+      "sha256": "b284c54c35c400b96740f8b00b74f390406a794bbf6322b15383c1f73bf9af83",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 80846,
+      "mtime_utc": "2026-11-24T16:45:20Z"
+    },
+    {
+      "file": "closure-sd-vision-390.png",
+      "sha256": "bd6ff36c0a65184079a43b8e6d88ebe655e1e48c80b03958ff5bb54ed789a3bf",
+      "width": 390,
+      "height": 844,
+      "size_bytes": 49847,
+      "mtime_utc": "2026-11-24T16:45:20Z"
+    },
+    {
+      "file": "closure-server-loaded-1024.png",
+      "sha256": "3ac8b02dbbb454f85e04287182efa606f713068f628f893891fd1656d7d6537b",
+      "width": 1024,
+      "height": 768,
+      "size_bytes": 90691,
+      "mtime_utc": "2026-11-24T16:44:44Z"
+    },
+    {
+      "file": "closure-server-loaded-1440.png",
+      "sha256": "26422b8936a2d953c367d602333b724f8d0e28725f9599c7c01d9a26d92e9136",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 102827,
+      "mtime_utc": "2026-11-24T16:44:44Z"
+    },
+    {
+      "file": "closure-server-loaded-375.png",
+      "sha256": "30daa394ecddd4da94ce47d533ddd821fe545371427539fb3f19d6eee2c1c698",
+      "width": 375,
+      "height": 812,
+      "size_bytes": 52014,
+      "mtime_utc": "2026-11-24T16:44:44Z"
+    },
+    {
+      "file": "closure-server-loaded-390.png",
+      "sha256": "471dc1986e9941c1e453422aec4475fc0edde55af696dd1ac6783d4f213c35c5",
+      "width": 390,
+      "height": 844,
+      "size_bytes": 52681,
+      "mtime_utc": "2026-11-24T16:44:44Z"
+    },
+    {
+      "file": "closure-server-loaded-768.png",
+      "sha256": "a493058c64eb9f7b4196d8bb0f37d730bcee1a5d9d61be57e68082270c416913",
+      "width": 768,
+      "height": 1024,
+      "size_bytes": 81649,
+      "mtime_utc": "2026-11-24T16:44:44Z"
+    },
+    {
+      "file": "closure-wizard-390-full.png",
+      "sha256": "1435f3720e10a299d6591c2481b96dafe185dc85a7a06d97a1417b4f1734aa01",
+      "width": 390,
+      "height": 942,
+      "size_bytes": 50313,
+      "mtime_utc": "2026-11-24T16:45:00Z"
+    },
+    {
+      "file": "closure-wizard-loaded-1024.png",
+      "sha256": "6ad3c447b2846650b3c20d94d423780b2cc81255b153502982da33440c5792d7",
+      "width": 1024,
+      "height": 768,
+      "size_bytes": 67180,
+      "mtime_utc": "2026-11-24T16:45:00Z"
+    },
+    {
+      "file": "closure-wizard-loaded-375.png",
+      "sha256": "b37faa74821282cd059ab90db656105e580a5f78b955ebe92dd082291cd33783",
+      "width": 375,
+      "height": 812,
+      "size_bytes": 49386,
+      "mtime_utc": "2026-11-24T16:45:00Z"
+    },
+    {
+      "file": "closure-wizard-loaded-390.png",
+      "sha256": "f4ece795a8790c3edc4a8a8747e9cde9999e353efcef76a596356d05066fba5e",
+      "width": 390,
+      "height": 844,
+      "size_bytes": 49780,
+      "mtime_utc": "2026-11-24T16:45:00Z"
+    },
+    {
+      "file": "closure-wizard-loaded-768.png",
+      "sha256": "ce309b62a4509dba1ac7e5afc8218de228c8e0f206265a7d10d970b5daeb952c",
+      "width": 768,
+      "height": 1024,
+      "size_bytes": 59459,
+      "mtime_utc": "2026-11-24T16:45:00Z"
+    },
+    {
+      "file": "other-dashboard-1024.png",
+      "sha256": "44a40710e7e3deae5e7f8e42adb743f5cad72ecec5f241103d25a13689d55e62",
+      "width": 1024,
+      "height": 768,
+      "size_bytes": 72860,
+      "mtime_utc": "2026-11-24T16:29:13Z"
+    },
+    {
+      "file": "other-dashboard-1440.png",
+      "sha256": "cddc002cb5888f8f86b16977946967b0b19bc70dc18257bd54c62296abb6ddba",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 93749,
+      "mtime_utc": "2026-11-24T16:29:13Z"
+    },
+    {
+      "file": "other-dashboard-375.png",
+      "sha256": "304d36589531a7073840dd13a02c27ea8a9ca44864afe9e5da2218df74737ace",
+      "width": 375,
+      "height": 812,
+      "size_bytes": 40098,
+      "mtime_utc": "2026-11-24T16:29:13Z"
+    },
+    {
+      "file": "other-dashboard-390.png",
+      "sha256": "cab1d55c96678b7359c478585c911add39a7254f3144bbbd9968ef70e26f636d",
+      "width": 390,
+      "height": 844,
+      "size_bytes": 43418,
+      "mtime_utc": "2026-11-24T16:29:13Z"
+    },
+    {
+      "file": "other-dashboard-768.png",
+      "sha256": "db4b4744d8c7d1fe026b89206f5178dabedc496699065951368b4dc85fb47207",
+      "width": 768,
+      "height": 1024,
+      "size_bytes": 78620,
+      "mtime_utc": "2026-11-24T16:29:13Z"
+    },
+    {
+      "file": "owner-dashboard-1024.png",
+      "sha256": "5d9db31165debf65a6b50c1e764ca2da0bca4cb7b24096b2a50dd3a8805ebdcb",
+      "width": 1024,
+      "height": 768,
+      "size_bytes": 72381,
+      "mtime_utc": "2026-11-24T16:28:41Z"
+    },
+    {
+      "file": "owner-dashboard-1440.png",
+      "sha256": "d200ffe03e2ac861e442cacab1b9a6b2acb0e2dbf795e1a1489bcf05069581ea",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 93109,
+      "mtime_utc": "2026-11-24T16:24:29Z"
+    },
+    {
+      "file": "owner-dashboard-375.png",
+      "sha256": "d4d0ccc1355d222b7ca070e31e77aab0e13e7e0021eff99ab655c4ffdd5d72a8",
+      "width": 375,
+      "height": 812,
+      "size_bytes": 39591,
+      "mtime_utc": "2026-11-24T16:28:41Z"
+    },
+    {
+      "file": "owner-dashboard-390.png",
+      "sha256": "5fb2762711edd56e33cc96f3408dc429130eb042dab8185ee3e15c8e376e0b59",
+      "width": 390,
+      "height": 844,
+      "size_bytes": 42917,
+      "mtime_utc": "2026-11-24T16:28:41Z"
+    },
+    {
+      "file": "owner-dashboard-768.png",
+      "sha256": "2186dccce1caa80f5aebbddc5a43ede5f3b554d5742d483a73436765fe06e228",
+      "width": 768,
+      "height": 1024,
+      "size_bytes": 78096,
+      "mtime_utc": "2026-11-24T16:28:41Z"
+    },
+    {
+      "file": "owner-vision-390-full.png",
+      "sha256": "42ad4bb2b0395de634bacf26ac49bb4e5956830d013bb1bf9ea6670ef83512a6",
+      "width": 390,
+      "height": 942,
+      "size_bytes": 48756,
+      "mtime_utc": "2026-11-24T16:28:42Z"
+    },
+    {
+      "file": "owner-vision-390.png",
+      "sha256": "f76a2a7b56efff2e0ff2e495e1aa62e8447650b749ae9f1b59fc78e5282b4a84",
+      "width": 390,
+      "height": 844,
+      "size_bytes": 48229,
+      "mtime_utc": "2026-11-24T16:28:42Z"
+    },
+    {
+      "file": "owner-vision-conflict-1440.png",
+      "sha256": "091eca1000f1504ca86f810d14870286431ab62735170ede0d7f44baa64d007e",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 89838,
+      "mtime_utc": "2026-11-24T16:28:08Z"
+    },
+    {
+      "file": "owner-vision-recovered-1440.png",
+      "sha256": "f72cac37b527c53a57397f24b93b32bb7c50e191c04a22b8d6afa806a20963b8",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 93479,
+      "mtime_utc": "2026-11-24T16:28:09Z"
+    },
+    {
+      "file": "sd-dashboard-1024.png",
+      "sha256": "efde26e7d310b0826b1847060f8cc72dce655e74a42ec5878fb8349199563813",
+      "width": 1024,
+      "height": 768,
+      "size_bytes": 73008,
+      "mtime_utc": "2026-11-24T16:28:58Z"
+    },
+    {
+      "file": "sd-dashboard-1440.png",
+      "sha256": "fbe03429a8def6c3f1deb5599d703d81c68999885ec6b6299963a90d164d8a91",
+      "width": 1440,
+      "height": 900,
+      "size_bytes": 93724,
+      "mtime_utc": "2026-11-24T16:28:58Z"
+    },
+    {
+      "file": "sd-dashboard-375.png",
+      "sha256": "7a4742a57591147423166cc3949c882655463d359728c3efb21603e8216e6ff4",
+      "width": 375,
+      "height": 812,
+      "size_bytes": 40530,
+      "mtime_utc": "2026-11-24T16:28:58Z"
+    },
+    {
+      "file": "sd-dashboard-390.png",
+      "sha256": "5bf9a6fbf1bf2f568c75390a990639fa9b0e2f6ff2ce2e0aa099c2a266b4fe79",
+      "width": 390,
+      "height": 844,
+      "size_bytes": 43862,
+      "mtime_utc": "2026-11-24T16:28:58Z"
+    },
+    {
+      "file": "sd-dashboard-768.png",
+      "sha256": "1a6ab16cc4c5c79bcbade47bd3be29ec08ed01a05adabdbfe3ee28e9aee6885c",
+      "width": 768,
+      "height": 1024,
+      "size_bytes": 78678,
+      "mtime_utc": "2026-11-24T16:28:58Z"
+    }
+  ]
+}

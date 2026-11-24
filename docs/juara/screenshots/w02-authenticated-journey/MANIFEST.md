@@ -1,43 +1,50 @@
-# W02 authenticated JUARA journey — visual manifest
+# W02 authenticated JUARA journey — visual manifest (closure package)
 
 | Field | Value |
 |---|---|
-| Checkpoint | `w02-authenticated-journey` — source `f5f3a88f8f5de0b49555e8d6d828d052bf6a805b`, build `eKTToPan_VZNQUhyxX-wz` |
-| Lingkungan | Local isolated candidate `http://127.0.0.1:3206` (PID 187585, cwd W02 worktree); proxy `127.0.0.1:3199`; loopback tunnels 13999→GoTrue 3999 / 13103→PostgREST 3103 (DB `w02_app_stage`); isolated QA identities only. NOT production. |
-| Capture | 24 Nov 2026, Asia/Jakarta (UTC+7); headless Chromium via agent-browser 0.33.1; zoom 100%; viewport screenshots + one full-page (`owner-vision-390-full.png`). |
-| Konteks | Real login in three separate browser sessions: `owner.qa@w02.test` (QA Club/OWNER/Liga 2), `sd.qa@w02.test` (QA Club/SPORTING_DIRECTOR/Liga 2), `other.qa@w02.test` (Other Club/OWNER/Liga 3). Routes `/juara` (dashboard) and `/juara/vision` (wizard, save/conflict/recovery). Dataset = isolated QA fixture; no real club/contract/personal data; no token/password in any artifact. |
-| Acuan | `docs/juara/OWNER_REP_TECHNICAL_PLAN.md`, `docs/juara/design/boardroom-prototype.html`, accepted W03 premium shell (navy `#101827`, neutral, cobalt). |
-| Bukti | See image table below. Functional/API evidence: `docs/juara/rehearsal-logs/w02-authenticated-journey-evidence.log`, `docs/juara/rehearsal-logs/w02-authenticated-tenant-assert.log`. |
-| Deviasi | One minor cosmetic wrap of the "Simpan draf" label in the recovered 1440 state (see PM checks). No data/state/priority deviation. This package is REAL authenticated app capture, explicitly distinct from earlier local synthetic review fixtures (`w02-dashboard-states`, `w02-staging-login`). |
-| Pemeriksaan PM | All 19 images opened and inspected. No clipping, overlap or horizontal overflow; responsive navigation correct; role/club context present at all viewports; premium palette preserved; conflict and recovery states clear. One minor non-blocking wrap noted. |
-| Review | OwnerRep opened all 19 images on 24 Nov 2026. PARTIAL: captured dashboard/context layout accepted; full W02 journey and wizard visual acceptance CHANGES REQUIRED. See `/home/taradfs/stadione-v2/docs/execution/OWNER_REP_W02_AUTHENTICATED_VISUAL_AUDIT.md`. |
+| Checkpoint | `w02-authenticated-journey` closure — see two build generations below. |
+| Lingkungan | Local isolated candidate, loopback only. Proxy `127.0.0.1:3199`; tunnels 13999→GoTrue 3999 / 13103→PostgREST 3103 (DB `w02_app_stage`). Isolated QA identities only. NOT production. |
+| Capture | 24 Nov 2026, Asia/Jakarta (UTC+7); headless Chromium via agent-browser 0.33.1; zoom 100%; viewport plus targeted full-page/end-of-scroll. Per-file SHA256, dimensions and filesystem mtime in `PNG_INDEX.json`. Exact wall-clock capture times for the ORIGINAL 19 images are unavailable (historical); their mtime is a filesystem write proxy, never invented. New closure images were written at capture time; mtime is a close proxy. |
+| Konteks | Real isolated QA logins in separate browser sessions: `owner.qa` (QA Club/OWNER/Liga 2), `sd.qa` (QA Club/SPORTING_DIRECTOR/Liga 2), `other.qa` (Other Club/OWNER/Liga 3). Routes `/juara`, `/juara/vision`, `/juara/playbooks`. QA fixture only; no real club/contract/personal data; no token/password in artifacts. |
 
-## Images
+## Build generations (do not conflate)
 
-| File | Route | Role | State | Viewport |
+| Generation | Purpose | App source | Build ID | Candidate |
 |---|---|---|---|---|
-| owner-dashboard-1440.png | /juara | owner | loaded, QA Club/OWNER/Liga 2 | 1440x900 |
-| owner-dashboard-1024.png | /juara | owner | loaded, collapsed icon sidebar | 1024x768 |
-| owner-dashboard-768.png | /juara | owner | loaded, 2-column cards | 768x1024 |
-| owner-dashboard-390.png | /juara | owner | loaded, hamburger nav | 390x844 |
-| owner-dashboard-375.png | /juara | owner | loaded, narrow mobile | 375x812 |
-| owner-vision-390.png | /juara/vision | owner | wizard loaded, "Draf dimuat" | 390x844 |
-| owner-vision-390-full.png | /juara/vision | owner | wizard full-page, no clipping | 390x844 (full) |
-| owner-vision-conflict-1440.png | /juara/vision | owner | VERSION_CONFLICT banner + "Muat versi terbaru" | 1440x900 |
-| owner-vision-recovered-1440.png | /juara/vision | owner | server version loaded + "Pulihkan edit lokal" notice | 1440x900 |
-| sd-dashboard-1440.png | /juara | sd | loaded, QA Club/SPORTING_DIRECTOR | 1440x900 |
-| sd-dashboard-1024.png | /juara | sd | loaded, collapsed sidebar | 1024x768 |
-| sd-dashboard-768.png | /juara | sd | loaded, 2-column cards | 768x1024 |
-| sd-dashboard-390.png | /juara | sd | loaded, hamburger nav | 390x844 |
-| sd-dashboard-375.png | /juara | sd | loaded, narrow mobile | 375x812 |
-| other-dashboard-1440.png | /juara | other | loaded, Other Club/OWNER/Liga 3 | 1440x900 |
-| other-dashboard-1024.png | /juara | other | loaded, collapsed sidebar | 1024x768 |
-| other-dashboard-768.png | /juara | other | loaded, 2-column cards | 768x1024 |
-| other-dashboard-390.png | /juara | other | loaded, hamburger nav | 390x844 |
-| other-dashboard-375.png | /juara | other | loaded, narrow mobile | 375x812 |
+| Original 19 images (history, PASS layout) | first authenticated capture | `f5f3a88f8f5de0b49555e8d6d828d052bf6a805b` | `eKTToPan_VZNQUhyxX-wz` | `127.0.0.1:3206` PID 187585 |
+| Closure images (current submission) | corrected wizard copy/layout + full UI restore proof | `e9bbb0dc6139e2262294d3fb508c510db64723f8` | `pyfUDwLU8dfxR96r6CKvC` | `127.0.0.1:3207` PID 191727 |
 
-## Notes
+Test-infra / rehearsal revision `1931b9e` is the prior evidence commit, NOT an app build pin.
+Startup helper `w02_candidate_start.sh` prints current git HEAD with an existing `.next` build; the
+independent attestation above is the `.next/BUILD_ID` plus build log `w02-closure-build.log`.
 
-- "Draf tersimpan" (save success) was observed live in the owner session and is recorded in the evidence log before the conflict was induced; the persisted draft (`revision 1`, then `2`) is the reload proof.
-- Foreign-club denial is proven by `CROSS_TENANT_OWNER_READ status=200 rows=0 denied=True` in the tenant assertion (a clean empty-row denial, not 500/404/network failure).
-- The proxy fix (`agent:false`, `connection:close`) was required because alternating keep-alive 502s made API assertions flaky; it changed no application source and no screenshot pixels.
+## Acuan
+`docs/juara/OWNER_REP_TECHNICAL_PLAN.md`, `docs/juara/design/boardroom-prototype.html`, accepted W03 premium shell. Shell uses navy surfaces, neutral cards and cobalt primary; the ochre logo/active-edge accent is ALSO present — do not claim every accent is cobalt.
+
+## Bukti (functional/sanitized)
+`docs/juara/rehearsal-logs/w02-closure-evidence.log`,
+`docs/juara/rehearsal-logs/w02-closure-tenant-assert.log`,
+`docs/juara/rehearsal-logs/w02-authenticated-journey-evidence.log`,
+`docs/juara/rehearsal-logs/w02-authenticated-tenant-assert.log`,
+`PNG_INDEX.json`, `OWNER_REP_W02_AUTHENTICATED_IMAGE_INDEX.json` (reviewer).
+
+## Closure images (current build `pyfUDwLU8dfxR96r6CKvC`)
+
+| State | Viewports | Files |
+|---|---|---|
+| Owner conflict (two-field, explicit instruction) | 1440/1024/768/390/375 | `closure-conflict-*.png`, `closure-owner-conflict-1440.png` |
+| Owner server-loaded (green notice, no overwrite claim) | 1440/1024/768/390/375 | `closure-server-loaded-*.png`, `closure-owner-server-loaded-1440.png` |
+| Owner local-restored (explicit restore only) | 1440/1024/768/390/375 | `closure-local-restored-*.png`, `closure-owner-local-restored-1440.png` |
+| Owner saved / browser reloaded | 1440 | `closure-owner-saved-1440.png`, `closure-owner-reloaded-1440.png` |
+| Wizard loaded (new Catatan copy) | 1024/768/390/375 + 390 full | `closure-wizard-loaded-*.png`, `closure-wizard-390-full.png` |
+| SD wizard + finance step | 1440/390 | `closure-sd-vision-*.png`, `closure-sd-finance-step-*.png`, `closure-sd-finance-visibility-*.png` |
+| Mobile below-fold + drawer open/close/focus | 390 | `closure-owner-dashboard-390-full.png`, `closure-owner-dashboard-390-bottom.png`, `closure-owner-drawer-open-390.png`, `closure-owner-drawer-closed-390.png`, `closure-owner-drawer-focus-390.png` |
+
+## Deviasi
+Original accepted dashboard/palette captures preserved as history; not re-captured because source of those views did not change. Corrected narrative: at 1024 the shell shows an ICON RAIL; hamburger appears at narrower widths. One historical minor wrap ("Simpan draf") was fixed with scoped `.ju-wizard-save { white-space: nowrap }` and flexible status, verified absent in all closure images. Product copy no longer exposes "engine rumus"/"hardcode".
+
+## Pemeriksaan PM
+All 36 closure images opened individually, plus all 19 originals previously. No clipping, overlap, horizontal overflow or label wrap; conflict/server-load/restore/save/reload states readable and distinct; mobile full-page and drawer open/close/focus verified; role context and premium palette preserved. No critical/high defect found. Keyboard focus ring verified on drawer link (solid outline).
+
+## Review
+VISUAL REVIEW PENDING — Owner Representative/reviewer must open actual images (including PNG_INDEX hashes) before acceptance. Functional/tenant acceptance is scoped to the sanitized evidence above, not a fresh independent replay.
