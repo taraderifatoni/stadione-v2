@@ -375,3 +375,14 @@ test("refund: stored PROCESSING polls provider then finalizes (no permanent 202)
   assert.equal((await res.json()).reconciled, true)
   assert.equal(calls.some((c) => c.name === "finalizeRefund"), true)
 })
+
+test("create: browser invoice number ignored; server derives canonical invoice", async () => {
+  const { db, state } = fakeDb()
+  const post = makeCreatePOST({ db, sessionUserId: async () => "u1",
+    createPayment: (async (i: any) => ({ payment_url: "u", invoice_number: i.invoiceNumber })) as any, siteUrl: "https://x" })
+  const req = new Request("http://localhost/api/payment/create", { method: "POST",
+    body: JSON.stringify({ bookingId: "b1", invoiceNumber: "INV-ATTACK-OTHER-TENANT" }) })
+  assert.equal((await post(req)).status, 200)
+  assert.ok(!state.intent.invoice_number.includes("ATTACK"))
+  assert.match(state.intent.invoice_number, /^INV-/)
+})

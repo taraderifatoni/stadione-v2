@@ -112,3 +112,19 @@ fixtures against deployed schema, late-link recovery test, and mandatory POS UI 
   supplied** because no authorised POS staff session with venue membership exists. Visual review
   pending; no claim of acceptance.
 - Tests 104/104, full build exit 0. Not merged/deployed.
+
+## 7. Audit `OWNER_REP_W01_SQL_POS_W02_LEASE_AUDIT.md`
+
+- Browser-supplied `invoiceNumber` is no longer accepted at all: create route derives the invoice
+  from the authenticated server-side reference. Test: browser invoice `INV-ATTACK-OTHER-TENANT`
+  ignored, canonical `INV-…` persisted. 105/105 tests, full build exit 0.
+- POS detail write and failure marking are guarded by `settlement_status=pending`, so a callback
+  that already settled/refunded cannot be overwritten by a late provider response or catch path.
+- Remaining open (not claimed closed): callback-before-response integration test with real DB,
+  durable provider request ID/fencing, exact pre-provider refund invoice validation,
+  report/shift exclusion of pending money, fresh independent cash positive/negative SQL fixtures,
+  and provider sandbox proof.
+- **POS visual evidence still pending.** Isolated QA Auth exists but the isolated stack has no POS
+  schema, venue membership, shift or deterministic provider stub wired to the running candidate;
+  a fake-cookie substitute is not acceptable. No authentic POS screenshots were produced in this
+  checkpoint; visual review remains pending.

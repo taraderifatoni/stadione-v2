@@ -284,9 +284,8 @@ export default function PosPage() {
     if (be || !booking) { setMsg(be?.message || "Gagal booking"); setMsgType("error"); setLoading(false); return }
 
     let dokuUrl = ""
-    // Durable correlation is created BEFORE the external provider call.
-    const dokuInvoice = paymentMethod === "doku"
-      ? `INV-POS-${crypto.randomUUID().slice(0, 8).toUpperCase()}` : ""
+    // Invoice identity is server-owned (create route); never accepted from the browser.
+    let dokuInvoice = ""
 
     if (paymentMethod === "split") {
       await createSplitTxns(booking.id, "booking", booking.id)
@@ -294,7 +293,7 @@ export default function PosPage() {
       const details: any = {}
       if (referenceNo.trim()) details.reference_no = referenceNo.trim()
       if ((paymentMethod === "qris" || paymentMethod === "transfer") && referenceNo.trim()) details.manual_verified = false
-      if (dokuInvoice) { details.doku_invoice_id = dokuInvoice; details.doku_status = "PENDING" }
+      details.doku_status = paymentMethod === "doku" ? "PENDING" : undefined
       const { data: posTxn, error: posErr } = await supabase.from("pos_transactions").insert({
         shift_id: shift.id, booking_id: booking.id, reference_type: "booking",
         reference_id: booking.id, amount: price, payment_method: paymentMethod, status: txnStatus,
@@ -302,13 +301,6 @@ export default function PosPage() {
         payment_details: Object.keys(details).length > 0 ? details : undefined,
       }).select().single()
       if (posErr || !posTxn) { setMsg(posErr?.message || "Gagal menyimpan transaksi"); setMsgType("error"); setLoading(false); return }
-      if (dokuInvoice) {
-        const { error: invErr } = await supabase.from("invoices").insert({
-          venue_id: selectedVenue.id, pos_transaction_id: posTxn.id,
-          invoice_number: dokuInvoice, total_amount: price,
-        })
-        if (invErr) { setMsg(invErr.message); setMsgType("error"); setLoading(false); return }
-      }
     }
 
     if (paymentMethod === "doku") {
@@ -322,13 +314,27 @@ export default function PosPage() {
         const dokuData = await dokuRes.json()
         if (!dokuRes.ok || !dokuData.payment_url) throw new Error(dokuData.error || "Payment URL tidak tersedia")
         dokuUrl = dokuData.payment_url
+        dokuInvoice = dokuData.invoice || ""
+        if (dokuInvoice) {
+          const posRow = await supabase.from("pos_transactions").select("id")
+            .eq("reference_id", booking.id).eq("payment_method", "doku").maybeSingle()
+          if (posRow.data?.id) {
+            await supabase.from("invoices").insert({
+              venue_id: selectedVenue.id, pos_transaction_id: posRow.data.id,
+              invoice_number: dokuInvoice, total_amount: price,
+            })
+          }
+        }
+        // Guarded merge: never overwrite a callback that already settled this transaction.
         const { error: detErr } = await supabase.from("pos_transactions")
           .update({ payment_details: { doku_invoice_id: dokuInvoice, doku_url: dokuUrl, doku_status: "PENDING" } })
           .eq("reference_id", booking.id).eq("payment_method", "doku")
+          .eq("settlement_status", "pending")
         if (detErr) { setMsg("Checkout dibuat tapi detail gagal dicatat: " + detErr.message); setMsgType("error"); setLoading(false); return }
       } catch (e) {
         await supabase.from("pos_transactions")
-          .update({ settlement_status: "failed" }).eq("reference_id", booking.id).eq("payment_method", "doku")
+          .update({ settlement_status: "failed" }).eq("reference_id", booking.id)
+          .eq("payment_method", "doku").eq("settlement_status", "pending")
         setMsg("Checkout gagal: " + (e as Error).message + ". Tidak ada struk pembayaran diterbitkan.")
         setMsgType("error"); setLoading(false); return
       }
