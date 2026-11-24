@@ -23,6 +23,7 @@ export async function verifyUnresolved(deps: RecoveryDeps, u: Unresolved | null)
   }
   deps.setLoading(true)
   deps.setMsg("")
+  let terminalClear = false
   try {
     const res = await deps.fetch("/api/payment/status", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -40,7 +41,7 @@ export async function verifyUnresolved(deps: RecoveryDeps, u: Unresolved | null)
     if (["paid", "failed", "refunded"].includes(body.status)) {
       const label = body.status === "paid" ? "terverifikasi lunas"
         : body.status === "refunded" ? "terverifikasi direfund" : "ditolak server"
-      deps.clearUnresolved()
+      terminalClear = true
       deps.setMsg(`Pembayaran ${label} (ref ${ref}).`)
       deps.setMsgType(body.status === "paid" ? "success" : "error")
     } else if (body.status === "unknown") {
@@ -59,6 +60,7 @@ export async function verifyUnresolved(deps: RecoveryDeps, u: Unresolved | null)
       try { await deps.loadSlots(deps.selectedCourtId, deps.bookingDate) } catch { /* optional */ }
     }
     try { await deps.loadTransactions() } catch { /* optional */ }
+    if (terminalClear) deps.clearUnresolved()
     deps.setLoading(false)
   }
 }

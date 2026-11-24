@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useAuth } from "@/hooks/useAuth"
 import { summarizeShift, isSettled, isRefunded, isPending, walkinMethodAllowed, WALKIN_ALLOWED_METHODS } from "@/lib/pos/report"
 import { cancelReservation } from "@/lib/pos/reservations"
@@ -158,6 +158,8 @@ export default function PosPage() {
   const [transactions, setTransactions] = useState<any[]>([])
   const [refundModal, setRefundModal] = useState<{ txnId: string; txn: any } | null>(null)
   const [unresolvedCheckout, setUnresolvedCheckout] = useState<{ bookingId: string; invoice: string; requestId: string } | null>(null)
+  const resolvedRef = useRef<Set<string>>(new Set())
+  const u0 = (v: unknown) => v == null ? "" : String(v)
   const [refundReason, setRefundReason] = useState("")
   const [refundBankCode, setRefundBankCode] = useState("")
   const [refundBankAccount, setRefundBankAccount] = useState("")
@@ -184,8 +186,11 @@ export default function PosPage() {
 
   useEffect(() => {
     if (unresolvedCheckout) return
-    const u = transactions.find((t: any) =>
-      t.payment_details?.doku_status === "UNCONFIRMED" && t.settlement_status === "pending")
+    const u = transactions.find((t: any) => {
+      if (t.payment_details?.doku_status !== "UNCONFIRMED" || t.settlement_status !== "pending") return false
+      const key = `${String(u0(t.reference_id))}:${String(t.payment_details?.invoice || "")}`
+      return !resolvedRef.current.has(key)
+    })
     if (u) setUnresolvedCheckout({
       bookingId: String(u.reference_id || ""),
       invoice: String(u.payment_details?.invoice || ""),
@@ -331,7 +336,7 @@ export default function PosPage() {
       court_slot_id: selectedSlot.id, venue_id: selectedVenue.id, user_id: user.id,
       booking_date: bookingDate, start_time: selectedSlot.start_time, end_time: selectedSlot.end_time,
       total_hours: 1, base_price: price, final_price: price,
-      status: paymentMethod === "doku" ? "pending" : "confirmed",
+      status: (paymentMethod === "doku" || paymentMethod === "split") ? "pending" : "confirmed",
     }).select().single()
 
     if (be || !booking) { setMsg(be?.message || "Gagal booking"); setMsgType("error"); setLoading(false); return }
@@ -354,6 +359,11 @@ export default function PosPage() {
           setMsgType("pending")
         }
         setLoading(false); return
+      }
+      const { error: confirmErr } = await supabase.from("bookings").update({ status: "confirmed" }).eq("id", booking.id)
+      if (confirmErr) {
+        setMsg("Tender tersimpan tetapi reservasi gagal dikonfirmasi. Hubungi kasir; jangan bayar ulang.")
+        setMsgType("pending"); setLoading(false); return
       }
     } else {
       const details: any = {}
@@ -561,6 +571,7 @@ export default function PosPage() {
   }
 
   async function verifyUnresolved() {
+    if (unresolvedCheckout) resolvedRef.current.add(`${unresolvedCheckout.bookingId}:${unresolvedCheckout.invoice}`)
     await runRecoveryVerification({
       fetch: (...args) => fetch(...args),
       setLoading, setMsg, setMsgType,

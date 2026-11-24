@@ -20,3 +20,7 @@
 
 No production migration/deploy/live charge/spend. Sandbox, exact refund eligibility and
 app/schema rollback remain OPEN.
+
+## Independent OwnerRep review — 2026-11-25
+
+All 10 images opened; hashes and dimensions verified 10/10. Unavailable state accepted visually at four widths. Paid/failed terminal state CHANGES REQUIRED: terminal notice remains inside unresolved header/warning/verify panel. Overall W01 not accepted. Full findings and bounded next task: `/home/taradfs/stadione-v2/docs/execution/OWNER_REP_W01_FINAL_RECOVERY_CORRECTIONS_AUDIT.md`. Independent suite 164/164; no production approval.
