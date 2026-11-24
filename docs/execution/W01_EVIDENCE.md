@@ -158,3 +158,10 @@ different POS id or changed intent identity. POS receipt uses canonical server i
 number); browser mapping insertion remains removed. `claimIntent` requires explicit `ok=true`.
 106/106 tests and full build pass. This checkpoint does **not** claim the staging foundation,
 QA login or POS screenshots are complete; those remain the next milestone.
+
+## 11. Audit `OWNER_REP_EXACT_POS_STAGING_FOUNDATION_AUDIT.md`
+
+Non-DOKU POS receipt number restored (canonical DOKU invoice retained). Real DB `w01_rehearsal4`
+negative fixtures `MIG15_NEGATIVES_OK`: same-venue/same-price wrong booking rejected, different-POS
+replay rejected, changed-amount replay rejected, valid replay keeps one invoice mapping and one
+payment record. SQL + log persisted under rehearsals/. Remaining release gates unchanged.
