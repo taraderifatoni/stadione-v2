@@ -1,0 +1,8 @@
+W01 REFUND ACK CORRECTION — OWNED RESOURCE CLEANUP (verified)
+Stopped: 286070 next-server :3210; 284664 node pos_proxy :3209; 284665 node pos_host_proxy :3211;
+284666 tunnel holder; ssh tunnel PIDs from owned manifest. Verified all PIDs absent, host ports
+3209/3210/3211/13999/13113 absent, tunnel manifest removed. Remote: scoped REVOKE of finalize
+EXECUTE was restored before teardown; container w01-pos-rest-ack removed;
+DB w01_pos_stage_20261124222934_283716 dropped; w01_pos_stage count 0; lock+manifest removed; no
+w01-pos-rest container, no 3113 listener. No broad kill; pre-existing isolated GoTrue users and
+W02 containers retained. No production mutation/deploy/charge.
