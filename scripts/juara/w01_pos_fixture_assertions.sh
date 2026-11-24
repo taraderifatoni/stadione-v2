@@ -13,7 +13,7 @@ DB=$(sed -n 's/.* db=\([^ ]*\).*/\1/p' docs/execution/rehearsals/w01_pos_stage_s
 HOST=root@31.97.49.146
 q(){ ssh -o BatchMode=yes -o ConnectTimeout=10 "$HOST" "docker exec -i supabase-db-zurmq2lrm9hj510fmnj1seqr psql -U supabase_admin -d $DB -q -v ON_ERROR_STOP=1 -tA -c \"\$1\"" 2>&1; }
 # helper: pass raw SQL via stdin (safer for quotes)
-qs(){ local sql="$1"; printf '%s' "$sql" | ssh -o BatchMode=yes -o ConnectTimeout=10 "$HOST" "docker exec -i supabase-db-zurmq2lrm9hj510fmnj1seqr psql -U supabase_admin -d $DB -q -v ON_ERROR_STOP=1 -tA" 2>&1; }
+qs(){ local sql="$1"; printf '\\set VERBOSITY verbose\n%s' "$sql" | ssh -o BatchMode=yes -o ConnectTimeout=10 "$HOST" "docker exec -i supabase-db-zurmq2lrm9hj510fmnj1seqr psql -U supabase_admin -d $DB -q -v ON_ERROR_STOP=1 -tA" 2>&1; }
 expect_42501(){ local label="$1" sql="$2" out; out=$(qs "$sql"); if printf '%s' "$out" | grep -q '42501'; then pass "$label"; else fail "$label" "${out:0:180}"; fi; }
 expect_eq(){ local label="$1" sql="$2" want="$3" out; out=$(qs "$sql"); if [ "$out" = "$want" ]; then pass "$label"; else fail "$label" "want=$want got=${out:0:180}"; fi; }
 expect_contains(){ local label="$1" sql="$2" needle="$3" out; out=$(qs "$sql"); if printf '%s' "$out" | grep -qF "$needle"; then pass "$label"; else fail "$label" "missing=$needle out=${out:0:180}"; fi; }

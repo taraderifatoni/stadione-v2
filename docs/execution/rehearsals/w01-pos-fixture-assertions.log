@@ -1,21 +1,14 @@
-== NEGATIVE: public roles cannot read auth.users ==
-$ printf 'SET ROLE anon; SELECT count(*) FROM auth.users;' | SQL
-ERROR:  permission denied for table users
-$ printf 'SET ROLE authenticated; SELECT count(*) FROM auth.users;' | SQL
-ERROR:  permission denied for table users
-== NEGATIVE: public roles cannot execute MIG16 RPC; service_role can ==
-$ printf "SET ROLE anon; SELECT public.claim_payment_intent('K',60)::text;" | SQL
-ERROR:  permission denied for function claim_payment_intent
-$ printf "SET ROLE authenticated; SELECT public.complete_checkout_intent('K','T','I','U')::text;" | SQL
-ERROR:  permission denied for function complete_checkout_intent
-$ printf "SET ROLE service_role; SELECT has_function_privilege('service_role','public.claim_payment_intent(TEXT,INT)','EXECUTE');" | SQL
-t
-== NEGATIVE: other user's venue_roles invisible to staff under real claims ==
-$ printf "SET ROLE authenticated; SET request.jwt.claims='{\"sub\":\"63f97f86-5e15-4ed4-baf2-3719fd5ce322\"}'; SELECT count(*) FROM public.venue_roles WHERE user_id='7739ed51-5a53-4a44-b2e8-ab8cdc9c310d';" | SQL
-0
-$ printf "SET ROLE service_role; SELECT count(*) FROM public.venue_roles WHERE user_id='7739ed51-5a53-4a44-b2e8-ab8cdc9c310d';" | SQL
-1
-== OWNED DB IDENTITY ==
-$ ssh -o BatchMode=yes root@31.97.49.146 "docker exec supabase-db-zurmq2lrm9hj510fmnj1seqr psql -U postgres -d postgres -tA -q -c \"select count(*) from pg_database where datname='w01_pos_stage_20261124190439_226672'\""
-1
-ASSERTIONS_RECORDED db=w01_pos_stage_20261124190439_226672
+DB=w01_pos_stage_20261124193437_234041
+PASS owned_db_exists
+PASS auth_users_read_denied:anon
+PASS claim_rpc_denied:anon
+PASS complete_rpc_denied:anon
+PASS auth_users_read_denied:authenticated
+PASS claim_rpc_denied:authenticated
+PASS complete_rpc_denied:authenticated
+PASS foreign_roles_staff_zero
+PASS foreign_roles_service_one
+PASS service_role_claim_executed
+PASS service_role_claimed_generation
+ASSERTIONS_FAILURES=0
+ASSERTIONS_OK

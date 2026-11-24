@@ -1,4 +1,4 @@
-W01_POS_STAGE owner=w01-pos-stage-20261124T190439Z_226672 db=w01_pos_stage_20261124190439_226672 lock=/tmp/w01-pos-stage.lock
+W01_POS_STAGE owner=w01-pos-stage-20261124T193437Z_234041 db=w01_pos_stage_20261124193437_234041 lock=/tmp/w01-pos-stage.lock
 NOTICE:  policy "Venue owners can manage roles" for relation "public.venue_roles" does not exist, skipping
 NOTICE:  trigger "on_auth_user_created" for relation "auth.users" does not exist, skipping
 APPLIED 20260730000001_foundation.sql sha=b53f4cd73837d9a8b78d106206ea5936ae44a6d775a79b964918eb200d74b856
@@ -13,6 +13,6 @@ NOTICE:  trigger "trg_sync_pos_settlement" for relation "public.pos_transactions
 APPLIED 20260730000014_payment_settlement_and_claim.sql sha=f1536cac1d80d14a3c04b36d653f8ce1868053fa4682e4cff1d7e1cf5df8505b
 APPLIED 20260730000015_prepare_checkout.sql sha=1da89e8ff3daa325e48ef70b88d1ba16843d41dd6315ff3494411fcdff76f521
 APPLIED 20260730000016_claim_token_fencing.sql sha=31345d56b4faf1eb243514547182cc7527bc5d33d6a8940048fa3d0c8cfe23b2
-W01_POS_STAGE_READY db=w01_pos_stage_20261124190439_226672
-W01_POS_STAGE_RETAINED db=w01_pos_stage_20261124190439_226672 lock=/tmp/w01-pos-stage.lock owner=w01-pos-stage-20261124T190439Z_226672
-W01_POS_STAGE_RETAINED db=w01_pos_stage_20261124190439_226672 lock=/tmp/w01-pos-stage.lock owner=w01-pos-stage-20261124T190439Z_226672
+W01_POS_STAGE_READY db=w01_pos_stage_20261124193437_234041
+W01_POS_STAGE_RETAINED db=w01_pos_stage_20261124193437_234041 lock=/tmp/w01-pos-stage.lock owner=w01-pos-stage-20261124T193437Z_234041
+W01_POS_STAGE_RETAINED db=w01_pos_stage_20261124193437_234041 lock=/tmp/w01-pos-stage.lock owner=w01-pos-stage-20261124T193437Z_234041
