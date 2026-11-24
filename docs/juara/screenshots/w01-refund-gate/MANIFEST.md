@@ -14,7 +14,7 @@
 |---|---|---|
 | refund-lost-pending-1440/1024/768/390.png | null-ID response lost: durable pending attempt, no settlement | four widths |
 | refund-ineligible-1440/1024/768/390.png | preflight rejects unpaid source, zero provider submission | four widths |
-| refund-success-1440/1024/768/390.png | authoritative lookup/reconcile → exactly one finalize | four widths |
+| refund-success-1440/1024/768/390.png | distinct tender instances (150k/77k/66k/55k), each finalized once; different NET values — not snapshots of one refund | four widths |
 | refund-refund_lookup_unavailable-1440.png | unavailable lookup → unknown, no settlement | 1440 |
 | refund-refund_lookup_conflict-1440.png | contradictory lookup → mismatch, no settlement | 1440 |
 

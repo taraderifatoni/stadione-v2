@@ -9,7 +9,7 @@ PIN
 
 1 AUTHORITATIVE PREFLIGHT (zero provider submissions, zero settlement writes)
  New MIG20 w01_refund_preflight(txn,user,expected_invoice,idempotency_key) is SECURITY DEFINER,
- service_role only, read-only. It locks the authoritative trace from shifts/venue_roles,
+ service_role only, read-only. It READS (no row locks) the authoritative trace from shifts/venue_roles,
  pos_transactions, payment_records and invoices; requires owner/manager, positive amount,
  completed+settled tender, no other live attempt on the tender, one paid payment at the SAME
  venue/reference/type/amount, one invoice mapping to that tender and matching total, and no
@@ -36,7 +36,7 @@ PIN
  - scenario refund_lost: submit returned null refund_id/processing -> durable attempt
    REFUND-ffffffff-...0001 pending with provider_refund_id null, HTTP 202, no settlement.
  - five subsequent requests polled the SAME invoice identity, never resubmitted (ledger shows
-   exactly one refund_submit for that invoice, ten lookups total across the package).
+   exactly one refund_submit for that invoice; persisted stub-ledger.jsonl contains 15 rows total: 7 refund_submit and 8 refund_lookup (NOT 10 lookups)).
  - scenario refund_success: the pending attempt was reconciled by lookup -> HTTP 200 and exactly
    one finalize; DB after success: refunds=4, settled attempts=4, refunded tenders=4 (one per
    distinct tender), no extra refund for repeated requests.

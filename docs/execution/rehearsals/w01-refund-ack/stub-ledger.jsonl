@@ -1,0 +1,6 @@
+{"event":"refund_submit","at":"2026-11-24T22:31:32.521Z","scenario":"refund_lost","invoice":"INV-REFUND-RT","amount":150000,"refund_id":"STUB-REFUND-a70nk5"}
+{"event":"refund_lookup","at":"2026-11-24T22:31:37.721Z","scenario":"refund_lost","refund_id":null,"invoice":"INV-REFUND-RT"}
+{"event":"refund_lookup","at":"2026-11-24T22:31:42.957Z","scenario":"refund_lost","refund_id":"STUB-REFUND-a70nk5","invoice":"INV-REFUND-RT"}
+{"event":"refund_lookup","at":"2026-11-24T22:31:48.008Z","scenario":"refund_lost","refund_id":"STUB-REFUND-a70nk5","invoice":"INV-REFUND-RT"}
+{"event":"refund_lookup","at":"2026-11-24T22:32:41.223Z","scenario":"refund_success","refund_id":"STUB-REFUND-a70nk5","invoice":"INV-REFUND-RT"}
+{"event":"refund_submit","at":"2026-11-24T22:33:10.843Z","scenario":"refund_success","invoice":"INV-REFUND-LOOKUP","amount":88000,"refund_id":"STUB-REFUND-z1xrpp"}

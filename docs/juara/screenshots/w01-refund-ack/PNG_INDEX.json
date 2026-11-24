@@ -1,0 +1,48 @@
+{
+  "app_source": "54c2889",
+  "build_id": "07hTLGr62lJix4sRYsm1n",
+  "files": [
+    {
+      "file": "refund-finalize-unconfirmed-1440.png",
+      "sha256": "3453413c55e33a4133411df812ad64c543b7b3ee24f1dc2857175c5fcba6d794",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T22:32:44Z"
+    },
+    {
+      "file": "refund-pending-truthful-1024.png",
+      "sha256": "e191ee4a22020373257389488f7cfe5b0aaa5751d95a673ddcb74de9f9bc15f6",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-24T22:31:40Z"
+    },
+    {
+      "file": "refund-pending-truthful-1440.png",
+      "sha256": "ae14d5737d71de5916305921fcdc1988a259feea7c5ece73c5c52700954530e4",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T22:31:35Z"
+    },
+    {
+      "file": "refund-pending-truthful-390-full.png",
+      "sha256": "aafebcf57e216373f2c77fe4356abcbf3606afa33a7a3f88471002c219057597",
+      "width": 390,
+      "height": 1121,
+      "mtime_utc": "2026-11-24T22:31:50Z"
+    },
+    {
+      "file": "refund-pending-truthful-390.png",
+      "sha256": "c97a8bc00dc0bbc22554a1719d61872304d675fc91ac825a4cd11f99f433b867",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T22:31:50Z"
+    },
+    {
+      "file": "refund-pending-truthful-768.png",
+      "sha256": "379e33046696dff29093658ddccbb42d348d5fdd8e921fa11d536975721ec467",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-24T22:31:45Z"
+    }
+  ]
+}

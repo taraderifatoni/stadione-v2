@@ -1,4 +1,4 @@
-W01_POS_STAGE owner=w01-pos-stage-20261124T221114Z_277548 db=w01_pos_stage_20261124221114_277548 lock=/tmp/w01-pos-stage.lock
+W01_POS_STAGE owner=w01-pos-stage-20261124T222934Z_283716 db=w01_pos_stage_20261124222934_283716 lock=/tmp/w01-pos-stage.lock
 NOTICE:  policy "Venue owners can manage roles" for relation "public.venue_roles" does not exist, skipping
 NOTICE:  trigger "on_auth_user_created" for relation "auth.users" does not exist, skipping
 APPLIED 20260730000001_foundation.sql sha=b53f4cd73837d9a8b78d106206ea5936ae44a6d775a79b964918eb200d74b856
@@ -16,7 +16,7 @@ APPLIED 20260730000016_claim_token_fencing.sql sha=31345d56b4faf1eb243514547182c
 APPLIED 20260730000017_booking_reservation_invariant.sql sha=1fa416ac0c688494bdacc25055c584959962c53eaff5015f9645194100b48a63
 APPLIED 20260730000018_checkout_terminal_resolve.sql sha=f5d4fef5e3c7c9db55470e71ecee157db2e968794cdeb545790174118c920cdf
 APPLIED 20260730000019_split_reservation_confirm.sql sha=d8dba648193c0d098c29e610e4191411dc16fe85c0857bdb039f75080a9bd9fc
-APPLIED 20260730000020_refund_authoritative_preflight.sql sha=02c7b76573014650042789508f6fe2f1b6542035afac81d68049c18403dc3766
-W01_POS_STAGE_READY db=w01_pos_stage_20261124221114_277548
-W01_POS_STAGE_RETAINED db=w01_pos_stage_20261124221114_277548 lock=/tmp/w01-pos-stage.lock owner=w01-pos-stage-20261124T221114Z_277548
-W01_POS_STAGE_RETAINED db=w01_pos_stage_20261124221114_277548 lock=/tmp/w01-pos-stage.lock owner=w01-pos-stage-20261124T221114Z_277548
+APPLIED 20260730000020_refund_authoritative_preflight.sql sha=7e75c5df9f7859d9513f6a66ea305e079dfdd75c47994f51bb8f61b0e92a5d9d
+W01_POS_STAGE_READY db=w01_pos_stage_20261124222934_283716
+W01_POS_STAGE_RETAINED db=w01_pos_stage_20261124222934_283716 lock=/tmp/w01-pos-stage.lock owner=w01-pos-stage-20261124T222934Z_283716
+W01_POS_STAGE_RETAINED db=w01_pos_stage_20261124222934_283716 lock=/tmp/w01-pos-stage.lock owner=w01-pos-stage-20261124T222934Z_283716

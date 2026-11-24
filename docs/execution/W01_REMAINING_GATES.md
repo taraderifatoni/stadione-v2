@@ -5,7 +5,7 @@ NOT actual provider proof. No production migration, deploy, live charge or paid 
 
 | Gate | Status | Evidence / concrete prerequisite | Owner decision needed |
 |---|---|---|---|
-| Refund eligibility + authoritative unknown-outcome reconciliation | DELIVERED — PM evidence, visual review pending | `w01-refund-gate` package: MIG20 preflight + owned SQL PASS, 181/181 tests, 14 PM-opened PNGs, stub ledger duplicate/concurrent proof, no false settlement | Reviewer technical + visual acceptance |
+| Refund eligibility + authoritative unknown-outcome reconciliation | CORRECTIONS DELIVERED — PM evidence, visual review pending | `w01-refund-gate` + `w01-refund-ack` packages: MIG20 read-only preflight (no row locks), replay-before-eligibility, explicit finalize acknowledgement, strict correlation, 189/189 tests, OwnerRep repro closed, 20 PM-opened PNGs across both packages | Reviewer technical + visual acceptance |
 | Provider sandbox / idempotency external proof | OPEN — concrete prerequisite: sandbox Merchant/Secret with refund-create + refund-status endpoints and documented idempotency key semantics; Owner/CTO authorization; no live charge | Local adapter proves control flow only, never provider behaviour | Supply sandbox credentials and authorize test scope |
 | Pinned old-app / new-schema rollback compatibility | OPEN — NEXT task | Disposable DB, exact old app commit pin + new schema pin, disposable data only; never downgrade production | Approve pins and rollback window |
 | Operational manual manager confirmation runbook | OPEN | Written procedure for venue-manager confirmation of blocked split reservations, with authoritative checks before any payment-data change | Owner/CTO to own and publish |
