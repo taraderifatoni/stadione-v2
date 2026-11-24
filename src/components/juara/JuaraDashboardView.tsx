@@ -19,6 +19,7 @@ export interface DashboardViewProps {
   playbookState: LoadState
   error: string | null
   loading: boolean
+  onRetry?: () => void
 }
 
 const TIER: Record<string, string> = {
@@ -27,31 +28,35 @@ const TIER: Record<string, string> = {
 
 /** The REAL dashboard presentation, shared by the production page and the labelled fixture. */
 export default function JuaraDashboardView({
-  membership, playbooks, clubState, playbookState, error, loading,
+  membership, playbooks, clubState, playbookState, error, loading, onRetry,
 }: DashboardViewProps) {
+  const visibleMembership = clubState === "ready" ? membership : null
   return (
-    <>
+    <section className="ju-dashboard" aria-label="Ringkasan klub">
       <div className="ju-pagehead">
-        <h2>Selamat datang{membership ? `, ${membership.clubName}` : ""}</h2>
+        <h2>Selamat datang{visibleMembership ? `, ${visibleMembership.clubName}` : ""}</h2>
         <p>{loading ? "Memuat ringkasan..." : "Ringkasan kondisi klub dan langkah berikutnya."}</p>
       </div>
 
-      {error && <div className="ju-error" role="alert" style={{ marginBottom: 18 }}>{error}</div>}
+      {error && <div className="ju-dashboard-error">
+        <p className="ju-error" role="alert">{error}</p>
+        {onRetry && <button type="button" className="ju-btn ju-btn-primary" disabled={loading} onClick={onRetry}>Coba lagi</button>}
+      </div>}
 
       <div className="ju-grid ju-grid-4">
         <div className="ju-card">
           <div className="ju-kpi-label">Klub</div>
-          <div className="ju-kpi-value" style={{ fontSize: 20 }}>{clubState === "loading" ? "…" : membership?.clubName ?? "—"}</div>
+          <div className="ju-kpi-value" style={{ fontSize: 20 }}>{clubState === "loading" ? "…" : visibleMembership?.clubName ?? "—"}</div>
           <div className="ju-kpi-foot">{clubState === "unavailable" ? "Status klub tidak tersedia"
             : clubState === "loading" ? "Memuat klub…"
-            : membership ? `Peran: ${membership.role}` : "Belum ada klub"}</div>
+            : visibleMembership ? `Peran: ${visibleMembership.role}` : "Belum ada klub"}</div>
         </div>
         <div className="ju-card">
           <div className="ju-kpi-label">Kompetisi</div>
           <div className="ju-kpi-value" style={{ fontSize: 20 }}>
-            {membership?.leagueTier ? TIER[membership.leagueTier] ?? membership.leagueTier : "—"}
+            {visibleMembership?.leagueTier ? TIER[visibleMembership.leagueTier] ?? visibleMembership.leagueTier : "—"}
           </div>
-          <div className="ju-kpi-foot">Tier liga aktif</div>
+          <div className="ju-kpi-foot">{clubState === "loading" ? "Memuat kompetisi…" : clubState === "unavailable" ? "Kompetisi tidak tersedia" : visibleMembership?.leagueTier ? "Tier liga aktif" : "Kompetisi belum diatur"}</div>
         </div>
         <div className="ju-card">
           <div className="ju-kpi-label">Playbook</div>
@@ -88,7 +93,7 @@ export default function JuaraDashboardView({
         ) : playbookState === "unavailable" ? (
           <div className="ju-empty" role="alert">
             <FileText size={26} aria-hidden="true" />
-            <p>Daftar playbook belum bisa diverifikasi. Muat ulang halaman.</p>
+            <p>Daftar playbook belum tersedia. Silakan coba lagi.</p>
           </div>
         ) : playbooks.length === 0 ? (
           <div className="ju-empty">
@@ -97,6 +102,7 @@ export default function JuaraDashboardView({
             <Link className="ju-btn ju-btn-primary" href="/juara/vision">Buat playbook pertama</Link>
           </div>
         ) : (
+          <div className="ju-dashboard-table" role="region" aria-label="Playbook terbaru, geser untuk melihat seluruh kolom" tabIndex={0}>
           <table className="ju-table">
             <thead><tr><th>Nama</th><th>Target</th><th>Status</th><th>Dibuat</th></tr></thead>
             <tbody>
@@ -105,13 +111,14 @@ export default function JuaraDashboardView({
                   <td>{p.version_name ?? p.id.slice(0, 8)}</td>
                   <td>{p.target_sporting_outcome}</td>
                   <td><span className="ju-badge">{p.status}</span></td>
-                  <td>{new Date(p.created_at).toLocaleDateString("id-ID")}</td>
+                  <td>{new Date(p.created_at).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
-    </>
+    </section>
   )
 }

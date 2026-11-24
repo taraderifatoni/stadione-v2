@@ -40,6 +40,7 @@ export default function JuaraDashboard() {
       playbookState={playbookState}
       error={error}
       loading={loading}
+      onRetry={() => void load()}
     />
   )
 }

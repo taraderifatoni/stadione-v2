@@ -408,3 +408,19 @@
   .ju-user > span:not(.ju-avatar) { display: none; }
   .ju-user .ju-btn { padding: 8px 10px; }
 }
+
+/* Shared dashboard: content stays within the workspace at every viewport. */
+.ju-dashboard { min-width: 0; }
+.ju-dashboard .ju-card { min-width: 0; overflow-wrap: anywhere; }
+.ju-dashboard-error { margin: 0 0 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ju-dashboard-error .ju-error { margin: 0; flex: 1 1 240px; }
+.ju-dashboard-table { max-width: 100%; overflow-x: auto; border-radius: 4px; }
+.ju-dashboard-table table { min-width: 580px; }
+.ju-dashboard-table tbody tr { cursor: default; }
+.ju-dashboard-table:focus-visible, .ju-dashboard :focus-visible { outline: 2px solid var(--ju-accent); outline-offset: 3px; }
+.ju-dashboard .ju-kpi-foot { display: flex; align-items: baseline; gap: 5px; }
+.ju-dashboard .ju-kpi-foot svg { flex-shrink: 0; }
+@media (max-width: 560px) {
+  .ju-preview-shell .ju-preview-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ju-dashboard .ju-pagehead h2 { overflow-wrap: anywhere; }
+}
