@@ -408,3 +408,40 @@ test("create: payment record insert failure BEFORE provider means no provider ca
   assert.equal(providerCalls, 0)
   assert.equal(calls.some((c) => c.name === "prepareCheckout"), true)
 })
+
+test("selected refund route: pending provider keeps local pending and never finalizes", async () => {
+  const { db, calls } = fakeDb({ refundAttempt: { data: { status: "pending", provider_refund_id: "RF1",
+    original_invoice: "INV-ORIG", provider_result: { status: "PROCESSING" } }, error: null } })
+  process.env.PAYMENT_PROVIDER_STUB_SCENARIO = "refund_pending"
+  try {
+    const { stagingRefundStatus } = await import("../../src/lib/doku/staging-adapter.ts")
+    const post = makeRefundPOST({ db, sessionUserId: async () => "u1", venueRole: async () => "owner",
+      providerRefund: (async () => ({ refund_id: "RF1", status: "PROCESSING" })) as any,
+      lookupRefund: stagingRefundStatus, userEmailForBooking: async () => "" })
+    const res = await post(new Request("http://localhost/api/payment/refund", { method: "POST",
+      body: JSON.stringify({ transactionId: "t1" }) }))
+    assert.equal(res.status, 202)
+    assert.equal(calls.some((c) => c.name === "finalizeRefund"), false)
+    assert.equal(calls.some((c) => c.name === "finalizeOfflineRefund"), false)
+  } finally { delete process.env.PAYMENT_PROVIDER_STUB_SCENARIO }
+})
+
+test("selected refund route: success finalizes exactly once with zero network", async () => {
+  const { db, calls } = fakeDb({ refundAttempt: { data: { status: "pending", provider_refund_id: "RF1",
+    original_invoice: "INV-ORIG", provider_result: { status: "PROCESSING" } }, error: null } })
+  process.env.PAYMENT_PROVIDER_STUB_SCENARIO = "refund_success"
+  const originalFetch = globalThis.fetch
+  let fetches = 0
+  globalThis.fetch = (async () => { fetches++; throw new Error("network") }) as any
+  try {
+    const { stagingRefundStatus } = await import("../../src/lib/doku/staging-adapter.ts")
+    const post = makeRefundPOST({ db, sessionUserId: async () => "u1", venueRole: async () => "owner",
+      providerRefund: (async () => { throw new Error("not called") }) as any,
+      lookupRefund: stagingRefundStatus, userEmailForBooking: async () => "" })
+    const res = await post(new Request("http://localhost/api/payment/refund", { method: "POST",
+      body: JSON.stringify({ transactionId: "t1" }) }))
+    assert.equal(res.status, 200)
+    assert.equal(calls.filter((c) => c.name === "finalizeRefund").length, 1)
+    assert.equal(fetches, 0)
+  } finally { globalThis.fetch = originalFetch; delete process.env.PAYMENT_PROVIDER_STUB_SCENARIO }
+})

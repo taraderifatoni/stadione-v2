@@ -119,3 +119,17 @@ test("stub lifecycle: refund_failed maps status to FAILED, not PENDING", async (
   try { assert.equal((await stagingStatus("INV-QA")).status, "FAILED") }
   finally { delete process.env.PAYMENT_PROVIDER_STUB_SCENARIO }
 })
+
+test("refund status ignores payment-status override (no false settlement)", async () => {
+  const { stagingRefundStatus } = await import("../../src/lib/doku/staging-adapter.ts")
+  process.env.PAYMENT_PROVIDER_STUB_SCENARIO = "refund_pending"
+  process.env.PAYMENT_PROVIDER_STUB_PAYMENT_STATUS = "SUCCESS"
+  try {
+    const r = await stagingRefundStatus("RF1", "INV-QA")
+    assert.equal(r.status, "PROCESSING")
+    assert.equal(r.refund_id, "RF1")
+  } finally {
+    delete process.env.PAYMENT_PROVIDER_STUB_SCENARIO
+    delete process.env.PAYMENT_PROVIDER_STUB_PAYMENT_STATUS
+  }
+})

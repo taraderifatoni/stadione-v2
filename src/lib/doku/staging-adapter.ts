@@ -53,3 +53,13 @@ export async function stagingRefund(input: {
     status: s === "refund_success" ? "SUCCESS" : "PROCESSING",
   }
 }
+
+/** Refund status is INDEPENDENT of payment status; never derived from PAYMENT_PROVIDER_STUB_PAYMENT_STATUS. */
+export async function stagingRefundStatus(refundId: string, invoice: string): Promise<DokuRefundResult> {
+  const s = scenario()
+  if (s === "refund_failed") throw new Error("STUB_REFUND_FAILED")
+  return {
+    refund_id: refundId || `STUB-REFUND-${identity(invoice)}`,
+    status: s === "refund_success" ? "SUCCESS" : "PROCESSING",
+  }
+}
