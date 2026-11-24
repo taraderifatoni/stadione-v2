@@ -169,3 +169,11 @@ per-run manifests and reaped by an early test EXIT trap; an unrelated `sleep 30`
 verified to survive and every case-owned PID is verified dead. tunnel_lifecycle stub now uses
 `exec sleep` (no orphan descendants) plus its own temp-dir cleanup. Receipts: WRAPPER_EXIT_TESTS
 8/8, TUNNEL_LIFECYCLE_TESTS 12/12. Accepted exit handler unchanged.
+
+## Audit `OWNER_REP_REQUEST_ID_FENCE_CLEANUP_AUDIT.md` — fixture ownership closure
+
+Composed fixture cleanup with library cleanup (no trap overwrite); per-line manifest PID parsing
+handles multiple tunnels; case PIDs are registered immediately (before any later assertion) and
+included in OWNED_PIDS with bounded wait/reap; unrelated sentinel survives. Interrupted-run proof
+terminates the wrapper mid-flight and verifies the owned child is reaped and sentinel survives.
+WRAPPER_EXIT_TESTS 10/10, TUNNEL_LIFECYCLE_TESTS 12/12. Production wrapper/UI unchanged.

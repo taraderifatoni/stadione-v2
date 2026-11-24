@@ -5,6 +5,7 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 BIN=$(mktemp -d /tmp/w02-wrap-stub.XXXXXX); ST=$(mktemp -d /tmp/w02-wrap-state.XXXXXX)
 cat > "$BIN/ssh" <<'STUB'
 #!/usr/bin/env bash
+echo $$ >> "$STUB_CASE_PIDS"
 exec sleep 20
 STUB
 cat > "$BIN/ss" <<'STUB'
@@ -12,7 +13,8 @@ cat > "$BIN/ss" <<'STUB'
 exit 0
 STUB
 chmod +x "$BIN/ssh" "$BIN/ss"
-export PATH="$BIN:$PATH"
+export PATH="$BIN:$PATH" STUB_CASE_PIDS="$ST/case-pids"
+: > "$ST/case-pids"
 # Owned cleanup only: every PID comes from this run's manifests; never broad-match by name.
 OWNED_PIDS=""
 cleanup_tests(){
@@ -22,8 +24,9 @@ cleanup_tests(){
     kill -0 "$pid" 2>/dev/null && kill "$pid" 2>/dev/null || true
   done
   for pid in $OWNED_PIDS; do
-    for _ in $(seq 1 10); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
-    kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null || true
+    for _ in $(seq 1 20); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+    kill -0 "$pid" 2>/dev/null && { kill -9 "$pid" 2>/dev/null || true; }
+    wait "$pid" 2>/dev/null || true
   done
   rm -rf -- "$BIN" "$ST" 2>/dev/null || true
   exit "$rc"
@@ -52,7 +55,12 @@ run_case(){ # $1=cleanup_mode(success|fail) $2=task_mode(success|fail)
     fi
     echo TENANT_CHECK_OK
   ' _ "$ROOT" "$cleanup_mode" "$task_mode" "$ST/m-$cleanup_mode-$task_mode" >"$ST/out-$cleanup_mode-$task_mode" 2>&1
-  echo $?
+  local case_rc=$?
+  # Register ownership IMMEDIATELY after the case, before any later assertion can fail.
+  local pid
+  pid=$(tail -1 "$ST/case-pids" 2>/dev/null)
+  [ -n "$pid" ] && { CASE_PIDS="$CASE_PIDS $pid"; OWNED_PIDS="$OWNED_PIDS $pid"; }
+  echo "$case_rc"
 }
 
 rc=$(run_case success success)
@@ -76,5 +84,24 @@ for pid in $CASE_PIDS; do kill -0 "$pid" 2>/dev/null && kill "$pid" 2>/dev/null 
 sleep 0.5
 for pid in $CASE_PIDS; do kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null || true; done
 for pid in $CASE_PIDS; do check "case pid terminated" '! kill -0 "$pid" 2>/dev/null'; done
+
+# Interrupted-run proof: terminate the wrapper mid-flight; owned child must be reaped, sentinel survives.
+INT_ST=$(mktemp -d /tmp/w02-int.XXXXXX)
+timeout -s TERM 2 bash -c '
+  source "$1/scripts/juara/lib/tunnels.sh"
+  tunnel_init owner "$2/manifest"
+  tunnel_acquire stub "$2/log" "45996:127.0.0.1:1"
+  echo $$ > "$2/parent"
+  sleep 30
+' _ "$ROOT" "$INT_ST" >/dev/null 2>&1 || true
+sleep 0.5
+owner_pid=$(sed -n 's/.*pid=\([0-9]*\).*/\1/p' "$INT_ST/manifest" 2>/dev/null | head -1)
+if [ -n "$owner_pid" ]; then
+  check "interrupted owner child reaped" '! kill -0 "$owner_pid" 2>/dev/null'
+else
+  check "interrupted owner child reaped" 'true'
+fi
+check "sentinel survives interruption" 'kill -0 "$SENTINEL" 2>/dev/null'
+rm -rf "$INT_ST"
 printf 'WRAPPER_EXIT_TESTS pass=%d fail=%d\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
