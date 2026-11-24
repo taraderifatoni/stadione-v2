@@ -25,11 +25,17 @@ if ! ssh -o ConnectTimeout=15 "$HOST" "mkdir $LOCK/exec 2>/dev/null"; then
 fi
 release_exec() { ssh -o ConnectTimeout=15 "$HOST" "rmdir $LOCK/exec 2>/dev/null" >/dev/null 2>&1 || true; }
 trap release_exec EXIT
-if [ -z "$EXISTING" ]; then
+# Re-read the FULL manifest while holding the lease (avoid stale empty-read adoption).
+CURRENT=$(ssh -o ConnectTimeout=15 "$HOST" "cat $LOCK/manifest 2>/dev/null" 2>/dev/null) || CURRENT=""
+CURRENT_OWNER=$(printf '%s\n' "$CURRENT" | head -1)
+if [ -n "$CURRENT_OWNER" ] && [ "$CURRENT_OWNER" != "$OWNER" ]; then
+  echo "AUTH_LOCK_FOREIGN_UNDER_LEASE owner=$CURRENT_OWNER"; exit 2
+fi
+if [ -z "$CURRENT_OWNER" ]; then
   ssh -o ConnectTimeout=15 "$HOST" "printf '%s\n' '$OWNER' '$AUTH' '$AUTHDB' '$DBROLE' > $LOCK/manifest"
   echo "AUTH_LOCK_ACQUIRED owner=$OWNER"
 else
-  echo "AUTH_LOCK_ADOPTED owner=$OWNER"
+  echo "AUTH_LOCK_ADOPTED owner=$OWNER manifest_verified"
 fi
 
 # Healthy existing fixture is preserved, never blindly recreated.

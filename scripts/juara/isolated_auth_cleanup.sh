@@ -5,6 +5,7 @@ DB=supabase-db-zurmq2lrm9hj510fmnj1seqr
 LOCK=${W02_AUTH_LOCK:-/tmp/w02-auth.lock}
 HOST=${JUARA_AUTH_HOST:-root@31.97.49.146}
 OWNER=${W02_AUTH_OWNER:-}
+LOG=${EV_LOG:-/dev/stdout}
 FAILS=0; note_fail(){ echo "CLEANUP_FAIL: $1"; FAILS=$((FAILS+1)); }
 
 # Shared execution lease: safe root, atomic lease, then revalidate owner (TOCTOU-safe).
@@ -12,10 +13,12 @@ ssh -o ConnectTimeout=15 "$HOST" "mkdir -p $LOCK" >/dev/null 2>&1 || { echo "CLE
 if ! ssh -o ConnectTimeout=15 "$HOST" "mkdir $LOCK/exec 2>/dev/null"; then
   echo "CLEANUP_FAIL: execution lease held by another run"; exit 5
 fi
+LEASE_HELD=1
 RELEASE_FAILED=0
 release_exec() {
-  if ssh -o ConnectTimeout=15 "$HOST" "rmdir $LOCK/exec"; then
-    echo "CLEANUP_EXEC_RELEASED"
+  [ "$LEASE_HELD" -eq 1 ] || return 0
+  if ssh -o ConnectTimeout=15 "$HOST" "rmdir $LOCK/exec" >>"$LOG" 2>&1; then
+    LEASE_HELD=0; echo "CLEANUP_EXEC_RELEASED"
   else
     RELEASE_FAILED=1; echo "CLEANUP_FAIL: exec lease release failed (manifest retained)"
   fi
@@ -23,8 +26,13 @@ release_exec() {
 trap release_exec EXIT
 
 # Strict: ssh failure is NOT absence.
-if ! ssh -o ConnectTimeout=15 "$HOST" "test -f $LOCK/manifest"; then
-  echo "CLEANUP_FAIL: cannot verify lock manifest (ssh/status failure or absent lock)"
+ssh -o ConnectTimeout=15 "$HOST" "test -f $LOCK/manifest"
+TST=$?
+if [ "$TST" -eq 1 ]; then
+  echo "ISOLATED_AUTH_CLEANUP_NOOP manifest_absent"
+  exit 0
+elif [ "$TST" -ne 0 ]; then
+  echo "CLEANUP_FAIL: cannot verify manifest (ssh/status failure rc=$TST)"
   exit 1
 fi
 MANIFEST=$(ssh -o ConnectTimeout=15 "$HOST" "cat $LOCK/manifest" 2>/dev/null) || {
@@ -62,8 +70,19 @@ ROLEN=$(ssh -o ConnectTimeout=15 "$HOST" "docker exec $DB psql -U postgres -d po
 [ "${ROLEN:-x}" = "0" ] || note_fail "role still present ($ROLEN)"
 
 if [ "$FAILS" -eq 0 ]; then
-  ssh -o ConnectTimeout=15 "$HOST" "rm -f $LOCK/manifest && rmdir $LOCK" >/dev/null 2>&1 || note_fail "manifest release failed"
+  # Release our lease FIRST; only then remove ownership evidence.
+  release_exec
+  if [ "$RELEASE_FAILED" -eq 1 ]; then
+    note_fail "cannot remove manifest while lease is held"
+  else
+    if ssh -o ConnectTimeout=15 "$HOST" "rm -f $LOCK/manifest && rmdir $LOCK" >/dev/null 2>&1; then
+      echo "CLEANUP_OWNERSHIP_RELEASED"
+    else
+      # Keep a tombstone so retry can recover ownership state.
+      ssh -o ConnectTimeout=15 "$HOST" "printf 'released\n' > $LOCK/manifest.released" >/dev/null 2>&1 || true
+      note_fail "manifest release failed; tombstone retained"
+    fi
+  fi
 fi
-if [ "$RELEASE_FAILED" -eq 1 ]; then FAILS=$((FAILS+1)); fi
 if [ "$FAILS" -eq 0 ]; then echo "ISOLATED_AUTH_CLEANUP_OK owner=$OWNER db=$OWNED_DB role=$OWNED_ROLE container=$OWNED_CONTAINER"; exit 0; fi
 echo "CLEANUP_ERRORS=$FAILS marker_retained=$LOCK/manifest"; exit 1

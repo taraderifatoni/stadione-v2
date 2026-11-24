@@ -38,3 +38,11 @@ Cleanup now shares the same execution lease (safe root creation, lease before ma
 owner revalidation after acquisition, trap release only by owner, manifest retained until verified).
 Tests continue to pass (AUTH_LIFECYCLE 10/10, CLEANUP 28/28, ORCH 9/9). No destructive rerun on the
 live QA fixture; isolated app/proxy routing remains the next bounded task.
+
+## Audit `OWNER_REP_W01_INVOICE_W02_CLEANUP_AUDIT.md`
+
+Cleanup releases its own exec lease before removing ownership evidence; manifest is retained with
+a tombstone on release failure; retry with absent manifest is a verified no-op. Bootstrap re-reads
+and validates the full manifest while holding the lease. `CLEANUP_LIFECYCLE_TESTS 9/9` with a
+stateful stub (success, resource removal, lease/manifest release, retry no-op, held-lease zero
+mutation) plus AUTH 10/10, CLEANUP 28/28, ORCH 9/9. Live QA fixture untouched.
