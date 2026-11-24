@@ -1,0 +1,4 @@
+psql:/tmp/a5.sql:37: ERROR:  duplicate key value violates unique constraint "venues_slug_key"
+DETAIL:  Key (slug)=(r5) already exists.
+CONTEXT:  SQL statement "INSERT INTO public.venues (id,name,slug) VALUES (gen_random_uuid(),'R','r5') RETURNING id"
+PL/pgSQL function inline_code_block line 4 at SQL statement

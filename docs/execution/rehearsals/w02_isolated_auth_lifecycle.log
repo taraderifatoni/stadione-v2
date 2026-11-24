@@ -1,0 +1,10 @@
+AUTH_HEALTH=200
+AUTH_VERIFY owner=w02-auth-fixture-1 endpoint=loopback:http://127.0.0.1:3999
+CREATE owner.qa@w02.test status=422 (200=new, 422=verified-existing)
+SESSION owner.qa@w02.test status=200 identity_match=True
+CREATE sd.qa@w02.test status=422 (200=new, 422=verified-existing)
+SESSION sd.qa@w02.test status=200 identity_match=True
+CREATE other.qa@w02.test status=422 (200=new, 422=verified-existing)
+SESSION other.qa@w02.test status=200 identity_match=True
+NEGATIVE wrong_password status=400
+AUTH_VERIFY_PASS accounts=3

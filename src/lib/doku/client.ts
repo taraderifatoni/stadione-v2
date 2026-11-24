@@ -26,9 +26,9 @@ function utcTimestamp(): string {
 }
 
 /** Generate signature for POST (with Digest) or GET (no Digest) */
-async function generateSignature(method: "POST" | "GET", path: string, body?: string): Promise<{ signature: string; requestId: string; timestamp: string; digest?: string }> {
+async function generateSignature(method: "POST" | "GET", path: string, body?: string, forcedRequestId?: string): Promise<{ signature: string; requestId: string; timestamp: string; digest?: string }> {
   const clientId = process.env.DOKU_CLIENT_ID!
-  const requestId = crypto.randomUUID()
+  const requestId = forcedRequestId || crypto.randomUUID()
   const timestamp = utcTimestamp()
 
   let digest: string | undefined
@@ -81,6 +81,9 @@ export interface DokuStatusResult {
   raw: any
 }
 
+// Integrated: W01 shared guard supersedes W02's inline stub check for ALL provider entrypoints.
+import { assertProviderNetworkAllowed } from "./guard"
+
 export async function createDokuPayment(input: {
   amount: number
   invoiceNumber: string
@@ -89,7 +92,9 @@ export async function createDokuPayment(input: {
   customerPhone?: string
   itemName?: string
   callbackUrl?: string
+  requestId?: string
 }): Promise<DokuPaymentResult> {
+  assertProviderNetworkAllowed("checkout.create")
   const body = JSON.stringify({
     order: {
       amount: input.amount,
@@ -127,7 +132,7 @@ export async function createDokuPayment(input: {
     },
   })
 
-  const response = await fetchWithRetry("POST", "/checkout/v1/payment", body)
+  const response = await fetchWithRetry("POST", "/checkout/v1/payment", body, undefined, input.requestId)
 
   if (!response.ok) {
     const err = await response.text()
@@ -188,8 +193,9 @@ async function fetchWithRetry(
   path: string,
   body?: string,
   maxRetries = 2
-): Promise<Response> {
-  const sig = await generateSignature(method, path, body)
+, requestId?: string): Promise<Response> {
+  assertProviderNetworkAllowed("doku.fetchWithRetry")
+  const sig = await generateSignature(method, path, body, requestId)
   let lastError: Error | null = null
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {

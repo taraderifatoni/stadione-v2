@@ -1,0 +1,5 @@
+owner=w02-journey-20261124T170442Z-197587 manifest=/tmp/w02-journey-20261124T170442Z-197587.tunnels holder_pid=197587
+HEALTH AUTH=200
+HEALTH REST=000
+HEALTH_FAIL REST=000
+WRAPPER_FAIL original=1 cleanup=0 manifest=/tmp/w02-journey-20261124T170442Z-197587.tunnels

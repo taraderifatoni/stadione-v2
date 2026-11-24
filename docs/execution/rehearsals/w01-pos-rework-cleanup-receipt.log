@@ -1,0 +1,9 @@
+W01 POS REWORK — OWNED RESOURCE CLEANUP (verified)
+Stopped (identity via PID files + ps): 222542 next-server candidate :3210; 218300 node pos_proxy :3209;
+218301 node pos_host_proxy :3211; 218302 tunnel holder; 218321/218327 ssh tunnels 13999->3999 and
+13113->3113 (from owned manifest). SIGTERM for node/next, SIGKILL for holder/tunnels (known TERM weakness).
+Verified: all six PIDs absent, host ports 3209/3210/3211/13999/13113 absent, host tunnel manifest removed.
+Remote: container w01-pos-rest-rework removed; DB w01_pos_stage_20261124183018_217989 dropped;
+SELECT pg_database LIKE 'w01_pos_stage%' -> 0 rows; lock /tmp/w01-pos-stage.lock removed; no
+w01-pos-rest container, no listener 3113. No broad kill; no unrelated resource touched.
+Retained pre-existing isolated GoTrue test users and W02 containers. No production mutation/charge.

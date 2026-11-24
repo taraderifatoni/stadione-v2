@@ -1,0 +1,5 @@
+PASS success rc=0 all_sessions_closed=True identity_predicates_checked=True
+PASS close_failure rc=1 all_sessions_closed=True identity_predicates_checked=True
+PASS observation_failure rc=1 all_sessions_closed=True identity_predicates_checked=True
+PASS expired_work rc=1 all_sessions_closed=True identity_predicates_checked=True
+TWO_SESSION_LIFECYCLE_SCENARIOS 4/4 STATEFUL_SIMULATION_ONLY

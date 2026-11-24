@@ -1,0 +1,80 @@
+W01 REAL AUTHENTICATED POS STAGING JOURNEY — EVIDENCE (sanitized)
+Date 25 Nov 2026 (Asia/Jakarta UTC+7). No live provider, no production account/key/charge.
+
+CANDIDATE / ENV PIN
+  app source      = cbdae7f894823298195bb8c47e437810d245fe9a + local POS fixes (this package)
+  build_id        = WDjW-01EcSyeC6VJM1MRk (fresh rebuild after receipt amount + stub URL fixes)
+  candidate       = 127.0.0.1:3210 (host-rewrite helper 127.0.0.1:3211, Host=pos.stadione.pro)
+  proxy           = 127.0.0.1:3209 (loopback, /auth/v1 -> GoTrue, /rest/v1 -> PostgREST, /stub/*)
+  REST            = 127.0.0.1:3113 (owned PostgREST container w01-pos-rest-final)
+  DB              = w01_pos_stage_final (owned, full migration set through 20260730000016)
+  provider        = PAYMENT_PROVIDER_STUB=1, JUARA_STAGING=1, PAYMENT_STUB_BASE_URL=127.0.0.1:3209
+  scenarios       = pending | failure | success | refund_pending | refund_success | refund_failed
+  role            = staff.qa@w01.test, venue_roles.role=owner on QA POS Venue (qa-pos-venue),
+                    OPEN shift dddddddd-0000-0000-0000-000000000001. Real GoTrue login, no fake cookie.
+
+MIGRATION COMPATIBILITY (verified before journey)
+  Template w01_rehearsal4 and w02_app_stage BOTH lacked claim_token/claim_generation (MIG16).
+  Built owned w01_pos_stage_final applying foundation(effective)+02+03+04+05+06+12+13+14+15+16
+  with ON_ERROR_STOP; setup log persisted. payment_intents now has claim_token/claim_generation.
+  Fixed staging-only gaps: auth.uid() must read request.jwt.claims sub; court_slots start/end time;
+  service_role table grants; GoTrue users role='authenticated'. No production schema touched.
+
+FLOW 1 — PENDING CHECKOUT (scenario=pending)
+  UI selected 13:00-15:00 slot, DOKU, Bayar & Konfirmasi.
+  Result: canonical invoice INV-af9a9fa423b24083a201e852c8916a1c, status "Menunggu Pembayaran",
+  stub payment link on 127.0.0.1:3209, total Rp 150.000 (receipt amount fix verified).
+  DB: intent provider_created gen=1; payment_records pending with exact reference_id;
+  invoices linked to pos_transaction_id; POS settlement_status=pending status=completed;
+  shift total_cash_in=0 (pending money not added to cash balance).
+
+FLOW 2 — PROVIDER FAILURE (scenario=failure)
+  Result: NO success receipt/invoice shown; UI message "Checkout gagal: ... Tidak ada struk
+  pembayaran diterbitkan." POS settlement_status=failed; latest intent stays claiming (no
+  provider_created); no additional receipt delivered to client.
+  Finding: the UI error text is the raw client JSON-parse failure because the route returns an
+  empty 502 body; message is ugly but fails closed. Recorded as a defect, not a success claim.
+
+FLOW 3 — SETTLED CALLBACK (scenario=success)
+  Fresh checkout produced invoice INV-8465b6f781c041a2928261558f805d71 (client got pending receipt).
+  HMAC-signed callback (Client-Id/Request-Id/Timestamp/Target/Digest, HMACSHA256) to
+  /api/payment/callback: FIRST HTTP200 status=paid duplicate=false; REPLAY HTTP200 duplicate=true.
+  DB: payment_records.status=paid with paid_at; POS settlement_status=settled; invoices row
+  present (printed_at still null — printing not triggered); exactly one settlement (replay duplicate).
+
+FLOW 4 — REFUND PENDING (scenario=refund_pending)
+  POST /api/payment/refund for settled txn 345e0986-...: HTTP202 {pending:true,
+  refund_id=STUB-REFUND-9azgz}. DB: doku_refund_attempts.status=pending with provider_refund_id;
+  POS still completed/settled; refunds count 0 (no premature finalization).
+
+FLOW 5 — REFUND SUCCESS / RECONCILIATION (scenario=refund_success)
+  Same idempotency key: HTTP200 {reconciled:true, refund_id=STUB-REFUND-9azgz};
+  replay HTTP200 {duplicate:true}. DB: attempt settled; refunds count=1; POS status=refunded
+  settlement_status=refunded. UI report shows "VOID Rp 150.000" on the refunded row.
+
+FLOW 6 — REFUND FAILURE (scenario=refund_failed)
+  Fresh settled txn c5d91f22-... (checkout + HMAC callback, status paid/settled), then refund:
+  HTTP502 {"error":"Refund provider gagal; tidak ada perubahan status"}.
+  DB: attempt status=failed; POS remains completed/settled; refunds count stays 1 (no mutation).
+  Repeat verification at the end again returned HTTP502. No UI screenshot of the failure text was
+  captured (the VOID modal run targeted a different path); 08-refund-ui-1440.png is a generic refund
+  UI state, NOT failure proof. Failure proof is the HTTP502 + unchanged DB above.
+
+REPORT / SHIFT ASSERTIONS (OBSERVED, NOT PASS)
+  Report tab shows shift Dibuka/Saldo Awal, transaction count and DOKU TOTAL. Before settlement the
+  TOTAL already included pending DOKU amounts (Rp 600.000 across pending/failed/settled). After
+  refund the TOTAL still included the refunded amount (Rp 900.000 across 6 rows). Therefore
+  "report/shift exclusion of pending money" is NOT satisfied by this build; recorded as an OPEN
+  finding, not claimed as passed. Shift total_cash_in remained 0 throughout (no cash misstatement).
+
+VISUAL / PM
+  20 images under docs/juara/screenshots/w01-pos-journey/ at 1440x900, 1024x768, 768x1024,
+  390x844 plus 2 full-page/long captures. PM opened every image. Label corrections applied:
+  mislabelled 1440 captures renamed to 390; stale pre-fix receipt removed; failure UI file renamed
+  to refund-ui. No clipping/overflow observed in reviewed pixels. POS maroon/dark palette is native
+  to the POS app (not the JUARA navy shell). PNG_INDEX.json records SHA256/dimensions per image.
+
+LIMITS
+  Deterministic no-live adapter is UI/integration simulation, NOT provider sandbox proof.
+  Provider sandbox/idempotency, app/schema rollback compatibility, and broader refund eligibility
+  remain OPEN. Accepted MIG16 serial/concurrent SQL proofs were not rerun or modified.

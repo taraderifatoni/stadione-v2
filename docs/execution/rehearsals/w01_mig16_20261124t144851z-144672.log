@@ -1,0 +1,2 @@
+MIG16_FAIL remote hash mismatch 20260730000001_foundation.sql
+MIG16_EVIDENCE_RETAINED lock=/tmp/w01-mig16-20261124t144851z-144672.lock cleanup_rc=0 task_rc=1

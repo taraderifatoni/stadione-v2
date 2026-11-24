@@ -1,0 +1,92 @@
+W01 PINNED OLD-APP / NEW-SCHEMA ROLLBACK COMPATIBILITY + MANAGER RUNBOOK — SANITIZED
+25 Nov 2026 (UTC+7). One owned disposable DB. No production migration/deploy, live provider, live charge or spend.
+
+PIN SELECTION (read-only evidence, not an arbitrary historical build)
+ Pinned rollback target: commit 1a2655c03974dccd4a373f193bb2d5c59c85e5cc, historically recorded
+ build qvS-txjemv-TSPma4ib3y (docs/juara/rehearsal-logs/app-rollback.log:1-2,111,124; entrypoint.log:
+ 157,171-172; docs/juara/screenshots/evidence-final/MANIFEST.md:5; CAS_RECONCILE_EVIDENCE.md:116-117).
+ That artifact is the ONLY source explicitly labelled "pinned rollback artifact", with an executed
+ build/start and ROLLBACK_APP_SMOKE_PASS. It predates the first W01 safety commit f1a15d0 and is an
+ ancestor of both main and the W01 branch (merge-base 3a2a878). 6425ae5/019ebcd/85ec9218 are
+ VPS-only commits absent from local object store; 807f6ff and 12948d6 are not labelled as the
+ rollback artifact. Prior acceptance covered M-16 compatibility ONLY; MIG20 compatibility is this gate.
+ Candidate: source 9bbc8c2, build 07hTLGr62lJix4sRYsm1n.
+ Old app built from `git archive 1a2655c` in isolated /home/taradfs/.local/share/opencode/worktree/
+ w01-rollback-old-1a2655c (no current worktree source touched). Next rebuild produced fresh
+ BUILD_ID w9MWk4aCN4M--D8ybjz6p (Next IDs are not reproducible); both IDs recorded, source pin exact.
+ Owned host proxy :3213 -> old app :3212 avoids the old middleware's canonical-host redirect.
+
+OWNED GUARDS
+ w01_pos_stage_setup.sh created owner w01-pos-stage-20261124T224153Z_290659 / DB
+ w01_pos_stage_20261124224153_290659 through MIG20. Every SQL call exported BOTH mandatory
+ W01_EXPECTED_OWNER and W01_EXPECTED_DB; guard refuses missing/mismatched bindings before SQL
+ (BINDING_REQUIRED observed during a misconfigured attempt). No destructive down-migration executed;
+ SQL ROLLBACK evidence from other packages is explicitly NOT used as app compatibility proof.
+ Old app ran with loopback-only proxy env (HTTP/HTTPS/ALL_PROXY=http://127.0.0.1:9, NO_PROXY loopback),
+ dummy DOKU secret, no production credentials. Browser network confirms auth to 127.0.0.1:3209 and
+ NO outbound request was observed in the browser, but this does NOT prove server-side egress isolation: proxy environment variables alone were later shown bypassable by Node24 (reviewer canary HTTP200 LOCAL_CANARY with a closed proxy and NO_PROXY empty).
+
+REPRESENTATIVE STATE (candidate first)
+ Real QA login created DOKU checkout INV-878ddcd09fd24692be50f697698d738d, signed callback 200,
+ verified paid; then candidate refund of tender ffffffff...0001 returned 200 success. Before snapshot:
+ bookings=2, tenders=4 (settled=3, refunded=1), payments=4 (paid=2, refunded=1), invoices=4,
+ intents=1, attempts=1 settled=1, refunds=1.
+
+OLD APP JOURNEYS ON THE SAME UPGRADED DB
+ - Authenticated read/report: PASS with material UI/accounting differences. Old report shows
+   "DOKU Rp 487.000"/TOTAL and no refund-confirmed/NET accounting; candidate shows settled gross,
+   confirmed refund and NET. 4 widths captured.
+ - Checkout pending/callback/status: UNSUPPORTED in this guarded, no-live environment. Old
+   /api/payment/create returned 500; no provider request was observed in browser logs, but server egress was NOT enforced at that time. It created an orphan booking but NO new
+   tender, invoice, intent or payment record, and the invoice modal read "Rp NaN" (captured at 1440
+   and 390 full). No false settlement occurred, but the path is unsafe for a rollback window.
+ - Refund pending/settled replay: FAILED compatibility / unsafe. Old route returned HTTP 200
+   "Refund lokal — perlu diproses manual" with refund_id=null, had NO venue authorization
+   (source review), used a fabricated invoice, continued despite provider failure and inserted a
+   second refunds row (refunds 1 -> 2; after a UI replay 2 -> 3) without touching the durable
+   attempt. No live charge was made and no provider response succeeded, but zero outbound requests are NOT proven by this run. Captured at 1440.
+ CANDIDATE RETURN
+ Candidate restarted on :3210 and re-opened with the same QA session: no new intent/attempt/refund
+ from the candidate, correct REFUND/SETTLED labels and gross/refund/NET accounting. Final snapshot:
+ bookings=5, tenders=4 (refunded=2), payments=4, invoices=4, intents=1, attempts=1 settled=1,
+ refunds=3; extra bookings/rows are attributable to the old app probe, not to the candidate return.
+
+GATE RESULT (separate from transaction rollback)
+ Application rollback compatibility is PARTIAL and the full gate is FAILED:
+  observed: authenticated read/report DISPLAYED existing state, but a safe read-only rollback window is NOT approved (direct REST/RPC writes were still possible; old totals misleading);
+  unsupported/unsafe: new checkout and any refund path on the old artifact.
+ Safe containment / forward fix: do NOT roll back the application to 1a2655c for checkout/refund;
+ keep the W01 candidate for payment mutations. If an emergency rollback is unavoidable, restrict the
+ old build to read-only POS/report, block its /api/payment/create and /api/payment/refund routes at
+ the proxy, freeze cashier refund/confirmation, and clean orphan bookings only through an authorized
+ change record. Do not weaken new safeguards to make the old artifact pass. Provider sandbox proof
+ remains a separate open gate.
+
+RUNBOOK
+ docs/execution/W01_MANAGER_RUNBOOK.md delivered: role authority, unknown checkout, blocked split
+ reservation, refund pending/unknown, mandatory audit trail, prohibited raw SQL/payment edits and
+ escalation. No blind payment-status SQL is provided as an operating procedure.
+
+VISUAL / PM
+ 9 changed/materially different screenshots opened individually (old report x4, old checkout blocked
+ 1440/390/390-full, old refund unsafe 1440, candidate continuity 1440); hashes/dimensions indexed 9/9.
+ No unchanged accepted W01 screens were recaptured for volume.
+
+D6 INDEPENDENT DESK REVIEW (consumed, not duplicated)
+ D6 ses_juara_div6_devops (opencode-go/hy4-flash-free; one bounded fallback from deepseek
+ provider.free-limit 429 retryAfterMs3947000) delivered
+ /home/taradfs/stadione-v2/docs/execution/W01_ROLLBACK_PREFLIGHT_WORKER.md (141 lines, read-only).
+ It independently confirms the unique source pin 1a2655c / historic build qvS-txjemv-TSPma4ib3y,
+ candidate source 9bbc8c2 / build 07hTLGr62lJix4sRYsm1n, and reconciles the earlier audit pin
+ 54c2889: git diff src is EMPTY between 54c2889, 9bbc8c2 and 40c45d2, so the same BUILD_ID is
+ consistent. D6 concurs: app compatibility PARTIAL, full gate FAILED for checkout+refund; no safer
+ alternative artifact exists locally; forward-fix/containment is preferred.
+ D6 gaps disposition: G-01/G-02/G-05 (old binary/build dir gone after required cleanup; Next BUILD_ID
+ not reproducible) are ACKNOWLEDGED provenance limits — identity rests on source commit + persisted
+ build logs, NOT a binary hash. G-03 addressed by adding this worktree's MIGRATION_REGISTER.md with
+ the pinned MIG12-20 SHA256 list. G-04 resolved by mandatory exact-run bindings in
+ w01_owned_manifest.sh (used on every execution here). G-06 recorded: w01_rollback.sql is destructive
+ and prohibited as an operational procedure. G-07 provider sandbox/idempotency remains OPEN.
+ D6 did NOT replay runtime; its V0-V7 matrix remains a proposal, while PM already executed the
+ equivalent candidate->old->candidate journey with the results above. No new checkpoint is emitted
+ for this integration: it belongs to the already-submitted rollback/runbook milestone.

@@ -1,0 +1,7 @@
+AUTH_HEALTH=200
+CREATE owner.qa@w02.test 422 {"code":422,"error_code":"email_exists","msg":"A user with this email address has already been registered"}
+SESSION owner.qa@w02.test 200 real_token= True
+CREATE sd.qa@w02.test 422 {"code":422,"error_code":"email_exists","msg":"A user with this email address has already been registered"}
+SESSION sd.qa@w02.test 200 real_token= True
+CREATE other.qa@w02.test 422 {"code":422,"error_code":"email_exists","msg":"A user with this email address has already been registered"}
+SESSION other.qa@w02.test 200 real_token= True

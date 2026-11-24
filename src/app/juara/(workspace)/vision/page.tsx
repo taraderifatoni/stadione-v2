@@ -13,8 +13,9 @@ export default function OwnerVisionPage() {
         <aside className="ju-card ju-vision-aside">
           <h3><Info size={15} aria-hidden="true" /> Catatan</h3>
           <p className="ju-inline-note">
-            Hasil dihasilkan oleh engine rumus JUARA, bukan angka hardcode. Simpan playbook
-            untuk memasukkannya ke arsip klub, atau unduh PDF untuk rapat pengurus.
+            Isi langkah demi langkah, lalu Simpan draf kapan saja untuk melanjutkan nanti.
+            Setelah lengkap, Generate Playbook menyimpan hasil ke arsip klub dan menyediakan PDF
+            untuk rapat pengurus.
           </p>
           <p className="ju-inline-note" style={{ marginTop: 14 }}>
             Perubahan pada wizard tidak akan memperbarui playbook yang sudah tersimpan.

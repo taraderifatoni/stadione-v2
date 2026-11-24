@@ -1,0 +1,19 @@
+OWNER=w01-pos-stage-20261124T204700Z_252847 DB=w01_pos_stage_20261124204700_252847
+PASS owned_db_count
+PASS auth_users_read_denied:anon
+PASS claim_rpc_denied:anon
+PASS complete_rpc_denied:anon
+PASS auth_users_read_denied:authenticated
+PASS claim_rpc_denied:authenticated
+PASS complete_rpc_denied:authenticated
+PASS foreign_roles_staff_zero
+PASS foreign_roles_service_one
+PASS seed_positive_intent
+PASS service_role_claim_executed
+PASS service_role_claimed_generation
+PASS delete_disposable_intent
+PASS disposable_intent_removed
+PASS ssh_failure_injection
+PASS unexpected_success_injection
+ASSERTIONS_FAILURES=0
+ASSERTIONS_OK

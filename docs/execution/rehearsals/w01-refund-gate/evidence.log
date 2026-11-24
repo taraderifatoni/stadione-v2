@@ -1,0 +1,66 @@
+W01 REFUND ELIGIBILITY + AUTHORITATIVE UNKNOWN-OUTCOME RECONCILIATION — SANITIZED EVIDENCE
+25 Nov 2026 (UTC+7). No production mutation/migration/deploy/live provider/live charge/spend.
+
+PIN
+ app 95faecf; build J5Aq24Bks4Ivq20RgL-pL; DB w01_pos_stage_20261124221114_277548
+ owner w01-pos-stage-20261124T221114Z_277548 (lock+manifest validated before EVERY SQL execution)
+ candidate :3210 via :3211, scenario env per phase; proxy :3209; PostgREST :3113; role staff.qa@w01.test.
+ Suite 181/181 with alias loader. All migrations MIG01-20 applied by owned stage setup (MIG20 sha 02c7b765...).
+
+1 AUTHORITATIVE PREFLIGHT (zero provider submissions, zero settlement writes)
+ New MIG20 w01_refund_preflight(txn,user,expected_invoice,idempotency_key) is SECURITY DEFINER,
+ service_role only, read-only. It READS (no row locks) the authoritative trace from shifts/venue_roles,
+ pos_transactions, payment_records and invoices; requires owner/manager, positive amount,
+ completed+settled tender, no other live attempt on the tender, one paid payment at the SAME
+ venue/reference/type/amount, one invoice mapping to that tender and matching total, and no
+ correlation conflict. The route calls it BEFORE any attempt insert, provider call or finalize
+ and returns code REFUND_NOT_ELIGIBLE (409) on rejection.
+ Executed through scripts/juara/w01_owned_sql_exec.sh (manifest validated): scripts/juara/
+ w01_refund_assertions.sql PASS marker, rc0. Exact reasons with byte-identical complete fixture
+ snapshots (tenders/payments/invoices/attempts/refunds): not_authorized, wrong invoice,
+ foreign_venue, unpaid/refunded source, unsettled tender, invalid_amount, correlation_mismatch,
+ wrong tender mapping, amount mismatch, duplicate live attempt. Valid owner/manager and offline
+ tender pass; same-key attempt remains the durable reconciliation identity. finalize_doku_refund
+ called twice -> first ok/duplicate=false, second ok/duplicate=true, refunds row count 1.
+ Runtime route: 99k tender with paid=false source -> 409 "Pembayaran asal tidak paid", ledger
+ gained NO provider submission, tender stayed completed/settled.
+
+2 UNKNOWN OUTCOME + SINGLE FINALIZE
+ Pure guards in src/lib/payment/refund-guard.ts: preflightDecision + lookupDecision. SUCCESS settles
+ only with a non-empty provider identity matching the stored ID and the authoritative amount/
+ invoice; null/timeout/malformed -> REFUND_PROVIDER_UNKNOWN (502) with NO settlement write;
+ conflicting identity/amount/invoice -> REFUND_PROVIDER_MISMATCH (409) with NO settlement;
+ explicit provider FAILED -> failed attempt, no settlement. Stored SUCCESS short-circuit re-checks
+ the attempt invoice before finalize.
+ Runtime (no-live staging adapter, ledger = docs/execution/rehearsals/w01-refund-gate/stub-ledger.jsonl):
+ - scenario refund_lost: submit returned null refund_id/processing -> durable attempt
+   REFUND-ffffffff-...0001 pending with provider_refund_id null, HTTP 202, no settlement.
+ - five subsequent requests polled the SAME invoice identity, never resubmitted (ledger shows
+   exactly one refund_submit for that invoice; persisted stub-ledger.jsonl contains 15 rows total: 7 refund_submit and 8 refund_lookup (NOT 10 lookups)).
+ - scenario refund_success: the pending attempt was reconciled by lookup -> HTTP 200 and exactly
+   one finalize; DB after success: refunds=4, settled attempts=4, refunded tenders=4 (one per
+   distinct tender), no extra refund for repeated requests.
+ - refund_lookup_unavailable and refund_lookup_conflict: no false settlement; DB tenders 0005/0010
+   remained completed/settled; notices are truthful, raw adapter tokens not shown.
+ - duplicate/concurrent: two simultaneous fetches from the real QA browser session for tender
+   0009 returned 200 (settled) + 202 (duplicate pending); DB attempts=1, refunds=1, tender=refunded,
+   ledger gained exactly one refund_submit for INV-REFUND-CONCURRENT. Existing MIG16 driver neither
+   recreated nor expanded.
+
+3 OWNED EXECUTION GUARD
+ scripts/juara/w01_owned_manifest.sh validates active lock owner prefix + canonical DB + live DB
+ existence before any SQL. w01_owned_sql_exec.sh and the accepted invariant runner (with
+ W01_OWNED_MANIFEST=1) both use it; a DB-name pattern alone is never sufficient. Invariant runner
+ rerun inside this fixture: rc0, W01_INVARIANT_RECEIPT_PASS, all four cases expected rc/markers.
+
+VISUAL / PM
+ 14 changed refund-state screenshots (lost-pending, ineligible, success at 1440/1024/768/390,
+ plus unavailable/conflict at 1440) opened individually; hashes/dims indexed 14/14. No false
+ success for rejected/unknown states; no raw provider token; notices legible, no clipping.
+ Accepted split escalation, terminal, MIG16, W02, report and fallback views not recaptured.
+
+LIMITS
+ All provider behaviour here is a LOCAL no-live staging adapter. It proves our control flow only;
+ actual provider sandbox/idempotency proof remains OPEN with concrete prerequisite: sandbox
+ Merchant/Secret + refund/status idempotency contract, authorized by Owner/CTO, no live charge.
+ Manual manager confirmation runbook, pinned old-app/new-schema rollback and release approval remain OPEN.

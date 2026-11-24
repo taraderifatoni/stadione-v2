@@ -1,0 +1,7 @@
+Live QA role repair was applied via GoTrue admin API (SET_ROLE 200 for owner/sd/other QA users,
+test passwords reset in the isolated fixture). Fresh tokens decoded role=authenticated with sub
+matching the seeded user IDs; token values were never printed or persisted. Authenticated REST
+through the loopback tunnel returned 200 for juara_club_members and juara_clubs.
+An earlier version of this file contained only a truncated SSH connection-closed message; it was
+not a receipt and has been replaced with this accurate sanitized summary. Reviewer could not
+independently re-verify live because SSH timed out during the audit (exit 255 connect timeout).

@@ -1,0 +1,15 @@
+{"event":"refund_submit","at":"2026-11-24T22:14:19.283Z","scenario":"refund_lost","invoice":"INV-REFUND-RT","amount":150000,"refund_id":"STUB-REFUND-a70nk5"}
+{"event":"refund_lookup","at":"2026-11-24T22:14:38.431Z","scenario":"refund_lost","refund_id":null,"invoice":"INV-REFUND-RT"}
+{"event":"refund_lookup","at":"2026-11-24T22:15:08.845Z","scenario":"refund_lost","refund_id":null,"invoice":"INV-REFUND-RT"}
+{"event":"refund_lookup","at":"2026-11-24T22:15:17.068Z","scenario":"refund_lost","refund_id":null,"invoice":"INV-REFUND-RT"}
+{"event":"refund_lookup","at":"2026-11-24T22:15:25.166Z","scenario":"refund_lost","refund_id":null,"invoice":"INV-REFUND-RT"}
+{"event":"refund_lookup","at":"2026-11-24T22:15:33.221Z","scenario":"refund_lost","refund_id":null,"invoice":"INV-REFUND-RT"}
+{"event":"refund_lookup","at":"2026-11-24T22:16:15.896Z","scenario":"refund_success","refund_id":null,"invoice":"INV-REFUND-RT"}
+{"event":"refund_submit","at":"2026-11-24T22:16:21.136Z","scenario":"refund_success","invoice":"INV-REFUND-RT-6","amount":77000,"refund_id":"STUB-REFUND-4x2p44"}
+{"event":"refund_submit","at":"2026-11-24T22:16:26.149Z","scenario":"refund_success","invoice":"INV-REFUND-RT-7","amount":66000,"refund_id":"STUB-REFUND-4x2p45"}
+{"event":"refund_submit","at":"2026-11-24T22:16:31.376Z","scenario":"refund_success","invoice":"INV-REFUND-RT-8","amount":55000,"refund_id":"STUB-REFUND-4x2p46"}
+{"event":"refund_submit","at":"2026-11-24T22:17:04.994Z","scenario":"refund_success","invoice":"INV-REFUND-CONCURRENT","amount":44000,"refund_id":"STUB-REFUND-nh3nps"}
+{"event":"refund_submit","at":"2026-11-24T22:17:31.514Z","scenario":"refund_lookup_unavailable","invoice":"INV-REFUND-LOOKUP","amount":88000,"refund_id":"STUB-REFUND-z1xrpp"}
+{"event":"refund_submit","at":"2026-11-24T22:17:44.677Z","scenario":"refund_lookup_conflict","invoice":"INV-REFUND-CONFLICT","amount":33000,"refund_id":"STUB-REFUND-62spzf"}
+{"event":"refund_lookup","at":"2026-11-24T22:18:46.095Z","scenario":"refund_lookup_conflict","refund_id":"STUB-REFUND-62spzf","invoice":"INV-REFUND-CONFLICT"}
+{"event":"refund_lookup","at":"2026-11-24T22:18:59.345Z","scenario":"refund_lookup_unavailable","refund_id":"STUB-REFUND-z1xrpp","invoice":"INV-REFUND-LOOKUP"}

@@ -1,0 +1,44 @@
+OWNER=w01-pos-stage-20261124T230413Z_301873 DB=w01_pos_stage_20261124230413_301873 manifest_validated=yes
+OWNED_SQL_EXEC db=w01_pos_stage_20261124230413_301873 file=scripts/juara/w01_row_snapshot.sql
+W01_ROW_SNAPSHOT
+                 ?column?                  
+-------------------------------------------
+ bookings c1e62fccac2f785bc77965b6619bf532
+(1 row)
+
+                 ?column?                 
+------------------------------------------
+ tenders 822a00c5d195c939d292072c3114d69a
+(1 row)
+
+                 ?column?                  
+-------------------------------------------
+ payments e34d6b562674204d69059171edc61f11
+(1 row)
+
+                 ?column?                  
+-------------------------------------------
+ invoices 5b6a923019db095db376642c8e1efc25
+(1 row)
+
+                ?column?                 
+-----------------------------------------
+ shifts eac9c33bccd9375a3aba489bb14b1c35
+(1 row)
+
+    ?column?    
+----------------
+ attempts EMPTY
+(1 row)
+
+   ?column?    
+---------------
+ refunds EMPTY
+(1 row)
+
+   ?column?    
+---------------
+ intents EMPTY
+(1 row)
+
+OWNED_SQL_RC file=scripts/juara/w01_row_snapshot.sql rc=0

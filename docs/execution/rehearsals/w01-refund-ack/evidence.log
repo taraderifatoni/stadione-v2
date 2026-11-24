@@ -1,0 +1,62 @@
+W01 REFUND ACKNOWLEDGEMENT / REPLAY / CORRELATION CORRECTION — SANITIZED EVIDENCE
+25 Nov 2026 (UTC+7). No production mutation/migration/deploy/live provider/live charge/spend.
+
+PIN
+ app 54c2889; build 07hTLGr62lJix4sRYsm1n; DB w01_pos_stage_20261124222934_283716
+ owner w01-pos-stage-20261124T222934Z_283716. EVERY SQL execution used both exact-run bindings
+ W01_EXPECTED_OWNER and W01_EXPECTED_DB (a matching owner prefix alone is not authority).
+ candidate :3210 via :3211; proxy :3209; PostgREST :3113; role staff.qa@w01.test. Suite 189/189.
+
+1 REPRO VERIFICATION (actual handler, no DB/network/provider)
+ OwnerRep repro OWNER_REP_W01_REFUND_GATE_REPRO.mjs rerun against fixed source, persisted in
+ repro-after.log:
+  settled replay -> {"status":200,"body":{"success":true,"duplicate":true,"refund_id":"RF"},"submits":0,"attemptReads":1}
+  null finalize  -> {"status":503,"body":{"error":"Finalisasi belum terkonfirmasi (malformed_finalize_result); retry akan merekonsiliasi"},"submits":1,"attemptReads":1}
+  malformed amount -> {"verdict":"reject","reason":"malformed_provider_amount"}
+ Route now reads the durable attempt BEFORE new-refund eligibility; a settled attempt on the same
+ tender with a valid identity returns a truthful duplicate without preflight, provider or writes.
+ Wrong-tenant replay is still denied by the venue-role check. Offline settled replay requires an
+ explicit offline finalize duplicate acknowledgement. Actual-handler regression matrix persisted
+ in tests/juara/payment-route.test.ts: sequential replay, wrong tenant, offline replay, null/{}/ok
+ string/missing id/malformed id/db-error finalize matrix, malformed stored/polled correlation.
+
+2 ACKNOWLEDGEMENT + CORRELATION
+ finalizeAcknowledgement requires data.ok === true (boolean), boolean duplicate, and a non-empty
+ string refund_id for every ONLINE finalize path; offline requires the explicit duplicate flag.
+ Applied to fresh SUCCESS, stored SUCCESS, polled settle and offline branches. A finalize RPC
+ permission failure was induced by scoped REVOKE EXECUTE from service_role on the owned DB: actual
+ route returned 503 "Finalisasi belum terkonfirmasi (finalize_error); retry", UI showed no success,
+ tender 0001 stayed completed/settled; EXECUTE restored immediately after.
+ lookupDecision now rejects provided malformed amount (string/NaN) and invoice (non-string), and
+ checks finite numeric equality where supplied. Absent fields are an explicit no-live-adapter
+ "not supplied" contract — no claim that correlation was checked against provider data.
+ preflightDecision validates shape (boolean online, finite positive amount, string invoice when
+ online) instead of trusting arbitrary ok=true; explicit ok=false keeps its exact reason.
+ Null-ID recovery now persists the reconciled provider identity BEFORE finalize so the ack has a
+ real refund id.
+
+3 OWNED DB ROUTE REPLAY EVIDENCE
+ sequential-replay.json: first POST tender 0005 -> 200 success STUB-REFUND-z1xrpp; second POST ->
+ 200 duplicate with the SAME refund_id. DB refunds=3, settled attempts=3, tender 0005 refunded.
+ lost-response-replay.json: state fixture 0012 (settled attempt RF-LOST, finalized response never
+ seen by cashier) -> 200 duplicate RF-LOST, ZERO additional provider submissions.
+ offline-replay.json: state fixture 0011 (cash settled attempt, null provider id) -> 200 duplicate,
+ ZERO additional submissions. State fixtures are labelled as state fixtures, not provider facts.
+ Current stub-ledger.jsonl has 6 rows: 2 refund_submit and 4 refund_lookup. Per-invoice:
+ INV-REFUND-RT 1 submit + 4 lookups; INV-REFUND-LOOKUP 1 submit + 0 lookups. Prior package ledger
+ was 15 rows (7 submit + 8 lookup), corrected in w01-refund-gate/evidence.log; prior success PNGs
+ are distinct tender instances (150k/77k/66k/55k) with different NET values, not one snapshot.
+ The accepted single-submit initial concurrency proof and MIG16 driver were not repeated/expanded.
+
+4 GUI (truthful text)
+ Pending copy now: "Refund belum dikonfirmasi di aplikasi ini; hasil provider masih tertunda. Jangan
+ ajukan refund ulang. Hubungi pengelola venue (manager) untuk verifikasi manual." No claim that
+ funds were not moved, no automatic recheck promise. Capture at 1440/1024/768/390 + 390 full page
+ (bottom actions visible), plus the finalize-unconfirmed error at 1440. PM opened all six images;
+ hashes/dimensions indexed 6/6. Ineligible/success layouts from the prior package remain accepted.
+
+LIMITS
+ MIG20 is a READ-ONLY trace with NO row locks; read-then-claim is not a proof against every
+ concurrent state mutation. All provider behaviour here is a local no-live adapter. Actual
+ provider sandbox/idempotency contract, manual manager runbook, pinned rollback compatibility and
+ release approval remain OPEN.

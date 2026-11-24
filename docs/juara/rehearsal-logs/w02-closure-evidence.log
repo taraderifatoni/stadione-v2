@@ -1,0 +1,55 @@
+W02 CLOSURE — AUTHENTICATED UI RESTORE, ROLE TENANT CONTROLS (sanitized)
+Date 24 Nov 2026 (Asia/Jakarta UTC+7). No tokens/passwords/data secrets in this log.
+
+APP SOURCE / BUILD (distinct from test-infra revision)
+  app_source  = e9bbb0dc6139e2262294d3fb508c510db64723f8 (wizard copy+layout fix)
+  build_id    = pyfUDwLU8dfxR96r6CKvC (fresh rebuild after source change)
+  candidate   = 127.0.0.1:3207, PID 191727, cwd W02 worktree
+  proxy       = 127.0.0.1:3199 PID 191723 (isolated_proxy.js with agent:false)
+  tunnels     = 13999->GoTrue3999 / 13103->PostgREST3103, holder 191725
+  test-infra/rehearsal revision = 1931b9e (prior evidence), NOT the app build pin
+  Prior retained proxy PID 189576 verified (cmd/cwd/port) then SIGTERM-reaped; port 3199 absent
+  before clean relaunch. Receipt: w02-retained-proxy-reap.log. No broad kill.
+
+OWNER FULL UI CONFLICT -> EXPLICIT RESTORE -> SAVE -> BROWSER RELOAD
+  server base                 rev=2 targetOutcome=MID_TABLE horizonYears=1
+  external "other session" PUT rev=2 -> HTTP200 rev=3 (PROMOTION / horizon 3)
+  local UI edits on step 2 (two DISTINCT fields): Target prestasi=TOP_4, Horizon proyek=1
+  UI "Simpan draf"            -> HTTP409 VERSION_CONFLICT; red banner with explicit
+                                 "Klik Muat versi terbaru" instruction, no auto-load
+  UI "Muat versi terbaru"     -> form values = PROMOTION / 3 (server values loaded)
+                                 green notice: "Versi server sudah dimuat. Salinan edit lokal
+                                 tetap tersedia. Pulihkan untuk mengisi form; perubahan baru
+                                 disimpan setelah Anda memilih Simpan draf."
+  UI "Pulihkan edit lokal"    -> form values = TOP_4 / 1 (local values restored, explicit only)
+                                 status: "Edit lokal dipulihkan di atas revision server.
+                                 Menyimpan akan menimpa perubahan server ..." (save still required)
+  UI "Simpan draf"            -> HTTP200, server rev=4, TOP_4 / 1
+  BROWSER RELOAD              -> form values = TOP_4 / 1; server rev=4 TOP_4 / 1 (exact persisted)
+  Second conflict cycle to capture responsive states: external PUT rev4->5 (PROMOTION/3),
+  load server, restore local, save -> rev6 TOP_4 / 1; final server state rev=6.
+  No automatic server overwrite occurred before explicit "Simpan draf".
+
+SD ROLE CONTROL
+  vision draft GET: guardrails keys=[scrMax], hasEquity=false (finance hidden from draft DTO)
+  SD non-finance PUT (targetOutcome=PROMOTION) -> HTTP200, rev 6 -> 7
+  Owner vision draft after SD save: hasEquity=true, equity=15000000000 (unchanged)
+  SD finance wizard step 5 screenshots captured (Equity/SCR fields visible in form).
+
+OTHER / CROSS-TENANT CONTROLS
+  tenant_assert PASS: owner/sd/other each clubs=1 expected_club=True role_match=True
+                      no_foreign_rows=True; CROSS_TENANT_OWNER_READ status=200 rows=0 denied=True
+  Foreign WRITE attempt (owner token -> PATCH Other Club vision_revision=999999):
+    status=403 code=42501 "permission denied for table juara_clubs"
+    BEFORE vision_revision=0 vision_draft_enc=null; AFTER identical -> DATA_UNCHANGED=True
+  No 500/404/network failure counted as denial; no fixture mutated.
+
+VISUAL / RESPONSIVE
+  Affected wizard states captured at 1440/1024/768/390/375: conflict, server-loaded,
+  local-restored, wizard-loaded. Plus mobile full-page wizard + dashboard end-of-scroll,
+  mobile drawer open / navigate / close, and keyboard focus ring on drawer link.
+  All new images opened by PM: "Simpan draf" no longer wraps; corrected recovery/conflict/Catatan
+  copy present; navy/neutral surfaces + cobalt primary + ochre logo accent preserved;
+  1024 uses an ICON RAIL (not hamburger); hamburger appears <=900px. No clipping/overflow seen.
+
+PM FINDINGS: no new critical/high defect. Reviewer must open actual images for visual acceptance.

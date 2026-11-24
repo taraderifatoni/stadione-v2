@@ -1,0 +1,223 @@
+OLD_START pin=1a2655c build_id=BtiVSZOLZboasfU1sxRXW expected_build_id=BtiVSZOLZboasfU1sxRXW port=3212 pid=304503
+W01_EGRESS_GUARD_ACTIVE allow=127.0.0.1:3214
+▲ Next.js 16.2.12
+- Local:         http://127.0.0.1:3212
+- Network:       http://127.0.0.1:3212
+✓ Ready in 229ms
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of /home/taradfs/package-lock.json as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles: 
+   * /home/taradfs/.local/share/opencode/worktree/w01-rollback-old-1a2655c/package-lock.json
+
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}
+Error: W01_EGRESS_DENIED localhost:3212
+    at <unknown> (Error: W01_EGRESS_DENIED localhost:3212)
+    at denied (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:17:13)
+    at check (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:36:35)
+    at mod.request (../bcc306/w01-payment-safety/scripts/juara/w01_egress_guard.cjs:69:7) {
+  code: 'W01_EGRESS_DENIED'
+}

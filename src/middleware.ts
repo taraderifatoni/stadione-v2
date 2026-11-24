@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { isJuaraProtected, resolveJuaraPath } from "./lib/juara/routing"
 
-const SKIP = ["/_next/", "/api/", "/favicon", "/manifest", "/sw.js", "/.well-known", "/404"]
+const SKIP = ["/_next/", "/api/", "/favicon", "/manifest", "/sw.js", "/.well-known", "/404", "/juara/review/"]
 
 function shouldSkip(pathname: string) {
   return SKIP.some(p => pathname === p || pathname.startsWith(p))

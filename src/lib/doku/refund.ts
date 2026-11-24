@@ -1,3 +1,5 @@
+import { assertProviderNetworkAllowed } from "./guard"
+
 /**
  * DOKU Refund Service API client
  * 
@@ -35,6 +37,7 @@ export interface DokuRefundInput {
 }
 
 export async function createDokuRefund(input: DokuRefundInput): Promise<DokuRefundResult> {
+  assertProviderNetworkAllowed("refund.create")
   const clientId = process.env.DOKU_CLIENT_ID!
   const secretKey = process.env.DOKU_SECRET_KEY!
   const requestId = crypto.randomUUID()
@@ -158,4 +161,44 @@ export function settlementStatus(settlementDate: string): "settled" | "pending" 
   const diff = Math.ceil((sett.getTime() - today.getTime()) / 86400000)
   if (diff > 5) return "overdue"
   return "pending"
+}
+
+/**
+ * Poll a refund's provider status. Used by the reconciliation path so a stored
+ * PROCESSING result is never a terminal 202. Endpoint follows DOKU payout refund
+ * conventions; treated as unverified until provider sandbox fixture is available.
+ */
+export async function checkDokuRefundStatus(
+  refundId: string,
+  originalInvoice: string
+): Promise<DokuRefundResult | null> {
+  if (!refundId) return null
+  const clientId = process.env.DOKU_CLIENT_ID!
+  const secretKey = process.env.DOKU_SECRET_KEY!
+  const path = `/payouts/v1/refund/${encodeURIComponent(refundId)}`
+  const timestamp = new Date().toISOString().replace(/\.\d{3}/, "")
+  const requestId = crypto.randomUUID()
+  const canonical = [
+    `Client-Id:${clientId}`,
+    `Request-Id:${requestId}`,
+    `Request-Timestamp:${timestamp}`,
+    `Request-Target:${path}`,
+  ].join("\n")
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secretKey),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"])
+  const sigBuf = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(canonical))
+  const signature = `HMACSHA256=${btoa(String.fromCharCode(...new Uint8Array(sigBuf)))}`
+  assertProviderNetworkAllowed("refund.status")
+  try {
+    const res = await fetch(`https://api.doku.com${path}`, {
+      method: "GET",
+      headers: { "Client-Id": clientId, "Request-Id": requestId,
+        "Request-Timestamp": timestamp, Signature: signature },
+    })
+    if (!res.ok) return null
+    const data = await res.json()
+    const r = data.response || data
+    return { refund_id: r.refund_id || refundId,
+      status: (r.status || "PROCESSING") as DokuRefundResult["status"] }
+  } catch { return null }
 }

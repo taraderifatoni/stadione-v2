@@ -1,0 +1,12 @@
+{
+  "_source": "Independent known-answer fixture. Signature and canonical string computed with Python stdlib hmac/hashlib/base64, NOT by the TypeScript helper under test. DOKU spec: https://developers.doku.com/get-started-with-doku-api/notification/best-practice",
+  "secret": "secret-key",
+  "clientId": "MCH-0001-10791114622547",
+  "requestId": "cc682442-6c22-493e-8121-b9ef6b3fa728",
+  "timestamp": "2020-08-11T08:45:42Z",
+  "target": "/api/payment/callback",
+  "rawBody": "{\"order\":{\"invoice_number\":\"INV-KAT-1\"},\"transaction\":{\"total_amount\":150000,\"currency\":\"IDR\"}}",
+  "digest": "qJU/oYr6wYW8irRmid7PuI+yy1ztSWhfsZWT8gIAGxk=",
+  "canonical": "Client-Id:MCH-0001-10791114622547\nRequest-Id:cc682442-6c22-493e-8121-b9ef6b3fa728\nRequest-Timestamp:2020-08-11T08:45:42Z\nRequest-Target:/api/payment/callback\nDigest:qJU/oYr6wYW8irRmid7PuI+yy1ztSWhfsZWT8gIAGxk=",
+  "signature": "HMACSHA256=cDxoXzrljjk3jy39FMolDwQnPkxUpRmqHcZ2vWJLHK4="
+}

@@ -1,0 +1,45 @@
+W01 STRICT CORRECTNESS PACKAGE — SANITIZED EVIDENCE
+Date 25 Nov 2026 (UTC+7). No live provider, production account/key/schema or charge.
+
+PIN
+ source 48e5e81d78aa0dd164e7a757ea4830fefe215890; build RWxNB68encV5OhPAhWoDH
+ candidate 127.0.0.1:3210 via host-rewrite 3211; proxy 3209; PostgREST 3113
+ DB w01_pos_stage_20261124193437_234041 (owned canonical fixture, MIG16 ACL)
+ role staff.qa@w01.test, venue owner, OPEN shift.
+
+LOCAL GATES
+ 148/148 tests (alias loader), build 0. Strict fixture assertions 11/11 PASS with SQLSTATE 42501
+ (both RPCs under anon+authenticated, auth.users denial both roles, foreign venue_roles staff0/
+ service1, service_role ACTUALLY executes claim with generation1). Failure aggregation nonzero.
+
+BROWSER UNKNOWN OUTCOME (HIGH 1)
+ provider-throw checkout: UI "Status pembayaran belum dapat dipastikan. Jangan bayar ulang;
+ simpan referensi ini untuk verifikasi." POS stayed pending with payment_details
+ {doku_status:UNCONFIRMED, invoice:INV-0cb3553e..., request_id:DOI-a7e3cc...}. bookings=2,
+ intents=1. Retry via same Bayar produced "Masih ada checkout belum terkonfirmasi..." with
+ bookings/intents unchanged (no second booking/invoice/payment). Late HMAC callback to the
+ SAME invoice returned paid; POS settled, payment_records paid, still 2 bookings/1 intent.
+
+SPLIT ATOMIC + EVIDENCE CORRECTION (HIGH 2/3)
+ Actual UI split (slot 16-18, CASH60000 + QRIS90000) created TWO separate pos_transactions rows:
+ cash 60000 settled and qris 90000 pending, both with split_group 0d64a908..., split_methods
+ "cash:60.000; qris:90.000" and split_methods_list array. No combined SPLIT row from UI.
+ Forced INSERT failure (scoped REVOKE) on a Walk-in split: UI "Gagal menyimpan rincian split.
+ Tidak ada struk pembayaran yang diterbitkan."; query of partial tender rows = 0. Grant restored.
+ Server createSplitTxns now ONE multi-row insert with error+row-count check; both callers abort
+ before receipt. Prior manual single-SPLIT-row fixture was NOT presented as UI output.
+
+REFUND THROW TRANSLATION (audit item 5)
+ refund route wraps providerRefund/lookupRefund throws -> 502 REFUND_PROVIDER_UNKNOWN with
+ refund_id preserved, no raw exception, no finalize/attempt write (2 route tests).
+ Fresh immediate success UI (200 {success:true,refund_id}) shows "Refund dikonfirmasi server dan
+ selesai." at 1440/390 with attempt settled, POS refunded, refunds=1.
+
+SCREENSHOTS / PM
+ 7 images in w01-strict-journey/, all opened. checkout-unknown full + end-of-scroll at 1024/390
+ show complete notice/no-double-checkout; immediate refund success at 1440/390; split insert failure
+ at 1440. PNG_INDEX.json has hashes/dimensions.
+
+OPEN
+ Provider sandbox/idempotency, exact refund eligibility/unknown reconciliation, app/schema rollback
+ and release acceptance remain OPEN. Accepted fallback/MIG16/partial-acceptance slices untouched.

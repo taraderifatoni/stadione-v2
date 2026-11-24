@@ -1,0 +1,17 @@
+[
+  {
+    "script": "tests/juara/wrapper_exit_tests.sh",
+    "exit": 0,
+    "elapsed_seconds": 1.59,
+    "stdout": "WRAPPER_EXIT_TESTS pass=17 fail=0"
+  },
+  {
+    "script": "tests/juara/tunnel_lifecycle_tests.sh",
+    "exit": 0,
+    "elapsed_seconds": 1.425,
+    "stdout": "TUNNEL_LIFECYCLE_TESTS pass=12 fail=0"
+  },
+  {
+    "new_fixture_directories_remaining": []
+  }
+]

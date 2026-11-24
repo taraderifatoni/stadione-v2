@@ -1,0 +1,7 @@
+PASS combined outcome=['1'] elapsed=0.000s
+PASS partial outcome=['1'] elapsed=0.031s
+PASS silence outcome=TimeoutError elapsed=0.201s
+PASS eof outcome=RuntimeError elapsed=0.004s
+PASS stderr outcome=RuntimeError elapsed=0.002s
+PASS per_call_deadline outcome=TimeoutError elapsed=0.200s expected<0.8s
+TWO_SESSION_TRANSPORT_TESTS pass=6 fail=0; fake child only, no DB/network

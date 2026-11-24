@@ -1,0 +1,8 @@
+W01 TRUTHFUL ESCALATION PACKAGE — OWNED RESOURCE CLEANUP (verified)
+Stopped: 269507 next-server :3210; 269458 node pos_proxy :3209; 269459 node pos_host_proxy :3211;
+269460 tunnel holder; ssh tunnel PIDs from owned manifest. SIGTERM for node/next, SIGKILL for
+holder/tunnels. Verified all PIDs absent, host ports 3209/3210/3211/13999/13113 absent, tunnel
+manifest removed. Remote: function EXECUTE grant restored before teardown; container
+w01-pos-rest-escal removed; DB w01_pos_stage_20261124214714_268919 dropped; w01_pos_stage count 0;
+stage lock removed; no w01-pos-rest container, no 3113 listener. No broad kill; pre-existing
+isolated GoTrue users and W02 containers retained. No production mutation/deploy/charge.

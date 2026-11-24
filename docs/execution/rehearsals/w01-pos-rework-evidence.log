@@ -1,0 +1,63 @@
+W01 POS CORRECTNESS REWORK — SANITIZED EXECUTABLE EVIDENCE
+Date 25 Nov 2026 (UTC+7). No live provider, production account/key/schema or charge.
+
+PIN
+  source dd137cb46db2f0d755416aec96b8f2dbda387c37 (+ fixture grant fix eb21c88)
+  build  SKy4KYA2dVgkD19kr0E8w (rebuilt with STAGING env; plain build was rejected because it
+         resolved the production Supabase URL — that build was discarded, no production mutation)
+  candidate 127.0.0.1:3210 via host-rewrite 3211; proxy 3209; PostgREST 3113
+  DB w01_pos_stage_20261124183018_217989, canonical owned-disposable from w01_pos_stage_setup.sh
+  role staff.qa@w01.test, venue owner, OPEN shift dddddddd-...
+
+LOCAL GATES
+  new pure-logic tests: pos-report 4/4, pos-refund-ui 4/4, pos-fixture-safety 4/4 (12/12)
+  full suite 142/142 with alias loader; build exit 0.
+  fixture REFUSAL test: foreign lock -> rc2 STAGE_LOCK_HELD_OR_FOREIGN, ZERO databases created.
+  ACL assertion on fixture: anon/authenticated cannot EXECUTE claim/complete RPC (false),
+  service_role can (true); anon cannot INSERT bookings, authenticated can. No broad grants.
+
+LEAST PRIVILEGE (audit HIGH 3/4)
+  rewritten setup: canonical DB name only (no positional/external override), atomic lock+manifest
+  before mutation, refuse pre-existing/foreign, sha256-pinned unique uploads, create-confirmed
+  cleanup, retain mode explicit. No GRANT ALL FUNCTIONS / ALL TABLES. service_role DML limited to
+  the 7 state-machine tables (added after observing a real fail-closed 500 on first refund attempt).
+  This fixture is integration evidence only; accepted MIG16 proofs were not reopened.
+
+REFUND FAIL-CLOSED (audit CRITICAL)
+  Client fallback writes removed entirely. confirmRefund classifies HTTP response explicitly:
+  202/pending -> amber "Refund masih diproses provider. Dana belum dikurangi..." (UI 1440+390)
+  200 reconciled -> green "Refund dikonfirmasi dan diselesaikan server." (UI 1440+390)
+  502 -> red failure with server error; network abort -> red network message; invalid JSON -> red
+  "Respons server tidak valid." (all three at 1440; failure also 1024/768/390)
+  DB invariants after EACH ambiguous/failed case: POS still completed+settled, booking confirmed,
+  refunds count unchanged. After confirmed success: attempt settled, POS refunded, refunds +1.
+  Replay of settled refund -> HTTP200 duplicate=true, no second refund row.
+
+REPORT / CLOSE SHIFT (audit HIGH 2)
+  Shared summarizeShift(): settled gross includes later-refunded (350.000), confirmed refunds
+  subtracted (150.000), NET 200.000; pending/failed reported separately and excluded from totals;
+  no date-derived "Settled" label; VOID only for authoritative settled non-refunded online rows.
+  Mixed-method fixture (2 DOKU 150.000 + 1 cash 50.000) verified at 1440/1024/768/390 and
+  mobile full-page 390x984 (below-fold content present).
+  closeShift reads with error checks, cashIn excludes refunded cash and includes cash split tenders,
+  update failures abort without false close. Verified: closing balance 50.000 -> shift closed,
+  total_cash_in 50.000, discrepancy 0.
+
+CHECKOUT FAILURE (audit MEDIUM 5)
+  create route catches thrown provider errors -> stable JSON 502 PROVIDER_UNAVAILABLE with
+  Indonesian message + correlation invoice; frontend parses text safely and shows
+  "Penyedia pembayaran tidak dapat dihubungi. Pembayaran belum dibuat; silakan coba lagi."
+  Real UI capture at 1440. No invented paid receipt.
+
+ROLE-NEGATIVE / TENANT
+  ACL checks above. MIG16 RPCs remain service_role-only; prior tenant_assert evidence preserved
+  (not re-run after staging destruction). No production permission relaxed.
+
+VISUAL / PM
+  16 images in docs/juara/screenshots/w01-pos-rework/, all opened by PM. Dimensions/hashes in
+  PNG_INDEX.json. Contrasts raised on scoped notice/state text (green #8CE6A6, amber #FFC266,
+  red #FF8A80) without broad redesign. No clipping/overflow seen. Only changed screens captured.
+
+OPEN
+  Provider sandbox/idempotency, exact refund eligibility/unknown-outcome reconciliation, app/schema
+  rollback, W02/P1/D3 and POS release acceptance remain OPEN. No ACK checkpoint.

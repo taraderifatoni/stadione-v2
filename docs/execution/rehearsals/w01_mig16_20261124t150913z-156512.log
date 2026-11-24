@@ -1,0 +1,2 @@
+MIG16_FAIL effective hash mismatch expected=b53f4cd73837d9a8b78d106206ea5936ae44a6d775a79b964918eb200d74b856 actual=
+MIG16_EVIDENCE_RETAINED lock=/tmp/w01-mig16-20261124t150913z-156512.lock cleanup_rc=0 task_rc=1

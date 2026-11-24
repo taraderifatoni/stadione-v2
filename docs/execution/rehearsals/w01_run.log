@@ -1,0 +1,33 @@
+psql:/tmp/_r.sql:137: NOTICE:  policy "Venue owners can manage roles" for relation "public.venue_roles" does not exist, skipping
+psql:/tmp/_r.sql:225: NOTICE:  trigger "on_auth_user_created" for relation "auth.users" does not exist, skipping
+MIGRATIONS_OK
+ result 
+--------
+ ACL_OK
+(1 row)
+
+         result          
+-------------------------
+ SUCCESS_DUP_CONFLICT_OK
+(1 row)
+
+     result     
+----------------
+ STATE_GRAPH_OK
+(1 row)
+
+       result       
+--------------------
+ FAULT_ATOMICITY_OK
+(1 row)
+
+       result       
+--------------------
+ REFUND_FINALIZE_OK
+(1 row)
+
+       result        
+---------------------
+ ROLLBACK_COMPATIBLE
+(1 row)
+

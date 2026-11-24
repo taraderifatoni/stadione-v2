@@ -1,0 +1,48 @@
+W01 PRODUCTION-SHAPED ISOLATED RECOVERY — SANITIZED EVIDENCE
+Date 25 Nov 2026 (UTC+7). No live provider, production account/key/schema or charge.
+
+PIN
+ source c9695e7; build T_a_ZkM8TItXmjja1k7hg; DB w01_pos_stage_20261124202644_246830
+ candidate 127.0.0.1:3210 via :3211; proxy :3209; PostgREST :3113; role staff.qa@w01.test.
+
+MIGRATION-BACKED INVARIANT (HIGH)
+ New versioned 20260730000017_booking_reservation_invariant.sql creates
+ uq_pending_booking_slot_date with a NON-DESTRUCTIVE preflight that raises
+ RESERVATION_INVARIANT_CONFLICT on pre-existing duplicate pending groups (never deletes).
+ Fixture FILES list applies it (setup log: APPLIED ...17 sha=9182ef9...); seed no longer creates
+ the index. Strict assertions 16/16 PASS after migration-backed setup.
+
+VERIFIED COMPENSATION (HIGH)
+ cancelReservation extracted to src/lib/pos/reservations.ts; success requires exactly one deleted
+ row, denied (42501) and 0-row/2-row results return ok=false. 4 unit tests cover success/denied/no-op/
+ multi-row. UI now says "Reservasi dibatalkan" ONLY on verified ok=true, otherwise "TIDAK dapat
+ dibatalkan otomatis (...). Hubungi kasir; jangan bayar ulang." Fixture grants narrow
+ DELETE ON public.bookings to authenticated. Batch tender atomicity (accepted) unchanged.
+
+DURABLE STATUS RECOVERY (HIGH)
+ makeStatusPOST exported with injected db/session/resolve. Tests (route contract): 401, 400, 503,
+ 403 foreign venue, own positive paid/failed/refunded with resolve exactly once, malformed/missing
+ -> unknown, and bookingId-only lost-correlation resolution to server invoice. Total 159/159 tests.
+ Browser: lost-response checkout persisted UNCONFIRMED + invoice; status route with bookingId ONLY
+ resolved {status:pending, invoice:INV-4d34613c..., reference_id:...} (no client invoice needed).
+ Late HMAC callback to that invoice -> paid; same-tab verify (NO reload) -> "Pembayaran terverifikasi
+ lunas", recovery panel removed, and a NEW legitimate checkout immediately proceeded in the same tab
+ (new invoice INV-39828ded...). Terminal resolve marks doku_status RESOLVED so reload cannot re-lock.
+ Failed/refunded mapped explicitly; refunded no longer treated as pending.
+
+APPLICATION CONCURRENCY
+ Earlier two parallel authenticated same-slot inserts -> 201 + 409 (23505) under the migration-backed
+ partial unique index; invariant is now in versioned migration rather than QA seed only.
+ Callback->confirmed transition tested in the same journey (pending booking became confirmed and slot
+ selectable again).
+
+VISUAL / PM
+ 7 images in w01-prodshape/, all opened. Independent recovery panel visible BEFORE court selection
+ at 1440/1024/768/390 + 390 full-page; full notice/full-page at 1440; keyboard focus outline on verify
+ button. PNG_INDEX records SHA256/dims with explicit viewport vs PNG dimensions.
+
+OPEN
+ Paid/failed/unavailable 4-width state captures not obtained after the final build; paid visual was
+ verified earlier and route terminal states are covered by tests. Provider sandbox/idempotency,
+ exact refund eligibility/unknown reconciliation, app/schema rollback and release acceptance remain
+ OPEN. Accepted MIG16/fallback/split/report slices untouched.

@@ -1,0 +1,51 @@
+W01 POS FINAL BOUNDED PACKAGE — SANITIZED EVIDENCE
+Date 25 Nov 2026 (UTC+7). No live provider, production account/key/schema or charge.
+
+PIN
+ source 67808dbc6ca94f874645fd8e858c18dbdedab5ed; build 4LXv0mlUrKtpSij8K7A0t
+ candidate 127.0.0.1:3210 via host-rewrite 3211; proxy 3209; PostgREST 3113
+ DB w01_pos_stage_20261124190439_226672 (owned, canonical allowlisted setup, MIG16 ACL intact)
+ role staff.qa@w01.test (venue owner, OPEN shift)
+
+LOCAL GATES
+ 145/145 tests with alias loader (incl. walkin method containment, refund 502>pending override,
+ immediate-success wording, provider accepted-then-throw/noURL unknown outcome); build exit 0.
+ Fixture refusal rc2 with zero DB creation; fixture assertions script persisted ACTUAL commands and
+ sanitized outputs: anon/authenticated cannot read auth.users (permission denied), cannot execute
+ claim/complete RPC, service_role can; staff sees 0 foreign venue_roles, service_role sees 1.
+ Shared container path docker cp removed; SQL executed from local stdin.
+
+WALK-IN DOKU CONTAINMENT
+ UI at 1440/1024/768/390: DOKU button absent from Walk-in methods; cash/qris/transfer/debit/split
+ retained. walkinMethodAllowed("doku")=false executable test. Action guard refuses DOKU before any
+ insert. Insert failure forced by scoped REVOKE INSERT on pos_transactions: UI showed
+ "Gagal menyimpan transaksi Walk-in. Tidak ada struk pembayaran yang diterbitkan." with NO invoice/receipt;
+ grant restored. No settled DOKU Walk-in row was created by any browser action.
+
+CHECKOUT UNKNOWN OUTCOME
+ create route catch/noURL returns stable 502 PROVIDER_OUTCOME_UNKNOWN with existing invoice+request_id,
+ text "Status pembayaran belum dapat dipastikan. Jangan bayar ulang..."; no raw exception text;
+ accepted-then-throw and noURL tests assert no completeIntent, no insertPayment, stable identity on retry.
+ Real UI at 1440/1024/768/390 shows the unknown-outcome message and no receipt.
+
+MIXED REPORT (captured, runtime rows)
+ 2 settled DOKU 150.000 + 1 refunded DOKU 150.000 + 1 settled split 150.000 (payment_details
+ cash 60.000 + qris 90.000, split_group/split_methods) + 1 pending DOKU 90.000 + 1 failed DOKU 70.000.
+ Report at 1440/1024/768/390 + 390x984 full-page: gross450.000, refund150.000, NET300.000;
+ pending/failed lines explicitly excluded. closeShift with 60.000 produced shift closed,
+ total_cash_in=60.000, discrepancy=0 (split cash counted, no refunded cash). Shift reopened for capture.
+
+REFUND UI
+ 202 pending -> amber "Dana belum dikurangi..." with POS still settled and refunds unchanged.
+ failure -> red failure text (observed HTTP500 from an unhandled provider-status throw in the route;
+ classified as failure, no local writes — recorded as an OPEN finding, not a success claim).
+ Immediate-success wording change is covered by 4/4 refund-ui unit tests; fresh UI success capture
+ was not obtained in this package (two misleading captures removed rather than relabelled).
+
+VISUAL / PM
+ 16 images, all opened. Hashes/dimensions in PNG_INDEX.json. Scoped muted/VOID contrast improved.
+ No clipping in reviewed pixels. Only changed screens captured.
+
+OPEN
+ Provider sandbox/idempotency, refund provider-throw translation, exact eligibility/unknown reconciliation,
+ app/schema rollback and release acceptance remain OPEN. Accepted fallback/MIG16 slices untouched.

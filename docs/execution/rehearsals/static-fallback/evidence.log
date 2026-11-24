@@ -1,0 +1,86 @@
+W01 STATIC MAINTENANCE FALLBACK + CONSISTENT RUNBOOK — SANITIZED EVIDENCE
+25 Nov 2026 (UTC+7). No legacy Next app, no database/provider upstream, no credentials, no deploy.
+
+ARTIFACT HASHES (sha256)
+ html 96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b
+ server 9c74ac5142f2c640094c8982e9948491d801b9be7166186054d74f9de8fe0009
+ ingress policy 3df3b24938a36fec080e6aaa78ac7de822eb548cbeabc3dc7272146a1ccafb77
+ assertions 9e32031ec4d4419e6b2cbcdd9e8e793b6ccadea58f84d0d187663f4198f0d48a
+ integrated runbook 835ea8285f3fc4db379773bc984397d8a294365cbe0b9b30f8bb3a015da2cafc
+
+STATIC SERVER
+ scripts/juara/w01_static_maintenance.js is plain Node http + fs + crypto only: no fetch, no
+ http/https.request, no Supabase/provider client and no credentials. Allowlist is exactly GET/HEAD
+ on '/' and '/healthz'; every other path/method (including /api/**, /rest/v1/**, /rest/v1/rpc/**,
+ /auth/v1/**, legacy UI) returns 403 MAINTENANCE_STATIC_DENIED. Health advertises
+ upstream_enabled=false and the HTML artifact hash.
+
+ASSERTIONS (scripts/juara/w01_static_assertions.mjs -> assertions.log)
+ W01_STATIC_ASSERTIONS_PASS. Checks: no outbound client in source; no Supabase/provider tokens;
+ single loopback server; ingress policy denies REST/RPC/API and has no upstream; HTML has no
+ interactive controls and tells staff not to resubmit; GET / 200 with maintenance copy; GET /healthz
+ 200 with matching hash and upstream_enabled=false; POST refund/callback, POST/GET REST bookings,
+ POST RPC, POST auth token and GET legacy /pos all 403 with exact code. Dedicated access ledger:
+ 2 allowed reads, 7 denied requests. Zero upstream attempts by construction and ledger.
+
+RUNBOOK REPLACEMENT
+ docs/execution/W01_MANAGER_RUNBOOK.md was REWRITTEN IN PLACE from D1's consolidated 185-line
+ procedure, not appended. Stale instructions removed: universal "reconciles; never resubmits",
+ manager RPC confirmation, "receipt after ok=true", universal "retry polls once". Current text:
+ no-resubmit for pending/unknown/settled; explicit verified FAILED sole controlled retry exception;
+ split case BLOCKED — ESCALATE_TO_ENGINEERING with no receipt; PM interim technical DRI only,
+ named human venue owner still UNASSIGNED. D6 design requirements reviewed against the actual
+ static files and satisfied at this local scale; no runtime/SSH work duplicated.
+
+PROGRESS REPORTING
+ docs/execution/PROGRESS_ROLLUP_86_GROUPS.md preserves the 86-group baseline (55 Development,
+ 3 Testing, 6 Production, 22 Backlog; JUARA 34 / Main Stadione 45 / Academy 7). It separates
+ implemented/tested, reviewer-accepted SCOPED slices, production-verified (not established), and
+ stale/unknown. No weighted percent is asserted because scope/weights are not agreed. Recent work
+ was predominantly safety repair, not roadmap feature delivery. Critical path and parallel owners
+ are named; no ACK loop.
+
+VISUAL / PM
+ Five static maintenance screenshots at 1440/1024/768/390 + 390 full-page opened individually;
+ hashes/dimensions indexed 5/5. Page contains information only — no payment/VOID/confirmation
+ controls, no financial totals, no misleading claim. Static fallback is availability-only, PREPARED
+ until reviewer acceptance, not data/report compatibility or production deployment.
+
+OLD CONTAINMENT CLAIM WITHDRAWN
+ Historical guard broad-isolation wording corrected in W01_REMAINING_GATES.md and containment-proof
+ evidence: reviewer reached unlisted loopback :35709; only tested denial paths are retained; old
+ payment rollback remains FAILED/RETIRED. No shim expansion or legacy runtime rerun.
+
+CORRECTIONS AFTER OWNER_REP_W01_STATIC_MAINTENANCE_AUDIT (runtime-only, HTML unchanged)
+ New hashes: server f3efc576800fded7e45ed9fc0c51f3d543d3bfeb9dcbf5569fb38b44e5d5d4cf ; ingress policy d6a517bbbb8be55711adcd7113be5541803144521121af30bb441f7ef5e6ccf3 ; assertions e1124ca57331be5e51d4cde4bc979bcf56b7a82bf280722820f9ca75cc69d30b.
+ Server now validates the RAW request target before any URL parsing: exact '/' or '/healthz' only,
+ GET/HEAD only, any query/traversal/absolute-form/malformed target denied 403/400 without throwing.
+ Health JSON includes process_pid; proof PID 316763 stayed alive and returned 200 after all raw
+ malformed/traversal probes, including '//[' (previous ERR_INVALID_URL exit1) and '/api/../'
+ (previous normalization to '/' -> 200). Assertions PASSED with CSP directive checks (no || true)
+ and a local weakened-CSP negative control that correctly FAILS the same assertion. Access ledger
+ after correction: 3 allowed reads, 13 denied targets. Activation ingress contract (optional UI
+ rewrites) is now explicitly separated from executed local behavior (403, no rewrites, no upstream).
+ HTML hash remains 96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b; the five
+ visually accepted PNGs are preserved and not recaptured for server-only corrections.
+
+WORKER DELIVERABLES INTEGRATED (free opencode-go/hy4-flash-free)
+ D6 /home/taradfs/stadione-v2/docs/execution/W01_STATIC_SOURCE_REVIEW_WORKER.md (126 lines) reviewed
+ the ACTUAL fixed source and confirmed HIGH malformed `//[`, MEDIUM `/api/../`, MEDIUM CSP `|| true`,
+ and the activation-vs-local documentation content are fixed. D6 observed an INTERMEDIATE state where
+ assertions.log still held FAIL from the exact-string policy check and hashes/ledger were stale; that
+ state was superseded before this package: assertions.log now W01_STATIC_ASSERTIONS_PASS with
+ policy check using startsWith('NONE'), evidence hashes match on-disk commits 2cc2f27/027f813, and
+ ledger is 3 allow/13 deny. R-01..R-04 are therefore CLOSED by the final committed run; R-05 is
+ recorded as a pin caveat below. D6's tested-vs-activation distinction is adopted: local behavior is
+ 403/no rewrite/no upstream; activation UI rewrites remain optional, untested, and require deny-first
+ at the shared ingress before any rewrite.
+ R-05 / W02 pin: board's old `pin 5cb87f5` was verified UNRESOLVABLE in both local object stores.
+ Verifiable W02 commits are f30ac70/e36508b/1931b9e/e9929ac and accepted role-aware slice 2231d2c;
+ no release pin is invented. Board and checklist must treat 5cb87f5 as stale until Owner/CTO confirm
+ the artifact hash.
+ D1 /home/taradfs/stadione-v2/docs/execution/W01_JUARA_RELEASE_CRITERIA_REGISTER.md (133 lines) adds
+ a 39-row criteria register (CR-W00..CR-W04 + CR-J01..CR-J34), zero PRODUCTION_VERIFIED rows,
+ 86 baseline preserved, Academy AC01..AC07 separated with 10 open decisions, no weighted percent.
+ D1 wrote its static-gate status from the original audit; the three runtime findings it lists are
+ now fixed locally, while reviewer acceptance of static fallback remains OPEN.

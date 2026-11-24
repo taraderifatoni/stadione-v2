@@ -1,0 +1,12 @@
+W01/W02/W03 ISOLATED INTEGRATION RECEIPT
+Base 3a2a87828ec2; patches W01/W02/W03 applied with --3way; one conflict resolved in
+src/lib/doku/client.ts (W01 shared guard supersedes W02 inline stub check).
+Environment: loopback-only staging values, PAYMENT_PROVIDER_STUB=1, dummy DOKU/JWT keys,
+no real credentials, no server/tunnel/database/provider/browser started.
+BUILD_RC=0 BUILD_ID=hVCFzbkmX3dUCJ-8Ibv0A
+TESTS_RC=0 tests=207 pass=207 fail=0 (node --import ./tests/alias-register.mjs --test tests/juara/*.test.ts)
+Patch sha256: W01 d416534dba0fcf967b27dcab73ddfcdc2f01fd04ef82628ef4bd804cff8ce588
+              W02 22db2584f949176193fe9e6e40eadee6f81eb9f127206854b8b9d9b0158d4645
+              W03 9bf08400bc7de02441be71a677d876eb903956e30aefb8444719245a07532a18
+Resolved client.ts sha256 f718c73f334d5ed3fdcdbb1f87b5b66cd18d3514b6793e5aca9ac201ec979860
+Binary screenshot docs excluded from patches. No production deploy/live provider/spend.

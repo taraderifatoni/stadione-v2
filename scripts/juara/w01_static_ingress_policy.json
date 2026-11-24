@@ -1,0 +1,35 @@
+{
+  "policy_id": "w01-static-maintenance-ingress-v2",
+  "note": "PM prepared this locally only; NO production deploy/network change. The standalone static server has no rewrite capability: it serves exactly two raw origin-form targets and returns 403 for everything else. At activation, a SEPARATE ingress contract must enforce the same deny-by-default plus optional UI rewrites; those rewrites are NOT implemented or tested by the standalone server.",
+  "executed_local_behavior": {
+    "allow_raw_exact": ["/", "/healthz"],
+    "allowed_methods": ["GET", "HEAD"],
+    "query_policy": "any '?' in the raw target is denied; no query parameters are accepted",
+    "all_other_raw_targets": "403 MAINTENANCE_STATIC_DENIED before URL normalization",
+    "malformed_or_absolute_or_traversal": "403/400 MALFORMED_REQUEST_TARGET; server stays alive",
+    "rewrites": "NONE — legacy UI paths are 403 locally, not rewritten",
+    "upstream": "none"
+  },
+  "activation_ingress_contract": {
+    "applies_to": ["pos.stadione.pro", "public host", "admin host"],
+    "deny_first": ["METHOD != GET/HEAD", "/api/** including callback/checkin/staff/admin/juara", "/rest/v1/** including GET", "/rest/v1/rpc/** and /rpc/**", "/auth/v1/**", "encoded/traversal/absolute-form variants"],
+    "optional_ui_rewrites": [
+      { "match": "/pos/**", "action": "rewrite to static / (activation only, not executed locally)" },
+      { "match": "/booking/**", "action": "rewrite to static / (activation only, not executed locally)" },
+      { "match": "/admin/**", "action": "rewrite to static / (activation only, not executed locally)" },
+      { "match": "/juara/**", "action": "rewrite to static / (activation only, not executed locally)" }
+    ],
+    "activation_requirements": [
+      "Apply deny-first rules before any rewrite; fail closed for unmatched paths.",
+      "No legacy payment/callback/REST/RPC route may remain reachable.",
+      "No production network/firewall change without separate Owner/CTO authorization.",
+      "Static fallback is availability only: no financial data, no report compatibility."
+    ]
+  },
+  "upstream": {
+    "supabase_rest": "none",
+    "supabase_auth": "none",
+    "doku_provider": "none",
+    "credentials": "none present in static artifact"
+  }
+}

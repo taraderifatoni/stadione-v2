@@ -1,0 +1,4 @@
+ERROR:  deletion_detected: complete fixture state changed
+CONTEXT:  PL/pgSQL function pg_temp_42.w01_assert_unchanged(jsonb,jsonb,text) line 4 at RAISE
+SQL statement "SELECT pg_temp.w01_assert_unchanged((SELECT s FROM snap_state), pg_temp.w01_snapshot(), 'deletion_detected')"
+PL/pgSQL function inline_code_block line 6 at PERFORM

@@ -1,0 +1,9 @@
+W02_CLOSURE_OWNED_PROCESS_CLEANUP
+verified owned before kill:
+  191723 node scripts/juara/isolated_proxy.js (cwd W02, port 3199)
+  191725 bash scripts/juara/w02_journey_tunnel_holder.sh (owner w02-journey-20261124T164159Z-191725)
+  191727 next-server v16.2.12 (candidate 127.0.0.1:3207)
+  191753 ssh -L 13999->3999, 191770 ssh -L 13103->3103 (from owned tunnel manifest)
+action: SIGTERM proxy/candidate; holder required SIGKILL (TERM trap not honored); tunnels SIGKILL
+verified after: all five PIDs absent; ports 3199/3207/13999/13103 absent; tunnel manifest absent.
+No broad kill, no unrelated PID touched. Remote w02-gotrue-test/w02-postgrest-test left untouched.

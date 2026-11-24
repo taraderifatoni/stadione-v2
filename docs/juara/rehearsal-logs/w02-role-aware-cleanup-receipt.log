@@ -1,0 +1,11 @@
+W02_ROLE_AWARE_OWNED_CLEANUP
+verified owned before kill:
+  197514 node scripts/juara/isolated_proxy.js (cwd W02, port 3199)
+  197588 next-server v16.2.12 (candidate 127.0.0.1:3208)
+  197747 bash scripts/juara/w02_journey_tunnel_holder.sh owner w02-journey-20261124T170509Z-197747
+  197756 ssh -L 13999->3999, 197760 ssh -L 13103->3103 (from owned manifest)
+  earlier failed attempt owner ...197587 self-cleaned (manifest absent)
+action: SIGTERM proxy/candidate; holder+tunnels SIGKILL (TERM trap not honored, known weakness);
+        owned tunnel manifest removed explicitly after SIGKILL.
+verified after: all 5 PIDs absent; ports 3199/3208/13999/13103 absent; tunnel manifests absent.
+No broad kill, no unrelated PID touched; remote w02-gotrue-test/w02-postgrest-test untouched.

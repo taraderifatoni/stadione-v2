@@ -1,0 +1,61 @@
+{
+  "gate": "MIG16 true two-session concurrency — ONE owned disposable runtime",
+  "status": "PASS (owned disposable DB only; NOT production, NOT release approval)",
+  "source_sha": "22afa7650e161ef2204d950a1a872e57896ebb57",
+  "driver_sha": "5a9b723157f83c933e4115f812f2f8abd2a3e44dc33ece1959c16c5f7cceba9f",
+  "runner_sha": "2e3c7fe793e144af226a4d0546a3cea90c1d1a1f7ff3137981063dc07c90f35f",
+  "sql_sha": "2cc6a0e138aac976414c95bf9d8947f406ff57b80d608a74716c2ce06939ba3a",
+  "pg_version": "PostgreSQL 15.8 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 13.2.0, 64-bit",
+  "run_id": "20261124t161255z-182847",
+  "run_db": "w01_mig16_20261124t161255z182847",
+  "start_utc": "2026-11-24T16:12:55Z",
+  "end_utc": "2026-11-24T16:14:16Z",
+  "elapsed_s": 81,
+  "run_rc": 0,
+  "identity": {
+    "pgcron_transform_expected": "b53f4cd73837d9a8b78d106206ea5936ae44a6d775a79b964918eb200d74b856",
+    "pgcron_transform_actual": "b53f4cd73837d9a8b78d106206ea5936ae44a6d775a79b964918eb200d74b856",
+    "schema": "MIG16_SCHEMA_OK",
+    "serial": "MIG16_ALL_SERIAL_PROOFS_OK",
+    "assertions": "MIG16_ALL_ASSERTIONS_OK"
+  },
+  "two_session": {
+    "distinct_real_backends": {
+      "control": 466664,
+      "A": 466671,
+      "B": 466678
+    },
+    "phase1": "committed A claim -> fresh B lease_held -> deterministic expiry -> B takeover+complete -> late A stale_token (winner URL/state/token unchanged, one canonical payment+mapping)",
+    "phase2": {
+      "observation": "RACE_PHASE2 one_success_one_leaseheld pidA=466671 pidB=466678 (B blocked by A via pg_blocking_pids before A COMMIT)",
+      "generation_and_mapping": "exact claim_generation compared; canonical record+mapping asserted (exactly one intent row with winning token/generation, no B duplicate)"
+    },
+    "driver_result": "MIG16_TWO_SESSION_PROOF_OK",
+    "driver_cleanup": "MIG16_CLEANUP_OK"
+  },
+  "runner": {
+    "phase_marker": "MIG16_TWO_SESSION_PHASE_OK race_sha=5a9b72... rc=0",
+    "final_cleanup": "MIG16_CLEANUP_OK (DROP DATABASE + count=0)"
+  },
+  "independent_readonly_final_absence": {
+    "DB_EXISTS": 0,
+    "OWNED_BACKENDS": 0,
+    "host_run_dirs": "absent",
+    "container_run_dirs": "absent"
+  },
+  "evidence_files": [
+    "mig16_concurrent_identity.log",
+    "mig16_concurrent_runtime_run.log",
+    "w01_mig16_20261124t161255z-182847.log",
+    "w01_mig16_20261124t161255z-182847.log.sha",
+    "w01_mig16_20261124t161255z-182847.log.race-stream"
+  ],
+  "limits": [
+    "Disposable run-owned DB only; no production schema/account/shared-role mutation.",
+    "No broad kill; identity-scoped cancellation/termination only.",
+    "Real PostgreSQL backend teardown validated by absence polls + independent read-only check; not PID recycling proof.",
+    "Not authenticated POS/JUARA UI acceptance, not provider sandbox, not app/schema rollback compatibility, not W02 journeys."
+  ],
+  "phase2_scope_clarification": "phase2 canonical/total queries BOTH count public.payment_intents (one winning intent + no B duplicate); they do NOT count payment_records/invoices. Phase1 separately proves payment_records/invoices correlation with an actual 1|1 count. No concurrency rerun for wording.",
+  "scope_correction_source": "OWNER_REP_CONCURRENT_RUNTIME_AUDIT.md"
+}

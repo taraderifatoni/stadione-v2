@@ -1,0 +1,10 @@
+W01 RECOVERY PACKAGE — OWNED RESOURCE CLEANUP (verified)
+Stopped: 243314 next-server :3210; 240301 node pos_proxy :3209; 240302 node pos_host_proxy :3211;
+242071 tunnel holder; 242084/242088 ssh tunnels 13999->3999 and 13113->3113 (owned manifest).
+Earlier stale tunnels 240303/240322/240328 were individually verified and killed during the run;
+their manifests removed. SIGTERM for node/next, SIGKILL for holder/tunnels (known TERM weakness).
+Verified all reported PIDs absent, host ports 3209/3210/3211/13999/13113 absent, tunnel manifests removed.
+Remote: container w01-pos-rest-recovery removed; DB w01_pos_stage_20261124195609_239478 dropped;
+pg_database LIKE 'w01_pos_stage%' -> 0; lock removed; no rest container, no 3113 listener.
+No broad kill; pre-existing isolated GoTrue users and W02 containers retained. No production
+mutation or charge.
