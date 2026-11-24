@@ -1,0 +1,9 @@
+W01 PRODUCTION-SHAPED PACKAGE — OWNED RESOURCE CLEANUP (verified)
+Stopped: 249084 next-server :3210; 247240 node pos_proxy :3209; 247241 node pos_host_proxy :3211;
+247242 tunnel holder; 247261/247267 ssh tunnels from owned manifest.
+SIGTERM for node/next, SIGKILL for holder/tunnels (known TERM weakness). Verified all six PIDs
+absent, host ports 3209/3210/3211/13999/13113 absent, host tunnel manifest removed.
+Remote: container w01-pos-rest-prodshape removed; DB w01_pos_stage_20261124202644_246830 dropped;
+pg_database LIKE 'w01_pos_stage%' -> 0; lock removed; no rest container, no 3113 listener.
+No broad kill; pre-existing isolated GoTrue users and W02 containers retained. No production
+migration/deploy/charge.
