@@ -25,7 +25,7 @@ function run(overrides: Record<string,string>) {
 test("driver: rejects uppercase run id before starting any backend", () => {
   const r = run({ "run-id": "20261124T120000Z-123" })
   assert.equal(r.status, 2)
-  assert.match(r.stdout + r.stderr, /canonical lowercase/)
+  assert.match(r.stdout + r.stderr, /RACE_FAIL run id/)
 })
 
 test("driver: rejects DB not bound to the run id", () => {
@@ -39,4 +39,10 @@ test("driver: rejects malformed UUID and invalid amount/timeout", () => {
   assert.equal(run({ amount: "-5" }).status, 2)
   assert.equal(run({ amount: "NaN" }).status, 2)
   assert.equal(run({ timeout: "999" }).status, 2)
+})
+
+test("driver: refuses missing active owner manifest before any child", () => {
+  const r = run({ "run-id": "20990101t000000z-999", db: "w01_mig16_20990101t000000z999" })
+  assert.equal(r.status, 2)
+  assert.match(r.stdout + r.stderr, /owner manifest missing|owner manifest mismatch/)
 })

@@ -375,3 +375,14 @@ correct phase-2 ordering (A claim in open transaction -> B worker -> pg_blocking
 Input tests 3/3 pass. HOWEVER local transport tests are 3/5 (combined result+marker and partial
 line cases fail with the current fake-docker harness); the driver safety gate is NOT passed.
 No remote concurrent execution. Accepted serial runtime 7208a46, app/UI/W02 unchanged.
+
+## 32. Two-session driver safety gate — LOCAL PASS (no remote concurrency)
+
+Peer-reviewed test-only handback 1ff3045. Driver: active run-owned manifest validated before any
+child; canonical lowercase run-id/DB binding; binary unbuffered per-call deadline bounded by the
+global deadline; statement/lock/idle timeouts applied to ALL three sessions; pg_blocking_pids
+phase ordering (A BEGIN+claim -> B worker -> observe block -> A COMMIT -> join B); JSON type checks;
+backend verification via the still-open control session BEFORE closing sessions, owned PID scope,
+and cleanup failure forces nonzero via an outcome holder. Receipts:
+`two_session_inputs_receipt.log` 4/4, `two_session_transport_receipt.log` 6/6 (fake child only).
+NO remote concurrent execution; accepted serial runtime 7208a46, app/UI/W02 unchanged.

@@ -32,12 +32,13 @@ class Session:
         self.proc.stdin.flush()
         out, err = [], []
         buf = {"out": "", "err": ""}
+        call_deadline = min(time.monotonic() + self.timeout, self.deadline)
         sel = selectors.DefaultSelector()
         sel.register(self.proc.stdout, selectors.EVENT_READ, "out")
         sel.register(self.proc.stderr, selectors.EVENT_READ, "err")
         try:
             while True:
-                remaining = min(self.deadline - time.monotonic(), self.timeout)
+                remaining = call_deadline - time.monotonic()
                 if remaining <= 0: raise TimeoutError(f"session {self.pid} timeout")
                 for key, _ in sel.select(min(remaining, 0.5)):
                     chunk = os.read(key.fileobj.fileno(), 4096)
@@ -107,13 +108,25 @@ def main():
     except ValueError: print("RACE_FAIL amount"); return 2
     if not math.isfinite(amount) or amount <= 0: print("RACE_FAIL amount"); return 2
     if not (0 < a.timeout <= 120): print("RACE_FAIL timeout"); return 2
+    # Active run-owned manifest must exist and bind this exact DB/owner before any child starts.
+    manifest = f"/tmp/w01-mig16-{a.run_id}.lock/manifest"
+    try:
+        with open(manifest) as fh:
+            lines = [x.strip() for x in fh if x.strip()]
+    except OSError:
+        print("RACE_FAIL active owner manifest missing"); return 2
+    if len(lines) != 2 or lines[0] != f"w01-mig16-{a.run_id}" or lines[1] != a.db:
+        print("RACE_FAIL owner manifest mismatch"); return 2
     deadline = time.monotonic() + a.timeout
     sessions, failures = [], []
+    outcome = {"rc": 0}
     try:
         ctl = Session(a.db, a.timeout, a.log, deadline); sessions.append(ctl)
         A = Session(a.db, a.timeout, a.log, deadline); sessions.append(A)
         B = Session(a.db, a.timeout, a.log, deadline); sessions.append(B)
         if len({ctl.pid, A.pid, B.pid}) != 3: raise RuntimeError("distinct backends required")
+        for sess in (ctl, A, B):
+            sess.sql("set statement_timeout='10s'; set lock_timeout='5s'; set idle_in_transaction_session_timeout='15s'")
         print(f"RACE_BACKENDS control={ctl.pid} A={A.pid} B={B.pid}")
 
         # Phase 1: A commits its claim; B is denied while fresh; expiry gives B a new token.
@@ -147,7 +160,6 @@ def main():
         def claim(session, name):
             try: holder[name] = session.json1(f"public.claim_payment_intent('{k2}',60)")
             except Exception as e: holder[name] = {"error": str(e)}
-        ctl.sql("set statement_timeout='10s'; set lock_timeout='5s'; set idle_in_transaction_session_timeout='15s'")
         A.sql("BEGIN")
         claim(A, "A")                                  # synchronous; transaction stays open
         if holder.get("A", {}).get("ok") is not True: raise RuntimeError(f"holder A {holder.get('A')}")
@@ -167,13 +179,11 @@ def main():
         if hb.get("ok") is not False or hb.get("reason") != "lease_held": raise RuntimeError(f"B contention {hb}")
         print("RACE_PHASE2 one_success_one_leaseheld pidA=%d pidB=%d" % (A.pid, B.pid))
         print("MIG16_TWO_SESSION_PROOF_OK")
-        return 0
+        return outcome["rc"]
     except Exception as e:
         print("RACE_FAIL " + str(e)); return 1
     finally:
-        for s in reversed(sessions):
-            try: failures.extend(s.close())
-            except Exception as e: failures.append(str(e))
+        # Verify/terminate ONLY owned backends while the control session is still open.
         try:
             if sessions:
                 pids = ",".join(str(s.pid) for s in sessions if s.pid)
@@ -183,7 +193,11 @@ def main():
                     left = ctl.sql(f"select pid from pg_stat_activity where pid=any(array[{pids}]::int[])")
                     if left: failures.append("owned backends still present")
         except Exception as e: failures.append("backend cleanup: " + str(e))
+        for s in reversed(sessions):
+            try: failures.extend(s.close())
+            except Exception as e: failures.append(str(e))
         if failures:
+            outcome["rc"] = 1
             print("RACE_CLEANUP_FAIL " + "; ".join(failures))
 
 if __name__ == "__main__":

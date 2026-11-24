@@ -1,0 +1,16 @@
+(node:176988) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/two_session_driver_inputs.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ driver: rejects uppercase run id before starting any backend (79.235976ms)
+✔ driver: rejects DB not bound to the run id (49.177923ms)
+✔ driver: rejects malformed UUID and invalid amount/timeout (211.611966ms)
+✔ driver: refuses missing active owner manifest before any child (51.674787ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 510.847391
