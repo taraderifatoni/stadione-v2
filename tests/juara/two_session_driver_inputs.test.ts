@@ -42,7 +42,8 @@ test("driver: rejects malformed UUID and invalid amount/timeout", () => {
 })
 
 test("driver: refuses missing active owner manifest before any child", () => {
-  const r = run({ "run-id": "20990101t000000z-999", db: "w01_mig16_20990101t000000z999" })
+  const unique = `20990101t${String(Math.floor(Math.random()*1e6)).padStart(6,"0")}z-${process.pid}`
+  const r = run({ "run-id": unique, db: `w01_mig16_${unique.replace("-", "")}` })
   assert.equal(r.status, 2)
   assert.match(r.stdout + r.stderr, /owner manifest missing|owner manifest mismatch/)
 })

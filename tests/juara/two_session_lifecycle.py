@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Lifecycle tests for the actual driver main() with DEPENDENCY-INJECTED fake sessions (no DB)."""
-import importlib.util, pathlib, sys, tempfile
+import importlib.util, os, pathlib, sys, tempfile, uuid
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DRIVER = ROOT / "docs/execution/rehearsals/mig16-concurrency/two_session_race.py"
@@ -42,19 +42,32 @@ class FakeSession:
         self.closed = True
         return ["fake close failure"] if getattr(self, "fail_close", False) else []
 
+MANIFESTS = []
 def setup_manifest(run):
-    lock = pathlib.Path("/tmp") / f"w01-mig16-{run}.lock"; lock.mkdir(exist_ok=True)
+    lock = pathlib.Path("/tmp") / f"w01-mig16-{run}.lock"
+    if lock.exists(): raise RuntimeError("fixture collision; refusing to adopt")
+    lock.mkdir()
+    MANIFESTS.append(lock)
     (lock / "manifest").write_text(f"w01-mig16-{run}\nw01_mig16_{run.replace('-','')}\n")
     return str(lock)
+def teardown_manifests():
+    for lock in MANIFESTS:
+        (lock / "manifest").unlink(missing_ok=True); lock.rmdir()
 
-RUN = "20990101t000000z-999"
-ARGS = ["--db", "w01_mig16_20990101t000000z999", "--run-id", RUN,
+RUN = f"20990101t{os.getpid():06d}z-{os.getpid()}"
+ARGS = ["--db", "w01_mig16_" + RUN.replace("-", ""), "--run-id", RUN,
         "--venue", "aaaaaaaa-0000-0000-0000-000000000001", "--user", "bbbbbbbb-0000-0000-0000-000000000002",
         "--booking", "cccccccc-0000-0000-0000-000000000003", "--pos", "dddddddd-0000-0000-0000-000000000004",
         "--amount", "150000", "--log", "/tmp/life-race.log"]
 
 def invoke(monkey=None):
-    setup_manifest(RUN)
+    global ARGS
+    run = f"20990101t{os.getpid():06d}z-{uuid.uuid4().hex[:8]}"
+    ARGS = ["--db", "w01_mig16_" + run.replace("-", ""), "--run-id", run,
+        "--venue", "aaaaaaaa-0000-0000-0000-000000000001", "--user", "bbbbbbbb-0000-0000-0000-000000000002",
+        "--booking", "cccccccc-0000-0000-0000-000000000003", "--pos", "dddddddd-0000-0000-0000-000000000004",
+        "--amount", "150000", "--log", "/tmp/life-race.log"]
+    setup_manifest(run)
     FakeSession.created = []; FakeSession.claims = []; FakeSession.success_count = 0; FakeSession.completes = 0
     original = mod.Session
     mod.Session = monkey or FakeSession
@@ -90,4 +103,5 @@ check("no proof marker on cleanup failure", "MIG16_TWO_SESSION_PROOF_OK" not in 
 check("all sessions closed despite failure", all(s.closed for s in FakeSession.created))
 
 print(f"TWO_SESSION_LIFECYCLE_TESTS pass={PASS} fail={FAIL}")
+teardown_manifests()
 sys.exit(0 if FAIL == 0 else 1)

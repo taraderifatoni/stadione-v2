@@ -397,3 +397,14 @@ closed with accumulated failures and control absence verified by a fresh identit
 A dependency-injected lifecycle harness was started but its fake RPC responses do not yet reproduce
 the full success path; therefore the LIFECYCLE gate is NOT claimed as passed. NO remote concurrent
 execution. Accepted serial SQL 7208a46 and app/UI/W02 unchanged.
+
+## 34. Driver lifecycle identity/budget repair — GATE STILL HOLD
+
+Accepted scalar return-after-finally and control exclusion preserved. Driver now applies the full
+identity predicate (database + PID + application_name + backend_start) to EVERY cancel/terminate,
+renews the control session's cleanup budget, cancels/joins the tracked B worker before closing its
+pipes on all paths, caps streamed log bytes, and uses an identity-scoped fresh verifier. Input suite
+restored to 4/4 with a unique known-absent manifest ID (existing fixed artifact left untouched);
+transport 6/6. The dependency-injected lifecycle harness still fails its success path with generic
+fake responses; LIFECYCLE GATE REMAINS HOLD. NO remote concurrent execution. Serial 7208a46 and
+app/UI/W02 preserved.

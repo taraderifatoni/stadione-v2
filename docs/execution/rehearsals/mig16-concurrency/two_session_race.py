@@ -23,6 +23,7 @@ class Session:
                 self.sql(f"set application_name='{self.tag}'")
                 start = self.sql("select backend_start::text from pg_stat_activity where pid=" + str(self.pid))
                 self.backend_start = start[0] if start else None
+                if not self.backend_start: raise RuntimeError("backend identity unavailable")
         except Exception:
             self.close(); raise
     def _read_line(self, buf, data):
@@ -47,7 +48,8 @@ class Session:
                 for key, _ in sel.select(min(remaining, 0.5)):
                     chunk = os.read(key.fileobj.fileno(), 4096)
                     if not chunk: raise RuntimeError("session EOF")
-                    with open(self.log, "ab") as fh: fh.write(b"STREAM " + chunk)
+                    with open(self.log, "ab") as fh:
+                        fh.write(b"STREAM " + chunk[:256] + b"\n")
                     buf[key.data] += chunk.decode("utf-8", "replace")
                     if key.data == "err":
                         line = self._read_line(buf, "err")
@@ -97,6 +99,8 @@ def require_ids(value, name):
         raise RuntimeError(f"{name} generation type")
     return value
 
+WORKERS = {}
+
 def work(a, sessions, deadline):
     ctl = Session(a.db, a.timeout, a.log, deadline, f"m16-{a.run_id}-ctl"); sessions.append(ctl)
     A = Session(a.db, a.timeout, a.log, deadline, f"m16-{a.run_id}-A"); sessions.append(A)
@@ -138,7 +142,9 @@ def work(a, sessions, deadline):
     A.sql("BEGIN")
     claim(A, "A")
     if holder.get("A", {}).get("ok") is not True: raise RuntimeError(f"holder A {holder.get('A')}")
-    tb = threading.Thread(target=claim, args=(B, "B"), daemon=True); tb.start()
+    tb = threading.Thread(target=claim, args=(B, "B"), daemon=True)
+    WORKERS["B"] = tb
+    tb.start()
     blocked = False
     while time.monotonic() < deadline:
         try:
@@ -160,45 +166,57 @@ def work(a, sessions, deadline):
     print("RACE_PHASE2 one_success_one_leaseheld pidA=%d pidB=%d" % (A.pid, B.pid))
 
 
+def identity_predicate(s, db, run_id):
+    if not s.pid or not s.backend_start or not s.tag:
+        raise RuntimeError("incomplete backend identity")
+    return ("datname='%s' and pid=%d and application_name='%s' and backend_start='%s'::timestamptz"
+            % (db, s.pid, s.tag, s.backend_start))
+
 def cleanup(a, sessions):
     fails = []
     ctl = sessions[0] if sessions else None
     cleanup_deadline = time.monotonic() + min(a.timeout, 30)
     workers = sessions[1:] if len(sessions) > 1 else []
-    # 1. cancel/terminate ONLY verified owned worker backends, never the control session.
-    if ctl is not None and workers:
+    # Renew the control session's budget: the work deadline may already be expired.
+    if ctl is not None:
+        ctl.deadline = cleanup_deadline
+        ctl.timeout = min(a.timeout, 30)
+    # Cancel and join the B worker before touching its pipes on every failure path.
+    tb = WORKERS.pop("B", None)
+    if tb is not None:
+        if tb.is_alive():
+            try:
+                if ctl is not None and len(workers) > 1:
+                    b = workers[1]
+                    ctl.sql("select pg_cancel_backend(pid) from pg_stat_activity where " + identity_predicate(b, a.db, a.run_id))
+            except Exception as e: fails.append("B cancel: " + str(e))
+        tb.join(max(1, cleanup_deadline - time.monotonic()))
+        if tb.is_alive(): fails.append("B worker still alive after join")
+    # Workers only: identity predicate on EVERY mutation, never PID-only and never ctl.
+    for s in workers:
         try:
-            parts = []
-            for s in workers:
-                if s.pid and s.backend_start:
-                    parts.append(f"(pid={s.pid} and datname='{a.db}' and application_name=any(array[{','.join(repr(x.tag) for x in workers)}]) and backend_start='{s.backend_start}'::timestamptz)")
-            if parts:
-                where = " or ".join(parts)
-                owned = ctl.sql(f"select pid from pg_stat_activity where {where}")
-                extra = [p for p in owned if int(p) in {s.pid for s in workers}]
-                if extra:
-                    ctl.sql(f"select pg_cancel_backend(pid) from pg_stat_activity where pid=any(array[{','.join(extra)}]::int[])")
-                    time.sleep(0.2)
-                    ctl.sql(f"select pg_terminate_backend(pid) from pg_stat_activity where pid=any(array[{','.join(extra)}]::int[])")
-                left = ctl.sql(f"select pid from pg_stat_activity where {where}")
-                if left: fails.append("owned worker backends still present")
-        except Exception as e: fails.append("worker backend cleanup: " + str(e))
-    # 2. close every owned session, accumulating failures.
+            pred = identity_predicate(s, a.db, a.run_id)
+            found = ctl.sql("select pid from pg_stat_activity where " + pred) if ctl else []
+            if found:
+                ctl.sql("select pg_cancel_backend(pid) from pg_stat_activity where " + pred)
+                ctl.sql("select pg_terminate_backend(pid) from pg_stat_activity where " + pred)
+            left = ctl.sql("select pid from pg_stat_activity where " + pred) if ctl else []
+            if left: fails.append("owned backend still present: " + s.tag)
+        except Exception as e: fails.append("worker cleanup " + s.tag + ": " + str(e))
     for s in reversed(sessions):
         try: fails.extend(s.close())
         except Exception as e: fails.append(str(e))
-    # 3. verify control absence with a fresh bounded administrative session (identity scoped).
+    # Fresh bounded verifier, identity scoped; its own backend must also be gone.
     try:
         verify = Session(a.db, min(a.timeout, 10), a.log, cleanup_deadline, f"m16-{a.run_id}-verify")
         try:
-            if ctl and ctl.pid:
-                rows = verify.sql(f"select pid from pg_stat_activity where pid={ctl.pid} and datname='{a.db}' and application_name='{ctl.tag}' and backend_start='{ctl.backend_start}'::timestamptz")
-                if rows: fails.append("control backend still present")
+            pred = identity_predicate(ctl, a.db, a.run_id) if ctl else "false"
+            if verify.sql("select pid from pg_stat_activity where " + pred):
+                fails.append("control backend still present")
         finally:
             fails.extend(verify.close())
     except Exception as e: fails.append("control verification: " + str(e))
     return fails
-
 
 def main():
     ap = argparse.ArgumentParser()
