@@ -634,6 +634,8 @@ export default function PosPage() {
           </div>
         </div>
 
+        {msg && !unresolvedCheckout && <div style={noticeStyle({ marginTop: 8 })}>{msg}</div>}
+
         {unresolvedCheckout && (
           <div style={S.card} data-recovery-panel="true">
             <div style={{ fontSize: 13, fontWeight: 700, color: "#FFC266", marginBottom: 8 }}>
