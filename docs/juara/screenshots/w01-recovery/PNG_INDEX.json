@@ -1,0 +1,28 @@
+{
+  "app_source": "58d8b01",
+  "build_id": "2s1eX7V79WurntvRWk0D6",
+  "fixture_db": "w01_pos_stage_20261124195609_239478",
+  "files": [
+    {
+      "file": "refund-recovery-1440.png",
+      "sha256": "22196ddc3311ef10f7e72f4c0138d50f4cff468ec91b96ba2c389fc195a65112",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T20:12:16Z"
+    },
+    {
+      "file": "refund-throw-1440.png",
+      "sha256": "fcbcec887a399672ea70371e9cf4c4f1eaa341846f03024ce31e90981d5a2b77",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T20:10:45Z"
+    },
+    {
+      "file": "unknown-with-reference-1440.png",
+      "sha256": "b83be991e8a2ccd27523cae02767899717e91fe9de1ea67b7caea88ebf1ddd65",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T20:05:23Z"
+    }
+  ]
+}

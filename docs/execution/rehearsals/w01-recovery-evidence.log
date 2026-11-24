@@ -1,0 +1,48 @@
+W01 RECOVERABLE UNCERTAIN PAYMENT — SANITIZED EVIDENCE
+Date 25 Nov 2026 (UTC+7). No live provider, production account/key/schema or charge.
+
+PIN
+ source 58d8b01 (+ later fixture/assertion fixes); build 2s1eX7V79WurntvRWk0D6
+ candidate 127.0.0.1:3210 via host-rewrite :3211; proxy :3209; PostgREST :3113
+ DB w01_pos_stage_20261124195609_239478 (owned canonical, MIG16 ACL, pending-slot partial unique index)
+ role staff.qa@w01.test, venue owner, OPEN shift.
+
+LOCAL
+ 149/149 tests (alias loader), build 0. Strict fixture assertions 16/16 PASS: canonical DB from ACTIVE
+ owner manifest, exact SQLSTATE 42501 for both RPCs under both public roles + auth.users denial,
+ foreign venue_roles staff0/service1, executed service_role claim gen1, seed/delete fatal,
+ SSH-failure and unexpected-success injections.
+
+BROWSER UNKNOWN / RECOVERY
+ provider-throw checkout -> "Status pembayaran belum dapat dipastikan. Ref: INV-0abbd41... Jangan
+ bayar ulang; gunakan Verifikasi Status." plus Verifikasi Status button. payment_details preserved
+ {invoice, request_id, doku_status:UNCONFIRMED}; POS pending. Verify while pending -> still blocked.
+ Reload reconstructs the verify button from UNCONFIRMED detail; retry blocked with same invoice ref.
+ Late HMAC callback to the SAME invoice -> paid; verify -> "Pembayaran terverifikasi lunas (ref ...)"
+ and lock cleared; after reload the button is gone and a NEW legitimate checkout proceeds (new invoice
+ INV-bb1c11e8...). No second booking/invoice/payment for the uncertain attempt.
+
+FAIL CLOSED / CONCURRENCY
+ precheck SELECT revoked -> UI "Tidak dapat memeriksa status checkout sebelumnya. Tidak ada booking
+ baru dibuat"; no insert. Restored. Two parallel same-slot pending booking inserts -> HTTP 201 and
+ 409 (SQLSTATE 23505) from partial unique index: one logical checkout.
+ Split tender failure with scoped REVOKE -> "Gagal menyimpan rincian split. Booking dibatalkan...";
+ booking removed (reservation policy), no receipt.
+
+REFUND THROW / RECOVERY (narrow wording)
+ The attempt is inserted BEFORE the provider call; on throw it remains pending with null refund_id.
+ Claim "no attempt write" applies only after the exception, not to the whole request; no settlement
+ finalize write occurs. UI: "Refund gagal atau status tidak dapat dipastikan... (Status refund belum
+ dapat dipastikan. Jangan ajukan refund ulang; hubungi kasir untuk verifikasi.)" with POS still
+ completed+settled and refunds=0. Retry under refund_success reused the original attempt, polled
+ original identity, finalized exactly once -> attempt settled, POS refunded, refunds=1, UI
+ "Refund dikonfirmasi dan diselesaikan server." Route tests prove no resubmit and one finalize.
+
+SCREENSHOTS / PM
+ 3 images in w01-recovery/, all opened. Hashes/dims in PNG_INDEX.json. Only changed views captured;
+ accepted MIG16/fallback/split/report slices untouched.
+
+OPEN
+ Provider sandbox/idempotency, exact refund eligibility/unknown reconciliation, app/schema rollback
+ and release acceptance remain OPEN. Earlier "whole booking atomicity" is scoped: split failure
+ removes its booking; other tender paths are unchanged and not claimed atomic.
