@@ -152,3 +152,12 @@ trap registered before first mutation, strict `ss` status, foreign-port refusal,
 verified kill/wait/force. Executable stub test `TUNNEL_LIFECYCLE_TESTS 12/12` covers
 first-created/second-failure cleanup with foreign listener untouched, ss failure (zero ssh calls),
 success two-PID acquisition and cleanup, and no-VPS operation. Receipt persisted.
+
+## Audit `OWNER_REP_REFUND_TUNNEL_LOCAL_AUDIT.md` — wrapper fix
+
+`tunnels.sh` EXIT handler now captures original status, disables recursion, runs cleanup, checks
+wait/reap, and exits nonzero if EITHER original task or cleanup failed; manifest is retained on
+cleanup failure. `verify_tenant.sh` emits TENANT_CHECK_OK separately, and WRAPPER_OK/FAIL comes only
+from the EXIT handler. Real-process regressions `WRAPPER_EXIT_TESTS 6/6`: both success=0,
+task-ok+cleanup-fail=nonzero, task-fail+cleanup-ok preserves rc7. Stub ssh uses `exec sleep` to
+avoid orphan descendants; existing `TUNNEL_LIFECYCLE_TESTS 12/12` still passes.

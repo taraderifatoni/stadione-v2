@@ -26,5 +26,6 @@ python3 scripts/juara/tenant_assert.py "$PROXY" | tee -a "$LOG"
 TA_RC=${PIPESTATUS[0]}
 [ "$TA_RC" -eq 0 ] && grep -q TENANT_ASSERT_PASS "$LOG" || fail "tenant assertions (rc=$TA_RC)"
 
-# 3. Authenticated app route + screenshot manifest is produced by the separate journey task.
-log "TENANT_VERIFY_READY build=$(cat .next/BUILD_ID)"
+# 3. Tenant check receipt is separate from the EXIT cleanup receipt (WRAPPER_OK/FAIL).
+log "TENANT_CHECK_OK build=$(cat .next/BUILD_ID)"
+# Browser journey must run HERE, inside the owned tunnel lifetime, before script exit.
