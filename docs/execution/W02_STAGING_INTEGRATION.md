@@ -68,3 +68,19 @@ service_role in browser. Provider guard scope (checkout only) remains a separate
 - CONCRETE BLOCKER: SSH to 31.97.49.146 timed out again (`Connection timed out during banner
   exchange`, exit 255) on the attempted verification command; loopback tunnels are gone. No new
   live tenant proof in this checkpoint. No blind Auth/password/AUD resets, no RLS bypass.
+
+## Audit `OWNER_REP_TRUTHFUL_COBALT_CONNECTIVITY_AUDIT.md` — local milestone
+
+- Whole-page truthful states completed: `loadDashboard` extracted to a pure injectable helper;
+  loading / ready-empty / ready-data / unavailable are explicit for BOTH club and playbooks,
+  including the lower "Playbook terbaru" section and CTA. Failed query no longer renders as
+  "Belum ada playbook" or 0. Security card uses neutral policy wording instead of unproven "Aktif".
+  `DASHBOARD_STATE_TESTS 6/6` (club fail, playbook fail, both fail, delayed, ready empty, retry recovery).
+- Deterministic staging provider adapter added in W01 (`staging-adapter.ts`): pending/success/failure
+  checkout+status and refund pending/success/failed scenarios, zero network; shared deny guard intact.
+  W01 suite 109/109. Adapter is UI/integration simulation only, not provider sandbox proof.
+- Executable recovery packet: `scripts/juara/verify_tenant.sh` + `tenant_assert.py` (bounded SSH
+  probe, owned tunnel restore, session/sub/role booleans, membership + club ROW CONTENT counts,
+  cross-tenant owner read control). Output is sanitized: no tokens/passwords.
+- Connectivity was NOT re-probed in this milestone (per audit instruction to probe only after new
+  milestone); the previously reproduced SSH timeout remains the current blocker.

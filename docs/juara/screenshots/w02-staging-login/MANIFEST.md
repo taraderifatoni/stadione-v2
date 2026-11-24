@@ -10,3 +10,13 @@
 These are **partial/failure evidence**, not the final visual package. The accepted W03 cobalt
 shell tokens were copied into the W02 candidate; final authenticated 1440/1024/768/390(+375)
 screens with correct club context and negative controls are still pending. No fake-cookie session.
+
+## Corrections from audit `OWNER_REP_TRUTHFUL_COBALT_CONNECTIVITY_AUDIT.md`
+
+- `03-cobalt-unverified-1440.png` and `04-cobalt-login-1440.png` are IDENTICAL captures of the
+  same login frame. Canonical image = `04-cobalt-login-1440.png`; `03` is a duplicate/history frame,
+  not a second state. Limited desktop login direction only — no authenticated dashboard proof.
+- Capture env: headless Chromium via agent-browser 0.33.1, viewport 1440×900, zoom 100%, full-page,
+  Asia/Jakarta (UTC+7), 24 Nov 2026. Build `_F4T6e-qXXAfTtaOCqNWW`. Listener PID 96617 (child Next
+  server); recorded PID 96604 is the npm parent whose cwd is the W02 worktree. Route `/juara/login`.
+- Browser/role: no session in this browser session, synthetic staging fixture only; no fake cookie.

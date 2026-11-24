@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
+import { loadDashboard } from "@/lib/juara/dashboard-state"
 import { ArrowRight, Compass, FileText, Layers3, ShieldCheck } from "lucide-react"
 
 type Membership = {
@@ -28,33 +29,14 @@ export default function JuaraDashboard() {
   const [playbookState, setPlaybookState] = useState<"loading" | "ready" | "unavailable">("loading")
 
   const load = useCallback(async () => {
-    setError(null)                 // reset stale error on every attempt
-    setClubState("loading")
-    setPlaybookState("loading")
     setLoading(true)
-    try {
-      const meRes = await fetch("/api/juara/v1/clubs/me", { cache: "no-store" })
-      if (!meRes.ok) throw new Error("Gagal memuat klub")
-      const me = await meRes.json()
-      setMembership(me.membership ?? null)
-      setClubState("ready")
-    } catch {
-      setMembership(null)
-      setClubState("unavailable")
-      setError("Data klub belum bisa diverifikasi. Muat ulang halaman.")
-    }
-    try {
-      const pbRes = await fetch("/api/juara/v1/playbooks", { cache: "no-store" })
-      if (!pbRes.ok) throw new Error("Gagal memuat playbook")
-      const pb = await pbRes.json()
-      setPlaybooks(pb.playbooks ?? [])
-      setPlaybookState("ready")
-    } catch {
-      setPlaybooks([])
-      setPlaybookState("unavailable")
-    } finally {
-      setLoading(false)
-    }
+    const result = await loadDashboard((url) => fetch(url, { cache: "no-store" }))
+    setMembership(result.membership)
+    setPlaybooks(result.playbooks)
+    setClubState(result.clubState)
+    setPlaybookState(result.playbookState)
+    setError(result.errors.length ? "Data belum bisa diverifikasi. Muat ulang halaman." : null)
+    setLoading(false)
   }, [])
 
   useEffect(() => {
@@ -77,7 +59,7 @@ export default function JuaraDashboard() {
       <div className="ju-grid ju-grid-4">
         <div className="ju-card">
           <div className="ju-kpi-label">Klub</div>
-          <div className="ju-kpi-value" style={{ fontSize: 20 }}>{membership?.clubName ?? "—"}</div>
+          <div className="ju-kpi-value" style={{ fontSize: 20 }}>{clubState === "loading" ? "…" : membership?.clubName ?? "—"}</div>
           <div className="ju-kpi-foot">{clubState === "unavailable" ? "Status klub tidak tersedia"
             : clubState === "loading" ? "Memuat klub…"
             : membership ? `Peran: ${membership.role}` : "Belum ada klub"}</div>
@@ -91,13 +73,13 @@ export default function JuaraDashboard() {
         </div>
         <div className="ju-card">
           <div className="ju-kpi-label">Playbook</div>
-          <div className="ju-kpi-value">{playbookState === "unavailable" ? "—" : playbooks.length}</div>
+          <div className="ju-kpi-value">{playbookState === "loading" ? "…" : playbookState === "unavailable" ? "—" : playbooks.length}</div>
           <div className="ju-kpi-foot">{playbookState === "unavailable" ? "Dokumen belum terverifikasi" : "Dokumen tersimpan"}</div>
         </div>
         <div className="ju-card">
           <div className="ju-kpi-label">Keamanan data</div>
-          <div className="ju-kpi-value" style={{ fontSize: 20, color: clubState === "unavailable" ? "var(--ju-muted)" : "var(--ju-success)" }}>{clubState === "unavailable" ? "Belum diverifikasi" : "Aktif"}</div>
-          <div className="ju-kpi-foot"><ShieldCheck size={12} aria-hidden="true" /> {clubState === "unavailable" ? "RLS belum diverifikasi" : "RLS per klub"}</div>
+          <div className="ju-kpi-value" style={{ fontSize: 20, color: clubState === "unavailable" ? "var(--ju-muted)" : "var(--ju-success)" }}>{clubState === "ready" ? "Diterapkan" : "Belum diverifikasi"}</div>
+          <div className="ju-kpi-foot"><ShieldCheck size={12} aria-hidden="true" /> Kebijakan akses berbasis klub; status runtime belum diverifikasi.</div>
         </div>
       </div>
 
@@ -117,7 +99,14 @@ export default function JuaraDashboard() {
 
       <h3 className="ju-section-title">Playbook terbaru</h3>
       <div className="ju-card">
-        {playbooks.length === 0 ? (
+        {playbookState === "loading" ? (
+          <div className="ju-empty" role="status" aria-live="polite">Memuat daftar playbook…</div>
+        ) : playbookState === "unavailable" ? (
+          <div className="ju-empty" role="alert">
+            <FileText size={26} aria-hidden="true" />
+            <p>Daftar playbook belum bisa diverifikasi. Muat ulang halaman.</p>
+          </div>
+        ) : playbooks.length === 0 ? (
           <div className="ju-empty">
             <FileText size={26} aria-hidden="true" />
             <p>Belum ada playbook. Mulai dari Owner Vision Wizard.</p>
