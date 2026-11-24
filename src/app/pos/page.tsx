@@ -448,8 +448,7 @@ export default function PosPage() {
     if (paymentMethod === "split") {
       const splitResult = await createSplitTxns(null, "walkin", refId)
       if (!splitResult.ok) {
-        await supabase.from("bookings").delete().eq("id", booking.id)
-        setMsg("Gagal menyimpan rincian split. Booking dibatalkan; tidak ada struk pembayaran.")
+        setMsg("Gagal menyimpan rincian split. Tidak ada struk pembayaran yang diterbitkan.")
         setMsgType("error"); setLoading(false); return
       }
     } else {

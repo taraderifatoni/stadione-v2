@@ -113,6 +113,9 @@ INSERT INTO public.bookings(id,venue_id,court_slot_id,user_id,booking_date,start
  VALUES ('eeeeeeee-0000-0000-0000-000000000001','aaaaaaaa-0000-0000-0000-000000000001','cccccccc-0000-0000-0000-000000000001','7739ed51-5a53-4a44-b2e8-ab8cdc9c310d',CURRENT_DATE,'10:00','12:00',2,150000,150000,'confirmed');
 SQL
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pending_booking_slot_date
+  ON public.bookings(court_slot_id, booking_date) WHERE status = 'pending';
+
 # LEAST PRIVILEGE: no broad FUNCTION grants, no ALL TABLES to public roles.
 # Payment RPCs stay exactly as migrations granted them (service_role only).
 sqlp <<'SQL'
