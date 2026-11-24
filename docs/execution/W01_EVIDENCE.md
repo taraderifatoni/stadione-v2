@@ -408,3 +408,16 @@ restored to 4/4 with a unique known-absent manifest ID (existing fixed artifact 
 transport 6/6. The dependency-injected lifecycle harness still fails its success path with generic
 fake responses; LIFECYCLE GATE REMAINS HOLD. NO remote concurrent execution. Serial 7208a46 and
 app/UI/W02 preserved.
+
+## 35. Driver bounded teardown proof (direct-help freeze on lifecycle test)
+
+Direct help owns/froze `tests/juara/two_session_lifecycle.py` + its receipt and is building a
+stateful fake (held lock/event B, actual main success/fault paths, exact cleanup predicate checks).
+Driver-only changes this turn: total per-call stream byte cap (65536, not per-chunk) in `Session.sql`;
+`psql_once` one-shot bounded admin query that exits so no verifier/observer backend is left behind;
+`wait_absent` polling guard that absorbs post-terminate absence races for both worker and verifier
+backends; verifier's own backend-disappearance proof after `close()`. Injection point for the
+stateful fake: module-global `psql_once` (and `Session`) are resolved at call time, so both can be
+monkeypatched. Local sanity unchanged: transport 6/6, input 4/4 (unique known-absent manifest).
+LIFECYCLE GATE still HOLD pending the direct-help handback. NO remote concurrent execution.
+Accepted serial SQL 7208a46 and app/UI/W02 preserved. No production mutation/deploy/live charge.

@@ -36,6 +36,7 @@ class Session:
         self.proc.stdin.write((statement.rstrip().rstrip(";") + f";\n\\echo {marker}\n").encode())
         self.proc.stdin.flush()
         out, err = [], []
+        io_used = {"n": 0}
         buf = {"out": "", "err": ""}
         call_deadline = min(time.monotonic() + self.timeout, self.deadline)
         sel = selectors.DefaultSelector()
@@ -48,6 +49,8 @@ class Session:
                 for key, _ in sel.select(min(remaining, 0.5)):
                     chunk = os.read(key.fileobj.fileno(), 4096)
                     if not chunk: raise RuntimeError("session EOF")
+                    io_used["n"] += len(chunk)
+                    if io_used["n"] > 65536: raise RuntimeError("stream output cap exceeded")
                     with open(self.log, "ab") as fh:
                         fh.write(b"STREAM " + chunk[:256] + b"\n")
                     buf[key.data] += chunk.decode("utf-8", "replace")
@@ -85,6 +88,22 @@ class Session:
             try: pipe.close()
             except Exception as e: fails.append(str(e))
         return fails
+
+def psql_once(db, statement, timeout=5):
+    """Bounded one-shot psql; the process exits, so no backend is left behind."""
+    proc = subprocess.run(
+        ["docker", "exec", "-i", CONTAINER, "psql", "-X", "-v", "ON_ERROR_STOP=1",
+         "-U", "postgres", "-d", db, "-q", "-At", "-c", statement],
+        capture_output=True, timeout=timeout)
+    if proc.returncode != 0:
+        raise RuntimeError("admin query failed: " + proc.stderr.decode("utf-8", "replace")[-200:])
+    return [x.strip() for x in proc.stdout.decode("utf-8", "replace").splitlines() if x.strip()]
+
+def wait_absent(db, predicate, deadline):
+    while time.monotonic() < deadline:
+        if not psql_once(db, "select pid from pg_stat_activity where " + predicate): return True
+        time.sleep(0.1)
+    return not psql_once(db, "select pid from pg_stat_activity where " + predicate)
 
 def require_ok(value, name):
     if value.get("ok") is not True: raise RuntimeError(f"{name}: {value}")
@@ -200,8 +219,8 @@ def cleanup(a, sessions):
             if found:
                 ctl.sql("select pg_cancel_backend(pid) from pg_stat_activity where " + pred)
                 ctl.sql("select pg_terminate_backend(pid) from pg_stat_activity where " + pred)
-            left = ctl.sql("select pid from pg_stat_activity where " + pred) if ctl else []
-            if left: fails.append("owned backend still present: " + s.tag)
+            if ctl and not wait_absent(a.db, pred, cleanup_deadline):
+                fails.append("owned backend still present: " + s.tag)
         except Exception as e: fails.append("worker cleanup " + s.tag + ": " + str(e))
     for s in reversed(sessions):
         try: fails.extend(s.close())
@@ -214,7 +233,10 @@ def cleanup(a, sessions):
             if verify.sql("select pid from pg_stat_activity where " + pred):
                 fails.append("control backend still present")
         finally:
+            verify_pid, verify_pred = verify.pid, identity_predicate(verify, a.db, a.run_id)
             fails.extend(verify.close())
+        if not wait_absent(a.db, verify_pred, cleanup_deadline):
+            fails.append("verifier backend still present")
     except Exception as e: fails.append("control verification: " + str(e))
     return fails
 
