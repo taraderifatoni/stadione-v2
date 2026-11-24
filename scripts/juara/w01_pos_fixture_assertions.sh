@@ -14,17 +14,17 @@ OTHER=7739ed51-5a53-4a44-b2e8-ab8cdc9c310d
 
 echo "== NEGATIVE: public roles cannot read auth.users ==" | tee -a "$LOG"
 for role in anon authenticated; do
-  run "printf 'SET ROLE $role; SELECT count(*) FROM auth.users;' | $SQL"
+  run "printf 'SET ROLE $role; SELECT count(*) FROM auth.users;' | SQL"
 done
 
 echo "== NEGATIVE: public roles cannot execute MIG16 RPC; service_role can ==" | tee -a "$LOG"
-run "printf \"SET ROLE anon; SELECT public.claim_payment_intent('K',60)::text;\" | $SQL"
-run "printf \"SET ROLE authenticated; SELECT public.complete_checkout_intent('K','T','I','U')::text;\" | $SQL"
-run "printf \"SET ROLE service_role; SELECT has_function_privilege('service_role','public.claim_payment_intent(TEXT,INT)','EXECUTE');\" | $SQL"
+run "printf \"SET ROLE anon; SELECT public.claim_payment_intent('K',60)::text;\" | SQL"
+run "printf \"SET ROLE authenticated; SELECT public.complete_checkout_intent('K','T','I','U')::text;\" | SQL"
+run "printf \"SET ROLE service_role; SELECT has_function_privilege('service_role','public.claim_payment_intent(TEXT,INT)','EXECUTE');\" | SQL"
 
 echo "== NEGATIVE: other user's venue_roles invisible to staff under real claims ==" | tee -a "$LOG"
-run "printf \"SET ROLE authenticated; SET request.jwt.claims='{\\\"sub\\\":\\\"$STAFF\\\"}'; SELECT count(*) FROM public.venue_roles WHERE user_id='$OTHER';\" | $SQL"
-run "printf \"SET ROLE service_role; SELECT count(*) FROM public.venue_roles WHERE user_id='$OTHER';\" | $SQL"
+run "printf \"SET ROLE authenticated; SET request.jwt.claims='{\\\"sub\\\":\\\"$STAFF\\\"}'; SELECT count(*) FROM public.venue_roles WHERE user_id='$OTHER';\" | SQL"
+run "printf \"SET ROLE service_role; SELECT count(*) FROM public.venue_roles WHERE user_id='$OTHER';\" | SQL"
 
 echo "== OWNED DB IDENTITY ==" | tee -a "$LOG"
 run "ssh -o BatchMode=yes root@31.97.49.146 \"docker exec supabase-db-zurmq2lrm9hj510fmnj1seqr psql -U postgres -d postgres -tA -q -c \\\"select count(*) from pg_database where datname='$DB'\\\"\""
