@@ -89,16 +89,32 @@ export function makeCreatePOST(deps: CreateDeps) {
       return bad("Klaim tidak cocok dengan checkout yang disiapkan", 409)
     }
 
-    const result = await deps.createPayment({
-      amount,
-      invoiceNumber,
-      requestId: providerRequestId,
-      itemName: body.itemName || "Stadione Pembayaran",
-      customerName: body.userName || user,
-      customerEmail: body.userEmail || "customer@stadione.pro",
-      callbackUrl: `${deps.siteUrl}/my-bookings`,
-    })
-    if (!result.payment_url) return bad("Payment URL tidak tersedia", 502)
+    let result: Awaited<ReturnType<typeof deps.createPayment>>
+    try {
+      result = await deps.createPayment({
+        amount,
+        invoiceNumber,
+        requestId: providerRequestId,
+        itemName: body.itemName || "Stadione Pembayaran",
+        customerName: body.userName || user,
+        customerEmail: body.userEmail || "customer@stadione.pro",
+        callbackUrl: `${deps.siteUrl}/my-bookings`,
+      })
+    } catch (e) {
+      // Stable, sanitized failure. The prepared intent stays claimable for reconciliation;
+      // no receipt is invented and no record is marked paid.
+      const reason = e instanceof Error ? e.message.slice(0, 120) : "unknown"
+      return Response.json({
+        error: "Penyedia pembayaran tidak dapat dihubungi. Pembayaran belum dibuat; silakan coba lagi.",
+        code: "PROVIDER_UNAVAILABLE", invoice: invoiceNumber, reason,
+      }, { status: 502 })
+    }
+    if (!result?.payment_url) {
+      return Response.json({
+        error: "Payment URL tidak tersedia dari penyedia. Pembayaran belum dibuat.",
+        code: "PROVIDER_NO_URL", invoice: invoiceNumber,
+      }, { status: 502 })
+    }
 
     // Atomic fenced completion: require an EXPLICIT success; null/{} never means settled.
     const marked = await deps.db.completeIntent(key, token, invoiceNumber, result.payment_url)

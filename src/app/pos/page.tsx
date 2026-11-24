@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { useAuth } from "@/hooks/useAuth"
-import { estimateSettlementDate, settlementStatus } from "@/lib/doku/refund"
+import { summarizeShift, isSettled, isRefunded, isPending } from "@/lib/pos/report"
+import { classifyRefundResponse, classifyRefundNetworkError } from "@/lib/pos/refund-ui"
 
 const S = {
   page: { minHeight: "100vh", background: "#0D0D0D", color: "#F5F0E8" } as React.CSSProperties,
@@ -22,8 +23,9 @@ const S = {
   tag: (bg: string) => ({ padding: "3px 8px", borderRadius: 5, fontSize: 11, fontWeight: 700, background: bg, color: "#fff", display: "inline-block" } as React.CSSProperties),
   flexRow: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 } as React.CSSProperties,
   flexCenter: { display: "flex", alignItems: "center", gap: 8 } as React.CSSProperties,
-  error: { fontSize: 12, color: "#C62828", marginBottom: 8, textAlign: "center" as any } as React.CSSProperties,
-  success: { fontSize: 14, color: "#4CAF50", textAlign: "center" as any, padding: 8 } as React.CSSProperties,
+  error: { fontSize: 13, color: "#FF8A80", marginBottom: 8, textAlign: "center" as any, fontWeight: 600 } as React.CSSProperties,
+  success: { fontSize: 13, color: "#8CE6A6", textAlign: "center" as any, padding: 8, fontWeight: 600 } as React.CSSProperties,
+  pending: { fontSize: 13, color: "#FFC266", textAlign: "center" as any, padding: 8, fontWeight: 600 } as React.CSSProperties,
   tabRow: { display: "flex", gap: 4, marginBottom: 16, background: "#141210", borderRadius: 10, padding: 4 } as React.CSSProperties,
   tab: (active: boolean) => ({ flex: 1, padding: "10px 8px", borderRadius: 8, border: "none", background: active ? "#84102D" : "transparent", color: active ? "#fff" : "#6B6558", fontSize: 13, fontWeight: 700, cursor: "pointer", textAlign: "center" as any }) as React.CSSProperties,
   slotGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(100px, 1fr))", gap: 8 } as React.CSSProperties,
@@ -145,7 +147,7 @@ export default function PosPage() {
   const [referenceNo, setReferenceNo] = useState("")
   const [loading, setLoading] = useState(false)
   const [msg, setMsg] = useState("")
-  const [msgType, setMsgType] = useState<"success" | "error">("success")
+  const [msgType, setMsgType] = useState<"success" | "error" | "pending">("success")
   const [walkinAmount, setWalkinAmount] = useState("")
   const [walkinNote, setWalkinNote] = useState("")
   const [memberSearch, setMemberSearch] = useState("")
@@ -233,15 +235,27 @@ export default function PosPage() {
     if (!shift) return
     setLoading(true); setMsg("")
     const bal = Number(closingBalance)
-    if (isNaN(bal)) { setMsg("Masukkan closing balance"); setMsgType("error"); setLoading(false); return }
-    const { data: txns } = await supabase.from("pos_transactions").select("amount, payment_method").eq("shift_id", shift.id)
-    const totalCashIn = txns?.filter((t: any) => t.payment_method === "cash").reduce((s: number, t: any) => s + Number(t.amount), 0) || 0
-    const expected = (Number(shift.opening_balance) || 0) + totalCashIn
+    if (!Number.isFinite(bal)) { setMsg("Masukkan closing balance yang valid"); setMsgType("error"); setLoading(false); return }
+    const { data: rows, error: readErr } = await supabase
+      .from("pos_transactions")
+      .select("amount, payment_method, status, settlement_status, payment_details")
+      .eq("shift_id", shift.id)
+    if (readErr || !rows) {
+      setMsg("Gagal membaca transaksi shift; shift tidak ditutup"); setMsgType("error"); setLoading(false); return
+    }
+    const totals = summarizeShift(rows as any)
+    const expected = (Number(shift.opening_balance) || 0) + totals.cashIn
     const discrepancy = bal - expected
-    await supabase.from("shifts").update({ status: "closed", closing_balance: bal, total_cash_in: totalCashIn, discrepancy, closed_at: new Date().toISOString() }).eq("id", shift.id)
-    setShiftResult({ totalCashIn, discrepancy, closingBalance: bal, transactions: txns || [] })
+    const { data: closed, error: updateErr } = await supabase
+      .from("shifts")
+      .update({ status: "closed", closing_balance: bal, total_cash_in: totals.cashIn, discrepancy, closed_at: new Date().toISOString() })
+      .eq("id", shift.id).select().single()
+    if (updateErr || !closed) {
+      setMsg("Gagal menutup shift di server; status tidak diubah"); setMsgType("error"); setLoading(false); return
+    }
+    setShiftResult({ totalCashIn: totals.cashIn, discrepancy, closingBalance: bal, transactions: rows })
     setShift(null)
-    setLoading(false)
+    setMsg("Shift ditutup di server"); setMsgType("success"); setLoading(false)
   }
 
   function validateSplit(total: number): boolean {
@@ -313,8 +327,12 @@ export default function PosPage() {
             itemName: `${selectedCourt.name} - ${selectedSlot.start_time?.substring(0, 5)}`,
             userName: user.email, userEmail: user.email }),
         })
-        const dokuData = await dokuRes.json()
-        if (!dokuRes.ok || !dokuData.payment_url) throw new Error(dokuData.error || "Payment URL tidak tersedia")
+        const raw = await dokuRes.text()
+        let dokuData: any = null
+        try { dokuData = raw ? JSON.parse(raw) : null } catch { dokuData = null }
+        if (!dokuRes.ok || !dokuData?.payment_url) {
+          throw new Error(dokuData?.error || "Penyedia tidak dapat dihubungi; pembayaran belum dibuat. Coba lagi.")
+        }
         dokuUrl = dokuData.payment_url
         canonicalInvoice = dokuData.invoice as string
         if (!canonicalInvoice) throw new Error("Invoice server tidak tersedia")
@@ -420,32 +438,37 @@ export default function PosPage() {
 
   async function confirmRefund() {
     if (!refundModal) return
+    const txnId = refundModal.txnId
     setLoading(true)
     setRefundModal(null)
-
+    setMsg("")
+    // The server owns the refund state machine. This client NEVER writes settlement/booking state.
     try {
       const res = await fetch("/api/payment/refund", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          transactionId: refundModal.txnId,
+          transactionId: txnId,
           reason: refundReason || "Refund via POS",
           customerBankCode: refundBankCode || undefined,
           customerBankAccount: refundBankAccount || undefined,
           customerBankName: refundBankName || undefined,
         }),
       })
-      const data = await res.json()
-      setMsg(data.note || "Refund berhasil"); setMsgType("success")
+      const text = await res.text()
+      let body: unknown = null
+      let parseError = false
+      try { body = text ? JSON.parse(text) : null } catch { parseError = true }
+      const outcome = classifyRefundResponse(res.status, body, parseError)
+      setMsg(outcome.message)
+      setMsgType(outcome.kind === "failure" ? "error" : outcome.kind)
     } catch {
-      // Fallback: local void
-      const txn = refundModal.txn
-      await supabase.from("pos_transactions").update({ status: "refunded" }).eq("id", txn.id)
-      if (txn.booking_id) await supabase.from("bookings").update({ status: "cancelled" }).eq("id", txn.booking_id)
-      setMsg("Transaksi dibatalkan (lokal)"); setMsgType("success")
+      const outcome = classifyRefundNetworkError()
+      setMsg(outcome.message)
+      setMsgType(outcome.kind === "failure" ? "error" : outcome.kind)
+    } finally {
+      loadTransactions()
+      setLoading(false)
     }
-
-    loadTransactions()
-    setLoading(false)
   }
 
   if (!user) return (
@@ -471,22 +494,18 @@ export default function PosPage() {
     </div>
   )
 
-  const shiftTotal = transactions.reduce((s: number, t: any) => s + Number(t.amount), 0)
-  const cashTotal = transactions.filter((t: any) => t.payment_method === "cash").reduce((s: number, t: any) => s + Number(t.amount), 0)
-  const qrisTotal = transactions.filter((t: any) => t.payment_method === "qris").reduce((s: number, t: any) => s + Number(t.amount), 0)
-  const transferTotal = transactions.filter((t: any) => t.payment_method === "transfer").reduce((s: number, t: any) => s + Number(t.amount), 0)
-  const debitTotal = transactions.filter((t: any) => t.payment_method === "debit").reduce((s: number, t: any) => s + Number(t.amount), 0)
-  const dokuTotal = transactions.filter((t: any) => t.payment_method === "doku").reduce((s: number, t: any) => s + Number(t.amount), 0)
-  const dokuPending = transactions.filter((t: any) => t.payment_method === "doku" && t.status === "pending").length
+  const summary = summarizeShift(transactions)
+  const dokuPending = summary.pendingCount
   const bookingCount = transactions.filter((t: any) => t.reference_type === "booking").length
   const walkinCount = transactions.filter((t: any) => t.reference_type === "walkin").length
-  const METHOD_BREAKDOWN = [
-    ["Cash", cashTotal, "#2E7D32"],
-    ["QRIS", qrisTotal, "#1565C0"],
-    ["Transfer", transferTotal, "#B5AC8A"],
-    ["Debit", debitTotal, "#B5AC8A"],
-    ["DOKU", dokuTotal, "#6A1B9A"],
-  ].filter(([, v]) => (v as number) > 0) as [string, number, string][]
+  const METHOD_BREAKDOWN: [string, number, string][] = [
+    ["Settled (gross)", summary.settledGross, "#B5AC8A"],
+    ["Refund dikonfirmasi", -summary.refundTotal, "#FF8A80"],
+  ].filter(([, v]) => v !== 0) as [string, number, string][]
+
+  const noticeStyle = (extra: React.CSSProperties = {}) => ({
+    ...(msgType === "error" ? S.error : msgType === "pending" ? S.pending : S.success), ...extra,
+  } as React.CSSProperties)
 
   return (
     <div style={S.page}>
@@ -515,7 +534,7 @@ export default function PosPage() {
             <div style={S.label}>Saldo Awal</div>
             <input type="number" value={openingBalance} onChange={e => setOpeningBalance(e.target.value)} style={S.input} />
             <button onClick={openShift} disabled={loading} style={S.btn}>{loading ? "Membuka..." : "Buka Shift"}</button>
-            {msg && <div style={msgType === "error" ? S.error : S.success}>{msg}</div>}
+            {msg && <div style={noticeStyle()}>{msg}</div>}
           </div>
         )}
 
@@ -585,7 +604,7 @@ export default function PosPage() {
                       onSubmit={bookSlot}
                       submitLabel="Bayar & Konfirmasi"
                     />}
-                    {msg && tab === "booking" && <div style={msgType === "error" ? { ...S.error, marginTop: 8 } : { ...S.success, marginTop: 8 }}>{msg}</div>}
+                    {msg && tab === "booking" && <div style={noticeStyle({ marginTop: 8 })}>{msg}</div>}
                   </div>
                 )}
               </div>
@@ -612,7 +631,7 @@ export default function PosPage() {
                     onSubmit={walkinPay}
                     submitLabel="Bayar Walk-in"
                   />
-                  {msg && tab === "walkin" && <div style={msgType === "error" ? { ...S.error, marginTop: 8 } : { ...S.success, marginTop: 8 }}>{msg}</div>}
+                  {msg && tab === "walkin" && <div style={noticeStyle({ marginTop: 8 })}>{msg}</div>}
                 </div>
 
                 <div style={S.card}>
@@ -644,7 +663,8 @@ export default function PosPage() {
                     <span style={S.muted}>Transaksi</span>
                     <span style={S.value}>{transactions.length} ({bookingCount} BK, {walkinCount} WL)</span>
                   </div>
-                  {dokuPending > 0 && <div style={{ fontSize: 12, color: "#E65100", marginBottom: 4 }}>{dokuPending} DOKU pending</div>}
+                  {summary.pendingCount > 0 && <div style={{ fontSize: 12, color: "#FFC266", marginBottom: 4 }}>{summary.pendingCount} menunggu pembayaran (tidak dihitung)</div>}
+                  {summary.failedCount > 0 && <div style={{ fontSize: 12, color: "#FF8A80", marginBottom: 4 }}>{summary.failedCount} gagal (tidak dihitung)</div>}
                   <hr style={S.divider} />
                   {METHOD_BREAKDOWN.map(([label, val, color]) => (
                     <div key={label} style={S.flexRow}>
@@ -653,45 +673,45 @@ export default function PosPage() {
                     </div>
                   ))}
                   <hr style={S.divider} />
-                  <div style={{ ...S.flexRow, marginBottom: 12 }}><span style={{ fontSize: 15, fontWeight: 700 }}>TOTAL</span><span style={{ fontSize: 18, fontWeight: 700, color: "#B5AC8A" }}>Rp {shiftTotal.toLocaleString("id-ID")}</span></div>
+                  <div style={{ ...S.flexRow, marginBottom: 4 }}><span style={S.muted}>Settled (gross)</span><span style={S.value}>Rp {summary.settledGross.toLocaleString("id-ID")}</span></div>
+                  <div style={{ ...S.flexRow, marginBottom: 4 }}><span style={S.muted}>Refund dikonfirmasi</span><span style={S.value}>Rp {summary.refundTotal.toLocaleString("id-ID")}</span></div>
+                  <div style={{ ...S.flexRow, marginBottom: 12 }}><span style={{ fontSize: 15, fontWeight: 700 }}>NET</span><span style={{ fontSize: 18, fontWeight: 700, color: "#8CE6A6" }}>Rp {summary.net.toLocaleString("id-ID")}</span></div>
 
                   <div style={S.label}>Saldo Akhir</div>
                   <input type="number" value={closingBalance} onChange={e => setClosingBalance(e.target.value)} placeholder="Hitung uang di laci..." style={S.input} />
                   <button onClick={closeShift} disabled={loading} style={S.btn}>{loading ? "..." : "Tutup Shift"}</button>
-                  {msg && tab === "report" && <div style={msgType === "error" ? { ...S.error, marginTop: 8 } : { ...S.success, marginTop: 8 }}>{msg}</div>}
+                  {msg && tab === "report" && <div style={noticeStyle({ marginTop: 8 })}>{msg}</div>}
                 </div>
 
                 {transactions.length > 0 && (
                   <div style={S.card}>
                     <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>Transaksi Hari Ini</div>
                     {transactions.map((t: any) => {
-                      const settDate = t.payment_method !== "cash" ? estimateSettlementDate(t.payment_method, new Date(t.created_at)) : null
-                      const settStat = settDate ? settlementStatus(settDate) : null
+                      const refunded = isRefunded(t)
+                      const settled = isSettled(t)
+                      const pending = isPending(t)
+                      const label = refunded ? "REFUND" : settled ? "SETTLED" : pending ? "PENDING" : "BELUM SETTLED"
+                      const labelColor = refunded ? "#FF8A80" : settled ? "#8CE6A6" : pending ? "#FFC266" : "#B5AC8A"
                       return (
                       <div key={t.id} style={{ padding: "6px 0", borderBottom: "1px solid #2E2C2822" }}>
                         <div style={S.flexRow}>
                           <div style={{ flex: 1 }}>
                             <div style={{ fontSize: 12, color: "#F5F0E8" }}>
                               {t.reference_type === "booking" ? "BK Slot" : t.reference_type === "checkin" ? "Check-in" : "Walk-in"}
-                              {t.payment_method === "doku" && t.status === "pending" && <span style={{ color: "#E65100", fontSize: 10, marginLeft: 6 }}>PENDING</span>}
+                              <span style={{ color: labelColor, fontSize: 10, marginLeft: 6 }}>{label}</span>
                             </div>
-                            <div style={{ fontSize: 10, color: "#6B6558" }}>{new Date(t.created_at).toLocaleTimeString("id-ID")}</div>
+                            <div style={{ fontSize: 10, color: "#B5AC8A" }}>{new Date(t.created_at).toLocaleTimeString("id-ID")}</div>
                           </div>
                           <div style={{ textAlign: "right" }}>
-                            <div style={{ fontSize: 13, fontWeight: 600, color: t.status === "refunded" ? "#C62828" : t.payment_method === "doku" && t.status === "pending" ? "#E65100" : "#F5F0E8" }}>
-                              {t.status === "refunded" && "VOID "}Rp {Number(t.amount).toLocaleString("id-ID")}
+                            <div style={{ fontSize: 13, fontWeight: 600, color: labelColor }}>
+                              {refunded ? "REFUND " : ""}Rp {Number(t.amount).toLocaleString("id-ID")}
                             </div>
                             <div style={S.flexCenter}>
-                              <div style={{ ...S.tag(t.status === "refunded" ? "#C62828" : t.payment_method === "cash" ? "#2E7D32" : t.payment_method === "qris" ? "#1565C0" : t.payment_method === "doku" ? t.status === "pending" ? "#E65100" : "#6A1B9A" : "#8D6E63") }}>{t.payment_method.toUpperCase()}</div>
-                              {t.status === "completed" && <button onClick={() => openRefundModal(t.id)} disabled={loading} style={{ ...S.btnDanger, padding: "2px 8px", fontSize: 9, background: "#C6282822" }}>VOID</button>}
+                              <div style={{ ...S.tag(refunded ? "#B71C1C" : settled ? "#2E7D32" : pending ? "#E65100" : "#6A1B9A") }}>{t.payment_method.toUpperCase()}</div>
+                              {settled && t.payment_method !== "cash" && <button onClick={() => openRefundModal(t.id)} disabled={loading} style={{ ...S.btnDanger, padding: "2px 8px", fontSize: 9, background: "#C6282822" }}>VOID</button>}
                             </div>
                           </div>
                         </div>
-                        {settDate && t.status === "completed" && (
-                          <div style={{ fontSize: 10, color: settStat === "settled" ? "#4CAF50" : settStat === "overdue" ? "#C62828" : "#E65100", marginTop: 2 }}>
-                            {settStat === "settled" ? `✓ Settled ${settDate}` : settStat === "overdue" ? `⚠ Overdue (est. ${settDate})` : `⟳ Estimasi settle ${settDate}`}
-                          </div>
-                        )}
                       </div>
                     )})}
                   </div>

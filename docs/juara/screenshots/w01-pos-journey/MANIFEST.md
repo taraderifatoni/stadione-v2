@@ -29,3 +29,6 @@
 ## Notes
 - Stub checkout URL uses env `PAYMENT_STUB_BASE_URL` (default 127.0.0.1:3199); this run used 3209 so the link resolves against the owned loopback proxy.
 - No production account, key, schema, deployment, live transaction or paid service was used.
+
+## Independent OwnerRep review — 2026-11-25
+CHANGES REQUIRED. All 20 original PNGs opened; 20/20 hashes/dimensions match. Pending-invoice amount/status layout accepted. Refund UI fail-open, totals/status, fixture privileges/ownership and failure UX require correction. See `/home/taradfs/stadione-v2/docs/execution/OWNER_REP_W01_POS_JOURNEY_AUDIT.md`. No release approval.
