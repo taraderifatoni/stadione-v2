@@ -1,0 +1,148 @@
+{
+  "app_source": "cbdae7f894823298195bb8c47e437810d245fe9a + local uncommitted POS fixes (commit pending)",
+  "build_id": "WDjW-01EcSyeC6VJM1MRk",
+  "candidate": "127.0.0.1:3210 via host-rewrite 3211",
+  "role": "staff.qa@w01.test (venue owner, open shift)",
+  "files": [
+    {
+      "file": "01-dashboard-1024.png",
+      "sha256": "ad0637010b31e70efd740f6d24d924f327149b8c93cf3029bd0f368d07fbb379",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-24T17:57:09Z"
+    },
+    {
+      "file": "01-dashboard-1440.png",
+      "sha256": "123b7ca29f4118a10804f0c261c071d7573374e358abe9d5150c7669db045e12",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T17:49:41Z"
+    },
+    {
+      "file": "01-dashboard-390-full.png",
+      "sha256": "5e6d4df9210b755d961dacbcc0c92ff0770b80c677ccb668aafb98a573c052cd",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T17:57:11Z"
+    },
+    {
+      "file": "01-dashboard-390.png",
+      "sha256": "2183063b312d446709ae2407507066c8c2d00fd5984a8c4a35863aa911eb08c8",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T17:57:11Z"
+    },
+    {
+      "file": "01-dashboard-768.png",
+      "sha256": "0dfe720aafffcbc16cc67bbabd1a1105e20fba83f0467bc2d036bf92324468cd",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-24T17:57:10Z"
+    },
+    {
+      "file": "02-doku-selected-1440.png",
+      "sha256": "121eab402d815c47d9dfdff021b53a017f41ddd9c08be5a067e569df3ae5a0d6",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T17:49:41Z"
+    },
+    {
+      "file": "03-pending-invoice-1024.png",
+      "sha256": "a01c15ffc53ed306b8f391d5cf70b6bb9099149bccb57ad0c764907eaf1e84e9",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-24T17:50:02Z"
+    },
+    {
+      "file": "03-pending-invoice-1440-full.png",
+      "sha256": "2ba81724c8cc082b950df3a96544f7cb24d2aecacb53a3697fa08e08cd82f6f3",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T17:50:02Z"
+    },
+    {
+      "file": "03-pending-invoice-1440.png",
+      "sha256": "6928f45255129d9be49352fe71180ebf2d2377c34504886e82b42a81b52e1a74",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T17:49:45Z"
+    },
+    {
+      "file": "03-pending-invoice-390.png",
+      "sha256": "3a64a43a14c8f0dbe8678bb5229ca8232eae63007070a2db54ff887fdd1fda57",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T17:50:02Z"
+    },
+    {
+      "file": "03-pending-invoice-768.png",
+      "sha256": "313f377980102dd745f904916f2dc9943f78f77b06adb716215205e96d9d7b70",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-24T17:50:02Z"
+    },
+    {
+      "file": "04-provider-failure-1440.png",
+      "sha256": "e24720115c3ee8f71541ec019b7a3fa4021e4e9f577e553ec4b4f024e5996b81",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T18:00:41Z"
+    },
+    {
+      "file": "04-provider-failure-390.png",
+      "sha256": "df99619ad3a89a66e8dfa21cc37ed5fe4244d1483acc11400c2baca9a2bc3fe4",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T17:50:46Z"
+    },
+    {
+      "file": "05-report-final-1440.png",
+      "sha256": "ab9bad7bf00adb92735eea48accfd8900ce692bd3d10e4e4bc2b77bf417c79bf",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T17:59:47Z"
+    },
+    {
+      "file": "05-settled-report-1024.png",
+      "sha256": "8490465e2fa3259825e501e7b6a12a7b27e4f6d329ade8c035b8b0f6588a67f5",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-24T18:10:04Z"
+    },
+    {
+      "file": "05-settled-report-390.png",
+      "sha256": "5c2ddbef37055c5140a7c0d8868330f35349bf261d5ebd63099e66336f0b524b",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T17:53:03Z"
+    },
+    {
+      "file": "05-settled-report-768.png",
+      "sha256": "2c7e46d6b54e26d5992e16429ff0891007c16f6c9602fb6492ca8d5ce86b9d7a",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-24T18:10:08Z"
+    },
+    {
+      "file": "06-refund-pending-390.png",
+      "sha256": "5c2ddbef37055c5140a7c0d8868330f35349bf261d5ebd63099e66336f0b524b",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T17:54:19Z"
+    },
+    {
+      "file": "07-refund-success-390.png",
+      "sha256": "931392b6d8fbea07a1f3cd62a74c60e0c749225c7a8d1233f2e0e65b28750fe3",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T17:55:39Z"
+    },
+    {
+      "file": "08-refund-ui-1440.png",
+      "sha256": "d70446bdc20d98ec361c366dee8d1031a9e63ba9d5a583a30a44bf159030ab6e",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T18:05:26Z"
+    }
+  ]
+}

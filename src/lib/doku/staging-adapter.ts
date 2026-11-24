@@ -21,7 +21,7 @@ export async function stagingCheckout(input: {
 }): Promise<{ payment_url: string; invoice_number: string; session_id?: string; expired_date?: string }> {
   if (scenario() === "failure") throw new Error("STUB_CHECKOUT_FAILED")
   return {
-    payment_url: `http://127.0.0.1:3199/stub/checkout/${encodeURIComponent(input.invoiceNumber)}`,
+    payment_url: `${process.env.PAYMENT_STUB_BASE_URL || "http://127.0.0.1:3199"}/stub/checkout/${encodeURIComponent(input.invoiceNumber)}`,
     invoice_number: input.invoiceNumber,
     session_id: `stub-${identity(input.invoiceNumber)}`,
   }

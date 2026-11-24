@@ -334,7 +334,7 @@ export default function PosPage() {
     setInvoice({
       number: canonicalInvoice || `INV-${new Date().toISOString().split("T")[0].replace(/-/g, "")}-${String(Math.floor(Math.random() * 1000)).padStart(3, "0")}`,
       venue: selectedVenue.name, court: selectedCourt.name, date: bookingDate,
-      time: `${selectedSlot.start_time}-${selectedSlot.end_time}`, price, method: methodLabel,
+      time: `${selectedSlot.start_time}-${selectedSlot.end_time}`, price, amount: price, method: methodLabel,
       dokuUrl,
       split: paymentMethod === "split" ? splitPayments.filter(r => Number(r.amount) > 0) : null,
     })

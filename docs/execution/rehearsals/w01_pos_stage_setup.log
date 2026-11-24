@@ -1,0 +1,54 @@
+STAGE_DB=w01_pos_stage_final owner=20261124T174608Z-207393
+APPLIED 20260730000001_foundation.sql
+APPLIED 20260730000002_booking.sql
+APPLIED 20260730000003_booking_advanced.sql
+APPLIED 20260730000004_platform.sql
+APPLIED 20260730000005_pos.sql
+APPLIED 20260730000006_membership.sql
+APPLIED 20260730000012_payment_webhook_events.sql
+APPLIED 20260730000013_payment_refund_finalize.sql
+APPLIED 20260730000014_payment_settlement_and_claim.sql
+APPLIED 20260730000015_prepare_checkout.sql
+APPLIED 20260730000016_claim_token_fencing.sql
+WARNING:  no privileges were granted for "digest"
+WARNING:  no privileges were granted for "digest"
+WARNING:  no privileges were granted for "hmac"
+WARNING:  no privileges were granted for "hmac"
+WARNING:  no privileges were granted for "crypt"
+WARNING:  no privileges were granted for "gen_salt"
+WARNING:  no privileges were granted for "gen_salt"
+WARNING:  no privileges were granted for "encrypt"
+WARNING:  no privileges were granted for "decrypt"
+WARNING:  no privileges were granted for "encrypt_iv"
+WARNING:  no privileges were granted for "decrypt_iv"
+WARNING:  no privileges were granted for "gen_random_bytes"
+WARNING:  no privileges were granted for "gen_random_uuid"
+WARNING:  no privileges were granted for "pgp_sym_encrypt"
+WARNING:  no privileges were granted for "pgp_sym_encrypt_bytea"
+WARNING:  no privileges were granted for "pgp_sym_encrypt"
+WARNING:  no privileges were granted for "pgp_sym_encrypt_bytea"
+WARNING:  no privileges were granted for "pgp_sym_decrypt"
+WARNING:  no privileges were granted for "pgp_sym_decrypt_bytea"
+WARNING:  no privileges were granted for "pgp_sym_decrypt"
+WARNING:  no privileges were granted for "pgp_sym_decrypt_bytea"
+WARNING:  no privileges were granted for "pgp_pub_encrypt"
+WARNING:  no privileges were granted for "pgp_pub_encrypt_bytea"
+      ?column?       
+---------------------
+ W01_POS_STAGE_READY
+(1 row)
+
+WARNING:  no privileges were granted for "pgp_pub_encrypt"
+WARNING:  no privileges were granted for "pgp_pub_encrypt_bytea"
+WARNING:  no privileges were granted for "pgp_pub_decrypt"
+WARNING:  no privileges were granted for "pgp_pub_decrypt_bytea"
+WARNING:  no privileges were granted for "pgp_pub_decrypt"
+WARNING:  no privileges were granted for "pgp_pub_decrypt_bytea"
+WARNING:  no privileges were granted for "pgp_pub_decrypt"
+WARNING:  no privileges were granted for "pgp_pub_decrypt_bytea"
+WARNING:  no privileges were granted for "pgp_key_id"
+WARNING:  no privileges were granted for "armor"
+WARNING:  no privileges were granted for "armor"
+WARNING:  no privileges were granted for "dearmor"
+WARNING:  no privileges were granted for "pgp_armor_headers"
+STAGE_READY w01_pos_stage_final
