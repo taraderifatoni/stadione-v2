@@ -1,59 +1,57 @@
 #!/usr/bin/env python3
-"""Local transport/lifecycle tests for the two-session driver (no DB, no network)."""
-import importlib.util, os, pathlib, subprocess, sys, tempfile
-
+"""Executable transport contract, fake Docker child only. No SQL/network proof."""
+import importlib.util, os, pathlib, sys, tempfile, time
+sys.dont_write_bytecode = True
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-DRIVER = ROOT / "docs/execution/rehearsals/mig16-concurrency/two_session_race.py"
-spec = importlib.util.spec_from_file_location("race_driver", DRIVER)
+spec = importlib.util.spec_from_file_location('race_driver', ROOT/'docs/execution/rehearsals/mig16-concurrency/two_session_race.py')
 mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+FAKE = r'''
+import os, sys, time
+mode=os.environ['RACE_FAKE_MODE']; count=0
+for line in sys.stdin:
+    if not line.startswith('\\echo '): continue
+    marker=line.split()[1]; count+=1
+    # First exchange is the backend identity handshake; second is the test query.
+    if count>1:
+        if mode=='silence': continue
+        if mode=='eof': sys.exit(0)
+        if mode=='stderr':
+            sys.stderr.write('ERROR: injected SQL error\n');sys.stderr.flush();sys.exit(1)
+    payload=('12345' if count==1 else '1')+'\n'+marker+'\n'
+    if mode=='partial':
+        os.write(1,payload[:2].encode());time.sleep(.03);os.write(1,payload[2:].encode())
+    else: os.write(1,payload.encode())
+'''
 
-PASS = FAIL = 0
-def check(name, cond):
-    global PASS, FAIL
-    if cond: PASS += 1
-    else: FAIL += 1; print("FAIL", name)
-
-def fake_docker(script):
-    d = pathlib.Path(tempfile.mkdtemp(prefix="race-fake-"))
-    p = d / "docker"; p.write_text("#!/bin/sh\n" + script + "\n"); p.chmod(0o700)
-    return str(d)
-
-def with_fake(script, fn):
-    old = os.environ.get("PATH")
-    os.environ["PATH"] = fake_docker(script) + ":" + old
-    try: return fn()
-    finally: os.environ["PATH"] = old
-
-# combined result + marker in one flush, no trailing newline until marker line
-def combined():
-    def run():
-        log = tempfile.mktemp()
-        s = mod.Session("w01_mig16_x", 2, log, __import__("time").monotonic() + 2)
-        try: return s.sql("select 1") == ["1"]
-        finally: s.close()
-    return with_fake('printf "1\\nM16_MARKER\\n"', run)
-# dynamic marker: emit whatever marker the driver asks for via stdin echo trick
-def dynamic(mode):
-    script = {
-      "combined": 'read line; case "$line" in *M16_*) m=${line##*\\\\echo }; printf "1\\n%s\\n" "$m";; esac',
-      "partial": 'read line; case "$line" in *M16_*) m=${line##*\\\\echo }; printf "1\\n" ; sleep 0.2; printf "%s\\n" "$m";; esac',
-      "silence": 'read line; sleep 3',
-      "eof": 'exit 0',
-      "stderr": 'read line; printf "ERR flood\\n" >&2; printf "1\\n"',
-    }[mode]
-    def run():
-        log = tempfile.mktemp()
+def exercise(mode, per_call=False):
+    with tempfile.TemporaryDirectory(prefix='race-transport-') as d:
+        exe=pathlib.Path(d)/'docker';exe.write_text('#!'+sys.executable+'\n'+FAKE);exe.chmod(0o700)
+        oldpath=os.environ['PATH']; oldmode=os.environ.get('RACE_FAKE_MODE')
+        os.environ['PATH']=d+':'+oldpath;os.environ['RACE_FAKE_MODE']=mode
+        session=None; outcome=None; elapsed=0; cleanup=[]
         try:
-            s = mod.Session("w01_mig16_x", 0.8 if mode=="silence" else 2, log, __import__("time").monotonic()+3)
-            out = s.sql("select 1")
-            s.close()
-            return out
-        except Exception as e: return type(e).__name__
-    return with_fake(script, run)
+            session=mod.Session('test_only',.2,str(pathlib.Path(d)/'stream.log'),time.monotonic()+1.5)
+            start=time.monotonic()
+            try: outcome=session.sql('select 1')
+            except Exception as e: outcome=type(e).__name__
+            elapsed=time.monotonic()-start
+        finally:
+            if session:
+                cleanup=session.close()
+                assert session.proc.poll() is not None, 'owned fake child still alive'
+                assert not cleanup, cleanup
+            os.environ['PATH']=oldpath
+            if oldmode is None: os.environ.pop('RACE_FAKE_MODE',None)
+            else: os.environ['RACE_FAKE_MODE']=oldmode
+        if per_call: return outcome=='TimeoutError' and elapsed<.8, f'outcome={outcome} elapsed={elapsed:.3f}s expected<0.8s'
+        expected=['1'] if mode in ('combined','partial') else 'TimeoutError' if mode=='silence' else 'RuntimeError'
+        return outcome==expected, f'outcome={outcome} elapsed={elapsed:.3f}s'
 
-check("partial line framed", dynamic("partial") == ["1"])
-check("silence times out", dynamic("silence") == "TimeoutError")
-check("EOF fails", dynamic("eof") == "RuntimeError")
-check("stderr fails closed", dynamic("stderr") == "RuntimeError")
-print(f"TWO_SESSION_TRANSPORT_TESTS pass={PASS} fail={FAIL}")
-sys.exit(0 if FAIL == 0 else 1)
+failed=0
+for mode in ('combined','partial','silence','eof','stderr','per_call_deadline'):
+    try: ok,detail=exercise('silence' if mode=='per_call_deadline' else mode,mode=='per_call_deadline')
+    except Exception as e: ok,detail=False,repr(e)
+    print(('PASS ' if ok else 'FAIL ')+mode+' '+detail)
+    failed+=not ok
+print(f'TWO_SESSION_TRANSPORT_TESTS pass={6-failed} fail={failed}; fake child only, no DB/network')
+sys.exit(bool(failed))
