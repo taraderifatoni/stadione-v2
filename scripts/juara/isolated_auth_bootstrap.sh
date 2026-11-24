@@ -18,7 +18,8 @@ if [ -n "$EXISTING" ] && [ "$EXISTING" != "$OWNER" ]; then
   echo "AUTH_LOCK_FOREIGN owner=$EXISTING; refusing mutation"
   exit 2
 fi
-# Acquisition is atomic; only one run may hold the execution lease for this owner.
+# Create persistent lock root safely, then acquire the shared execution lease atomically.
+ssh -o ConnectTimeout=15 "$HOST" "mkdir -p $LOCK" >/dev/null 2>&1 || { echo "AUTH_LOCK_ROOT_FAIL"; exit 6; }
 if ! ssh -o ConnectTimeout=15 "$HOST" "mkdir $LOCK/exec 2>/dev/null"; then
   echo "AUTH_CONCURRENT_RUN_REFUSED owner=$OWNER"; exit 5
 fi

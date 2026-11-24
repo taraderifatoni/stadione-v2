@@ -31,3 +31,10 @@ manifest owner and keeps ownership evidence until verified; main runner only rel
 actually acquired (`EV_LOCK_ACQUIRED`). Tests: `AUTH_LIFECYCLE_TESTS pass=10 fail=0` (run1/run2
 success + lease release, foreign refusal zero mutation, held-lease refusal, sequential retry),
 `CLEANUP_TESTS pass=28 fail=0`, `ORCH_TESTS pass=9 fail=0`. Live QA fixture preserved, not recreated.
+
+## Audit `OWNER_REP_W01_SQL_POS_W02_LEASE_AUDIT.md`
+
+Cleanup now shares the same execution lease (safe root creation, lease before manifest read,
+owner revalidation after acquisition, trap release only by owner, manifest retained until verified).
+Tests continue to pass (AUTH_LIFECYCLE 10/10, CLEANUP 28/28, ORCH 9/9). No destructive rerun on the
+live QA fixture; isolated app/proxy routing remains the next bounded task.
