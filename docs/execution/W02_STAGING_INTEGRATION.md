@@ -122,3 +122,13 @@ service_role in browser. Provider guard scope (checkout only) remains a separate
 - Review harness now flag-gated (no fake auth cookie): same build 404 flag-off / 200 flag-on.
   Fixture semantics corrected (empty has no invented role/data state shows 2 rows + Liga 2;
   error spacing). 4 final 1440 images opened by PM; manifest pins build/route/time.
+
+## Audit `OWNER_REP_GATED_FIXTURE_REFUND_AUDIT.md` — coherent local slice
+
+- Real dashboard presentation extracted to shared `JuaraDashboardView`; production page and gated
+  fixture both render it. Fixture injects labelled data only — no duplicate mock UI.
+- Same build `HKgKEmzDgWW_y0ks6MgDu` proves flag off=404 / on=200. 20 fresh frames across
+  loading/error/empty/data × 1440/1024/768/390/375 with manifest (route, port, build, time).
+  12 representative frames opened by PM; reviewer still needs all 20 for acceptance.
+- W01 refund status fully separated from payment status (`stagingRefundStatus`); selected-route
+  tests prove pending→pending no settlement, success→finalize exactly once, zero fetch.

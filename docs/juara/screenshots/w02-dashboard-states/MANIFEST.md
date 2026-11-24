@@ -1,18 +1,19 @@
-# LOCAL VISUAL FIXTURE — dashboard states (not authenticated evidence)
+# LOCAL VISUAL FIXTURE — real shared dashboard component (not authenticated evidence)
 
-Final build `JoyH3fS3lZrOG6e5EZ719`. Route `/juara/review/dashboard-states`, gated by server
-env `JUARA_REVIEW_HARNESS`; same-build proof `SAME_BUILD_GATE off=404 on=200` (build
-`PR37G8dirvqq3c8dBHTtQ` at gate proof; later builds re-captured). No synthetic auth cookie —
-middleware skips only `/juara/review/` so the page's own flag decides 404 vs 200; normal
-`/juara/*` auth is unchanged. Viewport 1440×900, zoom 100%, full-page, Asia/Jakarta, headless
-Chromium 0.33.1, 24 Nov 2026. All four final images opened by PM.
+Build `HKgKEmzDgWW_y0ks6MgDu` — SAME artifact used for gate proof:
+`GATE off=404 on=200 build=HKgKEmzDgWW_y0ks6MgDu`. Route
+`http://127.0.0.1:3205/juara/review/dashboard-states`, server flag `JUARA_REVIEW_HARNESS=1`;
+normal `/juara/*` auth unchanged, no synthetic cookie. Capture 24 Nov 2026 ~20:3x WIB (UTC+7),
+headless Chromium 0.33.1, zoom 100%, full-page.
 
-| File | State | Observed |
-|---|---|---|
-| loading-1440.png | loading | ellipsis + "Memuat daftar playbook…" |
-| error-1440.png | query failed | verification error, "Status klub tidak tersedia", playbook "—", no false empty/zero |
-| empty-1440.png | ready-empty | "Belum ada klub"/"Tidak ada keanggotaan klub", 0 playbooks, no invented role |
-| data-1440.png | ready-data | QA Club, "Liga 2", OWNER, playbook count 2 with two realistic rows |
+Presentation now comes from the REAL shared component `src/components/juara/JuaraDashboardView.tsx`,
+used by the production `/juara` page too. Fixture only injects labelled data; no parallel mock UI.
 
-This is a labelled LOCAL fixture. It does not prove authenticated tenant data, RLS or production
-state. Required responsive captures (1024/768/390/375) and real authenticated journey remain pending.
+20 frames: states loading/error/empty/data × viewports 1440×900, 1024×768, 768×1024,
+390×844, 375×812. PM opened 12 representative frames across all states/viewports; reviewer
+must open all 20 before any visual acceptance. This is still a LOCAL fixture — no authenticated
+tenant, RLS or production data is proven.
+
+State semantics in pixels: loading = ellipsis + "Memuat…"; error = red verification banner with
+"Status klub tidak tersedia"/playbook "—"; empty = "Belum ada klub" + 0 playbooks; data =
+"Selamat datang, QA Club" + Liga 2 + 2 playbook rows with count 2.
