@@ -197,3 +197,10 @@ fails closed with no settlement; refund/failure status is independent of payment
 distinct invoices produce distinct refund identities. Staging adapter remains UI/integration
 simulation only — provider sandbox, request-ID fencing, exact pre-provider refund validation,
 report/shift exclusion and real POS proof remain open.
+
+## 16. Pre-provider eligibility / fencing fixtures
+
+121/121 tests (log persisted): malformed or missing claim result fails closed (409, zero provider
+calls); prepare_checkout rejection for foreign/mismatched reference is 422 before claim/provider;
+MIG15 real-DB negatives already prove exact POS identity and replay guards. Evidence is adapter/
+SQL boundary only; durable concurrent replay and provider sandbox remain open.

@@ -63,6 +63,7 @@ function fakeDb(overrides: Record<string, any> = {}): { db: PaymentDb; calls: Ca
     },
     claimIntent: async (key: string) => {
       calls.push({ name: "claimIntent", args: [key] })
+      if (overrides.claimIntent) return overrides.claimIntent
       if (state.intent?.status === "provider_created") {
         return { data: { ok: false, reason: "already_created",
           payment_url: state.intent.payment_url, invoice: state.intent.invoice_number }, error: null }
@@ -481,4 +482,32 @@ test("refund lifecycle: distinct invoices/amounts never share refund identity", 
     assert.notEqual(a.refund_id, b.refund_id)
     assert.match(a.refund_id, /^STUB-REFUND-/)
   } finally { delete process.env.PAYMENT_PROVIDER_STUB_SCENARIO }
+})
+
+test("fencing: malformed or missing claim result never reaches provider", async () => {
+  for (const claim of [{ data: null, error: null }, { data: {}, error: null }]) {
+    const { db, calls } = fakeDb({ claimIntent: claim })
+    let providerCalls = 0
+    const post = makeCreatePOST({ db, sessionUserId: async () => "u1",
+      createPayment: (async () => { providerCalls++; return { payment_url: "u", invoice_number: "i" } }) as any,
+      siteUrl: "https://x" })
+    const res = await post(new Request("http://localhost/api/payment/create", { method: "POST",
+      body: JSON.stringify({ bookingId: "b1" }) }))
+    assert.equal(res.status, 409)
+    assert.equal(providerCalls, 0)
+    assert.equal(calls.some((c) => c.name === "prepareCheckout"), true)
+  }
+})
+
+test("eligibility: prepare_checkout rejects foreign venue before provider (adapter boundary)", async () => {
+  const { db, calls } = fakeDb({ prepareCheckout: { data: { ok: false, reason: "reference_mismatch" }, error: null } })
+  let providerCalls = 0
+  const post = makeCreatePOST({ db, sessionUserId: async () => "u1",
+    createPayment: (async () => { providerCalls++; return { payment_url: "u", invoice_number: "i" } }) as any,
+    siteUrl: "https://x" })
+  const res = await post(new Request("http://localhost/api/payment/create", { method: "POST",
+    body: JSON.stringify({ bookingId: "b1" }) }))
+  assert.equal(res.status, 422)
+  assert.equal(providerCalls, 0)
+  assert.equal(calls.some((c) => c.name === "claimIntent"), false)
 })

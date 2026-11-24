@@ -1,0 +1,221 @@
+✔ auth callback: tanpa code → redirect ke login (1.391566ms)
+✔ auth callback: code valid → redirect ke /juara (0.464233ms)
+✔ auth callback: exchange gagal → redirect ke login dengan error (0.522ms)
+(node:124909) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/auth-callback.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ club_id diambil dari JWT claim (R11), bukan GUC (1.616915ms)
+✔ buildSession null jika membership null (1.662595ms)
+(node:124910) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/auth.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ authz: tanpa sesi ditolak 401 (1.713103ms)
+✔ authz: tanpa klub ditolak 403 NO_CLUB (0.432647ms)
+✔ authz: Head Coach tidak bisa mengaktifkan playbook (0.460383ms)
+✔ authz: Owner lolos dan club_id berasal dari membership (0.31744ms)
+✔ authz: role tidak dikenal ditolak (0.258507ms)
+(node:124911) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/authz.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ capability: hanya Owner mengaktifkan playbook dan mengubah role (1.434391ms)
+✔ capability: Finance hanya clearance, bukan aktivasi (0.264221ms)
+✔ capability: Head Coach tidak melihat gaji/P&L (0.208727ms)
+✔ capability: Secretary hanya administrasi baca (0.1624ms)
+✔ capability: redaksi DTO menghapus field sensitif (1.326339ms)
+(node:124912) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/capabilities.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ AES-256-GCM: roundtrip dan format blob (9.449964ms)
+✔ AES-256-GCM: AAD salah → gagal dekripsi (2.481002ms)
+✔ AES-256-GCM: pack/unpack roundtrip (2.197188ms)
+✔ AES-256-GCM: key bukan 32 byte ditolak (0.526476ms)
+(node:124923) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/crypto.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ draft DTO: SD tidak melihat equity mahupun field tambahan (2.484615ms)
+✔ draft DTO: Owner melihat equity (0.28286ms)
+✔ draft merge: SD tidak bisa menimpa equity lama (0.589201ms)
+✔ draft merge: SD tidak menyisipkan equity saat draft lama kosong (0.282086ms)
+✔ draft storage: SD tidak menghasilkan finance blob (0.342851ms)
+✔ draft finance: gabung hanya untuk peran berhak (0.214552ms)
+✔ draft version: deterministik dan berubah saat isi berubah (0.537182ms)
+✔ draft merge: Owner boleh mengubah equity (0.260428ms)
+(node:124934) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/draft-dto.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ recovery: memuat server menunjukkan dua field yang berbeda, bukan snapshot lama (2.16491ms)
+✔ recovery: restore lokal eksplisit, bukan otomatis saat save biasa (1.865421ms)
+✔ recovery: tanpa backup tidak ada restore (0.563948ms)
+(node:124940) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/draft-recovery.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ legacy-only: Owner tanpa equity melakukan backfill dari public (3.493928ms)
+✔ split-only: finance existing dipertahankan saat public tidak punya equity (1.455988ms)
+✔ keduanya berbeda: finance authoritative menang atas legacy public (1.203162ms)
+✔ SD tidak pernah menulis finance blob (0.455728ms)
+✔ malformed finance blob ditolak, bukan dianggap kosong (0.808493ms)
+✔ plan: finance null berarti jangan ubah kolom finance (0.425467ms)
+(node:124941) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/draft-write.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ field-crypto: roundtrip dengan AAD club/table/column/row (2.605544ms)
+✔ field-crypto: AAD salah → throw (1.561774ms)
+(node:124947) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/field-crypto.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IAS 38: amortisasi tahunan dari nilai eksak, bukan tampilan bulanan (4.029867ms)
+✔ SCR: tiga zona dengan batas inklusif (0.435689ms)
+✔ Matriks usia 27 slot: 1 tahun dan 3 tahun (2.764782ms)
+✔ Kuota Grade target juara Liga 2 1 tahun (0.739979ms)
+✔ ARI 85 = ELITE_HOMEGROWN_ASSET (0.392041ms)
+(node:124950) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/formulas.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ invite: payload valid lolos validasi (3.185556ms)
+✔ invite: role invalid ditolak (1.167044ms)
+✔ invite: email invalid ditolak (0.546979ms)
+(node:124966) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/invite.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ keyring: kunci aktif valid dikembalikan (2.761522ms)
+✔ keyring: key id aktif tidak ada ditolak (0.808055ms)
+✔ keyring: panjang kunci salah ditolak (0.472417ms)
+✔ keyring: JSON rusak ditolak (0.301612ms)
+✔ keyring: env kosong ditolak jujur (0.376029ms)
+(node:124967) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/keyring.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ isJuaraProtected: hanya /juara/* kecuali /juara/login (1.317182ms)
+(node:125001) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/middleware.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ KAT: canonical string uses real newlines and matches external Python fixture (3.466092ms)
+✔ KAT: external signature accepted; tampered body / wrong target / expired rejected (1.623494ms)
+✔ callback target must be actual route, not example path (0.485558ms)
+✔ callback: invalid signature → 401, zero DB writes (41.636437ms)
+✔ callback: valid event invokes atomic RPC with invoice/amount/currency; success 200 (1.89633ms)
+✔ callback: DB error → 500 (retryable), never acknowledged as success (1.612791ms)
+✔ callback: retry vs mismatch vs duplicate/ignored results (3.933689ms)
+✔ create: conflicting bookingId+referenceId rejected before any lookup (1.244996ms)
+✔ create: amount derived from server booking price, not request body (2.344255ms)
+✔ create: unauthorized payer rejected; membership amount from plan (2.533803ms)
+✔ refund: provider FAILED → 502, no local settlement writes (2.130143ms)
+✔ refund: PROCESSING → 202 pending, transaction NOT marked refunded (0.821238ms)
+✔ refund: SUCCESS → settled, preserves payment_details; repeat is duplicate (no 2nd provider call) (1.878904ms)
+✔ status: Checkout FAILED ignored; refunded terminal; EXPIRED maps to baseline failed (1.299443ms)
+✔ refund: PROCESSING reconciles to SUCCESS on next call via persisted provider result (3.071477ms)
+✔ refund: failed attempt can retry; claim DB error is 503 not 202 (1.497432ms)
+✔ create: durable intent replays same invoice without a second provider call (3.613509ms)
+✔ refund: already-refunded and ineligible transactions rejected (0.961921ms)
+✔ correlation: amount/currency/invoice/reference mismatch rejected (0.385169ms)
+✔ POS: one invoice maps to exactly one transaction; two pending invoices stay isolated (0.251422ms)
+✔ refund classification and canonical reference conflict rules (1.59674ms)
+✔ create: provider_created replay repairs missing payment record before 200 (0.549032ms)
+✔ refund: offline txn uses offline finalize (no DOKU invoice required) (0.502015ms)
+✔ refund: stored PROCESSING polls provider then finalizes (no permanent 202) (1.000128ms)
+✔ create: browser invoice number ignored; server derives canonical invoice (1.110906ms)
+✔ create: payment record insert failure BEFORE provider means no provider call and no false 200 (0.623585ms)
+✔ selected refund route: pending provider keeps local pending and never finalizes (1.906525ms)
+✔ selected refund route: success finalizes exactly once with zero network (1.47871ms)
+✔ refund lifecycle: paid payment + pending refund stays pending, no DB settlement (0.571693ms)
+✔ refund lifecycle: unknown provider result fails closed (no settlement) (0.579234ms)
+✔ refund lifecycle: distinct invoices/amounts never share refund identity (1.246855ms)
+✔ fencing: malformed or missing claim result never reaches provider (1.196559ms)
+✔ eligibility: prepare_checkout rejects foreign venue before provider (adapter boundary) (0.633733ms)
+(node:125003) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/payment-route.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ DOKU notification: valid HMAC accepted (2.447582ms)
+✔ DOKU notification: tampered body rejected (0.450587ms)
+✔ DOKU notification: expired timestamp rejected (0.361359ms)
+✔ DOKU notification: missing header rejected (0.208942ms)
+✔ payment amount: derived from server price, never client amount (0.828352ms)
+✔ payment invoice: stable prefix and reference (0.420958ms)
+(node:125004) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/payment-safety.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ PDF export: payload valid → PDF dengan watermark server (26.939374ms)
+(node:125029) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/pdf-route.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ PDF boardroom: menghasilkan bytes dengan header %PDF- (22.863978ms)
+✔ PDF boardroom: watermark dinamis mengandung nama dan peran (7.558755ms)
+(node:125030) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/pdf.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ playbook-save: memetakan input ke kolom juara_playbooks (3.058652ms)
+✔ playbook-save: equity dienkripsi dan bisa didekripsi dengan AAD benar (1.255376ms)
+✔ playbook-save: ciphertext terikat ke rowId (AAD salah gagal) (1.356173ms)
+✔ playbook-save: ciphertext terikat ke clubId (AAD salah gagal) (0.811779ms)
+(node:125041) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/playbook-save.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ provider guard: all four exact entrypoints fail closed under stub flag (1.901558ms)
+✔ provider guard: zero outbound fetch for all exact exports with dummy credentials (13.861833ms)
+✔ staging adapter: deterministic scenarios with zero network (5.0176ms)
+✔ selector refuses stub in production without JUARA_STAGING (3.703476ms)
+✔ stub identity is per-invoice and distinct (1.095962ms)
+✔ stub lifecycle: refund_success maps status to SUCCESS for reconciliation (1.186361ms)
+✔ stub lifecycle: refund_failed maps status to FAILED, not PENDING (0.922658ms)
+✔ refund status ignores payment-status override (no false settlement) (1.041545ms)
+(node:125042) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/provider-guard.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ RBAC: gaji hanya untuk Owner/CEO/Finance (0.690438ms)
+✔ RBAC: laba-rugi tidak untuk Sporting Director dan Head Coach (0.225088ms)
+✔ R15: threshold SCR di bawah 58 di-clamp dengan peringatan (0.205044ms)
+(node:125050) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/rbac.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ host juara.stadione.pro di-rewrite ke /juara (1.333258ms)
+✔ path /juara pada host publik tidak di-rewrite ulang (0.275347ms)
+✔ halaman publik juara tidak kena auth guard (0.32215ms)
+✔ host admin dan pos tidak disentuh routing juara (0.18862ms)
+(node:125057) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/routing.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ taktik: 10 preset gaya bermain dan 13 template formasi tersedia (1.85257ms)
+✔ taktik: auto memilih formasi dari preset DNA (0.258524ms)
+✔ taktik: mode manual memakai formasi yang diketik user (0.160416ms)
+✔ taktik: target stabil meredam formasi agresif (0.118551ms)
+✔ taktik: profil memakai label manusia, bukan kode internal (0.172276ms)
+✔ playbook-save: profil taktik tersimpan terenkripsi (1.756157ms)
+(node:125058) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/tactics.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ wizard: rasio filosofi harus berjumlah 100% (3.399036ms)
+✔ generate: 27 slot, kuota Grade, dan status SCR dari rumus (1.101841ms)
+(node:125071) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/tests/juara/wizard.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 121
+ℹ suites 0
+ℹ pass 121
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 971.122747
