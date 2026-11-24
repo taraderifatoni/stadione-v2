@@ -1,9 +1,18 @@
 /** Deterministic STAGING-ONLY provider simulation. Never performs network I/O. */
+import { appendFileSync } from "node:fs"
 import type { DokuRefundResult } from "./refund"
 
-export type StubScenario = "pending" | "success" | "failure" | "refund_pending" | "refund_success" | "refund_failed"
+export type StubScenario =
+  | "pending" | "success" | "failure"
+  | "refund_pending" | "refund_success" | "refund_failed"
+  | "refund_lost" | "refund_lookup_unavailable" | "refund_lookup_malformed"
+  | "refund_lookup_conflict" | "refund_explicit_failed"
 
-const ALLOWED: StubScenario[] = ["pending", "success", "failure", "refund_pending", "refund_success", "refund_failed"]
+const ALLOWED: StubScenario[] = [
+  "pending", "success", "failure", "refund_pending", "refund_success", "refund_failed",
+  "refund_lost", "refund_lookup_unavailable", "refund_lookup_malformed",
+  "refund_lookup_conflict", "refund_explicit_failed",
+]
 function scenario(): StubScenario {
   const raw = process.env.PAYMENT_PROVIDER_STUB_SCENARIO || "pending"
   return ALLOWED.includes(raw as StubScenario) ? raw as StubScenario : "pending"
@@ -13,6 +22,14 @@ function identity(invoice: string) {
   let h = 0
   for (const ch of invoice) h = (h * 31 + ch.charCodeAt(0)) | 0
   return Math.abs(h).toString(36).slice(0, 8)
+}
+/** Owned staging ledger: records effective provider submissions/lookups when configured. */
+function ledger(event: string, fields: Record<string, unknown>) {
+  const path = process.env.PAYMENT_STUB_LEDGER
+  if (!path) return
+  try {
+    appendFileSync(path, JSON.stringify({ event, at: new Date().toISOString(), scenario: scenario(), ...fields }) + "\n")
+  } catch { /* staging diagnostics must never break the route */ }
 }
 
 export async function stagingCheckout(input: {
@@ -47,19 +64,21 @@ export async function stagingRefund(input: {
   originalInvoiceNumber: string; amount: number; reason?: string
 }): Promise<DokuRefundResult> {
   const s = scenario()
+  const id = `STUB-REFUND-${identity(input.originalInvoiceNumber)}`
+  ledger("refund_submit", { invoice: input.originalInvoiceNumber, amount: input.amount, refund_id: id })
   if (s === "refund_failed") throw new Error("STUB_REFUND_FAILED")
-  return {
-    refund_id: `STUB-REFUND-${identity(input.originalInvoiceNumber)}`,
-    status: s === "refund_success" ? "SUCCESS" : "PROCESSING",
-  }
+  if (s === "refund_lost") return { refund_id: null as unknown as string, status: "PROCESSING" }
+  if (s === "refund_explicit_failed") return { refund_id: id, status: "FAILED" }
+  return { refund_id: id, status: s === "refund_success" ? "SUCCESS" : "PROCESSING" }
 }
 
 /** Refund status is INDEPENDENT of payment status; never derived from PAYMENT_PROVIDER_STUB_PAYMENT_STATUS. */
 export async function stagingRefundStatus(refundId: string, invoice: string): Promise<DokuRefundResult> {
   const s = scenario()
-  if (s === "refund_failed") throw new Error("STUB_REFUND_FAILED")
-  return {
-    refund_id: refundId || `STUB-REFUND-${identity(invoice)}`,
-    status: s === "refund_success" ? "SUCCESS" : "PROCESSING",
-  }
+  const id = refundId || `STUB-REFUND-${identity(invoice)}`
+  ledger("refund_lookup", { refund_id: refundId || null, invoice })
+  if (s === "refund_failed" || s === "refund_lookup_unavailable") throw new Error("STUB_REFUND_LOOKUP_UNAVAILABLE")
+  if (s === "refund_lookup_malformed") return { refund_id: id, status: "UNEXPECTED" }
+  if (s === "refund_lookup_conflict") return { refund_id: `STUB-CONFLICT-${identity(invoice)}`, status: "SUCCESS" }
+  return { refund_id: id, status: s === "refund_success" ? "SUCCESS" : "PROCESSING" }
 }

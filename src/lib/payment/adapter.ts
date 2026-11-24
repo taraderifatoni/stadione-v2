@@ -28,6 +28,7 @@ export interface PaymentDb {
   finalizeOfflineRefund(key: string): Promise<DbResult<any>>
   prepareCheckout(args: Record<string, unknown>): Promise<DbResult<any>>
   completeIntent(key: string, token: string, invoice: string, url: string): Promise<DbResult<any>>
+  refundPreflight(txnId: string, userId: string, expectedInvoice: string | null, key: string): Promise<DbResult<any>>
 }
 
 export function supabasePaymentDb(): PaymentDb {
@@ -137,6 +138,13 @@ export function supabasePaymentDb(): PaymentDb {
     },
     async prepareCheckout(args) {
       const r = await db.rpc("prepare_checkout", args)
+      return ok(r.data, r.error)
+    },
+    async refundPreflight(txnId, userId, expectedInvoice, key) {
+      const r = await db.rpc("w01_refund_preflight", {
+        p_pos_transaction_id: txnId, p_user_id: userId,
+        p_expected_invoice: expectedInvoice, p_idempotency_key: key,
+      })
       return ok(r.data, r.error)
     },
   }

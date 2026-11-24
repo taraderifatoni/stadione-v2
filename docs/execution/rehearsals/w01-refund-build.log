@@ -1,0 +1,28 @@
+BUILD source=5ffd6a6a73f88790704076d993d63ebb72de7eb7 PORT=3210 SCENARIO=pending
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of /home/taradfs/package-lock.json as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package-lock.json
+
+▲ Next.js 16.2.12 (Turbopack)
+- Environments: .env.local
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.7s
+  Running TypeScript ...
+Failed to type check.
+
+./src/lib/doku/staging-adapter.ts:81:64
+Type error: Type '"UNEXPECTED"' is not assignable to type '"SUCCESS" | "FAILED" | "PROCESSING"'.
+
+  [90m79 |[0m ...[32mkup"[0m, { refund_id: refundId || [36mnull[0m, invoice })
+  [90m80 |[0m ...[32mfailed"[0m || s === [32m"refund_lookup_unavailable"[0m) [36mthrow[0m [36mnew[0m [33mError[0m([32m"STUB_REFUND_LOOKUP_UNAVA...[0m
+[31m[1m>[0m [90m81 |[0m ...[32mlookup_malformed"[0m) [36mreturn[0m { refund_id: id, status: [32m"UNEXPECTED"[0m }
+  [90m   |[0m                                               [31m[1m^[0m
+  [90m82 |[0m ...[32mlookup_conflict"[0m) [36mreturn[0m { refund_id: [32m`STUB-CONFLICT-[0m${identity(invoice)[32m}`[0m, status: [32m"SU...[0m
+  [90m83 |[0m ...: id, status: s === [32m"refund_success"[0m ? [32m"SUCCESS"[0m : [32m"PROCESSING"[0m }
+  [90m84 |[0m ...
+Next.js build worker exited with code: 1 and signal: null

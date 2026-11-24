@@ -110,6 +110,19 @@ function fakeDb(overrides: Record<string, any> = {}): { db: PaymentDb; calls: Ca
       state.intent = { ...(state.intent || {}), ...patch }
       return { data: state.intent, error: null }
     },
+    refundPreflight: async (txnId: string, userId: string, expectedInvoice: string | null, key: string) => {
+      calls.push({ name: "refundPreflight", args: [txnId, userId, expectedInvoice, key] })
+      if (overrides.refundPreflight) return overrides.refundPreflight
+      const tx = overrides.posTransaction?.data ?? { id: "t1", amount: 150000, payment_method: "qris",
+        reference_id: "ref1", status: state.posStatus, shifts: { venue_id: "v1" }, booking_id: "b1" }
+      const pay = overrides.paymentByReference?.data ?? { doku_invoice_id: "INV-ORIG", status: "paid" }
+      const online = ["qris", "transfer", "debit", "doku"].includes(tx.payment_method)
+      if (tx.status !== "completed") return { data: { ok: false, reason: "source_not_paid" }, error: null }
+      if (!pay || pay.status !== "paid") return { data: { ok: false, reason: "payment_not_paid" }, error: null }
+      if (online && !pay.doku_invoice_id) return { data: { ok: false, reason: "invoice_missing" }, error: null }
+      return { data: { ok: true, reason: online ? "online_eligible" : "offline_eligible",
+        invoice: online ? pay.doku_invoice_id : null, amount: tx.amount, online }, error: null }
+    },
     posTransaction: async () => {
       calls.push({ name: "posTransaction", args: [] })
       if (overrides.posTransaction) return overrides.posTransaction
@@ -486,7 +499,8 @@ test("refund lifecycle: unknown provider result fails closed (no settlement)", a
     providerRefund: (async () => ({ refund_id: "RF1", status: "PROCESSING" })) as any,
     lookupRefund: async () => null, userEmailForBooking: async () => "" })
   const res = await post(new Request("http://localhost/api/payment/refund", { method: "POST", body: JSON.stringify({ transactionId: "t1" }) }))
-  assert.equal(res.status, 503)
+  assert.equal(res.status, 502)
+  assert.equal((await res.json()).code, "REFUND_PROVIDER_UNKNOWN")
   assert.equal(calls.some((c) => c.name === "finalizeRefund"), false)
 })
 
@@ -775,4 +789,106 @@ test("status: idempotent repeated verification uses authoritative current status
     assert.equal(r.status, 200); assert.equal((await r.json()).status, "paid")
   }
   assert.equal(current, "paid")
+})
+
+// ---- Authoritative preflight gate: zero provider submissions, zero settlement writes ----
+test("refund: every preflight rejection blocks provider and settlement writes", async () => {
+  const reasons = ["not_authorized", "source_not_paid", "payment_not_paid", "invoice_missing",
+    "invoice_mismatch", "invoice_mapping_missing", "invoice_mapping_ambiguous",
+    "amount_mismatch", "refund_already_started", "invalid_amount", "unsupported_method"]
+  for (const reason of reasons) {
+    const { db, calls } = fakeDb({ refundPreflight: { data: { ok: false, reason }, error: null } })
+    let submits = 0
+    const post = refundPost(db, async () => { submits++; return { refund_id: "x", status: "SUCCESS" } })
+    const res = await post(refundRequest())
+    assert.equal(res.status, 409, reason)
+    const body = await res.json()
+    assert.equal(body.code, "REFUND_NOT_ELIGIBLE")
+    assert.equal(body.reason, reason)
+    assert.equal(submits, 0, reason)
+    assert.equal(calls.some((c) => c.name === "insertRefundAttempt"), false, reason)
+    assert.equal(calls.some((c) => c.name === "finalizeRefund"), false, reason)
+    assert.equal(calls.some((c) => c.name === "updatePosTransaction"), false, reason)
+  }
+})
+
+test("refund: preflight success uses authoritative invoice, ignores client-supplied identity", async () => {
+  const { db, calls } = fakeDb({ refundPreflight: { data: {
+    ok: true, reason: "online_eligible", invoice: "INV-AUTHORITATIVE", amount: 150000, online: true,
+  }, error: null } })
+  let seen = ""
+  const post = refundPost(db, async (input: any) => { seen = input.originalInvoiceNumber; return { refund_id: "rf", status: "SUCCESS" } })
+  const req = new Request("http://localhost/api/payment/refund", { method: "POST",
+    body: JSON.stringify({ transactionId: "t1", invoiceNumber: "INV-ATTACK" }) })
+  assert.equal((await post(req)).status, 200)
+  assert.equal(seen, "INV-AUTHORITATIVE")
+  const insert = calls.find((c) => c.name === "insertRefundAttempt")
+  assert.equal(insert?.args[0].original_invoice, "INV-AUTHORITATIVE")
+})
+
+test("refund: stored SUCCESS with conflicting attempt invoice never finalizes", async () => {
+  const { db, calls } = fakeDb({ refundAttempt: { data: { status: "pending", provider_refund_id: "rf1",
+    original_invoice: "INV-FOREIGN", provider_result: { status: "SUCCESS" } }, error: null } })
+  let submits = 0
+  const post = refundPost(db, async () => { submits++; return { refund_id: "rf1", status: "SUCCESS" } })
+  const res = await post(refundRequest())
+  assert.equal(res.status, 409)
+  assert.equal((await res.json()).reason, "attempt_invoice_conflict")
+  assert.equal(submits, 0)
+  assert.equal(calls.some((c) => c.name === "finalizeRefund"), false)
+})
+
+test("refund: unavailable, malformed and contradictory lookups never settle", async () => {
+  const cases: Array<[string, any, number, string]> = [
+    ["unavailable", async () => { throw new Error("SECRET") }, 502, "REFUND_PROVIDER_UNKNOWN"],
+    ["malformed", async () => ({ refund_id: "rf1", status: "UNEXPECTED" }), 502, "REFUND_PROVIDER_UNKNOWN"],
+    ["conflict", async () => ({ refund_id: "STUB-OTHER", status: "SUCCESS" }), 409, "REFUND_PROVIDER_MISMATCH"],
+    ["amount", async () => ({ refund_id: "rf1", status: "SUCCESS", amount: 1 }), 409, "REFUND_PROVIDER_MISMATCH"],
+  ]
+  for (const [label, lookup, status, code] of cases) {
+    const { db, calls } = fakeDb({ refundAttempt: { data: { status: "pending", provider_refund_id: "rf1",
+      original_invoice: "INV-ORIG", provider_result: { status: "PROCESSING" } }, error: null } })
+    const post = makeRefundPOST({ db, sessionUserId: async () => "u1", venueRole: async () => "owner",
+      providerRefund: (async () => { throw new Error("must not resubmit") }) as any,
+      lookupRefund: lookup, userEmailForBooking: async () => "" })
+    const res = await post(refundRequest())
+    assert.equal(res.status, status, label)
+    assert.equal((await res.json()).code, code, label)
+    assert.equal(calls.some((c) => c.name === "finalizeRefund"), false, label)
+    assert.doesNotMatch(JSON.stringify(await (await post(refundRequest())).json()), /SECRET/, label)
+  }
+})
+
+test("refund: new staging scenarios are deterministic and ledger-recognisable", async () => {
+  const fsMod = await import("node:fs")
+  const os = await import("node:os")
+  const pathMod = await import("node:path")
+  const dir = fsMod.mkdtempSync(pathMod.join(os.tmpdir(), "w01-refund-ledger-"))
+  const ledgerPath = pathMod.join(dir, "ledger.jsonl")
+  const prevScenario = process.env.PAYMENT_PROVIDER_STUB_SCENARIO
+  const prevLedger = process.env.PAYMENT_STUB_LEDGER
+  process.env.PAYMENT_STUB_LEDGER = ledgerPath
+  try {
+    const mod = await import("../../src/lib/doku/staging-adapter.ts")
+    process.env.PAYMENT_PROVIDER_STUB_SCENARIO = "refund_lost"
+    const lost = await mod.stagingRefund({ originalInvoiceNumber: "INV-LOST", amount: 150000 })
+    assert.equal(lost.refund_id, null)
+    assert.equal(lost.status, "PROCESSING")
+    assert.equal((await mod.stagingRefundStatus("", "INV-LOST")).status, "PROCESSING")
+    process.env.PAYMENT_PROVIDER_STUB_SCENARIO = "refund_lookup_malformed"
+    assert.equal((await mod.stagingRefundStatus("rf1", "INV-LOST")).status, "UNEXPECTED")
+    process.env.PAYMENT_PROVIDER_STUB_SCENARIO = "refund_lookup_conflict"
+    assert.match(String((await mod.stagingRefundStatus("rf1", "INV-LOST")).refund_id), /STUB-CONFLICT/)
+    process.env.PAYMENT_PROVIDER_STUB_SCENARIO = "refund_explicit_failed"
+    assert.equal((await mod.stagingRefund({ originalInvoiceNumber: "INV-F", amount: 100 })).status, "FAILED")
+    const lines = fsMod.readFileSync(ledgerPath, "utf8").trim().split("\n").map((x) => JSON.parse(x))
+    assert.equal(lines.filter((x: any) => x.event === "refund_submit").length, 2)
+    assert.equal(lines.filter((x: any) => x.event === "refund_lookup").length, 3)
+  } finally {
+    if (prevScenario === undefined) delete process.env.PAYMENT_PROVIDER_STUB_SCENARIO
+    else process.env.PAYMENT_PROVIDER_STUB_SCENARIO = prevScenario
+    if (prevLedger === undefined) delete process.env.PAYMENT_STUB_LEDGER
+    else process.env.PAYMENT_STUB_LEDGER = prevLedger
+    fsMod.rmSync(dir, { recursive: true, force: true })
+  }
 })
