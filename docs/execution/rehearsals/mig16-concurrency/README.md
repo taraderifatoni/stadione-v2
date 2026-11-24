@@ -1,13 +1,16 @@
 # MIG16 remaining proof package — PREPARED, NOT EXECUTED
 
-These files extend the accepted serial state fixture with the still-open proof items. They are
-**not run** and produce no pass/fail claim:
+The corrected scenarios are INTEGRATED into `../w01_mig16_assertions.sql`, which the owned runner
+uploads and executes before cleanup; the runner invocation count is unchanged. This consolidated
+file is **prepared only** — no PostgreSQL execution has occurred and no pass/fail is claimed.
+The individual `setrole_assertions.sql`, `rollback_assertions.sql` and `two_connection_race.sh` files are SUPERSEDED by the integrated block and must not be executed as-is; only `mig16_remaining_assertions.sql` holds the corrected scenario copy:
 
 - `setrole_assertions.sql` — exact-overload ACL via `to_regprocedure`, `aclexplode(coalesce(proacl, acldefault(...)))` for PUBLIC, real `SET LOCAL ROLE service_role` positive control and real `SET ROLE anon/authenticated` denials.
 - `rollback_assertions.sql` — claim/complete transition inside a transaction followed by `ROLLBACK`, asserting intent state restored and no leaked `payment_url`.
 - `two_connection_race.sh` — two independent psql sessions with an advisory barrier and short lease: A holds, B reacquires after expiry and completes, A's late completion must be fenced. Intended only for a disposable rehearsal DB.
 
-Dependency order when connectivity returns: safe runner (owned by the other work stream) creates
-the disposable DB and applies migrations; then run setrole/rollback on that DB, then the race
-script. Two-connection concurrency, SET ROLE and rollback are explicitly NOT proven by the existing
+Dependency order when connectivity returns: the owned runner creates the disposable DB, applies
+migrations and executes the integrated assertions (including SET ROLE, serial takeover and
+rollback) before its cleanup. The separate two_connection_race.sh remains a distinct prepared
+script for a true two-session race and is not part of the integrated serial fixture. Two-connection concurrency, SET ROLE and rollback are explicitly NOT proven by the existing
 serial fixture. No production DB, role, config or provider is touched by these files.

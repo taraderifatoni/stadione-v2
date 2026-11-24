@@ -284,3 +284,16 @@ copied into the owned container dir, and its remote SHA is compared with the EXP
 (not merely logged). Ownership tests still pass. A full-run stub harness with simulated
 host/container filesystems was started but does not yet reproduce the runner's success path;
 therefore the required FULL local gate is NOT passed. No remote execution attempted.
+
+## 24. Corrected MIG16 remaining-proof package (prepared, integrated, not executed)
+
+All six audit findings addressed in one coherent revision: seeded PAY-SETROLE/PAY-RACE2/PAY-RB2
+intents via prepare_checkout; explicit `AS claim` aliases with captured variables; serialized
+lease takeover commits A's claim, rejects fresh B, expires deterministically, B reacquires and
+completes, late A is rejected as stale_token, winner URL/state/generation/token asserted; SET ROLE
+switch asserted outside the 42501 denial handler with service_role positive and anon/authenticated
+negative on both claim and complete; rollback asserts an in-transaction transition and exact
+pre/post state. Integrated into `w01_mig16_assertions.sql`, which the owned runner executes before
+cleanup (invocation count unchanged); superseded standalone files labelled. Local receipts rerun:
+filesystem model 11/11 (SQL simulated only), ownership 12/12, refusal 4/4. NO PostgreSQL execution;
+real SQL, true two-connection race and provider gates remain pending.
