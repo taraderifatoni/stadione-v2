@@ -21,6 +21,7 @@ class Session:
         self.proc.stdin.write(statement.rstrip().rstrip(";") + f";\n\\echo {marker}\n")
         self.proc.stdin.flush()
         out, err = [], []
+        self._buf = {"out": "", "err": ""}
         sel = selectors.DefaultSelector()
         sel.register(self.proc.stdout, selectors.EVENT_READ, "out")
         sel.register(self.proc.stderr, selectors.EVENT_READ, "err")
@@ -29,17 +30,20 @@ class Session:
             remaining = deadline - time.monotonic()
             if remaining <= 0: raise TimeoutError(f"session {self.pid} timeout")
             for key, _ in sel.select(min(remaining, 0.5)):
-                line = key.fileobj.readline()
-                if not line: raise RuntimeError("session ended")
-                if key.data == "err":
-                    err.append(line.rstrip())
-                    with open(self.log, "a") as fh: fh.write("STDERR " + line)
-                elif line.strip() == marker:
-                    sel.close()
-                    if err or self.proc.poll() not in (None, 0):
-                        raise RuntimeError("psql error: " + "; ".join(err[-3:]))
-                    return [x.strip() for x in out if x.strip()]
-                else: out.append(line)
+                chunk = os.read(key.fileobj.fileno(), 4096)
+                if not chunk: raise RuntimeError("session ended")
+                self._buf[key.data] += chunk.decode("utf-8", "replace")
+                while "\n" in self._buf[key.data]:
+                    line, self._buf[key.data] = self._buf[key.data].split("\n", 1)
+                    if key.data == "err":
+                        err.append(line.rstrip())
+                        with open(self.log, "a") as fh: fh.write("STDERR " + line + "\n")
+                    elif line.strip() == marker:
+                        sel.close()
+                        if err or self.proc.poll() not in (None, 0):
+                            raise RuntimeError("psql error: " + "; ".join(err[-3:]))
+                        return [x.strip() for x in out if x.strip()]
+                    else: out.append(line)
     def json1(self, expression):
         rows = self.sql(f"select ({expression})::text")
         if len(rows) != 1 or not rows[0]: raise RuntimeError("invalid JSON result")
@@ -58,15 +62,18 @@ def main():
     ap.add_argument("--timeout", type=float, default=20.0)
     a = ap.parse_args()
     db = a.db
-    if not re.fullmatch(r"w01_mig16_[0-9]{8}t[0-9]{6}z[0-9]+", db):
-        print("RACE_FAIL unowned DB"); return 2
+    canonical_run = a.run_id.lower()
+    if a.run_id != canonical_run or not re.fullmatch(r"[0-9]{8}t[0-9]{6}z-[0-9]+", canonical_run):
+        print("RACE_FAIL run id must be canonical lowercase"); return 2
+    if db != "w01_mig16_" + canonical_run.replace("-", ""):
+        print("RACE_FAIL DB not bound to this run id"); return 2
     if not all(UUID_RE.match(x) for x in (a.venue, a.user, a.booking, a.pos)):
         print("RACE_FAIL malformed UUID"); return 2
     try: amount = float(a.amount)
     except ValueError: print("RACE_FAIL amount"); return 2
     if not math.isfinite(amount) or amount <= 0 or not (0 < a.timeout <= 120):
         print("RACE_FAIL invalid amount/timeout"); return 2
-    if not re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[0-9]+", a.run_id):
+    if a.run_id != canonical_run:
         print("RACE_FAIL run id"); return 2
     sessions = []
     try:
@@ -111,7 +118,9 @@ def main():
             try: holder[name] = session.json1(f"public.claim_payment_intent('{k2}',60)")
             except Exception as e: holder[name] = {"error": str(e)}
         A.sql("BEGIN")
-        t = threading.Thread(target=claim, args=(A, "A"), daemon=True); t.start()
+        ta = threading.Thread(target=claim, args=(A, "A"), daemon=True); ta.start()
+        # B must already be executing its claim before we try to observe the block.
+        tb = threading.Thread(target=claim, args=(B, "B"), daemon=True); tb.start()
         deadline = time.monotonic() + a.timeout
         blocked = False
         while time.monotonic() < deadline:
@@ -121,12 +130,11 @@ def main():
                     f"wait_event_type='Lock' and {A.pid}=any(pg_blocking_pids(pid))")
                 if rows and rows[0] == "1": blocked = True; break
             except Exception: pass
-            time.sleep(0.1)
+            time.sleep(0.05)
         if not blocked: print("RACE_FAIL no observed row-lock block"); return 1
-        B.json1(f"public.claim_payment_intent('{k2}',60)")  # expected lease_held after A commits
-        A.sql("COMMIT")
-        t.join(a.timeout)
-        if t.is_alive(): print("RACE_FAIL holder thread"); return 1
+        A.sql("COMMIT")           # release the row lock so B can finish
+        ta.join(a.timeout); tb.join(a.timeout)
+        if ta.is_alive() or tb.is_alive(): print("RACE_FAIL worker threads"); return 1
         ha, hb = holder.get("A", {}), holder.get("B", {})
         if ha.get("ok") is not True or hb.get("ok") is not False or hb.get("reason") != "lease_held":
             print("RACE_FAIL contention", ha, hb); return 1
@@ -138,6 +146,17 @@ def main():
             try: s.close()
             except Exception as e:
                 raise RuntimeError("RACE_CLEANUP_FAIL: " + str(e))
+        try:
+            alive = ctl.sql("select pid from pg_stat_activity where pid=any(array[%s]::int[])" %
+                            ",".join(str(x.pid) for x in sessions))
+            if alive:
+                ctl.sql("select pg_terminate_backend(pid) from pg_stat_activity where pid=any(array[%s]::int[])" %
+                        ",".join(str(x.pid) for x in sessions))
+                after = ctl.sql("select pid from pg_stat_activity where pid=any(array[%s]::int[])" %
+                                ",".join(str(x.pid) for x in sessions))
+                if after: raise RuntimeError("owned backends still present")
+        except Exception as e:
+            raise RuntimeError("RACE_BACKEND_CLEANUP_FAIL: " + str(e))
 
 if __name__ == "__main__":
     sys.exit(main())

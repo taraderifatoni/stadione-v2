@@ -355,3 +355,12 @@ propagated; phase 2 uses real pg_blocking_pids observation of B blocked by A bef
 Model updated for pipe-delimited validated fixture IDs, 13 uploads and argument-validated python
 stub. HOWEVER the local model still fails the success case at the race-script upload validation
 assertion. Gate not passed; no remote concurrent execution. Accepted serial evidence preserved.
+
+## 30. Two-session driver ownership/binding repair (no remote run)
+
+Driver now enforces canonical lowercase run id and exact `w01_mig16_<run-without-dash>` DB binding,
+uses byte-based bounded selector transport, starts B's worker before observing `pg_blocking_pids`
+and commits A BEFORE awaiting B's result, and terminates/reaps only its own verified backend PIDs
+with absence re-check. Local input-validation tests `two_session_driver_inputs 3/3` reject uppercase
+run id, unbound DB, malformed UUID and invalid amount/timeout before any child starts. Runner and
+filesystem_model.py remained frozen to the direct-help owner. NO remote concurrency execution.
