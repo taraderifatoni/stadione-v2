@@ -1,0 +1,120 @@
+{
+  "app_source": "67808dbc6ca94f874645fd8e858c18dbdedab5ed",
+  "build_id": "4LXv0mlUrKtpSij8K7A0t",
+  "fixture_db": "w01_pos_stage_20261124190439_226672",
+  "role": "staff.qa@w01.test",
+  "files": [
+    {
+      "file": "checkout-unknown-1024.png",
+      "sha256": "9e11b63c5b9a137207c7156697b976472a01f720b47ed00c2dfa19b951798bde",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-24T19:13:39Z"
+    },
+    {
+      "file": "checkout-unknown-1440.png",
+      "sha256": "fc876983917d79b5f2622b84811c6d94b6efccc18895f204af73521f11e0570d",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T19:13:34Z"
+    },
+    {
+      "file": "checkout-unknown-390.png",
+      "sha256": "53b8ab6bfcde23c624d6feac4bd1b60f4e5f4081c94416cc630147519c333bd3",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T19:13:49Z"
+    },
+    {
+      "file": "checkout-unknown-768.png",
+      "sha256": "791152f7d789d01ad190789334a3b1a1201db5b482924381a0bf34a555596a3c",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-24T19:13:45Z"
+    },
+    {
+      "file": "refund-failure-1440.png",
+      "sha256": "9b69f1996e2cb5ef02c70f57a9f23ad687eee187bd208537305a31f58730687d",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T19:17:39Z"
+    },
+    {
+      "file": "refund-pending-1440.png",
+      "sha256": "fd055adef2ca268c873730f3babcf3989ad97f01e71eb857b3dc7c1023b6f13a",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T19:15:26Z"
+    },
+    {
+      "file": "report-mixed-1024.png",
+      "sha256": "30bd3d2a721c4589dfecc2633f3f8816fdeef187dcdd6eec393912c3b798e7db",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-24T19:12:54Z"
+    },
+    {
+      "file": "report-mixed-1440.png",
+      "sha256": "525742a9ce2ab2f345f06dba845954c929fdd865e951af03fd6a17d9cb8bee7d",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T19:12:50Z"
+    },
+    {
+      "file": "report-mixed-390-full.png",
+      "sha256": "cefa7a2ef5d1b2110132d698fb4e24910688c676f42fa45e992bf8e8a524c973",
+      "width": 390,
+      "height": 1071,
+      "mtime_utc": "2026-11-24T19:13:01Z"
+    },
+    {
+      "file": "report-mixed-390.png",
+      "sha256": "9b6941e32a1f32bf03ac107022d2f41d60075cb6ef58e5c48e8feffc0372bf09",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T19:13:01Z"
+    },
+    {
+      "file": "report-mixed-768.png",
+      "sha256": "4ddcc4277d87a18fbf8f93790c75b900c680706bb655658ea3b72e2499e8691f",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-24T19:12:57Z"
+    },
+    {
+      "file": "walkin-insert-failure-1440.png",
+      "sha256": "6de0223c67cc61db65925676e5a317c658633403cbae1408689b205fd86b4525",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T19:09:36Z"
+    },
+    {
+      "file": "walkin-no-doku-1024.png",
+      "sha256": "28106e4948346bdaa071cfe38b2c255b5aebaccfdbf3efa1275866800fad3849",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-24T19:08:45Z"
+    },
+    {
+      "file": "walkin-no-doku-1440.png",
+      "sha256": "3d34614743270c59d6dfcc5c24d9fa56687cfdc884555f7134a9909d4c504c1f",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T19:08:43Z"
+    },
+    {
+      "file": "walkin-no-doku-390.png",
+      "sha256": "9a9555ccaefed42818e3b1b7d994573a196afbcb52a42d916c810d8181d9e741",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T19:08:48Z"
+    },
+    {
+      "file": "walkin-no-doku-768.png",
+      "sha256": "678f053a413806d81451afc3dcdb2032d72988c16d2c80b779e17408502dbd7b",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-24T19:08:47Z"
+    }
+  ]
+}
