@@ -301,15 +301,18 @@ export default function PosPage() {
     if (!shift || !selectedSlot || !selectedCourt) { setMsg("Pilih slot"); setMsgType("error"); return }
     setLoading(true); setMsg("")
     // Fail CLOSED: an unavailable precheck is never treated as "no prior checkout".
-    const { data: prior, error: priorErr } = await supabase.from("bookings").select("id,payment_details")
+    const { data: prior, error: priorErr } = await supabase.from("bookings").select("id")
       .eq("court_slot_id", selectedSlot.id).eq("booking_date", bookingDate).eq("status", "pending").limit(1)
     if (priorErr) {
       setMsg("Tidak dapat memeriksa status checkout sebelumnya. Tidak ada booking baru dibuat; coba lagi.")
       setMsgType("error"); setLoading(false); return
     }
     if (prior && prior.length > 0) {
-      const ref = (prior[0] as any)?.payment_details?.invoice || ""
-      setMsg(`Masih ada checkout belum terkonfirmasi untuk slot ini${ref ? ` (ref ${ref})` : ""}. Jangan bayar ulang; gunakan Verifikasi Status.`)
+      const priorId = (prior[0] as any)?.id || ""
+      const { data: priorTxn } = await supabase.from("pos_transactions").select("payment_details")
+        .eq("reference_id", priorId).eq("settlement_status", "pending").limit(1)
+      const ref = String((priorTxn?.[0] as any)?.payment_details?.invoice || priorId || "")
+      setMsg(`Masih ada checkout belum terkonfirmasi untuk slot ini (ref ${ref}). Jangan bayar ulang; gunakan Verifikasi Status.`)
       setMsgType("pending"); setLoading(false); return
     }
     if (unresolvedCheckout) {
