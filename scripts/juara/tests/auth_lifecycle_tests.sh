@@ -14,7 +14,7 @@ case "$args" in
   *"docker inspect"*) echo 172.16.2.3; exit 0 ;;
   *"curl -s -o /dev/null"*) echo 200; exit 0 ;;
   *"rmdir $STUB_LOCK/exec"*) rmdir "$STUB_LOCK/exec" 2>/dev/null || true; exit 0 ;;
-  *"printf"*) printf '%s\n' "$W02_AUTH_OWNER" w02-gotrue-test w02_auth_stage w02_auth > "$STUB_LOCK/manifest"; exit 0 ;;
+  *printf*) printf '%s\n' "$W02_AUTH_OWNER" w02-gotrue-test w02_auth_stage w02_auth active > "$STUB_LOCK/manifest"; exit 0 ;;
 esac
 exit 0
 STUB

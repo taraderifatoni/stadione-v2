@@ -26,16 +26,28 @@ fi
 release_exec() { ssh -o ConnectTimeout=15 "$HOST" "rmdir $LOCK/exec 2>/dev/null" >/dev/null 2>&1 || true; }
 trap release_exec EXIT
 # Re-read the FULL manifest while holding the lease (avoid stale empty-read adoption).
-CURRENT=$(ssh -o ConnectTimeout=15 "$HOST" "cat $LOCK/manifest 2>/dev/null" 2>/dev/null) || CURRENT=""
-CURRENT_OWNER=$(printf '%s\n' "$CURRENT" | head -1)
-if [ -n "$CURRENT_OWNER" ] && [ "$CURRENT_OWNER" != "$OWNER" ]; then
-  echo "AUTH_LOCK_FOREIGN_UNDER_LEASE owner=$CURRENT_OWNER"; exit 2
+set +e
+CURRENT=$(ssh -o ConnectTimeout=15 "$HOST" "cat $LOCK/manifest 2>/dev/null" 2>/dev/null)
+CRS=$?
+set -e
+if [ "$CRS" -eq 1 ]; then CURRENT=""
+elif [ "$CRS" -ne 0 ]; then echo "AUTH_MANIFEST_READ_FAIL rc=$CRS"; exit 2; fi
+CUR_OWNER=$(printf '%s\n' "$CURRENT" | sed -n '1p')
+CUR_CTR=$(printf '%s\n' "$CURRENT" | sed -n '2p')
+CUR_DB=$(printf '%s\n' "$CURRENT" | sed -n '3p')
+CUR_ROLE=$(printf '%s\n' "$CURRENT" | sed -n '4p')
+CUR_STATE=$(printf '%s\n' "$CURRENT" | sed -n '5p')
+if [ "$CUR_STATE" = "released" ]; then
+  echo "AUTH_LOCK_RELEASED_STATE_REQUIRES_FRESH_SETUP owner=$CUR_OWNER"; exit 2
 fi
-if [ -z "$CURRENT_OWNER" ]; then
-  ssh -o ConnectTimeout=15 "$HOST" "printf '%s\n' '$OWNER' '$AUTH' '$AUTHDB' '$DBROLE' > $LOCK/manifest"
-  echo "AUTH_LOCK_ACQUIRED owner=$OWNER"
-else
+if [ -n "$CUR_OWNER" ]; then
+  if [ "$CUR_OWNER" != "$OWNER" ] || [ "$CUR_CTR" != "$AUTH" ] || [ "$CUR_DB" != "$AUTHDB" ] || [ "$CUR_ROLE" != "$DBROLE" ]; then
+    echo "AUTH_LOCK_MANIFEST_MISMATCH"; exit 2
+  fi
   echo "AUTH_LOCK_ADOPTED owner=$OWNER manifest_verified"
+else
+  ssh -o ConnectTimeout=15 "$HOST" "printf '%s\n' '$OWNER' '$AUTH' '$AUTHDB' '$DBROLE' 'active' > $LOCK/manifest" || { echo "AUTH_MANIFEST_WRITE_FAIL"; exit 2; }
+  echo "AUTH_LOCK_ACQUIRED owner=$OWNER"
 fi
 
 # Healthy existing fixture is preserved, never blindly recreated.

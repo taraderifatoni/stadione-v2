@@ -8,6 +8,7 @@ cat > "$BIN/ssh" <<'STUB'
 #!/usr/bin/env bash
 a="$*"
 case "$a" in
+  *printf*released*) printf '%s\n' owner-1 w02-gotrue-test w02_auth_stage w02_auth released > "$CL_ROOT/manifest"; exit 0 ;;
   *rm*manifest*) rm -f "$CL_ROOT/manifest"; rmdir "$CL_ROOT" 2>/dev/null; exit 0 ;;
   *"mkdir -p"*) mkdir -p "$CL_ROOT" 2>/dev/null; exit $? ;;
   *mkdir*exec*) mkdir "$CL_ROOT/exec" 2>/dev/null; exit $? ;;
@@ -28,16 +29,16 @@ export PATH="$BIN:$PATH" CL_ROOT="$ST/lock" CL_STATE="$ST" CL_LOG="$ST/cmds.log"
   W02_AUTH_LOCK="$ST/lock" W02_AUTH_OWNER=owner-1 JUARA_AUTH_HOST=stub
 PASS=0; FAIL=0
 check(){ if eval "$2"; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); echo "FAIL $1"; fi; }
-seed(){ printf '%s\n' owner-1 w02-gotrue-test w02_auth_stage w02_auth > "$ST/lock/manifest"; touch "$ST/container" "$ST/db" "$ST/role"; : > "$CL_LOG"; }
+seed(){ printf '%s\n' owner-1 w02-gotrue-test w02_auth_stage w02_auth active > "$ST/lock/manifest"; touch "$ST/container" "$ST/db" "$ST/role"; : > "$CL_LOG"; }
 
 # success: resources removed, lease released, manifest released, exit 0
 seed
 (cd "$ROOT" && bash scripts/juara/isolated_auth_cleanup.sh) >"$ST/out" 2>&1; rc=$?
-echo "OUT:"; cat "$ST/out"; echo "CMDS:"; cat "$CL_LOG"; check "cleanup success rc0" '[ "$rc" -eq 0 ]'
+check "cleanup success rc0" '[ "$rc" -eq 0 ]'
 check "resources gone" '[ ! -e "$ST/container" ] && [ ! -e "$ST/db" ] && [ ! -e "$ST/role" ]'
 check "lease released" '[ ! -d "$ST/lock/exec" ]'
-check "manifest released" '[ ! -e "$ST/lock/manifest" ]'
-check "ownership released marker" 'grep -q CLEANUP_OWNERSHIP_RELEASED "$ST/out"'
+check "manifest released state" '[ "$(sed -n 5p "$ST/lock/manifest" 2>/dev/null)" = released ]'
+check "ownership released marker2" 'grep -q CLEANUP_MARKED_RELEASED "$ST/out"'
 # retry after success: no-op must not mutate
 before=$(cat "$CL_LOG")
 (cd "$ROOT" && bash scripts/juara/isolated_auth_cleanup.sh) >"$ST/out2" 2>&1; rc=$?

@@ -46,3 +46,12 @@ a tombstone on release failure; retry with absent manifest is a verified no-op. 
 and validates the full manifest while holding the lease. `CLEANUP_LIFECYCLE_TESTS 9/9` with a
 stateful stub (success, resource removal, lease/manifest release, retry no-op, held-lease zero
 mutation) plus AUTH 10/10, CLEANUP 28/28, ORCH 9/9. Live QA fixture untouched.
+
+## Audit `OWNER_REP_W01_PREFLIGHT_W02_RELEASE_AUDIT.md`
+
+Persistent lock root with full 5-line manifest (owner, container, DB, role, state). Ownership
+state transitions `active -> released` atomically **under the lease**, and the lease is released
+LAST. Absent manifest triggers real resource-absence queries under lease before a no-op;
+orphan resources fail. Bootstrap validates the full manifest (including state `released`, which
+requires fresh setup) under the same lease. Tests: CLEANUP_LIFECYCLE 9/9, AUTH 10/10,
+CLEANUP 28/28, ORCH 9/9. Live QA fixture untouched.
