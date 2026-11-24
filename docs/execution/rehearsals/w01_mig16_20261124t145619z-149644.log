@@ -1,0 +1,3 @@
+PGCRON_TRANSFORM source=e250c964423e3400ee56ce212299ea944eee795c132511e3e22352bb07bf75cd effective=
+MIG16_FAIL CREATE failed (ownership ambiguous; no DROP scheduled)
+MIG16_EVIDENCE_RETAINED lock=/tmp/w01-mig16-20261124t145619z-149644.lock cleanup_rc=0 task_rc=1

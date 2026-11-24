@@ -265,3 +265,13 @@ persistence asserted; early-callback claim reduced to an honest mapping check (n
 event). Stateful stub tests `MIG16_OWNERSHIP_TESTS 9/9` prove pre-existing/query-fail/CREATE-fail
 produce no DROP and no lock removal. Two-connection race, SET ROLE execution and rollback remain
 open. No remote execution attempted.
+
+## 22. Exclusive dirs, container transform, strict name, exact ACL
+
+Exclusive `mkdir` (not `mkdir -p`) for host and container dirs; adopted directories are refused and
+never removed. Foreign-sentinel stub proves refusal with no `rm -rf` and retained lock. DB name is
+lower-case canonical, bounded to <=63 bytes, no truncation. pg_cron transform now runs INSIDE the
+container via an owned uploaded script; source and effective SHA are recorded. SQL ACL uses
+`to_regprocedure(...)` for the exact overload and `aclexplode(coalesce(proacl,acldefault(...)))`.
+`MIG16_OWNERSHIP_TESTS 12/12`. Full remote runner success, two-connection race, SET ROLE and
+rollback remain open; no remote execution attempted.

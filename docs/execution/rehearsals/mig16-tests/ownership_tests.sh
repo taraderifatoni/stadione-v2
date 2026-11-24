@@ -48,5 +48,25 @@ check "create failure refused" 'grep -q "CREATE failed" "$ST/out"'
 check "create failure: no DROP" '! grep -q DROP_ISSUED "$ST/calls"'
 check "create failure: lock retained" '! grep -q LOCK_REMOVED "$ST/calls"'
 unset STUB_CREATE_FAIL
+
+# Foreign directory sentinels: exclusive mkdir must refuse and never rm -rf an adopted dir.
+cat > "$BIN/ssh2" <<'STUB'
+#!/usr/bin/env bash
+a="$*"; echo "$a" >> "$STUB_LOG"
+case "$a" in
+  *"mkdir "*".lock 2>/dev/null"*) exit 0 ;;
+  *"select count(*) from pg_database"*) echo 0; exit 0 ;;
+  *"mkdir "*"/tmp/w01-mig16-"*" 2>/dev/null"*) exit 1 ;;
+  *"rm -rf"*) echo RM_ISSUED >> "$STUB_LOG" ;;
+esac
+exit 0
+STUB
+chmod +x "$BIN/ssh2"
+cp "$BIN/ssh" "$BIN/ssh.real"; cp "$BIN/ssh2" "$BIN/ssh"
+export STUB_EXISTS=0; run
+check "foreign host dir refused" 'grep -q "host dir already exists" "$ST/out"'
+check "foreign dir: no rm -rf" '! grep -q RM_ISSUED "$ST/calls"'
+check "foreign dir: lock retained" '! grep -q LOCK_REMOVED "$ST/calls"'
+cp "$BIN/ssh.real" "$BIN/ssh"
 printf 'MIG16_OWNERSHIP_TESTS pass=%d fail=%d\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

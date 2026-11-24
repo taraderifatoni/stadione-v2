@@ -59,12 +59,13 @@ BEGIN
   IF neg->>'reason' IS DISTINCT FROM 'ineligible_state' THEN RAISE EXCEPTION 'state guard %',neg; END IF;
 
   -- ACL metadata: PUBLIC pseudo-role is grantee 0 in pg_proc.proacl; anon/authenticated must not execute.
-  IF NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace ns ON ns.oid=p.pronamespace
-    WHERE ns.nspname='public' AND p.proname='complete_checkout_intent') THEN RAISE EXCEPTION 'function missing'; END IF;
+  IF to_regprocedure('public.complete_checkout_intent(TEXT,TEXT,TEXT,TEXT)') IS NULL THEN
+    RAISE EXCEPTION 'exact overload missing';
+  END IF;
   IF EXISTS (
-    SELECT 1 FROM pg_proc p JOIN pg_namespace ns ON ns.oid=p.pronamespace
+    SELECT 1 FROM pg_proc p
     CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) x
-    WHERE ns.nspname='public' AND p.proname='complete_checkout_intent'
+    WHERE p.oid = to_regprocedure('public.complete_checkout_intent(TEXT,TEXT,TEXT,TEXT)')
       AND x.grantee=0 AND x.privilege_type='EXECUTE') THEN
     RAISE EXCEPTION 'PUBLIC EXECUTE still granted';
   END IF;

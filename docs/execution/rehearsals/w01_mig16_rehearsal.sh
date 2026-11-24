@@ -11,6 +11,7 @@ OWNER="w01-mig16-${RUN}"
 DB="w01_mig16_${RUN//-/}"          # no truncation: one-to-one with the lock
 LOCK="/tmp/${OWNER}.lock"
 REMOTE_DIR="/tmp/${OWNER}"; C_REMOTE="/tmp/${OWNER}/container"
+[ ${#DB} -le 63 ] || { echo "MIG16_FAIL DB name over 63 bytes"; exit 2; }
 LOG="docs/execution/rehearsals/w01_mig16_${RUN}.log"
 : > "$LOG"
 say(){ printf '%s\n' "$*" | tee -a "$LOG"; }
@@ -56,8 +57,11 @@ N=$(sql1 "select count(*) from pg_database where datname='$DB'") || die "existen
 [ "$N" = "0" ] || die "target already exists (refusing unowned resource)"
 
 # Run-owned directories on BOTH host and container, before any docker cp.
-sshb "mkdir -p $REMOTE_DIR" || die "host dir"; HOST_DIR_OWNED=1
-sshb "docker exec $CNAME mkdir -p $C_REMOTE" || die "container dir"; CONT_DIR_OWNED=1
+# Exclusive creation: never adopt an existing directory we would later delete.
+sshb "mkdir $REMOTE_DIR 2>/dev/null" || die "host dir already exists (foreign owner)"
+HOST_DIR_OWNED=1
+sshb "docker exec $CNAME mkdir $C_REMOTE 2>/dev/null" || die "container dir already exists (foreign owner)"
+CONT_DIR_OWNED=1
 for f in 20260730000001_foundation.sql 20260730000002_booking.sql 20260730000003_booking_advanced.sql 20260730000004_platform.sql 20260730000005_pos.sql 20260730000006_membership.sql 20260730000012_payment_webhook_events.sql 20260730000014_payment_settlement_and_claim.sql 20260730000015_prepare_checkout.sql 20260730000016_claim_token_fencing.sql w01_mig16_assertions.sql; do
   src="docs/execution/rehearsals/$f"; [ -f "$src" ] || src="supabase/migrations/$f"
   [ -f "$src" ] || die "missing pinned source $f"
@@ -69,8 +73,15 @@ for f in 20260730000001_foundation.sql 20260730000002_booking.sql 20260730000003
   [ "$LH" = "$RH" ] || die "remote hash mismatch $f"
 done
 # Rehearsal transform of foundation only (pg_cron cannot run in a non-postgres DB); record hashes.
-sshb "grep -v '^CREATE EXTENSION IF NOT EXISTS pg_cron;' $C_REMOTE/20260730000001_foundation.sql > $C_REMOTE/foundation.effective.sql" || die "transform"
-say "PGCRON_TRANSFORM source=$(sha256sum supabase/migrations/20260730000001_foundation.sql | cut -d' ' -f1)"
+# Transform runs INSIDE the container where the file actually lives.
+TRANSFORM=$(mktemp /tmp/w01-transform.XXXXXX)
+printf '%s\n' "#!/bin/sh" "grep -v '^CREATE EXTENSION IF NOT EXISTS pg_cron;' $C_REMOTE/20260730000001_foundation.sql > $C_REMOTE/foundation.effective.sql" > "$TRANSFORM"
+scp -o BatchMode=yes -o ConnectTimeout=15 "$TRANSFORM" "$HOST:$TRANSFORM" >/dev/null || die "transform upload"
+sshb "docker cp $TRANSFORM $CNAME:$TRANSFORM >/dev/null" || die "transform copy"
+sshb "docker exec $CNAME sh $TRANSFORM" || die "container transform"
+SRC_SHA=$(sha256sum supabase/migrations/20260730000001_foundation.sql | cut -d' ' -f1)
+EFF_SHA=$(sshb "docker exec $CNAME sha256sum $C_REMOTE/foundation.effective.sql" | cut -d' ' -f1) || die "effective hash"
+say "PGCRON_TRANSFORM source=$SRC_SHA effective=$EFF_SHA"
 
 sql1 "CREATE DATABASE $DB" >/dev/null || die "CREATE failed (ownership ambiguous; no DROP scheduled)"
 DB_OWNED=1   # only set AFTER a confirmed successful create
