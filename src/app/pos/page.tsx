@@ -280,6 +280,13 @@ export default function PosPage() {
     return true
   }
 
+  async function cancelReservation(bookingId: string): Promise<{ ok: boolean; detail?: string }> {
+    const { data, error } = await supabase.from("bookings").delete().eq("id", bookingId).select("id")
+    if (error) return { ok: false, detail: error.message }
+    if (!data || data.length !== 1) return { ok: false, detail: "tidak ada booking yang dihapus" }
+    return { ok: true }
+  }
+
   async function createSplitTxns(bookingId: string | null, refType: string, refId: string): Promise<{ ok: boolean; error?: string }> {
     const rows = splitPayments.filter(r => Number(r.amount) > 0)
     const txnDetails = rows.map(r => `${r.method}:${Number(r.amount).toLocaleString("id-ID")}`).join("; ")
@@ -343,9 +350,15 @@ export default function PosPage() {
     if (paymentMethod === "split") {
       const splitResult = await createSplitTxns(booking.id, "booking", booking.id)
       if (!splitResult.ok) {
-        await supabase.from("bookings").delete().eq("id", booking.id)
-        setMsg("Gagal menyimpan rincian split. Booking dibatalkan; tidak ada struk pembayaran.")
-        setMsgType("error"); setLoading(false); return
+        const cancelled = await cancelReservation(booking.id)
+        if (cancelled.ok) {
+          setMsg("Gagal menyimpan rincian split. Reservasi dibatalkan; tidak ada struk pembayaran.")
+          setMsgType("error")
+        } else {
+          setMsg(`Gagal menyimpan rincian split. Reservasi TIDAK dapat dibatalkan otomatis (${cancelled.detail || "alasan tidak tersedia"}). Hubungi kasir; jangan bayar ulang.`)
+          setMsgType("pending")
+        }
+        setLoading(false); return
       }
     } else {
       const details: any = {}
@@ -558,7 +571,8 @@ export default function PosPage() {
     try {
       const res = await fetch("/api/payment/status", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ invoice: unresolvedCheckout.invoice, requestId: unresolvedCheckout.requestId }),
+        body: JSON.stringify({ invoice: unresolvedCheckout.invoice, bookingId: unresolvedCheckout.bookingId,
+          requestId: unresolvedCheckout.requestId }),
       })
       const raw = await res.text()
       let body: any = null
@@ -567,16 +581,17 @@ export default function PosPage() {
         setMsg("Verifikasi tidak dapat diselesaikan. Status tetap belum terkonfirmasi; jangan bayar ulang.")
         setMsgType("error"); return
       }
-      if (body.status === "paid") {
+      if (["paid", "failed", "refunded"].includes(body.status)) {
+        const label = body.status === "paid" ? "terverifikasi lunas"
+          : body.status === "refunded" ? "terverifikasi direfund" : "ditolak server"
         setUnresolvedCheckout(null)
-        setMsg(`Pembayaran terverifikasi lunas (ref ${unresolvedCheckout.invoice}).`)
-        setMsgType("success")
-      } else if (body.status === "failed") {
-        setUnresolvedCheckout(null)
-        setMsg(`Pembayaran ditolak server (ref ${unresolvedCheckout.invoice}). Slot dapat digunakan kembali.`)
+        setMsg(`Pembayaran ${label} (ref ${body.invoice || unresolvedCheckout.bookingId}).`)
+        setMsgType(body.status === "paid" ? "success" : "error")
+      } else if (body.status === "unknown") {
+        setMsg(`Server belum memiliki korespondensi untuk ref ${body.invoice || unresolvedCheckout.bookingId}. Hubungi kasir; jangan bayar ulang.`)
         setMsgType("error")
       } else {
-        setMsg(`Pembayaran masih belum terkonfirmasi (ref ${unresolvedCheckout.invoice}). Jangan bayar ulang.`)
+        setMsg(`Pembayaran masih belum terkonfirmasi (ref ${body.invoice || unresolvedCheckout.bookingId}). Jangan bayar ulang.`)
         setMsgType("pending")
       }
     } catch {
@@ -639,6 +654,21 @@ export default function PosPage() {
             {shift && <span style={S.tag("#1B5E20")}>● OPEN</span>}
           </div>
         </div>
+
+        {unresolvedCheckout && (
+          <div style={S.card} data-recovery-panel="true">
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#FFC266", marginBottom: 8 }}>
+              Checkout belum terkonfirmasi
+            </div>
+            <div style={{ fontSize: 12, color: "#B5AC8A", marginBottom: 8 }}>
+              Ref: {unresolvedCheckout.invoice || unresolvedCheckout.bookingId}. Jangan bayar ulang.
+            </div>
+            <button onClick={verifyUnresolved} disabled={loading} style={{ ...S.btn, marginBottom: 8 }}>
+              Verifikasi Status Pembayaran
+            </button>
+            {msg && <div style={noticeStyle()}>{msg}</div>}
+          </div>
+        )}
 
         {/* Open Shift */}
         {selectedVenue && !shift && (
@@ -718,11 +748,7 @@ export default function PosPage() {
                       submitLabel="Bayar & Konfirmasi"
                     />}
                     {msg && tab === "booking" && <div style={noticeStyle({ marginTop: 8 })}>{msg}</div>}
-                    {unresolvedCheckout && tab === "booking" && (
-                      <button onClick={verifyUnresolved} disabled={loading} style={{ ...S.btnOutline, width: "100%", marginTop: 8 }}>
-                        Verifikasi Status Pembayaran
-                      </button>
-                    )}
+
                   </div>
                 )}
               </div>

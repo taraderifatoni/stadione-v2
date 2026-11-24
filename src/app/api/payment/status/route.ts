@@ -1,27 +1,76 @@
-import { supabasePaymentDb } from "@/lib/payment/adapter"
+import { createAdminClient } from "@/lib/supabase/admin"
+import { supabasePaymentDb, type PaymentDb } from "@/lib/payment/adapter"
 
-/** Authenticated, authoritative checkout status from server-owned records. No provider call. */
+export interface StatusDeps {
+  db: PaymentDb
+  sessionUserId: () => Promise<string | null>
+  resolve?: (invoice: string, bookingId: string, status: string) => Promise<void>
+}
+export type CheckoutStatus = "paid" | "failed" | "refunded" | "pending" | "unknown"
+
+/** Authenticated, authoritative checkout status from server-owned records. No provider call.
+ *  Lost-response clients may supply only bookingId; correlation is resolved server-side. */
+export function makeStatusPOST(deps: StatusDeps) {
+  return async function POST(request: Request) {
+    const user = await deps.sessionUserId()
+    if (!user) return Response.json({ error: "Butuh sesi login" }, { status: 401 })
+
+    const body = await request.json().catch(() => null) as
+      { invoice?: string; bookingId?: string; requestId?: string } | null
+    const invoice = typeof body?.invoice === "string" ? body.invoice.trim() : ""
+    const bookingId = typeof body?.bookingId === "string" ? body.bookingId.trim() : ""
+    if (!invoice && !bookingId) return Response.json({ error: "invoice atau bookingId wajib" }, { status: 400 })
+
+    let record = null as any
+    if (invoice) {
+      const r = await deps.db.paymentByInvoice(invoice)
+      if (r.error) return Response.json({ error: "Gagal membaca status" }, { status: 503 })
+      record = r.data
+    }
+    if (!record && bookingId) {
+      const r = await deps.db.paymentByReference(bookingId)
+      if (r.error) return Response.json({ error: "Gagal membaca status" }, { status: 503 })
+      record = r.data
+    }
+    const venueId = record?.venue_id as string | undefined
+    if (!venueId) return Response.json({ ok: true, status: "unknown" as CheckoutStatus,
+      invoice: invoice || null, reference_id: bookingId || null }, { status: 200 })
+
+    const role = await deps.db.venueRole(user, venueId)
+    if (role.error) return Response.json({ error: "Gagal memeriksa akses venue" }, { status: 503 })
+    if (!role.data) return Response.json({ error: "Tidak berhak melihat status ini" }, { status: 403 })
+
+    const raw = String(record?.status || "")
+    const status: CheckoutStatus = raw === "paid" ? "paid"
+      : raw === "failed" ? "failed"
+      : raw === "refunded" ? "refunded"
+      : raw === "pending" || raw === "processing" ? "pending" : "unknown"
+    const resolvedInvoice = String(record?.doku_invoice_id || invoice || "")
+    const referenceId = String(record?.reference_id || bookingId || "")
+
+    if ((status === "paid" || status === "failed" || status === "refunded") && deps.resolve && referenceId) {
+      await deps.resolve(resolvedInvoice, referenceId, status)
+    }
+    return Response.json({ ok: true, status, invoice: resolvedInvoice, reference_id: referenceId }, { status: 200 })
+  }
+}
+
+let _post: ((request: Request) => Promise<Response>) | null = null
 export async function POST(request: Request) {
-  const db = supabasePaymentDb()
-  const { getSessionUser } = await import("@/lib/auth")
-  const user = await getSessionUser()
-  if (!user) return Response.json({ error: "Butuh sesi login" }, { status: 401 })
-
-  const body = await request.json().catch(() => null) as { invoice?: string; requestId?: string } | null
-  const invoice = typeof body?.invoice === "string" ? body.invoice.trim() : ""
-  if (!invoice) return Response.json({ error: "invoice wajib" }, { status: 400 })
-
-  const rec = await db.paymentByInvoice(invoice)
-  if (rec.error) return Response.json({ error: "Gagal membaca status" }, { status: 503 })
-  const row = rec.data as any
-  const venueId = row?.venue_id as string | undefined
-  if (!venueId) return Response.json({ ok: true, status: "unknown", invoice }, { status: 200 })
-
-  const role = await db.venueRole(user.id, venueId)
-  if (role.error) return Response.json({ error: "Gagal memeriksa akses venue" }, { status: 503 })
-  if (!role.data) return Response.json({ error: "Tidak berhak melihat status ini" }, { status: 403 })
-
-  const status = row?.status === "paid" ? "paid"
-    : row?.status === "failed" ? "failed" : "pending"
-  return Response.json({ ok: true, status, invoice, reference_id: row?.reference_id ?? null }, { status: 200 })
+  if (!_post) _post = makeStatusPOST({
+    db: supabasePaymentDb(),
+    sessionUserId: async () => {
+      const { getSessionUser } = await import("@/lib/auth")
+      return (await getSessionUser())?.id ?? null
+    },
+    resolve: async (invoice, bookingId, status) => {
+      const admin = createAdminClient()
+      await admin.from("pos_transactions").update({
+        payment_details: { doku_status: "RESOLVED", resolved_status: status,
+          invoice, reference_id: bookingId },
+      }).eq("reference_id", bookingId).eq("payment_method", "doku")
+      if (status === "failed") await admin.from("bookings").update({ status: "cancelled" }).eq("id", bookingId)
+    },
+  })
+  return _post(request)
 }

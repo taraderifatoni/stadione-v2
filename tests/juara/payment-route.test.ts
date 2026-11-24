@@ -9,6 +9,7 @@ import type { PaymentDb } from "../../src/lib/payment/adapter.ts"
 import { makeCallbackPOST } from "../../src/app/api/payment/callback/route.ts"
 import { makeCreatePOST } from "../../src/app/api/payment/create/route.ts"
 import { makeRefundPOST } from "../../src/app/api/payment/refund/route.ts"
+import { makeStatusPOST } from "../../src/app/api/payment/status/route.ts"
 
 const dir = path.dirname(fileURLToPath(import.meta.url))
 const KAT = JSON.parse(fs.readFileSync(path.join(dir, "../fixtures/doku-notification-kat.json"), "utf8"))
@@ -689,4 +690,70 @@ test("refund: throw then recovery reuses original identity, no resubmit, exactly
   assert.equal(calls.filter((c) => c.name === "finalizeRefund").length, 1)
   assert.equal(calls.some((c) => c.name === "insertRefundAttempt"), false)
   assert.equal(calls.some((c) => c.name === "providerRefund"), false)
+})
+
+// ---- Status route contract (authenticated, durable identity, terminal states) ----
+function statusPost(db: PaymentDb, userId: string | null = "u1", resolve?: (i: string, b: string, s: string) => Promise<void>) {
+  return makeStatusPOST({ db, sessionUserId: async () => userId, resolve })
+}
+const statusReq = (body: any) => new Request("http://localhost/api/payment/status", { method: "POST", body: JSON.stringify(body) })
+
+test("status: 401 without session; 400 without invoice/bookingId", async () => {
+  const { db } = fakeDb()
+  assert.equal((await statusPost(db, null)(statusReq({ invoice: "I" }))).status, 401)
+  assert.equal((await statusPost(db)(statusReq({}))).status, 400)
+})
+
+test("status: 503 on DB error, 403 on foreign venue", async () => {
+  const { db } = fakeDb({ paymentByInvoice: { data: null, error: { message: "down" } } })
+  assert.equal((await statusPost(db)(statusReq({ invoice: "I" }))).status, 503)
+  const { db: db2 } = fakeDb({ paymentByInvoice: { data: { status: "paid", venue_id: "v1", doku_invoice_id: "I", reference_id: "b1" }, error: null }, venueRole: { data: null, error: null } })
+  assert.equal((await statusPost(db2)(statusReq({ invoice: "I" }))).status, 403)
+})
+
+test("status: own positive paid + terminal failed/refunded resolve exactly once", async () => {
+  for (const raw of ["paid", "failed", "refunded"]) {
+    const { db, calls } = fakeDb({ paymentByInvoice: { data: { status: raw, venue_id: "v1", doku_invoice_id: "I", reference_id: "b1" }, error: null }, venueRole: { data: { role: "owner" }, error: null } })
+    let resolved = 0
+    const res = await statusPost(db, "u1", async () => { resolved++ })(statusReq({ invoice: "I" }))
+    assert.equal(res.status, 200)
+    assert.equal((await res.json()).status, raw)
+    assert.equal(resolved, 1)
+    assert.equal(calls.filter((c) => c.name === "venueRole").length, 1)
+  }
+})
+
+test("status: missing record and malformed status -> unknown, no resolve", async () => {
+  const { db } = fakeDb({ paymentByInvoice: { data: { status: "WEIRD", venue_id: "v1", doku_invoice_id: "I", reference_id: "b1" }, error: null }, venueRole: { data: { role: "owner" }, error: null } })
+  let resolved = 0
+  const r = await statusPost(db, "u1", async () => { resolved++ })(statusReq({ invoice: "I" }))
+  assert.equal((await r.json()).status, "unknown"); assert.equal(resolved, 0)
+  const { db: db2 } = fakeDb({ paymentByInvoice: { data: null, error: null }, venueRole: { data: { role: "owner" }, error: null } })
+  const r2 = await statusPost(db2, "u1", async () => { resolved++ })(statusReq({ invoice: "MISSING" }))
+  assert.equal((await r2.json()).status, "unknown")
+})
+
+test("status: lost correlation resolved from bookingId with venue authorization", async () => {
+  const { db, calls } = fakeDb({ paymentByReference: { data: { status: "paid", venue_id: "v1", doku_invoice_id: "INV-SERVER", reference_id: "b1" }, error: null }, venueRole: { data: { role: "owner" }, error: null } })
+  const r = await statusPost(db)(statusReq({ bookingId: "b1" }))
+  assert.equal(r.status, 200)
+  const b = await r.json(); assert.equal(b.status, "paid"); assert.equal(b.invoice, "INV-SERVER")
+  assert.equal(calls.some((c) => c.name === "paymentByReference"), true)
+})
+
+test("refund: null-ID accepted-then-response-lost never resubmits, recovers by original durable identity", async () => {
+  let submits = 0, polls = 0
+  const { db, calls } = fakeDb({ refundAttempt: { data: { status: "pending", provider_refund_id: null,
+    original_invoice: "INV-ORIG", provider_result: { status: "PROCESSING" } }, error: null } })
+  const post = makeRefundPOST({ db, sessionUserId: async () => "u1", venueRole: async () => "owner",
+    providerRefund: (async () => { submits++; throw new Error("response lost") }) as any,
+    lookupRefund: (async () => { polls++; return { refund_id: "RF-RECOVERED", status: "SUCCESS" } }) as any,
+    userEmailForBooking: async () => "" })
+  const res = await post(refundRequest())
+  assert.equal(res.status, 200)
+  assert.equal((await res.json()).reconciled, true)
+  assert.equal(submits, 0, "provider must not be resubmitted when an attempt already exists")
+  assert.equal(polls, 1)
+  assert.equal(calls.filter((c) => c.name === "finalizeRefund").length, 1)
+  assert.equal(calls.some((c) => c.name === "insertRefundAttempt"), false)
 })
