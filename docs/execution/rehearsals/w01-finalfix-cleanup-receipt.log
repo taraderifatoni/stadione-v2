@@ -1,0 +1,9 @@
+W01 FINAL FIX — OWNED RESOURCE CLEANUP (verified)
+Stopped: 253791 next-server :3210; 253742 node pos_proxy :3209; 253743 node pos_host_proxy :3211;
+253744 tunnel holder; ssh tunnel PIDs from owned manifest.
+SIGTERM for node/next, SIGKILL for holder/tunnels (known TERM weakness). Verified all PIDs absent,
+host ports 3209/3210/3211/13999/13113 absent, tunnel manifest removed.
+Remote: container w01-pos-rest-finalfix removed; DB w01_pos_stage_20261124204700_252847 dropped;
+pg_database LIKE 'w01_pos_stage%' -> 0; lock removed; no rest container, no 3113 listener.
+No broad kill; pre-existing isolated GoTrue users and W02 containers retained. No production
+migration/deploy/charge.
