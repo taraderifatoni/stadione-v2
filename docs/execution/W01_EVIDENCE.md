@@ -171,3 +171,11 @@ payment record. SQL + log persisted under rehearsals/. Remaining release gates u
 `src/lib/doku/client.ts` now throws before any fetch when `PAYMENT_PROVIDER_STUB=1`, so staging
 cannot silently call the live provider. This is a call blocker, not a deterministic stub adapter;
 provider sandbox/idempotency proof remains a separate release gate.
+
+## 13. Provider guard coverage (audit `OWNER_REP_EXACT_CANDIDATE_LOGIN_AUDIT.md`)
+
+Centralized `src/lib/doku/guard.ts` now gates every outbound provider path: checkout.create,
+shared fetchWithRetry (check status/poll), refund.create and refund.status. Under
+`PAYMENT_PROVIDER_STUB=1` all entrypoints throw before network. Zero-fetch spy test proves 0 outbound
+calls. 108/108 tests, full build exit 0. This is call blocking, not a deterministic stub adapter;
+provider sandbox/idempotency remains a separate release gate.

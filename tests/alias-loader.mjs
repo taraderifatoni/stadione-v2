@@ -11,5 +11,12 @@ export function resolve(specifier, context, nextResolve) {
       if (existsSync(candidate)) return nextResolve(pathToFileURL(candidate).href, context)
     }
   }
+  // Relative TS imports used by source modules (extensionless).
+  if (specifier.startsWith(".")) {
+    const base = path.resolve(path.dirname(context.parentURL.replace("file://", "")), specifier)
+    for (const candidate of [`${base}.ts`, `${base}.tsx`, path.join(base, "index.ts")]) {
+      if (existsSync(candidate)) return nextResolve(pathToFileURL(candidate).href, context)
+    }
+  }
   return nextResolve(specifier, context)
 }

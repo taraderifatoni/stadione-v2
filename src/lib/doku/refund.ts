@@ -1,3 +1,5 @@
+import { assertProviderNetworkAllowed } from "./guard"
+
 /**
  * DOKU Refund Service API client
  * 
@@ -35,6 +37,7 @@ export interface DokuRefundInput {
 }
 
 export async function createDokuRefund(input: DokuRefundInput): Promise<DokuRefundResult> {
+  assertProviderNetworkAllowed("refund.create")
   const clientId = process.env.DOKU_CLIENT_ID!
   const secretKey = process.env.DOKU_SECRET_KEY!
   const requestId = crypto.randomUUID()
@@ -185,6 +188,7 @@ export async function checkDokuRefundStatus(
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"])
   const sigBuf = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(canonical))
   const signature = `HMACSHA256=${btoa(String.fromCharCode(...new Uint8Array(sigBuf)))}`
+  assertProviderNetworkAllowed("refund.status")
   try {
     const res = await fetch(`https://api.doku.com${path}`, {
       method: "GET",

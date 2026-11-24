@@ -81,12 +81,7 @@ export interface DokuStatusResult {
   raw: any
 }
 
-/** Staging safety: never allow a real provider call when the test stub flag is set. */
-function assertLiveProviderAllowed(): void {
-  if (process.env.PAYMENT_PROVIDER_STUB === "1") {
-    throw new Error("PAYMENT_PROVIDER_STUB=1: live provider calls are disabled")
-  }
-}
+import { assertProviderNetworkAllowed } from "./guard"
 
 export async function createDokuPayment(input: {
   amount: number
@@ -97,7 +92,7 @@ export async function createDokuPayment(input: {
   itemName?: string
   callbackUrl?: string
 }): Promise<DokuPaymentResult> {
-  assertLiveProviderAllowed()
+  assertProviderNetworkAllowed("checkout.create")
   const body = JSON.stringify({
     order: {
       amount: input.amount,
@@ -197,6 +192,7 @@ async function fetchWithRetry(
   body?: string,
   maxRetries = 2
 ): Promise<Response> {
+  assertProviderNetworkAllowed("doku.fetchWithRetry")
   const sig = await generateSignature(method, path, body)
   let lastError: Error | null = null
 
