@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { useAuth } from "@/hooks/useAuth"
 import { summarizeShift, isSettled, isRefunded, isPending, walkinMethodAllowed, WALKIN_ALLOWED_METHODS } from "@/lib/pos/report"
+import { cancelReservation } from "@/lib/pos/reservations"
 import { classifyRefundResponse, classifyRefundNetworkError } from "@/lib/pos/refund-ui"
 
 const S = {
@@ -278,13 +279,6 @@ export default function PosPage() {
     const sum = rows.reduce((s, r) => s + Number(r.amount), 0)
     if (Math.abs(sum - total) > 0.5) { setMsg(`Total split (${sum.toLocaleString("id-ID")}) tidak sama dengan tagihan (${total.toLocaleString("id-ID")})`); setMsgType("error"); return false }
     return true
-  }
-
-  async function cancelReservation(bookingId: string): Promise<{ ok: boolean; detail?: string }> {
-    const { data, error } = await supabase.from("bookings").delete().eq("id", bookingId).select("id")
-    if (error) return { ok: false, detail: error.message }
-    if (!data || data.length !== 1) return { ok: false, detail: "tidak ada booking yang dihapus" }
-    return { ok: true }
   }
 
   async function createSplitTxns(bookingId: string | null, refType: string, refId: string): Promise<{ ok: boolean; error?: string }> {
