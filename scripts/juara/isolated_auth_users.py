@@ -5,6 +5,11 @@ import json, hmac, hashlib, base64, urllib.request, urllib.error, os, sys, time
 SECRET = b'w02-test-only-jwt-secret-not-production'
 BASE = os.environ.get('W02_AUTH_URL', 'http://127.0.0.1:3999')
 OWNER = os.environ.get('W02_AUTH_OWNER', 'unspecified')
+from urllib.parse import urlparse
+_host = (urlparse(BASE).hostname or '')
+if _host not in ('127.0.0.1', 'localhost'):
+    print('AUTH_VERIFY_FAIL non-loopback endpoint refused')
+    sys.exit(2)
 USERS = ['owner.qa@w02.test', 'sd.qa@w02.test', 'other.qa@w02.test']
 PASSWORD = 'QaTest-Only-2026!'
 
@@ -50,7 +55,7 @@ for email in USERS:
 # Negative control: wrong password must be rejected.
 st, _ = call('/token?grant_type=password', {'email': USERS[0], 'password': 'wrong-password-qa'})
 print(f'NEGATIVE wrong_password status={st}')
-if st == 200: failures.append('wrong password accepted')
+if st in (0, 200) or st >= 500: failures.append(f'wrong password not cleanly denied ({st})')
 
 if failures:
     print('AUTH_VERIFY_FAIL ' + '; '.join(failures))

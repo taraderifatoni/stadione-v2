@@ -7,15 +7,22 @@ HOST=${JUARA_AUTH_HOST:-root@31.97.49.146}
 OWNER=${W02_AUTH_OWNER:-}
 FAILS=0; note_fail(){ echo "CLEANUP_FAIL: $1"; FAILS=$((FAILS+1)); }
 
-MANIFEST=$(ssh -o ConnectTimeout=15 "$HOST" "cat $LOCK/manifest 2>/dev/null" 2>/dev/null) || MANIFEST=""
-if [ -z "$MANIFEST" ]; then
-  echo "ISOLATED_AUTH_CLEANUP_NOOP lock_absent"
-  exit 0
+# Strict: ssh failure is NOT absence and must never be reported as clean.
+if ! ssh -o ConnectTimeout=15 "$HOST" "test -f $LOCK/manifest"; then
+  echo "CLEANUP_FAIL: cannot verify lock manifest (ssh/status failure or absent lock)"
+  exit 1
 fi
+MANIFEST=$(ssh -o ConnectTimeout=15 "$HOST" "cat $LOCK/manifest" 2>/dev/null) || {
+  echo "CLEANUP_FAIL: manifest read failed"; exit 1; }
+if [ -z "$MANIFEST" ]; then echo "CLEANUP_FAIL: empty manifest"; exit 1; fi
 OWNED_OWNER=$(printf '%s\n' "$MANIFEST" | sed -n '1p')
 OWNED_CONTAINER=$(printf '%s\n' "$MANIFEST" | sed -n '2p')
 OWNED_DB=$(printf '%s\n' "$MANIFEST" | sed -n '3p')
 OWNED_ROLE=$(printf '%s\n' "$MANIFEST" | sed -n '4p')
+if [ "$OWNED_CONTAINER" != "w02-gotrue-test" ] || [ "$OWNED_DB" != "w02_auth_stage" ] || [ "$OWNED_ROLE" != "w02_auth" ]; then
+  echo "CLEANUP_REFUSED manifest resources do not match owned W02 Auth manifest"
+  exit 2
+fi
 if [ -z "$OWNER" ] || [ "$OWNER" != "$OWNED_OWNER" ]; then
   echo "CLEANUP_REFUSED owner mismatch (manifest=$OWNED_OWNER requested=${OWNER:-none})"
   exit 2
