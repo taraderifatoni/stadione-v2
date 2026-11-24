@@ -33,6 +33,8 @@ def stub():
             i=3 if a[2]!='-i' else 4
             run(a[i:],'container'); return
         if a[0]=='psql':
+            if any('from public.venues' in x for x in a):
+                print('aaaa|bbbb|cccc|dddd|150000'); return
             db=root/'db'
             if '-c' in a:
                 q=a[a.index('-c')+1]
@@ -45,6 +47,8 @@ def stub():
                 if q.startswith('DROP DATABASE'):
                     if mode=='dropfail': raise RuntimeError('drop injected')
                     db.unlink(missing_ok=True); return
+                if 'from public.venues' in q:
+                    print('aaaa|bbbb|cccc|dddd|150000'); return
                 raise RuntimeError('unknown SQL command')
             assert db.exists()
             if '-f' in a:
@@ -61,11 +65,16 @@ def stub():
         p=path(dest.split(':',1)[1]); shutil.copyfile(src,p)
         if mode=='hashfail' and p.name=='foundation.effective.sql': p.write_text('tampered')
     else:
-        a=shlex.split(sys.argv[-1]); a=[x for x in a if x not in ('2>/dev/null','>/dev/null')]; run(a)
+        a=shlex.split(sys.argv[-1]); a=[x for x in a if x not in ('2>/dev/null','>/dev/null')]
+        if a and a[0]=='python3':
+            log('race python3')
+            if mode=='racefail': raise RuntimeError('race injected')
+            return
+        run(a)
 
 def tests():
     runner=HERE.parent/'w01_mig16_rehearsal.sh'; repo=HERE.parents[3]
-    modes=['success','preexisting','queryfail','createfail','foreignhost','foreigncontainer','hashfail','migrationfail','assertfail','dropfail','cleanupqueryfail']
+    modes=['success','racefail','preexisting','queryfail','createfail','foreignhost','foreigncontainer','hashfail','migrationfail','assertfail','dropfail','cleanupqueryfail']
     for n,mode in enumerate(modes):
         with tempfile.TemporaryDirectory(prefix='mig16-model-') as tmp:
             root=Path(tmp); bindir=root/'bin'; bindir.mkdir()
@@ -91,6 +100,7 @@ def tests():
             if foreign: assert (foreign/'sentinel').read_text()=='foreign'
             else: assert not host.exists() and not cont.exists(),(mode,out)
             if mode=='success':
+                assert 'MIG16_TWO_SESSION_PHASE_OK' in out
                 assert 'PGCRON_TRANSFORM' in out and 'MIG16_ALL_ASSERTIONS_OK' in out
                 assert calls.count('scp ')==12 and sum(line.startswith('container psql ') and ' -f ' in line for line in calls.splitlines())==11
             for suffix in ('.log','.log.sha'): (runner.parent/f'w01_mig16_{runid}{suffix}').unlink(missing_ok=True)

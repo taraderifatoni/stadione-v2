@@ -333,3 +333,14 @@ SET ROLE ACL controls, committed-style lease takeover semantics inside the docum
 transaction, full-JSON transactional rollback comparison and callback assertions. It is NOT a
 two-connection concurrency proof, not app/schema rollback compatibility, not provider sandbox and
 not authenticated POS/JUARA visual acceptance — those gates remain open.
+
+## 28. True two-session race source (prepared, integrated, LOCAL GATE NOT PASSED)
+
+Added source-pinned `two_session_race.py`: two independently identifiable psql backends, phase 1
+committed A claim / fresh-B lease_held / deterministic expiry / B takeover+completion / late-A
+stale_token with unchanged winner state and one canonical payment+mapping; phase 2 true contention
+with exactly one success and one lease-held evaluated from returned rows. Runner uploads with SHA
+pin and invokes it before cleanup. Model extended for race upload/python and a racefail mode, BUT
+the local filesystem model currently fails the new fixture-ID orchestration step; therefore the
+local safety gate is NOT passed. Accepted serial runtime evidence is preserved; NO new remote
+execution of the concurrent phase was performed. True two-session proof remains pending.

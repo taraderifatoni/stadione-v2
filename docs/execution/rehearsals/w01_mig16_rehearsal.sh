@@ -102,4 +102,15 @@ done
 say MIG16_SCHEMA_OK
 sshb "docker exec $CNAME psql -U postgres -d $DB -q -v ON_ERROR_STOP=1 -f $C_REMOTE/w01_mig16_assertions.sql" || die "assertions"
 say MIG16_ALL_ASSERTIONS_OK
-# SERIAL fixture only: no two-connection race, SET ROLE execution or rollback rehearsal yet.
+
+# Two-session race phase (source-pinned, owned children reaped by the script itself).
+RACE=docs/execution/rehearsals/mig16-concurrency/two_session_race.py
+RSHA=$(sha256sum "$RACE" | cut -d' ' -f1)
+scp -o BatchMode=yes -o ConnectTimeout=15 "$RACE" "$HOST:$REMOTE_DIR/two_session_race.py" >/dev/null || die "race upload"
+RRSHA=$(sshb "sha256sum $REMOTE_DIR/two_session_race.py" | cut -d' ' -f1) || die "race hash"
+[ "$RRSHA" = "$RSHA" ] || die "race hash mismatch"
+IDS=$(sql1 "select v.id||','||u.id||','||b.id||','||t.id||','||b.final_price::text from public.venues v join public.bookings b on b.venue_id=v.id join auth.users u on u.id=b.user_id join public.shifts s on s.venue_id=v.id join public.pos_transactions t on t.shift_id=s.id where v.slug='m16rem' limit 1") || die "race fixture ids"
+IFS=',' read -r R_VENUE R_USER R_BOOKING R_POS R_AMOUNT <<< "$IDS"
+[ -n "${R_VENUE:-}" ] && [ -n "${R_POS:-}" ] || die "race fixture ids empty"
+sshb "python3 $REMOTE_DIR/two_session_race.py --db $DB --run-id $RUN --venue $R_VENUE --user $R_USER --booking $R_BOOKING --pos $R_POS --amount $R_AMOUNT" || die "two-session race"
+say "MIG16_TWO_SESSION_PHASE_OK race_sha=$RSHA"
