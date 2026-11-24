@@ -25,8 +25,15 @@ test("lock + manifest are created before any DROP/CREATE, and refusal is explici
 test("no broad function grants; MIG16 RPC ACL is preserved", () => {
   assert.doesNotMatch(script, /GRANT ALL ON ALL FUNCTIONS/i)
   assert.doesNotMatch(script, /GRANT ALL ON ALL TABLES/i)
-  assert.match(script, /GRANT SELECT ON ALL TABLES/)
+  assert.doesNotMatch(script, /GRANT SELECT ON ALL TABLES/i)
+  assert.match(script, /FOREACH t IN ARRAY ARRAY\['venues'/) 
+  assert.match(script, /to_regclass\('public\.' \|\| t\)/)
   assert.match(script, /GRANT INSERT, UPDATE, SELECT ON public\.bookings/)
+})
+
+test("no unused shared container path mutation", () => {
+  assert.doesNotMatch(script, /docker cp .*_w01_pos_m\.sql/)
+  assert.match(script, /SQL is executed from local stdin/)
 })
 
 test("pinned sources are hash-verified before execution", () => {
