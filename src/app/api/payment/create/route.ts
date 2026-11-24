@@ -67,9 +67,13 @@ export function makeCreatePOST(deps: CreateDeps) {
       p_amount: amount, p_venue_id: venueId, p_user_id: userId,
     })
     if (prepared.error) return bad("Gagal menyiapkan checkout", 503)
-    if (!prepared.data?.ok) return bad(`Referensi/POS tidak valid: ${prepared.data?.reason || "unknown"}`, 422)
-    const invoiceNumber = prepared.data.invoice as string
-    const providerRequestId = prepared.data.request_id as string
+    if (prepared.data?.ok !== true) return bad(`Referensi/POS tidak valid: ${prepared.data?.reason || "unknown"}`, 422)
+    const invoiceNumber = prepared.data.invoice
+    const providerRequestId = prepared.data.request_id
+    if (typeof invoiceNumber !== "string" || !invoiceNumber.trim()) return bad("Invoice kanonik tidak valid", 422)
+    if (typeof providerRequestId !== "string" || !providerRequestId.trim()) {
+      return bad("Identitas permintaan provider tidak tersedia", 422)
+    }
     if (prepared.data.payment_url) {
       return Response.json({ success: true, payment_url: prepared.data.payment_url,
         invoice: invoiceNumber, replayed: true })
@@ -79,6 +83,11 @@ export function makeCreatePOST(deps: CreateDeps) {
     const claim = await deps.db.claimIntent(key)
     if (claim.error) return bad("Gagal mengklaim intent", 503)
     if (claim.data?.ok !== true) return bad("Gagal memperoleh klaim checkout", 409)
+    const token = claim.data.claim_token
+    if (typeof token !== "string" || !token.trim()) return bad("Klaim intent tidak memiliki token", 503)
+    if (claim.data.invoice !== invoiceNumber || claim.data.doku_request_id !== providerRequestId) {
+      return bad("Klaim tidak cocok dengan checkout yang disiapkan", 409)
+    }
 
     const result = await deps.createPayment({
       amount,
@@ -91,13 +100,12 @@ export function makeCreatePOST(deps: CreateDeps) {
     })
     if (!result.payment_url) return bad("Payment URL tidak tersedia", 502)
 
-    // Atomic fenced completion: the claim token rotates on every acquisition; a late
-    // writer from an expired lease cannot overwrite the current owner's URL/state.
-    const token = claim.data?.claim_token
-    if (!token) return bad("Klaim intent tidak memiliki token", 503)
+    // Atomic fenced completion: require an EXPLICIT success; null/{} never means settled.
     const marked = await deps.db.completeIntent(key, token, invoiceNumber, result.payment_url)
     if (marked.error) return bad("Gagal menyelaraskan intent", 503)
-    if (marked.data?.ok === false) return bad(`Checkout tidak diselesaikan: ${marked.data.reason}`, 409)
+    if (marked.data?.ok !== true) {
+      return bad(`Checkout tidak diselesaikan: ${marked.data?.reason || "unknown"}`, 409)
+    }
 
     return Response.json({ success: true, payment_url: result.payment_url, invoice: invoiceNumber })
   }

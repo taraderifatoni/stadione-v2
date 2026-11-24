@@ -226,3 +226,14 @@ is rejected. Route uses the returned token, not an equality filter on the stable
 different tokens, B completes, late A rejected and URL unchanged. SQL execution proof on a real
 DB remains PENDING: bounded SSH probe returned rc=124 connect timeout this milestone; no mock
 error is presented as DB race proof. Provider sandbox/concurrency DB effects are still open.
+
+## 19. Route preflight guards + MIG16 rehearsal package
+
+Three audited defects fixed BEFORE any provider call: prepare must return `ok===true` with a
+nonempty string invoice and durable request_id; claim must return `ok===true` with a nonempty token
+whose invoice/provider id match the prepared values; completion requires `data.ok===true` (null,
+`{}`, `"true"` and `ok:false` all fail closed). Regression matrix 126/126 with zero provider calls
+on every preflight failure. Runnable MIG16 SQL rehearsal (lease held, expire/reacquire with new
+token and stable provider id, stale-A rejection/URL unchanged, wrong invoice/token/state, ACL,
+callback interleaving, duplicate-record check) persisted in rehearsals/. A bounded remote execution
+was attempted; if unavailable the SQL proof remains pending rather than claimed.

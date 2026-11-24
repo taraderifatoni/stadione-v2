@@ -570,3 +570,41 @@ test("claim token rotates on reacquisition; stale A cannot overwrite B's URL (ad
   assert.equal(lateA.data.reason, "stale_token")
   assert.equal(state.intent.payment_url, "https://staging/pay-B", "late A must not overwrite B's URL")
 })
+
+test("preflight matrix: malformed prepare/claim rejects before any provider call", async () => {
+  const cases: Array<{ name: string; prepare?: any; claim?: any; status: number }> = [
+    { name: "prepare ok:true without request_id", prepare: { data: { ok: true, invoice: "INV-X" }, error: null }, status: 422 },
+    { name: "prepare empty invoice", prepare: { data: { ok: true, invoice: "", request_id: "DOI-X" }, error: null }, status: 422 },
+    { name: "prepare wrong-type invoice", prepare: { data: { ok: true, invoice: 12, request_id: "DOI-X" }, error: null }, status: 422 },
+    { name: "claim ok:true without token", claim: { data: { ok: true, invoice: "INV-PREPARED-b1", doku_request_id: "DOI-test" }, error: null }, status: 503 },
+    { name: "claim invoice mismatch", claim: { data: { ok: true, claim_token: "T", invoice: "INV-OTHER", doku_request_id: "DOI-test" }, error: null }, status: 409 },
+    { name: "claim provider id mismatch", claim: { data: { ok: true, claim_token: "T", invoice: "INV-PREPARED-b1", doku_request_id: "DOI-OTHER" }, error: null }, status: 409 },
+  ]
+  for (const c of cases) {
+    const { db } = fakeDb({ ...(c.prepare ? { prepareCheckout: c.prepare } : {}),
+      ...(c.claim ? { claimIntent: c.claim } : {}) })
+    let providerCalls = 0
+    const post = makeCreatePOST({ db, sessionUserId: async () => "u1",
+      createPayment: (async () => { providerCalls++; return { payment_url: "u", invoice_number: "i" } }) as any, siteUrl: "https://x" })
+    const res = await post(new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "b1" }) }))
+    assert.equal(res.status, c.status, c.name)
+    assert.equal(providerCalls, 0, c.name)
+  }
+})
+
+test("completion matrix: null/empty/malformed result never returns success", async () => {
+  for (const result of [
+    { data: null, error: null },
+    { data: {}, error: null },
+    { data: { ok: "true" }, error: null },
+    { data: { ok: false, reason: "unknown" }, error: null },
+  ]) {
+    const { db } = fakeDb({ completeIntent: result })
+    let providerCalls = 0
+    const post = makeCreatePOST({ db, sessionUserId: async () => "u1",
+      createPayment: (async () => { providerCalls++; return { payment_url: "u", invoice_number: "i" } }) as any, siteUrl: "https://x" })
+    const res = await post(new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "b1" }) }))
+    assert.notEqual(res.status, 200)
+    assert.equal(providerCalls, 1)
+  }
+})
