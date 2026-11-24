@@ -1,0 +1,272 @@
+[
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "state": "loading",
+    "receipt": "\"{\\\"width\\\":1440,\\\"pageWidth\\\":1440,\\\"state\\\":\\\"loading\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nMemuat ringkasan...\\\\n\\\\nKLUB\\\\n\u2026\\\\nMemuat klub\u2026\\\\nKOMPETISI\\\\n\u2014\\\\nMemuat kompetisi\u2026\\\\nPLAYBOOK\\\\n\u2026\\\\nMemuat\u2026\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\nMemuat daftar playbook\u2026\\\"}\"\n",
+    "time": "2026-11-24T13:38:20.730649+00:00"
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "state": "error",
+    "receipt": "\"{\\\"width\\\":1440,\\\"pageWidth\\\":1440,\\\"state\\\":\\\"error\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nSebagian data belum tersedia. Silakan coba lagi.\\\\n\\\\nCoba lagi\\\\nKLUB\\\\n\u2014\\\\nStatus klub tidak tersedia\\\\nKOMPETISI\\\\n\u2014\\\\nKompetisi tidak tersedia\\\\nPLAYBOOK\\\\n\u2014\\\\nDokumen belum terverifikasi\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\n\\\\nDaftar playbook belum tersedia. Silakan coba lagi.\\\"}\"\n",
+    "time": "2026-11-24T13:38:21.076883+00:00"
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "state": "empty",
+    "receipt": "\"{\\\"width\\\":1440,\\\"pageWidth\\\":1440,\\\"state\\\":\\\"empty\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nKLUB\\\\n\u2014\\\\nBelum ada klub\\\\nKOMPETISI\\\\n\u2014\\\\nKompetisi belum diatur\\\\nPLAYBOOK\\\\n0\\\\nBelum ada playbook\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\n\\\\nBelum ada playbook. Mulai dari Owner Vision Wizard.\\\\n\\\\nBuat playbook pertama\\\"}\"\n",
+    "time": "2026-11-24T13:38:21.313555+00:00"
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "state": "data",
+    "receipt": "\"{\\\"width\\\":1440,\\\"pageWidth\\\":1440,\\\"state\\\":\\\"data\\\",\\\"text\\\":\\\"Selamat datang, QA Club\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nKLUB\\\\nQA Club\\\\nPeran: OWNER\\\\nKOMPETISI\\\\nLiga 2\\\\nTier liga aktif\\\\nPLAYBOOK\\\\n2\\\\nDokumen tersimpan\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\nNAMA\\\\tTARGET\\\\tSTATUS\\\\tDIBUAT\\\\nVisi 2026/27\\\\tStabilitas skuad\\\\tDRAFT\\\\t12/11/2026\\\\nPlaybook Liga 2\\\\tEfisiensi biaya\\\\tFINAL\\\\t18/11/2026\\\"}\"\n",
+    "time": "2026-11-24T13:38:21.555248+00:00"
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "state": "club-error",
+    "receipt": "\"{\\\"width\\\":1440,\\\"pageWidth\\\":1440,\\\"state\\\":\\\"club-error\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nSebagian data belum tersedia. Silakan coba lagi.\\\\n\\\\nCoba lagi\\\\nKLUB\\\\n\u2014\\\\nStatus klub tidak tersedia\\\\nKOMPETISI\\\\n\u2014\\\\nKompetisi tidak tersedia\\\\nPLAYBOOK\\\\n2\\\\nDokumen tersimpan\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\nNAMA\\\\tTARGET\\\\tSTATUS\\\\tDIBUAT\\\\nVisi 2026/27\\\\tStabilitas skuad\\\\tDRAFT\\\\t12/11/2026\\\\nPlaybook Liga 2\\\\tEfisiensi biaya\\\\tFINAL\\\\t18/11/2026\\\"}\"\n",
+    "time": "2026-11-24T13:38:21.815794+00:00"
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "state": "playbook-error",
+    "receipt": "\"{\\\"width\\\":1440,\\\"pageWidth\\\":1440,\\\"state\\\":\\\"playbook-error\\\",\\\"text\\\":\\\"Selamat datang, QA Club\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nSebagian data belum tersedia. Silakan coba lagi.\\\\n\\\\nCoba lagi\\\\nKLUB\\\\nQA Club\\\\nPeran: OWNER\\\\nKOMPETISI\\\\nLiga 2\\\\nTier liga aktif\\\\nPLAYBOOK\\\\n\u2014\\\\nDokumen belum terverifikasi\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\n\\\\nDaftar playbook belum tersedia. Silakan coba lagi.\\\"}\"\n",
+    "time": "2026-11-24T13:38:22.026252+00:00"
+  },
+  {
+    "viewport": [
+      1024,
+      768
+    ],
+    "state": "loading",
+    "receipt": "\"{\\\"width\\\":1024,\\\"pageWidth\\\":1024,\\\"state\\\":\\\"loading\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nMemuat ringkasan...\\\\n\\\\nKLUB\\\\n\u2026\\\\nMemuat klub\u2026\\\\nKOMPETISI\\\\n\u2014\\\\nMemuat kompetisi\u2026\\\\nPLAYBOOK\\\\n\u2026\\\\nMemuat\u2026\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\nMemuat daftar playbook\u2026\\\"}\"\n",
+    "time": "2026-11-24T13:38:22.226282+00:00"
+  },
+  {
+    "viewport": [
+      1024,
+      768
+    ],
+    "state": "error",
+    "receipt": "\"{\\\"width\\\":1024,\\\"pageWidth\\\":1024,\\\"state\\\":\\\"error\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nSebagian data belum tersedia. Silakan coba lagi.\\\\n\\\\nCoba lagi\\\\nKLUB\\\\n\u2014\\\\nStatus klub tidak tersedia\\\\nKOMPETISI\\\\n\u2014\\\\nKompetisi tidak tersedia\\\\nPLAYBOOK\\\\n\u2014\\\\nDokumen belum terverifikasi\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\n\\\\nDaftar playbook belum tersedia. Silakan coba lagi.\\\"}\"\n",
+    "time": "2026-11-24T13:38:22.417261+00:00"
+  },
+  {
+    "viewport": [
+      1024,
+      768
+    ],
+    "state": "empty",
+    "receipt": "\"{\\\"width\\\":1024,\\\"pageWidth\\\":1024,\\\"state\\\":\\\"empty\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nKLUB\\\\n\u2014\\\\nBelum ada klub\\\\nKOMPETISI\\\\n\u2014\\\\nKompetisi belum diatur\\\\nPLAYBOOK\\\\n0\\\\nBelum ada playbook\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\n\\\\nBelum ada playbook. Mulai dari Owner Vision Wizard.\\\\n\\\\nBuat playbook pertama\\\"}\"\n",
+    "time": "2026-11-24T13:38:22.597252+00:00"
+  },
+  {
+    "viewport": [
+      1024,
+      768
+    ],
+    "state": "data",
+    "receipt": "\"{\\\"width\\\":1024,\\\"pageWidth\\\":1024,\\\"state\\\":\\\"data\\\",\\\"text\\\":\\\"Selamat datang, QA Club\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nKLUB\\\\nQA Club\\\\nPeran: OWNER\\\\nKOMPETISI\\\\nLiga 2\\\\nTier liga aktif\\\\nPLAYBOOK\\\\n2\\\\nDokumen tersimpan\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\nNAMA\\\\tTARGET\\\\tSTATUS\\\\tDIBUAT\\\\nVisi 2026/27\\\\tStabilitas skuad\\\\tDRAFT\\\\t12/11/2026\\\\nPlaybook Liga 2\\\\tEfisiensi biaya\\\\tFINAL\\\\t18/11/2026\\\"}\"\n",
+    "time": "2026-11-24T13:38:22.814316+00:00"
+  },
+  {
+    "viewport": [
+      1024,
+      768
+    ],
+    "state": "club-error",
+    "receipt": "\"{\\\"width\\\":1024,\\\"pageWidth\\\":1024,\\\"state\\\":\\\"club-error\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nSebagian data belum tersedia. Silakan coba lagi.\\\\n\\\\nCoba lagi\\\\nKLUB\\\\n\u2014\\\\nStatus klub tidak tersedia\\\\nKOMPETISI\\\\n\u2014\\\\nKompetisi tidak tersedia\\\\nPLAYBOOK\\\\n2\\\\nDokumen tersimpan\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\nNAMA\\\\tTARGET\\\\tSTATUS\\\\tDIBUAT\\\\nVisi 2026/27\\\\tStabilitas skuad\\\\tDRAFT\\\\t12/11/2026\\\\nPlaybook Liga 2\\\\tEfisiensi biaya\\\\tFINAL\\\\t18/11/2026\\\"}\"\n",
+    "time": "2026-11-24T13:38:22.983067+00:00"
+  },
+  {
+    "viewport": [
+      1024,
+      768
+    ],
+    "state": "playbook-error",
+    "receipt": "\"{\\\"width\\\":1024,\\\"pageWidth\\\":1024,\\\"state\\\":\\\"playbook-error\\\",\\\"text\\\":\\\"Selamat datang, QA Club\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nSebagian data belum tersedia. Silakan coba lagi.\\\\n\\\\nCoba lagi\\\\nKLUB\\\\nQA Club\\\\nPeran: OWNER\\\\nKOMPETISI\\\\nLiga 2\\\\nTier liga aktif\\\\nPLAYBOOK\\\\n\u2014\\\\nDokumen belum terverifikasi\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\n\\\\nDaftar playbook belum tersedia. Silakan coba lagi.\\\"}\"\n",
+    "time": "2026-11-24T13:38:23.133856+00:00"
+  },
+  {
+    "viewport": [
+      768,
+      1024
+    ],
+    "state": "loading",
+    "receipt": "\"{\\\"width\\\":768,\\\"pageWidth\\\":768,\\\"state\\\":\\\"loading\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nMemuat ringkasan...\\\\n\\\\nKLUB\\\\n\u2026\\\\nMemuat klub\u2026\\\\nKOMPETISI\\\\n\u2014\\\\nMemuat kompetisi\u2026\\\\nPLAYBOOK\\\\n\u2026\\\\nMemuat\u2026\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\nMemuat daftar playbook\u2026\\\"}\"\n",
+    "time": "2026-11-24T13:38:23.377637+00:00"
+  },
+  {
+    "viewport": [
+      768,
+      1024
+    ],
+    "state": "error",
+    "receipt": "\"{\\\"width\\\":768,\\\"pageWidth\\\":768,\\\"state\\\":\\\"error\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nSebagian data belum tersedia. Silakan coba lagi.\\\\n\\\\nCoba lagi\\\\nKLUB\\\\n\u2014\\\\nStatus klub tidak tersedia\\\\nKOMPETISI\\\\n\u2014\\\\nKompetisi tidak tersedia\\\\nPLAYBOOK\\\\n\u2014\\\\nDokumen belum terverifikasi\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\n\\\\nDaftar playbook belum tersedia. Silakan coba lagi.\\\"}\"\n",
+    "time": "2026-11-24T13:38:23.540241+00:00"
+  },
+  {
+    "viewport": [
+      768,
+      1024
+    ],
+    "state": "empty",
+    "receipt": "\"{\\\"width\\\":768,\\\"pageWidth\\\":768,\\\"state\\\":\\\"empty\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nKLUB\\\\n\u2014\\\\nBelum ada klub\\\\nKOMPETISI\\\\n\u2014\\\\nKompetisi belum diatur\\\\nPLAYBOOK\\\\n0\\\\nBelum ada playbook\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\n\\\\nBelum ada playbook. Mulai dari Owner Vision Wizard.\\\\n\\\\nBuat playbook pertama\\\"}\"\n",
+    "time": "2026-11-24T13:38:23.705557+00:00"
+  },
+  {
+    "viewport": [
+      768,
+      1024
+    ],
+    "state": "data",
+    "receipt": "\"{\\\"width\\\":768,\\\"pageWidth\\\":768,\\\"state\\\":\\\"data\\\",\\\"text\\\":\\\"Selamat datang, QA Club\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nKLUB\\\\nQA Club\\\\nPeran: OWNER\\\\nKOMPETISI\\\\nLiga 2\\\\nTier liga aktif\\\\nPLAYBOOK\\\\n2\\\\nDokumen tersimpan\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\nNAMA\\\\tTARGET\\\\tSTATUS\\\\tDIBUAT\\\\nVisi 2026/27\\\\tStabilitas skuad\\\\tDRAFT\\\\t12/11/2026\\\\nPlaybook Liga 2\\\\tEfisiensi biaya\\\\tFINAL\\\\t18/11/2026\\\"}\"\n",
+    "time": "2026-11-24T13:38:23.854977+00:00"
+  },
+  {
+    "viewport": [
+      768,
+      1024
+    ],
+    "state": "club-error",
+    "receipt": "\"{\\\"width\\\":768,\\\"pageWidth\\\":768,\\\"state\\\":\\\"club-error\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nSebagian data belum tersedia. Silakan coba lagi.\\\\n\\\\nCoba lagi\\\\nKLUB\\\\n\u2014\\\\nStatus klub tidak tersedia\\\\nKOMPETISI\\\\n\u2014\\\\nKompetisi tidak tersedia\\\\nPLAYBOOK\\\\n2\\\\nDokumen tersimpan\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\nNAMA\\\\tTARGET\\\\tSTATUS\\\\tDIBUAT\\\\nVisi 2026/27\\\\tStabilitas skuad\\\\tDRAFT\\\\t12/11/2026\\\\nPlaybook Liga 2\\\\tEfisiensi biaya\\\\tFINAL\\\\t18/11/2026\\\"}\"\n",
+    "time": "2026-11-24T13:38:24.013870+00:00"
+  },
+  {
+    "viewport": [
+      768,
+      1024
+    ],
+    "state": "playbook-error",
+    "receipt": "\"{\\\"width\\\":768,\\\"pageWidth\\\":768,\\\"state\\\":\\\"playbook-error\\\",\\\"text\\\":\\\"Selamat datang, QA Club\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nSebagian data belum tersedia. Silakan coba lagi.\\\\n\\\\nCoba lagi\\\\nKLUB\\\\nQA Club\\\\nPeran: OWNER\\\\nKOMPETISI\\\\nLiga 2\\\\nTier liga aktif\\\\nPLAYBOOK\\\\n\u2014\\\\nDokumen belum terverifikasi\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\n\\\\nDaftar playbook belum tersedia. Silakan coba lagi.\\\"}\"\n",
+    "time": "2026-11-24T13:38:24.155012+00:00"
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "state": "loading",
+    "receipt": "\"{\\\"width\\\":390,\\\"pageWidth\\\":390,\\\"state\\\":\\\"loading\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nMemuat ringkasan...\\\\n\\\\nKLUB\\\\n\u2026\\\\nMemuat klub\u2026\\\\nKOMPETISI\\\\n\u2014\\\\nMemuat kompetisi\u2026\\\\nPLAYBOOK\\\\n\u2026\\\\nMemuat\u2026\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\nMemuat daftar playbook\u2026\\\"}\"\n",
+    "time": "2026-11-24T13:38:24.316937+00:00"
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "state": "error",
+    "receipt": "\"{\\\"width\\\":390,\\\"pageWidth\\\":390,\\\"state\\\":\\\"error\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nSebagian data belum tersedia. Silakan coba lagi.\\\\n\\\\nCoba lagi\\\\nKLUB\\\\n\u2014\\\\nStatus klub tidak tersedia\\\\nKOMPETISI\\\\n\u2014\\\\nKompetisi tidak tersedia\\\\nPLAYBOOK\\\\n\u2014\\\\nDokumen belum terverifikasi\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\n\\\\nDaftar playbook belum tersedia. Silakan coba lagi.\\\"}\"\n",
+    "time": "2026-11-24T13:38:24.449036+00:00"
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "state": "empty",
+    "receipt": "\"{\\\"width\\\":390,\\\"pageWidth\\\":390,\\\"state\\\":\\\"empty\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nKLUB\\\\n\u2014\\\\nBelum ada klub\\\\nKOMPETISI\\\\n\u2014\\\\nKompetisi belum diatur\\\\nPLAYBOOK\\\\n0\\\\nBelum ada playbook\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\n\\\\nBelum ada playbook. Mulai dari Owner Vision Wizard.\\\\n\\\\nBuat playbook pertama\\\"}\"\n",
+    "time": "2026-11-24T13:38:24.579806+00:00"
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "state": "data",
+    "receipt": "\"{\\\"width\\\":390,\\\"pageWidth\\\":390,\\\"state\\\":\\\"data\\\",\\\"text\\\":\\\"Selamat datang, QA Club\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nKLUB\\\\nQA Club\\\\nPeran: OWNER\\\\nKOMPETISI\\\\nLiga 2\\\\nTier liga aktif\\\\nPLAYBOOK\\\\n2\\\\nDokumen tersimpan\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\nNAMA\\\\tTARGET\\\\tSTATUS\\\\tDIBUAT\\\\nVisi 2026/27\\\\tStabilitas skuad\\\\tDRAFT\\\\t12/11/2026\\\\nPlaybook Liga 2\\\\tEfisiensi biaya\\\\tFINAL\\\\t18/11/2026\\\"}\"\n",
+    "time": "2026-11-24T13:38:24.675244+00:00"
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "state": "club-error",
+    "receipt": "\"{\\\"width\\\":390,\\\"pageWidth\\\":390,\\\"state\\\":\\\"club-error\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nSebagian data belum tersedia. Silakan coba lagi.\\\\n\\\\nCoba lagi\\\\nKLUB\\\\n\u2014\\\\nStatus klub tidak tersedia\\\\nKOMPETISI\\\\n\u2014\\\\nKompetisi tidak tersedia\\\\nPLAYBOOK\\\\n2\\\\nDokumen tersimpan\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\nNAMA\\\\tTARGET\\\\tSTATUS\\\\tDIBUAT\\\\nVisi 2026/27\\\\tStabilitas skuad\\\\tDRAFT\\\\t12/11/2026\\\\nPlaybook Liga 2\\\\tEfisiensi biaya\\\\tFINAL\\\\t18/11/2026\\\"}\"\n",
+    "time": "2026-11-24T13:38:24.795372+00:00"
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "state": "playbook-error",
+    "receipt": "\"{\\\"width\\\":390,\\\"pageWidth\\\":390,\\\"state\\\":\\\"playbook-error\\\",\\\"text\\\":\\\"Selamat datang, QA Club\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nSebagian data belum tersedia. Silakan coba lagi.\\\\n\\\\nCoba lagi\\\\nKLUB\\\\nQA Club\\\\nPeran: OWNER\\\\nKOMPETISI\\\\nLiga 2\\\\nTier liga aktif\\\\nPLAYBOOK\\\\n\u2014\\\\nDokumen belum terverifikasi\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\n\\\\nDaftar playbook belum tersedia. Silakan coba lagi.\\\"}\"\n",
+    "time": "2026-11-24T13:38:24.935491+00:00"
+  },
+  {
+    "viewport": [
+      375,
+      812
+    ],
+    "state": "loading",
+    "receipt": "\"{\\\"width\\\":375,\\\"pageWidth\\\":375,\\\"state\\\":\\\"loading\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nMemuat ringkasan...\\\\n\\\\nKLUB\\\\n\u2026\\\\nMemuat klub\u2026\\\\nKOMPETISI\\\\n\u2014\\\\nMemuat kompetisi\u2026\\\\nPLAYBOOK\\\\n\u2026\\\\nMemuat\u2026\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\nMemuat daftar playbook\u2026\\\"}\"\n",
+    "time": "2026-11-24T13:38:25.091618+00:00"
+  },
+  {
+    "viewport": [
+      375,
+      812
+    ],
+    "state": "error",
+    "receipt": "\"{\\\"width\\\":375,\\\"pageWidth\\\":375,\\\"state\\\":\\\"error\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nSebagian data belum tersedia. Silakan coba lagi.\\\\n\\\\nCoba lagi\\\\nKLUB\\\\n\u2014\\\\nStatus klub tidak tersedia\\\\nKOMPETISI\\\\n\u2014\\\\nKompetisi tidak tersedia\\\\nPLAYBOOK\\\\n\u2014\\\\nDokumen belum terverifikasi\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\n\\\\nDaftar playbook belum tersedia. Silakan coba lagi.\\\"}\"\n",
+    "time": "2026-11-24T13:38:25.215552+00:00"
+  },
+  {
+    "viewport": [
+      375,
+      812
+    ],
+    "state": "empty",
+    "receipt": "\"{\\\"width\\\":375,\\\"pageWidth\\\":375,\\\"state\\\":\\\"empty\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nKLUB\\\\n\u2014\\\\nBelum ada klub\\\\nKOMPETISI\\\\n\u2014\\\\nKompetisi belum diatur\\\\nPLAYBOOK\\\\n0\\\\nBelum ada playbook\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\n\\\\nBelum ada playbook. Mulai dari Owner Vision Wizard.\\\\n\\\\nBuat playbook pertama\\\"}\"\n",
+    "time": "2026-11-24T13:38:25.364509+00:00"
+  },
+  {
+    "viewport": [
+      375,
+      812
+    ],
+    "state": "data",
+    "receipt": "\"{\\\"width\\\":375,\\\"pageWidth\\\":375,\\\"state\\\":\\\"data\\\",\\\"text\\\":\\\"Selamat datang, QA Club\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nKLUB\\\\nQA Club\\\\nPeran: OWNER\\\\nKOMPETISI\\\\nLiga 2\\\\nTier liga aktif\\\\nPLAYBOOK\\\\n2\\\\nDokumen tersimpan\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\nNAMA\\\\tTARGET\\\\tSTATUS\\\\tDIBUAT\\\\nVisi 2026/27\\\\tStabilitas skuad\\\\tDRAFT\\\\t12/11/2026\\\\nPlaybook Liga 2\\\\tEfisiensi biaya\\\\tFINAL\\\\t18/11/2026\\\"}\"\n",
+    "time": "2026-11-24T13:38:25.485807+00:00"
+  },
+  {
+    "viewport": [
+      375,
+      812
+    ],
+    "state": "club-error",
+    "receipt": "\"{\\\"width\\\":375,\\\"pageWidth\\\":375,\\\"state\\\":\\\"club-error\\\",\\\"text\\\":\\\"Selamat datang\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nSebagian data belum tersedia. Silakan coba lagi.\\\\n\\\\nCoba lagi\\\\nKLUB\\\\n\u2014\\\\nStatus klub tidak tersedia\\\\nKOMPETISI\\\\n\u2014\\\\nKompetisi tidak tersedia\\\\nPLAYBOOK\\\\n2\\\\nDokumen tersimpan\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\nNAMA\\\\tTARGET\\\\tSTATUS\\\\tDIBUAT\\\\nVisi 2026/27\\\\tStabilitas skuad\\\\tDRAFT\\\\t12/11/2026\\\\nPlaybook Liga 2\\\\tEfisiensi biaya\\\\tFINAL\\\\t18/11/2026\\\"}\"\n",
+    "time": "2026-11-24T13:38:25.614366+00:00"
+  },
+  {
+    "viewport": [
+      375,
+      812
+    ],
+    "state": "playbook-error",
+    "receipt": "\"{\\\"width\\\":375,\\\"pageWidth\\\":375,\\\"state\\\":\\\"playbook-error\\\",\\\"text\\\":\\\"Selamat datang, QA Club\\\\n\\\\nRingkasan kondisi klub dan langkah berikutnya.\\\\n\\\\nSebagian data belum tersedia. Silakan coba lagi.\\\\n\\\\nCoba lagi\\\\nKLUB\\\\nQA Club\\\\nPeran: OWNER\\\\nKOMPETISI\\\\nLiga 2\\\\nTier liga aktif\\\\nPLAYBOOK\\\\n\u2014\\\\nDokumen belum terverifikasi\\\\nKEBIJAKAN AKSES\\\\nBerbasis klub\\\\nAnda hanya melihat data klub Anda.\\\\nLangkah berikutnya\\\\nOwner Vision Wizard\\\\n\\\\nSusun target, identitas skuad, dan pagu finansial dalam 5 langkah. Hasilnya bisa disimpan dan diunduh sebagai PDF.\\\\n\\\\nBuka wizard\\\\nArsip Playbook\\\\n\\\\nLihat playbook yang sudah dibuat, statusnya, dan tanggal penyusunannya.\\\\n\\\\nLihat arsip\\\\nPlaybook terbaru\\\\n\\\\nDaftar playbook belum tersedia. Silakan coba lagi.\\\"}\"\n",
+    "time": "2026-11-24T13:38:25.763818+00:00"
+  }
+]

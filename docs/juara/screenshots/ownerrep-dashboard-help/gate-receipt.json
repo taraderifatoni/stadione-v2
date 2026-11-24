@@ -1,0 +1,30 @@
+{
+  "build": "eKTToPan_VZNQUhyxX-wz",
+  "source": "bfc4fe2",
+  "checks": [
+    {
+      "port": 3211,
+      "path": "/juara/review/dashboard-states",
+      "status": 200,
+      "location": null
+    },
+    {
+      "port": 3211,
+      "path": "/juara",
+      "status": 307,
+      "location": "/juara/login"
+    },
+    {
+      "port": 3212,
+      "path": "/juara/review/dashboard-states",
+      "status": 404,
+      "location": null
+    },
+    {
+      "port": 3212,
+      "path": "/juara",
+      "status": 307,
+      "location": "/juara/login"
+    }
+  ]
+}
