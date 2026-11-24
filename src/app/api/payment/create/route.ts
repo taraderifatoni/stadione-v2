@@ -19,7 +19,7 @@ export function makeCreatePOST(deps: CreateDeps) {
   return async function POST(request: Request) {
     const body = await request.json().catch(() => null) as {
       bookingId?: string; referenceId?: string; referenceType?: string
-      itemName?: string; userName?: string; userEmail?: string
+      itemName?: string; userName?: string; userEmail?: string; invoiceNumber?: string
     } | null
     if (!body) return bad("Invalid JSON body", 400)
 
@@ -65,7 +65,7 @@ export function makeCreatePOST(deps: CreateDeps) {
       const created = await deps.db.insertIntent({
         idempotency_key: key, reference_type: ref.type, reference_id: ref.id,
         user_id: userId, venue_id: venueId, amount,
-        invoice_number: buildDokuInvoice(ref.id), status: "intent",
+        invoice_number: body.invoiceNumber || buildDokuInvoice(ref.id), status: "intent",
       })
       if (created.error) {
         intent = await deps.db.paymentIntent(key) // concurrent creator won

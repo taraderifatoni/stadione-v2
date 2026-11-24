@@ -284,18 +284,9 @@ export default function PosPage() {
     if (be || !booking) { setMsg(be?.message || "Gagal booking"); setMsgType("error"); setLoading(false); return }
 
     let dokuUrl = ""
-    let dokuInvoice = ""
-    if (paymentMethod === "doku") {
-      try {
-        const dokuRes = await fetch("/api/payment/create", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ bookingId: booking.id, amount: price, itemName: `${selectedCourt?.name} - ${selectedSlot?.start_time?.substring(0, 5)}`, userName: user.email, userEmail: user.email }),
-        })
-        const dokuData = await dokuRes.json()
-        dokuUrl = dokuData.payment_url || ""
-        dokuInvoice = dokuData.invoice || ""
-      } catch { /* fallthrough — show invoice without link */ }
-    }
+    // Durable correlation is created BEFORE the external provider call.
+    const dokuInvoice = paymentMethod === "doku"
+      ? `INV-POS-${crypto.randomUUID().slice(0, 8).toUpperCase()}` : ""
 
     if (paymentMethod === "split") {
       await createSplitTxns(booking.id, "booking", booking.id)
@@ -303,21 +294,43 @@ export default function PosPage() {
       const details: any = {}
       if (referenceNo.trim()) details.reference_no = referenceNo.trim()
       if ((paymentMethod === "qris" || paymentMethod === "transfer") && referenceNo.trim()) details.manual_verified = false
-      if (dokuUrl) details.doku_url = dokuUrl
       if (dokuInvoice) { details.doku_invoice_id = dokuInvoice; details.doku_status = "PENDING" }
       const { data: posTxn, error: posErr } = await supabase.from("pos_transactions").insert({
         shift_id: shift.id, booking_id: booking.id, reference_type: "booking",
         reference_id: booking.id, amount: price, payment_method: paymentMethod, status: txnStatus,
+        settlement_status: paymentMethod === "doku" ? "pending" : "settled",
         payment_details: Object.keys(details).length > 0 ? details : undefined,
       }).select().single()
-      if (posErr || !posTxn) { setMsg(posErr?.message || "Gagal menyimpan transaksi"); setLoading(false); return }
-      // Exact checkout -> invoice -> POS linkage for the webhook correlation.
+      if (posErr || !posTxn) { setMsg(posErr?.message || "Gagal menyimpan transaksi"); setMsgType("error"); setLoading(false); return }
       if (dokuInvoice) {
         const { error: invErr } = await supabase.from("invoices").insert({
           venue_id: selectedVenue.id, pos_transaction_id: posTxn.id,
           invoice_number: dokuInvoice, total_amount: price,
         })
-        if (invErr) { setMsg(invErr.message); setLoading(false); return }
+        if (invErr) { setMsg(invErr.message); setMsgType("error"); setLoading(false); return }
+      }
+    }
+
+    if (paymentMethod === "doku") {
+      try {
+        const dokuRes = await fetch("/api/payment/create", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ bookingId: booking.id, invoiceNumber: dokuInvoice,
+            itemName: `${selectedCourt.name} - ${selectedSlot.start_time?.substring(0, 5)}`,
+            userName: user.email, userEmail: user.email }),
+        })
+        const dokuData = await dokuRes.json()
+        if (!dokuRes.ok || !dokuData.payment_url) throw new Error(dokuData.error || "Payment URL tidak tersedia")
+        dokuUrl = dokuData.payment_url
+        const { error: detErr } = await supabase.from("pos_transactions")
+          .update({ payment_details: { doku_invoice_id: dokuInvoice, doku_url: dokuUrl, doku_status: "PENDING" } })
+          .eq("reference_id", booking.id).eq("payment_method", "doku")
+        if (detErr) { setMsg("Checkout dibuat tapi detail gagal dicatat: " + detErr.message); setMsgType("error"); setLoading(false); return }
+      } catch (e) {
+        await supabase.from("pos_transactions")
+          .update({ settlement_status: "failed" }).eq("reference_id", booking.id).eq("payment_method", "doku")
+        setMsg("Checkout gagal: " + (e as Error).message + ". Tidak ada struk pembayaran diterbitkan.")
+        setMsgType("error"); setLoading(false); return
       }
     }
 
@@ -326,7 +339,7 @@ export default function PosPage() {
       : paymentMethod.toUpperCase()
 
     setInvoice({
-      number: `INV-${new Date().toISOString().split("T")[0].replace(/-/g, "")}-${String(Math.floor(Math.random() * 1000)).padStart(3, "0")}`,
+      number: dokuInvoice || `INV-${new Date().toISOString().split("T")[0].replace(/-/g, "")}-${String(Math.floor(Math.random() * 1000)).padStart(3, "0")}`,
       venue: selectedVenue.name, court: selectedCourt.name, date: bookingDate,
       time: `${selectedSlot.start_time}-${selectedSlot.end_time}`, price, method: methodLabel,
       dokuUrl,

@@ -94,3 +94,21 @@ Addressed in this worktree (uncommitted until this commit):
 **Still open (no false claim):** real provider sandbox/idempotency proof, exact invoice/tenant
 fixtures against deployed schema, late-link recovery test, and mandatory POS UI screenshots at
 1440/1024/768/390 with pending/provider-failure/settled/refund states. Not merged or deployed.
+
+## 6. Audit `OWNER_REP_W02_STRICT_W01_RECOVERY_AUDIT.md` — further partial progress
+
+- Migration `20260730000014`: fixed untyped `v_inv` record (now scalar `v_inv_count/v_inv_number`);
+  real PostgreSQL rehearsal `w01_rehearsal3` applies migrations 12–14 and
+  `MIG14_RPC_OK` proves atomic refund finalize + offline ineligibility guard. Logs persisted in
+  `docs/execution/rehearsals/w01_migration14_*.{sql,log}`.
+- POS page actually changed now: invoice + `pos_transactions` (settlement_status pending) are
+  created **before** the provider call; non-2xx/no-URL checkout sets settlement_status failed and
+  returns an error with **no success receipt**; client invoice is passed to create route for the
+  durable intent; receipt number uses the real DOKU invoice.
+- `createDokuPayment` request-ID wiring, fence tokens for expired leases, exact pre-provider
+  invoice/tenant validation, real refund lookup endpoint verification, and provider sandbox proof
+  remain **explicit blockers** — no guessed production endpoint or live charge attempted.
+- **Mandatory POS screenshots (1440/1024/768/390, pending/failure/settled/refund) are still not
+  supplied** because no authorised POS staff session with venue membership exists. Visual review
+  pending; no claim of acceptance.
+- Tests 104/104, full build exit 0. Not merged/deployed.

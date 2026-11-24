@@ -51,7 +51,8 @@ DECLARE
   v_attempt public.doku_refund_attempts%ROWTYPE;
   v_txn public.pos_transactions%ROWTYPE;
   v_payment public.payment_records%ROWTYPE;
-  v_inv record;
+  v_inv_count INT;
+  v_inv_number TEXT;
   v_venue uuid;
 BEGIN
   SELECT * INTO v_attempt FROM public.doku_refund_attempts WHERE idempotency_key=p_key FOR UPDATE;
@@ -71,13 +72,13 @@ BEGIN
 
   -- Exact correlation: one invoice, matching venue and amount.
   SELECT venue_id INTO v_venue FROM public.shifts WHERE id=v_txn.shift_id;
-  SELECT count(*), min(i.invoice_number) INTO v_inv.n, v_inv.inv
+  SELECT count(*), min(i.invoice_number) INTO v_inv_count, v_inv_number
     FROM public.invoices i WHERE i.pos_transaction_id=v_txn.id
      AND i.invoice_number = v_attempt.original_invoice
      AND i.venue_id = v_venue;
-  IF v_inv.n <> 1 THEN RETURN jsonb_build_object('ok', false, 'reason', 'invoice_scope'); END IF;
+  IF v_inv_count <> 1 THEN RETURN jsonb_build_object('ok', false, 'reason', 'invoice_scope'); END IF;
   SELECT * INTO v_payment FROM public.payment_records
-   WHERE doku_invoice_id=v_inv.inv AND status='paid' AND amount=v_txn.amount FOR UPDATE;
+   WHERE doku_invoice_id=v_inv_number AND status='paid' AND amount=v_txn.amount FOR UPDATE;
   IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'reason', 'ineligible'); END IF;
 
   UPDATE public.pos_transactions
@@ -104,7 +105,9 @@ BEGIN
   IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'reason', 'no_attempt'); END IF;
   IF v_attempt.status='settled' THEN RETURN jsonb_build_object('ok', true, 'duplicate', true); END IF;
   SELECT * INTO v_txn FROM public.pos_transactions WHERE id=v_attempt.pos_transaction_id FOR UPDATE;
-  IF NOT FOUND OR v_txn.status='refunded' OR v_txn.payment_method='doku' THEN
+  IF NOT FOUND OR v_txn.status <> 'completed' OR v_attempt.status <> 'pending'
+     OR coalesce(v_attempt.provider_result->>'status','') <> 'SUCCESS'
+     OR v_txn.payment_method IN ('doku','qris','transfer','debit') THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'ineligible');
   END IF;
   UPDATE public.pos_transactions SET status='refunded', settlement_status='refunded'
