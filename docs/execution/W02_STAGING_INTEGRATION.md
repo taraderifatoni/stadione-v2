@@ -144,3 +144,11 @@ This is local fixture review, not authenticated acceptance.
 One bounded probe after this milestone (BatchMode/ConnectTimeout8): `timeout 20 ssh ...` returned
 **rc=124 with no output** — SSH connection still not established. Tunnel-dependent real
 Owner/SD/Other journey could not start; no Auth/RLS/password change attempted.
+
+## Audit `OWNER_REP_FRONTEND_REVIEW_PROBE_AUDIT.md` — independent tunnel lifecycle tests
+
+Extracted owned tunnel management to `scripts/juara/lib/tunnels.sh`, sourced by verify_tenant.sh:
+trap registered before first mutation, strict `ss` status, foreign-port refusal, owned PID manifest,
+verified kill/wait/force. Executable stub test `TUNNEL_LIFECYCLE_TESTS 12/12` covers
+first-created/second-failure cleanup with foreign listener untouched, ss failure (zero ssh calls),
+success two-PID acquisition and cleanup, and no-VPS operation. Receipt persisted.
