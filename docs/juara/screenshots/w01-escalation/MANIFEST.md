@@ -18,3 +18,7 @@
 
 No production migration/deploy/live charge/spend. Manual escalation only — no automatic recovery
 claimed. Provider sandbox, refund eligibility and app/schema rollback remain OPEN.
+
+## Independent OwnerRep review — 2026-11-25
+
+VISUALLY ACCEPTED for changed cash-split denial/blocked escalation views. All ten images opened; SHA256/dimensions verified. 390 viewport frames show scrolled bottom; full-page frames verify top notice and bottom controls together. Clear manager/manual instructions, no raw RPC text, no unavailable cash-path verification instruction, no duplicate notice. Manual escalation only; no release approval or blanket premium-palette approval. Audit: `/home/taradfs/stadione-v2/docs/execution/OWNER_REP_W01_ESCALATION_INVARIANTS_AUDIT.md`.
