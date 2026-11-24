@@ -59,13 +59,13 @@ test("staging adapter: deterministic scenarios with zero network", async () => {
   try {
     const { stagingCheckout, stagingStatus, stagingRefund } = await import("../../src/lib/doku/staging-adapter.ts")
     for (const [scenario, check] of [
-      ["pending", () => { assert.equal(stagingStatus("INV-1").status, "PENDING"); assert.equal(stagingRefund().status, "PROCESSING") }],
-      ["success", () => assert.equal(stagingStatus("INV-1").status, "SUCCESS")],
-      ["refund_success", () => assert.equal(stagingRefund().status, "SUCCESS")],
-      ["failure", () => assert.throws(() => stagingCheckout({ invoiceNumber: "INV-1", amount: 1 }))],
+      ["pending", async () => { assert.equal((await stagingStatus("INV-1")).status, "PENDING"); assert.equal((await stagingRefund({ originalInvoiceNumber: "INV-1", amount: 1 })).status, "PROCESSING") }],
+      ["success", async () => assert.equal((await stagingStatus("INV-1")).status, "SUCCESS")],
+      ["refund_success", async () => assert.equal((await stagingRefund({ originalInvoiceNumber: "INV-1", amount: 1 })).status, "SUCCESS")],
+      ["failure", async () => await assert.rejects(stagingCheckout({ invoiceNumber: "INV-1", amount: 1 }))],
     ] as const) {
       process.env.PAYMENT_PROVIDER_STUB_SCENARIO = scenario
-      check()
+      await check()
     }
     assert.equal(fetches, 0)
   } finally {
@@ -75,4 +75,28 @@ test("staging adapter: deterministic scenarios with zero network", async () => {
     if (prevScenario === undefined) delete process.env.PAYMENT_PROVIDER_STUB_SCENARIO
     else process.env.PAYMENT_PROVIDER_STUB_SCENARIO = prevScenario
   }
+})
+
+test("selector refuses stub in production without JUARA_STAGING", async () => {
+  const prev = { stub: process.env.PAYMENT_PROVIDER_STUB, node: process.env.NODE_ENV, stage: process.env.JUARA_STAGING }
+  process.env.PAYMENT_PROVIDER_STUB = "1"
+  process.env.NODE_ENV = "production"
+  delete process.env.JUARA_STAGING
+  try {
+    const { useStubProvider } = await import("../../src/lib/doku/selector.ts")
+    assert.throws(() => useStubProvider(), /JUARA_STAGING/)
+  } finally {
+    process.env.PAYMENT_PROVIDER_STUB = prev.stub || ""
+    process.env.NODE_ENV = prev.node || ""
+    if (prev.stage) process.env.JUARA_STAGING = prev.stage
+  }
+})
+
+test("stub identity is per-invoice and distinct", async () => {
+  const { stagingRefund } = await import("../../src/lib/doku/staging-adapter.ts")
+  process.env.PAYMENT_PROVIDER_STUB_SCENARIO = "refund_success"
+  const a = await stagingRefund({ originalInvoiceNumber: "INV-A", amount: 1 })
+  const b = await stagingRefund({ originalInvoiceNumber: "INV-B", amount: 1 })
+  assert.notEqual(a.refund_id, b.refund_id)
+  delete process.env.PAYMENT_PROVIDER_STUB_SCENARIO
 })

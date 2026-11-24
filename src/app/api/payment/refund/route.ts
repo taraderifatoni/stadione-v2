@@ -1,5 +1,6 @@
+import { useStubProvider } from "@/lib/doku/selector"
 import { createDokuRefund, type DokuRefundResult } from "@/lib/doku/refund"
-import { stagingRefund } from "@/lib/doku/staging-adapter"
+import { stagingRefund, stagingStatus } from "@/lib/doku/staging-adapter"
 import { supabasePaymentDb, type PaymentDb } from "@/lib/payment/adapter"
 import { classifyRefundResult } from "@/lib/payment/decisions"
 
@@ -159,10 +160,14 @@ export async function POST(request: Request) {
       const { getUserVenueRole } = await import("@/lib/auth")
       return getUserVenueRole(userId, venueId)
     },
-    providerRefund: process.env.PAYMENT_PROVIDER_STUB === "1"
-      ? (stagingRefund as unknown as typeof createDokuRefund) : createDokuRefund,
+    providerRefund: useStubProvider()
+      ? (stagingRefund) : createDokuRefund,
     lookupRefund: async (refundId, invoice) => {
-      if (process.env.PAYMENT_PROVIDER_STUB === "1") return stagingRefund()
+      if (useStubProvider()) {
+        const st = await stagingStatus(invoice)
+        return { refund_id: `STUB-REFUND-${st.raw.id}`,
+          status: st.status === "SUCCESS" ? "SUCCESS" : st.status === "FAILED" ? "FAILED" : "PROCESSING" }
+      }
       const { checkDokuRefundStatus } = await import("@/lib/doku/refund")
       return checkDokuRefundStatus(refundId, invoice)
     },

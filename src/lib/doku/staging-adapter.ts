@@ -1,33 +1,49 @@
-/**
- * Deterministic STAGING-ONLY provider simulation. Never calls the network.
- * Selected only when PAYMENT_PROVIDER_STUB=1; the shared deny guard stays active, so
- * any missed path still fails closed instead of reaching a live provider.
- */
+/** Deterministic STAGING-ONLY provider simulation. Never performs network I/O. */
 import type { DokuRefundResult } from "./refund"
 
 export type StubScenario = "pending" | "success" | "failure" | "refund_pending" | "refund_success" | "refund_failed"
 
-const scenario = (): StubScenario => {
+const ALLOWED: StubScenario[] = ["pending", "success", "failure", "refund_pending", "refund_success", "refund_failed"]
+function scenario(): StubScenario {
   const raw = process.env.PAYMENT_PROVIDER_STUB_SCENARIO || "pending"
-  const allowed: StubScenario[] = ["pending", "success", "failure", "refund_pending", "refund_success", "refund_failed"]
-  return allowed.includes(raw as StubScenario) ? raw as StubScenario : "pending"
+  return ALLOWED.includes(raw as StubScenario) ? raw as StubScenario : "pending"
+}
+/** Stable per-invoice identity derived from the invoice string, not a global constant. */
+function identity(invoice: string) {
+  let h = 0
+  for (const ch of invoice) h = (h * 31 + ch.charCodeAt(0)) | 0
+  return Math.abs(h).toString(36).slice(0, 8)
 }
 
-export function stagingCheckout(input: { invoiceNumber: string; amount: number }) {
+export async function stagingCheckout(input: {
+  amount: number; invoiceNumber: string; customerName?: string; customerEmail?: string
+  itemName?: string; callbackUrl?: string
+}): Promise<{ payment_url: string; invoice_number: string; session_id?: string; expired_date?: string }> {
+  if (scenario() === "failure") throw new Error("STUB_CHECKOUT_FAILED")
+  return {
+    payment_url: `http://127.0.0.1:3199/stub/checkout/${encodeURIComponent(input.invoiceNumber)}`,
+    invoice_number: input.invoiceNumber,
+    session_id: `stub-${identity(input.invoiceNumber)}`,
+  }
+}
+
+export async function stagingStatus(invoiceNumber: string) {
   const s = scenario()
-  if (s === "failure") throw new Error("STUB_CHECKOUT_FAILED")
-  return { payment_url: `http://127.0.0.1:3199/stub/checkout/${encodeURIComponent(input.invoiceNumber)}`,
-    invoice_number: input.invoiceNumber, session_id: `stub-${input.invoiceNumber}`, expired_date: undefined }
+  return {
+    status: s === "success" ? "SUCCESS" : s === "failure" ? "FAILED" : "PENDING",
+    invoiceNumber,
+    amount: 0, // no live amount is known to the status adapter; callers must use stored amount
+    channel: "STUB", acquirer: "STUB", isFinal: s === "success", raw: { stub: true, id: identity(invoiceNumber) },
+  }
 }
 
-export function stagingStatus(invoiceNumber: string) {
-  const s = scenario()
-  return { status: s === "success" ? "SUCCESS" : s === "failure" ? "FAILED" : "PENDING",
-    invoiceNumber, amount: 0, channel: "STUB", acquirer: "STUB", isFinal: s === "success", raw: { stub: true } }
-}
-
-export function stagingRefund(): DokuRefundResult {
+export async function stagingRefund(input: {
+  originalInvoiceNumber: string; amount: number; reason?: string
+}): Promise<DokuRefundResult> {
   const s = scenario()
   if (s === "refund_failed") throw new Error("STUB_REFUND_FAILED")
-  return { refund_id: "STUB-REFUND-1", status: s === "refund_success" ? "SUCCESS" : "PROCESSING" }
+  return {
+    refund_id: `STUB-REFUND-${identity(input.originalInvoiceNumber)}`,
+    status: s === "refund_success" ? "SUCCESS" : "PROCESSING",
+  }
 }

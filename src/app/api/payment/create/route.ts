@@ -1,3 +1,4 @@
+import { useStubProvider } from "@/lib/doku/selector"
 import { createDokuPayment } from "@/lib/doku/client"
 import { stagingCheckout } from "@/lib/doku/staging-adapter"
 import { supabasePaymentDb, type PaymentDb } from "@/lib/payment/adapter"
@@ -108,8 +109,8 @@ export async function POST(request: Request) {
     const { getSessionUser } = await import("@/lib/auth")
     return (await getSessionUser())?.id ?? null
   },
-    createPayment: process.env.PAYMENT_PROVIDER_STUB === "1"
-    ? (stagingCheckout as unknown as typeof createDokuPayment) : createDokuPayment,
+    createPayment: useStubProvider()
+    ? (stagingCheckout) : createDokuPayment,
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://stadione.pro",
   })
   return _post(request)
