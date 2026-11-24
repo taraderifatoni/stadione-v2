@@ -29,10 +29,16 @@ export async function stagingCheckout(input: {
 
 export async function stagingStatus(invoiceNumber: string) {
   const s = scenario()
+  // Refund scenarios drive refund status too, so pending->success reconciliation can close.
+  const status = (s === "success" || s === "refund_success") ? "SUCCESS"
+    : (s === "failure" || s === "refund_failed") ? "FAILED" : "PENDING"
+  const paymentOverride = process.env.PAYMENT_PROVIDER_STUB_PAYMENT_STATUS
+  const finalStatus = paymentOverride === "SUCCESS" || paymentOverride === "FAILED" || paymentOverride === "PENDING"
+    ? paymentOverride : status
   return {
-    status: s === "success" ? "SUCCESS" : s === "failure" ? "FAILED" : "PENDING",
+    status: finalStatus,
     invoiceNumber,
-    amount: 0, // no live amount is known to the status adapter; callers must use stored amount
+    amount: 0, // stub-specific; callers must use the stored amount for business checks
     channel: "STUB", acquirer: "STUB", isFinal: s === "success", raw: { stub: true, id: identity(invoiceNumber) },
   }
 }

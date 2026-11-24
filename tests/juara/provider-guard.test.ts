@@ -100,3 +100,22 @@ test("stub identity is per-invoice and distinct", async () => {
   assert.notEqual(a.refund_id, b.refund_id)
   delete process.env.PAYMENT_PROVIDER_STUB_SCENARIO
 })
+
+test("stub lifecycle: refund_success maps status to SUCCESS for reconciliation", async () => {
+  const { stagingStatus, stagingRefund } = await import("../../src/lib/doku/staging-adapter.ts")
+  process.env.PAYMENT_PROVIDER_STUB_SCENARIO = "refund_success"
+  try {
+    const refund = await stagingRefund({ originalInvoiceNumber: "INV-QA", amount: 150000 })
+    const status = await stagingStatus("INV-QA")
+    assert.equal(refund.status, "SUCCESS")
+    assert.equal(status.status, "SUCCESS")
+    assert.equal(refund.refund_id, "STUB-REFUND-" + status.raw.id)
+  } finally { delete process.env.PAYMENT_PROVIDER_STUB_SCENARIO }
+})
+
+test("stub lifecycle: refund_failed maps status to FAILED, not PENDING", async () => {
+  const { stagingStatus } = await import("../../src/lib/doku/staging-adapter.ts")
+  process.env.PAYMENT_PROVIDER_STUB_SCENARIO = "refund_failed"
+  try { assert.equal((await stagingStatus("INV-QA")).status, "FAILED") }
+  finally { delete process.env.PAYMENT_PROVIDER_STUB_SCENARIO }
+})
