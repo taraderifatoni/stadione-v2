@@ -1,0 +1,44 @@
+OWNER=w01-pos-stage-20261124T224153Z_290659 DB=w01_pos_stage_20261124224153_290659 manifest_validated=yes
+OWNED_SQL_EXEC db=w01_pos_stage_20261124224153_290659 file=scripts/juara/w01_rollback_snapshot.sql
+W01_ROLLBACK_SNAPSHOT
+  ?column?  
+------------
+ bookings=5
+(1 row)
+
+            ?column?            
+--------------------------------
+ tenders=4 settled=3 refunded=2
+(1 row)
+
+           ?column?           
+------------------------------
+ payments=4 paid=2 refunded=1
+(1 row)
+
+  ?column?  
+------------
+ invoices=4
+(1 row)
+
+ ?column?  
+-----------
+ intents=1
+(1 row)
+
+       ?column?       
+----------------------
+ attempts=1 settled=1
+(1 row)
+
+ ?column?  
+-----------
+ refunds=3
+(1 row)
+
+                               ?column?                               
+----------------------------------------------------------------------
+ paid_invoice_state=INV-878ddcd09fd24692be50f697698d738d payment=paid
+(1 row)
+
+OWNED_SQL_RC file=scripts/juara/w01_rollback_snapshot.sql rc=0

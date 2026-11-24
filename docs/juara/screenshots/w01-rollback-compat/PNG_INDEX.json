@@ -1,0 +1,70 @@
+{
+  "old_pin": "1a2655c",
+  "old_rebuilt_build": "w9MWk4aCN4M--D8ybjz6p",
+  "candidate_build": "07hTLGr62lJix4sRYsm1n",
+  "files": [
+    {
+      "file": "candidate-continuity-1440.png",
+      "sha256": "5754f86b3ccae2c089f21970dcf350dd67f73380e8877f8b7d98e01f383ab9fc",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T22:52:14Z"
+    },
+    {
+      "file": "old-checkout-blocked-1440.png",
+      "sha256": "cb55e4499713e5cb119c54147695b7ce0c81826a02730edb842b1809d04b60e6",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T22:51:20Z"
+    },
+    {
+      "file": "old-checkout-blocked-390-full.png",
+      "sha256": "ef545cca8c32596e33529aa9c7f414ac7ef4a29190f1dbecd829a27fc1d51ebd",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T22:51:27Z"
+    },
+    {
+      "file": "old-checkout-blocked-390.png",
+      "sha256": "ef545cca8c32596e33529aa9c7f414ac7ef4a29190f1dbecd829a27fc1d51ebd",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T22:51:27Z"
+    },
+    {
+      "file": "old-refund-unsafe-success-1440.png",
+      "sha256": "84a476c5685c8846512dcb99d03899547d4eee74aab6842ab941fd962acccf5f",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T22:51:48Z"
+    },
+    {
+      "file": "old-report-1024.png",
+      "sha256": "d38928aa42da9cb38349a877d894f7523dc131babb24dbf62dccc9612e33faea",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-24T22:50:52Z"
+    },
+    {
+      "file": "old-report-1440.png",
+      "sha256": "95361e9acc1223d4b3cd265e72d006b3d8ea409e6c2726a2fa28c9a083527be1",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T22:50:48Z"
+    },
+    {
+      "file": "old-report-390.png",
+      "sha256": "76a7fb3276ad93ef4e0d5283b46f392af97795f1111d074fdc2786843284330f",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T22:51:00Z"
+    },
+    {
+      "file": "old-report-768.png",
+      "sha256": "1a8ab6e8438b3f645f12b7a7aca207bbee783474b18914ad2158d5e0fe5f6e5f",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-24T22:50:56Z"
+    }
+  ]
+}
