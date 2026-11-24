@@ -237,3 +237,16 @@ on every preflight failure. Runnable MIG16 SQL rehearsal (lease held, expire/rea
 token and stable provider id, stale-A rejection/URL unchanged, wrong invoice/token/state, ACL,
 callback interleaving, duplicate-record check) persisted in rehearsals/. A bounded remote execution
 was attempted; if unavailable the SQL proof remains pending rather than claimed.
+
+## 20. MIG16 rehearsal safety rework
+
+Reworked package: unique per-run allowlisted DB name, `W01_STAGE` override refused, exclusive
+owner lock + manifest before mutation, refuse pre-existing DB, self-contained auth/users/uid
+bootstrap, pinned uploads with SHA receipt into run-owned unique remote paths, verified cleanup
+with retained evidence on failure. SQL fixture: removed stray trailing EOF, isolated wrong-token /
+wrong-invoice / non-claiming negatives with exact reasons and no mutation, PUBLIC checked via
+pg_proc.proacl grantee 0 plus service_role positive/anon+authenticated negative, callback asserts
+payment paid + POS settlement + duplicate no-op + single record. Explicitly labelled SERIAL state
+fixture; concurrent two-connection race, SET ROLE service execution and rollback rehearsal remain
+open. Local stub refusals `MIG16_REFUSAL_TESTS 4/4` prove fixed-stage and held-lock refusal with
+zero remote mutation. Remote execution NOT attempted in this milestone; DB proof still pending.
