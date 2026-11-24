@@ -2,11 +2,13 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  Menu,
+  X,
   LayoutDashboard,
   LibraryBig,
   LogOut,
@@ -34,8 +36,16 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const router = useRouter()
   const { user } = useJuaraSession()
   const [collapsed, setCollapsed] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(false)
   const [query, setQuery] = useState("")
+  const menuRef = useRef<HTMLButtonElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
   const meta = TITLES[pathname] ?? { title: "JUARA", sub: "Ruang kerja klub" }
+
+  useEffect(() => {
+    if (drawerOpen) closeRef.current?.focus()
+    else if (menuRef.current && document.activeElement?.closest(".ju-drawer")) menuRef.current.focus()
+  }, [drawerOpen])
 
   async function logout() {
     const supabase = createClient()
@@ -77,6 +87,11 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
 
       <div className="ju-main">
         <header className="ju-topbar">
+          <button type="button" ref={menuRef} className="ju-menu-toggle"
+            aria-label="Buka navigasi" aria-expanded={drawerOpen} aria-controls="ju-drawer"
+            onClick={() => setDrawerOpen(true)}>
+            <Menu size={18} aria-hidden="true" />
+          </button>
           <div>
             <h1>{meta.title}</h1>
             <div className="ju-topbar-sub">{meta.sub}</div>
@@ -102,6 +117,29 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
         </div>
         <main className="ju-content">{children}</main>
       </div>
+
+      {drawerOpen && (
+        <div className="ju-drawer" id="ju-drawer" role="dialog" aria-modal="true" aria-label="Navigasi workspace">
+          <button type="button" className="ju-drawer-backdrop" aria-label="Tutup navigasi"
+            onClick={() => setDrawerOpen(false)} />
+          <div className="ju-drawer-panel">
+            <div className="ju-drawer-head">
+              <b>Navigasi</b>
+              <button type="button" ref={closeRef} className="ju-btn" aria-label="Tutup dan kembali"
+                onClick={() => setDrawerOpen(false)}><X size={16} aria-hidden="true" /> Tutup</button>
+            </div>
+            <nav className="ju-drawer-nav" aria-label="Navigasi seluler">
+              {NAV.map(({ href, label, icon: Icon }) => (
+                <Link key={href} href={href} data-active={pathname === href}
+                  onClick={() => setDrawerOpen(false)}>
+                  <Icon aria-hidden="true" /> {label}
+                </Link>
+              ))}
+            </nav>
+            <p className="ju-state-note">Klik Tutup atau latar untuk kembali ke halaman sebelumnya.</p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
