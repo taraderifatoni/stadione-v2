@@ -55,3 +55,16 @@ Repairs applied to the **isolated** fixture only (production untouched):
 Next: resolve why the membership lookup still returns no club for the authenticated sub (RLS
 policy/column/claim diagnosis) and only then capture final visual states. No RLS bypass or
 service_role in browser. Provider guard scope (checkout only) remains a separate open item.
+
+## Audit `OWNER_REP_QA_ROLE_PROVIDER_GUARD_AUDIT.md`
+
+- Screenshot 02 label corrected: the red "Data belum bisa dimuat" banner is STILL present; it is
+  failure evidence, not proof that the error disappeared. New manifest pins phase/build/role/state.
+- Dashboard now separates loading/error/confirmed-empty: stale error is cleared on retry, playbooks
+  HTTP status is checked, and failed queries show "tidak tersedia / belum diverifikasi" instead of
+  "Belum ada klub", 0 playbooks or "RLS Aktif".
+- Accepted W03 cobalt shell tokens copied into W02 candidate; new build `P0wCmoB6FhB2QHiHuCTPD`,
+  PID 96604, cwd W02, port 3202, 7 bundle refs to isolated proxy. New login-page captures opened by PM.
+- CONCRETE BLOCKER: SSH to 31.97.49.146 timed out again (`Connection timed out during banner
+  exchange`, exit 255) on the attempted verification command; loopback tunnels are gone. No new
+  live tenant proof in this checkpoint. No blind Auth/password/AUD resets, no RLS bypass.
