@@ -25,15 +25,15 @@ finish(){
   local rc=$1; trap - EXIT
   local cleanup_rc=0
   [ -n "$LOCAL_DIR" ] && { rm -rf -- "$LOCAL_DIR" || cleanup_rc=1; }
+  if [ "$rc" -eq 0 ] && [ "$cleanup_rc" -eq 0 ] && [ "${W01_POS_RETAIN:-0}" = "1" ] && [ "$LOCK_HELD" -eq 1 ]; then
+    log "W01_POS_STAGE_RETAINED db=$DB lock=$LOCK owner=$OWNER"
+    exit 0
+  fi
   if [ "$DB_OWNED" -eq 1 ]; then
     sqlpg "DROP DATABASE IF EXISTS $DB" >/dev/null 2>&1 || cleanup_rc=1
     [ "$(sqlpg "select count(*) from pg_database where datname='$DB'")" = "0" ] || cleanup_rc=1
   fi
   [ "$HOST_DIR_OWNED" -eq 1 ] && { sshb "rm -rf $REMOTE_DIR" >/dev/null 2>&1 || cleanup_rc=1; }
-  if [ "$rc" -eq 0 ] && [ "$cleanup_rc" -eq 0 ] && [ "${W01_POS_RETAIN:-0}" = "1" ] && [ "$LOCK_HELD" -eq 1 ]; then
-    log "W01_POS_STAGE_RETAINED db=$DB lock=$LOCK owner=$OWNER"
-    exit 0
-  fi
   if [ "$cleanup_rc" -eq 0 ] && [ "$rc" -eq 0 ] && [ "$LOCK_HELD" -eq 1 ]; then
     sshb "rm -f $OWNER_MARKER && rmdir $LOCK" >/dev/null 2>&1 || cleanup_rc=1
     [ "$cleanup_rc" -eq 0 ] && log "W01_POS_STAGE_CLEANUP_OK" || log "W01_POS_STAGE_CLEANUP_FAIL $cleanup_rc"
@@ -116,5 +116,6 @@ sqlp <<'SQL'
 GRANT USAGE ON SCHEMA public, auth TO anon, authenticated, service_role;
 GRANT SELECT ON ALL TABLES IN SCHEMA public, auth TO anon, authenticated, service_role;
 GRANT INSERT, UPDATE, SELECT ON public.bookings, public.pos_transactions, public.shifts TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.doku_refund_attempts, public.refunds, public.pos_transactions, public.bookings, public.payment_records, public.invoices, public.payment_intents TO service_role;
 SQL
 log "W01_POS_STAGE_READY db=$DB"

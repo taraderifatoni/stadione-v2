@@ -1,0 +1,120 @@
+{
+  "app_source": "dd137cb46db2f0d755416aec96b8f2dbda387c37",
+  "build_id": "SKy4KYA2dVgkD19kr0E8w",
+  "candidate": "127.0.0.1:3210 via host-rewrite 3211; proxy 3209; REST 3113; DB w01_pos_stage_20261124183018_217989",
+  "role": "staff.qa@w01.test (venue owner, OPEN shift)",
+  "files": [
+    {
+      "file": "checkout-failure-1440.png",
+      "sha256": "343c9f33df34c2e827cffd00914202d869dd98c94bd5033541943eb9463e60f4",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T18:48:04Z"
+    },
+    {
+      "file": "refund-failure-1024.png",
+      "sha256": "3081079bdbd4538afbae76b3ebef158e1efa341a2fd746cb724db222e7369f68",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-24T18:46:07Z"
+    },
+    {
+      "file": "refund-failure-1440.png",
+      "sha256": "3bbff0d9482011da5816f9f51dd2baaa29337cef82a128c505ad49e734725f67",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T18:42:21Z"
+    },
+    {
+      "file": "refund-failure-390.png",
+      "sha256": "2d11b8cf0f3da1beefa4d315af77c0626a062bc6660b40b9b4c0a1f7993fdb4a",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T18:46:19Z"
+    },
+    {
+      "file": "refund-failure-768.png",
+      "sha256": "205952a3c9b391a848ab0dd7b816f4545ce09ea58e52dc7e5bb5c6d8978a5848",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-24T18:46:13Z"
+    },
+    {
+      "file": "refund-invalid-json-1440.png",
+      "sha256": "e0bb5c0782f3bc6702d7783227061329a0725e6c6a92fe8d53413335bbf951c7",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T18:43:29Z"
+    },
+    {
+      "file": "refund-network-failure-1440.png",
+      "sha256": "394e011834ec04238d10a7afc420cfde06bc719ddd4dbbdd01c5b67ed164df49",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T18:43:05Z"
+    },
+    {
+      "file": "refund-pending-1440.png",
+      "sha256": "7d8bacc29754925f2ce1cd83ccd454624e961db730e16ddea96dfa4652716970",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T18:40:35Z"
+    },
+    {
+      "file": "refund-pending-390.png",
+      "sha256": "7502bb923895850724f2082bb04e18833a810e87c74d7bbe0f4d1fb88ba62c08",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T18:46:55Z"
+    },
+    {
+      "file": "refund-success-1440.png",
+      "sha256": "4427d531a69eca5b492491288eda39bec0700ce30fab742009e12784f80e634d",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T18:41:27Z"
+    },
+    {
+      "file": "refund-success-390.png",
+      "sha256": "24075d5e07912bb6a12bdca8dc2d60e09a8a5e33f3d7e04c49a4dc1e9998288e",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T18:47:30Z"
+    },
+    {
+      "file": "report-mixed-1024.png",
+      "sha256": "01b9e39db303a6e2a71e5fc96725561f1d60c9408c24d763b51eb4e2cb4185f2",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-24T18:45:29Z"
+    },
+    {
+      "file": "report-mixed-1440.png",
+      "sha256": "6fe2506f49b494d0678a8d70a9eabd16219e4c8ae4f4cc19ef5a63f007d54c06",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T18:45:26Z"
+    },
+    {
+      "file": "report-mixed-390-full.png",
+      "sha256": "bd6b229d30979c0f7c7645fe502ae924bc30fba33bd965504bad849adb9ef668",
+      "width": 390,
+      "height": 984,
+      "mtime_utc": "2026-11-24T18:45:37Z"
+    },
+    {
+      "file": "report-mixed-390.png",
+      "sha256": "427b0b092d5c95bff5659fb96f871dc8d93f687cbb3aa6f336c684912af0c254",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T18:45:37Z"
+    },
+    {
+      "file": "report-mixed-768.png",
+      "sha256": "2962eaa630eab86738c7a75a495bed63d5b1d42dc5c3a6d6fda3ba8f7a3e074f",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-24T18:45:33Z"
+    }
+  ]
+}
