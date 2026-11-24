@@ -1,0 +1,7 @@
+MIG16_REMOTE_ATTEMPT
+command: scp assertion SQL + migration16 to root@31.97.49.146 then bash w01_mig16_rehearsal.sh under timeout 60
+outer_wrapper: timeout 60
+ssh/scp option: BatchMode/ConnectTimeout=15 (script), ConnectTimeout=15 (scp)
+result: rc=255 (scp/ssh connection failure); rehearsal did not start; no SQL output file produced
+interpretation: connectivity blocker only — NOT a MIG16 SQL result, NOT proof of pass or fail
+SQL package persisted locally: docs/execution/rehearsals/w01_mig16_rehearsal.sh + w01_mig16_assertions.sql
