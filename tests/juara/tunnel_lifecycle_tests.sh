@@ -8,10 +8,8 @@ cat > "$BIN/ssh" <<'STUB'
 #!/usr/bin/env bash
 echo "$*" >> "$STUB_LOG"
 [ "${STUB_SSH_DIE:-0}" = "1" ] && { exit 1; }
-# simulate a long-running tunnel process
-sleep 30 &
-echo $! >> "$STUB_PIDS"
-wait
+# exec so the tracked PID IS the process (no orphan descendants)
+exec sleep 30
 STUB
 cat > "$BIN/ss" <<'STUB'
 #!/usr/bin/env bash
@@ -21,6 +19,19 @@ exit 0
 STUB
 chmod +x "$BIN/ssh" "$BIN/ss"
 export PATH="$BIN:$PATH" STUB_LOG="$ST/calls.log" STUB_PIDS="$ST/pids" STUB_STATE="$ST"
+cleanup_fixture(){
+  local rc=$?
+  trap - EXIT
+  for pf in "$ST"/manifest*; do
+    [ -f "$pf" ] || continue
+    pid=$(sed -n 's/.*pid=\([0-9]*\).*/\1/p' "$pf")
+    kill -0 "$pid" 2>/dev/null && kill "$pid" 2>/dev/null || true
+  done
+  sleep 0.3
+  rm -rf -- "$BIN" "$ST" 2>/dev/null || true
+  exit "$rc"
+}
+trap cleanup_fixture EXIT
 PASS=0; FAIL=0
 check(){ if eval "$2"; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); echo "FAIL $1"; fi; }
 fresh(){ rm -f "$ST/pids" "$ST/calls.log" "$ST/ss.out"; : > "$ST/pids"; : > "$ST/calls.log"; unset STUB_SSH_DIE STUB_SS_FAIL; }

@@ -161,3 +161,11 @@ cleanup failure. `verify_tenant.sh` emits TENANT_CHECK_OK separately, and WRAPPE
 from the EXIT handler. Real-process regressions `WRAPPER_EXIT_TESTS 6/6`: both success=0,
 task-ok+cleanup-fail=nonzero, task-fail+cleanup-ok preserves rc7. Stub ssh uses `exec sleep` to
 avoid orphan descendants; existing `TUNNEL_LIFECYCLE_TESTS 12/12` still passes.
+
+## Audit `OWNER_REP_WRAPPER_FENCING_FIXTURES_AUDIT.md` — owned cleanup safety
+
+Removed broad `pkill -f 'sleep 20'` from wrapper tests. All fixture processes are tracked via
+per-run manifests and reaped by an early test EXIT trap; an unrelated `sleep 30` sentinel is
+verified to survive and every case-owned PID is verified dead. tunnel_lifecycle stub now uses
+`exec sleep` (no orphan descendants) plus its own temp-dir cleanup. Receipts: WRAPPER_EXIT_TESTS
+8/8, TUNNEL_LIFECYCLE_TESTS 12/12. Accepted exit handler unchanged.

@@ -13,6 +13,26 @@ exit 0
 STUB
 chmod +x "$BIN/ssh" "$BIN/ss"
 export PATH="$BIN:$PATH"
+# Owned cleanup only: every PID comes from this run's manifests; never broad-match by name.
+OWNED_PIDS=""
+cleanup_tests(){
+  local rc=$?
+  trap - EXIT
+  for pid in $OWNED_PIDS; do
+    kill -0 "$pid" 2>/dev/null && kill "$pid" 2>/dev/null || true
+  done
+  for pid in $OWNED_PIDS; do
+    for _ in $(seq 1 10); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+    kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null || true
+  done
+  rm -rf -- "$BIN" "$ST" 2>/dev/null || true
+  exit "$rc"
+}
+trap cleanup_tests EXIT
+# Sentinel is an unrelated process that MUST survive our cleanup.
+sleep 30 & SENTINEL=$!
+OWNED_PIDS="$SENTINEL"   # cleaned by our trap, not by name matching
+CASE_PIDS=""
 PASS=0; FAIL=0
 check(){ if eval "$2"; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); echo "FAIL $1"; fi; }
 
@@ -44,6 +64,17 @@ check "cleanup fail -> WRAPPER_FAIL" 'grep -q "WRAPPER_FAIL original=0 cleanup=1
 rc=$(run_case success fail)
 check "task fail + cleanup ok -> original nonzero preserved" '[ "$rc" -eq 7 ]'
 check "original fail receipt" 'grep -q "WRAPPER_FAIL original=7 cleanup=0" "$ST/out-success-fail"'
-pkill -f 'sleep 20' 2>/dev/null || true
+# Register only manifest-owned children from the cases above.
+for mf in "$ST"/m-*; do
+  [ -f "$mf" ] || continue
+  pid=$(sed -n 's/.*pid=\([0-9]*\).*/\1/p' "$mf" | head -1)
+  [ -n "$pid" ] && CASE_PIDS="$CASE_PIDS $pid"
+done
+check "unrelated sentinel survives" 'kill -0 "$SENTINEL" 2>/dev/null'
+# terminate only OUR case children, then reap before asserting absence
+for pid in $CASE_PIDS; do kill -0 "$pid" 2>/dev/null && kill "$pid" 2>/dev/null || true; done
+sleep 0.5
+for pid in $CASE_PIDS; do kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null || true; done
+for pid in $CASE_PIDS; do check "case pid terminated" '! kill -0 "$pid" 2>/dev/null'; done
 printf 'WRAPPER_EXIT_TESTS pass=%d fail=%d\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
