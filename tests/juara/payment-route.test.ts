@@ -445,3 +445,40 @@ test("selected refund route: success finalizes exactly once with zero network", 
     assert.equal(fetches, 0)
   } finally { globalThis.fetch = originalFetch; delete process.env.PAYMENT_PROVIDER_STUB_SCENARIO }
 })
+
+test("refund lifecycle: paid payment + pending refund stays pending, no DB settlement", async () => {
+  const { db, calls } = fakeDb({ refundAttempt: { data: { status: "pending", provider_refund_id: "RF1",
+    original_invoice: "INV-ORIG", provider_result: { status: "PROCESSING" } }, error: null } })
+  let providerCalls = 0
+  const post = makeRefundPOST({ db, sessionUserId: async () => "u1", venueRole: async () => "owner",
+    providerRefund: (async () => { providerCalls++; return { refund_id: "RF1", status: "PROCESSING" } }) as any,
+    lookupRefund: async () => ({ refund_id: "RF1", status: "PROCESSING" }), userEmailForBooking: async () => "" })
+  const res = await post(new Request("http://localhost/api/payment/refund", { method: "POST", body: JSON.stringify({ transactionId: "t1" }) }))
+  assert.equal(res.status, 202)
+  assert.equal((await res.json()).pending, true)
+  assert.equal(calls.some((c) => c.name === "finalizeRefund" || c.name === "finalizeOfflineRefund"), false)
+  assert.equal(calls.some((c) => c.name === "insertRefund"), false)
+  assert.equal(providerCalls, 0)
+})
+
+test("refund lifecycle: unknown provider result fails closed (no settlement)", async () => {
+  const { db, calls } = fakeDb({ refundAttempt: { data: { status: "pending", provider_refund_id: "RF1",
+    original_invoice: "INV-ORIG", provider_result: { status: "PROCESSING" } }, error: null } })
+  const post = makeRefundPOST({ db, sessionUserId: async () => "u1", venueRole: async () => "owner",
+    providerRefund: (async () => ({ refund_id: "RF1", status: "PROCESSING" })) as any,
+    lookupRefund: async () => null, userEmailForBooking: async () => "" })
+  const res = await post(new Request("http://localhost/api/payment/refund", { method: "POST", body: JSON.stringify({ transactionId: "t1" }) }))
+  assert.equal(res.status, 503)
+  assert.equal(calls.some((c) => c.name === "finalizeRefund"), false)
+})
+
+test("refund lifecycle: distinct invoices/amounts never share refund identity", async () => {
+  const { stagingRefund } = await import("../../src/lib/doku/staging-adapter.ts")
+  process.env.PAYMENT_PROVIDER_STUB_SCENARIO = "refund_success"
+  try {
+    const a = await stagingRefund({ originalInvoiceNumber: "INV-A", amount: 150000 })
+    const b = await stagingRefund({ originalInvoiceNumber: "INV-B", amount: 99000 })
+    assert.notEqual(a.refund_id, b.refund_id)
+    assert.match(a.refund_id, /^STUB-REFUND-/)
+  } finally { delete process.env.PAYMENT_PROVIDER_STUB_SCENARIO }
+})

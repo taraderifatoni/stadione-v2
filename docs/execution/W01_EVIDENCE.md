@@ -187,3 +187,13 @@ adapter when `PAYMENT_PROVIDER_STUB=1`; live functions remain guarded and are ot
 The W02 loopback proxy serves `/stub/*` so the returned checkout URL no longer 404s. 109/109 tests
 with zero-network adapter/guard coverage. This is UI/integration simulation only; provider sandbox,
 fencing and report gates stay open.
+
+## 15. Selected refund lifecycle package
+
+Actual selected-handler tests (119/119 total, full suite log persisted) prove:
+paid payment + provider PROCESSING stays pending with no finalize/refund insert and no second
+provider call; refund SUCCESS finalizes exactly once with zero fetch; failed/unknown provider result
+fails closed with no settlement; refund/failure status is independent of payment status override;
+distinct invoices produce distinct refund identities. Staging adapter remains UI/integration
+simulation only — provider sandbox, request-ID fencing, exact pre-provider refund validation,
+report/shift exclusion and real POS proof remain open.
