@@ -19,10 +19,10 @@ DB=$(printf '%s\n' "$MANIFEST" | sed -n '2p')
 [[ "$DB" =~ ^w01_pos_stage_[0-9]{14}_[0-9]+$ ]] || { echo "NON_CANONICAL_DB" | tee -a "$LOG"; exit 2; }
 printf 'OWNER=%s DB=%s\n' "$OWNER" "$DB" | tee -a "$LOG"
 
-psql_db(){ printf '\\set VERBOSITY verbose\n%s' "$1" | ssh -o BatchMode=yes -o ConnectTimeout=10 "$HOST" "docker exec -i supabase-db-zurmq2lrm9hj510fmnj1seqr psql -U supabase_admin -d $2 -q -v ON_ERROR_STOP=1 -tA"; }
+psql_db(){ printf '\\set VERBOSITY verbose\n%s' "$1" | ssh -o BatchMode=yes -o ConnectTimeout=10 "$HOST" "docker exec -i supabase-db-zurmq2lrm9hj510fmnj1seqr psql -U supabase_admin -d $2 -q -v ON_ERROR_STOP=1 -tA 2>&1"; }
 check_eq(){ local label="$1" want="$2" out rc; out=$(psql_db "$3" postgres); rc=$?; if [ "$rc" -eq 0 ] && [ "$out" = "$want" ]; then pass "$label"; else fail "$label" "rc=$rc want=$want got=${out:0:160}"; fi; }
 expect_42501(){ local label="$1" out rc; out=$(psql_db "$2" "$DB"); rc=$?; if [ "$rc" -ne 0 ] && printf '%s' "$out" | grep -q '42501'; then pass "$label"; else fail "$label" "rc=$rc out=${out:0:160}"; fi; }
-expect_eq(){ local label="$1" want="$2" out rc; out=$(psql_db "$2" "$DB"); rc=$?; if [ "$rc" -eq 0 ] && [ "$out" = "$want" ]; then pass "$label"; else fail "$label" "rc=$rc want=$want got=${out:0:160}"; fi; }
+expect_eq(){ local label="$1" want="$2" out rc; out=$(psql_db "$3" "$DB"); rc=$?; if [ "$rc" -eq 0 ] && [ "$out" = "$want" ]; then pass "$label"; else fail "$label" "rc=$rc want=$want got=${out:0:160}"; fi; }
 expect_contains(){ local label="$1" needle="$2" out rc; out=$(psql_db "$3" "$DB"); rc=$?; if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -qF "$needle"; then pass "$label"; else fail "$label" "rc=$rc missing=$needle out=${out:0:160}"; fi; }
 
 check_eq "owned_db_count" "1" "select count(*)::text from pg_database where datname='$DB';"
