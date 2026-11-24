@@ -603,8 +603,8 @@ export default function OwnerWizard() {
 
       {conflict && (
         <div className="ju-error ju-wizard-alert" role="alert">
-          Draf di server sudah berubah. Edit lokal Anda disimpan sebagai salinan, lalu form akan
-          menampilkan versi server.
+          Draf di server sudah berubah. Klik <b>Muat versi terbaru</b> untuk melihat versi server;
+          edit lokal Anda disimpan sebagai salinan dan tidak ditimpa otomatis.
           <button type="button" className="ju-btn" onClick={reloadLatestRevision}>
             Muat versi terbaru
           </button>
@@ -613,7 +613,8 @@ export default function OwnerWizard() {
 
       {localBackup && !conflict && (
         <div className="ju-notice ju-backup-note" role="status">
-          Salinan edit lokal tersedia. Memulihkannya akan menimpa perubahan server yang belum Anda lihat.
+          Versi server sudah dimuat. Salinan edit lokal tetap tersedia. Pulihkan untuk mengisi form;
+          perubahan baru disimpan setelah Anda memilih Simpan draf.
           <button type="button" className="ju-btn" onClick={restoreLocalEdit}>
             Pulihkan edit lokal
           </button>
@@ -621,8 +622,8 @@ export default function OwnerWizard() {
       )}
 
       <div className="ju-wizard-nav">
-        <button className="ju-btn" type="button" onClick={persistDraft}>Simpan draf</button>
-        {draftStatus && <span className="ju-inline-note" role="status">{draftStatus}</span>}
+        <button className="ju-btn ju-wizard-save" type="button" onClick={persistDraft}>Simpan draf</button>
+        {draftStatus && <span className="ju-inline-note ju-wizard-status" role="status">{draftStatus}</span>}
         <button className="ju-btn" type="button" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>Kembali</button>
         {step < 4 ? (
           <button className="ju-btn ju-btn-primary" type="button"

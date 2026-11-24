@@ -1,0 +1,7 @@
+RETAINED_PROXY_REAP
+verified_pid=189576
+verified_cmd=node scripts/juara/isolated_proxy.js
+verified_cwd=/home/taradfs/.local/share/opencode/worktree/bcc306/w02-release-hygiene
+verified_port=127.0.0.1:3199
+owner=self (started this session, replaced prior 89854 for keep-alive fix)
+action=SIGTERM then verified absent; port 3199 absent; no broad kill, no unrelated PID touched
