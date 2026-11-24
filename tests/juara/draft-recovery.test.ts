@@ -31,7 +31,10 @@ test("recovery: restore lokal eksplisit, bukan otomatis saat save biasa", () => 
   const restored = chooseLocalDraft(first.localBackup!, server)
   assert.equal(restored.draft.philosophy.star, 17)
   assert.equal(restored.restoredLocal, true)
-  assert.match(restored.status, /menimpa perubahan server/)
+  assert.match(restored.status, /dipulihkan ke form/)
+  assert.match(restored.status, /Pilih Simpan draf/)
+  assert.match(restored.status, /jika versi server berubah lagi/)
+  assert.doesNotMatch(restored.status, /menimpa perubahan server/)
 })
 
 test("recovery: tanpa backup tidak ada restore", () => {
