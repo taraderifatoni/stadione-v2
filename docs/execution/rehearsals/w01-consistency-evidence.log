@@ -1,0 +1,41 @@
+W01 TERMINAL RECOVERY & UNPAID RESERVATION CONSISTENCY — SANITIZED EVIDENCE
+Date 25 Nov 2026 (UTC+7). No live provider, production account/key/schema or charge.
+
+PIN
+ app 5367942; build gafl7THbYC2gdbxoEs411; DB w01_pos_stage_20261124210836_258387
+ candidate :3210 via :3211; proxy :3209; PostgREST :3113; role staff.qa@w01.test.
+ Suite 164/164. Fixture from migrations MIG17 active-reservation + MIG18 terminal resolve.
+
+1 TERMINAL UI CONSISTENCY
+ Controller now refreshes transactions before clearing unresolved; page keeps a resolved-identity
+ guard so the just-resolved attempt cannot be reconstructed from stale transactions. Global terminal
+ notice renders the authoritative result after the recovery panel is removed. Browser: paid callback
+ -> verify -> panel/button/warning gone, only "Pembayaran terverifikasi lunas (ref ...)" remained;
+ same-tab new legitimate checkout proceeded with a NEW invoice (INV-aafcbdea...) and no duplicate
+ for the resolved attempt (intents=2 total). Captured paid/failed at 1440/1024/768/390.
+
+2 RESOLVER MAPPING ATOMICITY
+ MIG18 w01_resolve_checkout locks the canonical invoice->POS tender via public.invoices mapping,
+ rejects absent/ambiguous/mismatched mappings before writes, updates ONLY the mapped tender, and
+ raises on a write-count failure so the transaction rolls back. Executable
+ scripts/juara/w01_consistency_assertions.sql (ON_ERROR_STOP=1, rc0, PASS marker): canonical success
+ with keep_me retained and the unrelated tender untouched; zero mapping rejected with no state
+ change; two mappings rejected; wrong mapping (tender of another booking) rejected. Temporary
+ duplicate-invoice relaxation exists only inside the rolled-back assertion transaction.
+ Earlier failed-read/confirmed-booking interleaving is a STATE-INTERLEAVING fixture, not a two-session race.
+
+3 ACTUAL SPLIT LIFECYCLE
+ Split booking is now created pending, tenders inserted atomically, then booking confirmed only after
+ confirm update succeeds. Tender INSERT forced-failure via scoped REVOKE: UI "Gagal menyimpan rincian
+ split. Reservasi dibatalkan; tidak ada struk", DB booking status=cancelled, no receipt. Grant restored.
+ Actual split success: booking confirmed, cash tender 150000 settled, receipt shown. Compensation RPC
+ w01_cancel_unpaid_reservation is authorization/payment-state checked (no broad cancellation);
+ CREATE + REVOKE + GRANT now inside the single MIG18 BEGIN..COMMIT (no PUBLIC window).
+
+VISUAL / PM
+ 8 images in w01-consistency/, all opened; terminal shell no longer contradicts result, no clipping.
+ PNG_INDEX has hashes/dims. Accepted MIG16/W02/frontend/report/fallback slices untouched.
+
+OPEN
+ Provider sandbox/idempotency, exact refund eligibility/unknown reconciliation, app/schema rollback
+ and release acceptance remain OPEN.
