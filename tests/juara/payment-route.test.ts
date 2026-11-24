@@ -68,7 +68,22 @@ function fakeDb(overrides: Record<string, any> = {}): { db: PaymentDb; calls: Ca
         return { data: { ok: false, reason: "already_created",
           payment_url: state.intent.payment_url, invoice: state.intent.invoice_number }, error: null }
       }
-      return { data: { ok: true, invoice: state.intent?.invoice_number }, error: null }
+      state.generation = (state.generation || 0) + 1
+      const token = 'CLM-' + state.generation
+      state.token = token
+      return { data: { ok: true, invoice: state.intent?.invoice_number,
+        doku_request_id: state.intent?.request_id || "DOI-test",
+        claim_token: token, claim_generation: state.generation }, error: null }
+    },
+    completeIntent: async (key: string, token: string, invoice: string, url: string) => {
+      calls.push({ name: "completeIntent", args: [key, token, invoice, url] })
+      if (overrides.completeIntent) return overrides.completeIntent
+      if (token !== state.token) return { data: { ok: false, reason: "stale_token" }, error: null }
+      if (!state.intent || state.intent.invoice_number !== invoice) {
+        return { data: { ok: false, reason: "ineligible_state" }, error: null }
+      }
+      state.intent = { ...state.intent, status: "provider_created", payment_url: url }
+      return { data: { ok: true, claim_generation: state.generation }, error: null }
     },
     finalizeOfflineRefund: async (key: string) => {
       calls.push({ name: "finalizeOfflineRefund", args: [key] }); state.finalized = true
@@ -148,7 +163,7 @@ test("callback target must be actual route, not example path", () => {
 
 // ---- Callback route (DB adapter injected) ----
 test("callback: invalid signature → 401, zero DB writes", async () => {
-  const { db, calls } = fakeDb()
+  const { db, calls, state } = fakeDb()
   const post = makeCallbackPOST({ db, secret: KAT.secret, target: KAT.target, now: new Date(KAT.timestamp) })
   const res = await post(signedRequest(KAT.rawBody, "HMACSHA256=bad"))
   assert.equal(res.status, 401)
@@ -514,7 +529,7 @@ test("eligibility: prepare_checkout rejects foreign venue before provider (adapt
 })
 
 test("request ID: durable identity is passed to provider and fences intent completion", async () => {
-  const { db, calls } = fakeDb()
+  const { db, calls, state } = fakeDb()
   let seenRequestId = ""
   const post = makeCreatePOST({ db, sessionUserId: async () => "u1",
     createPayment: (async (i: any) => { seenRequestId = i.requestId;
@@ -522,16 +537,36 @@ test("request ID: durable identity is passed to provider and fences intent compl
   const res = await post(new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "b1" }) }))
   assert.equal(res.status, 200)
   assert.equal(seenRequestId, "DOI-test")
-  const upd = calls.find((c) => c.name === "updateIntent")!
-  assert.equal(upd.args[2], "DOI-test")
+  const completed = calls.find((c) => c.name === "completeIntent")!
+  assert.equal(completed.args[1], "CLM-1")
+  assert.equal(completed.args[2], state.intent.invoice_number)
 })
 
 test("fencing: stale writer with wrong request id cannot complete intent", async () => {
-  const { db } = fakeDb({ updateIntent: { data: null, error: { message: "fenced" } } })
+  const { db } = fakeDb({ completeIntent: { data: { ok: false, reason: "stale_token" }, error: null } })
   const post = makeCreatePOST({ db, sessionUserId: async () => "u1",
     createPayment: (async (i: any) => ({ payment_url: "https://pay", invoice_number: i.invoiceNumber })) as any, siteUrl: "https://x" })
   const res = await post(new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "b1" }) }))
-  assert.equal(res.status, 503)
+  assert.equal(res.status, 409)
   const body = await res.json()
-  assert.match(body.error, /gagal dicatat|Gagal/)
+  assert.match(body.error, /stale_token|tidak diselesaikan/)
+})
+
+test("claim token rotates on reacquisition; stale A cannot overwrite B's URL (adapter-level simulation)", async () => {
+  const { db, state } = fakeDb()
+  const requestId = "DOI-stable-across-claims"
+  state.intent = { invoice_number: "INV-RACE", request_id: requestId, status: "intent" }
+  const first = await db.claimIntent("K")
+  const second = await db.claimIntent("K")
+  assert.equal(first.data.doku_request_id, second.data.doku_request_id, "provider id must stay stable")
+  assert.notEqual(first.data.claim_token, second.data.claim_token, "claim token must rotate")
+  assert.equal(first.data.claim_generation, 1)
+  assert.equal(second.data.claim_generation, 2)
+
+  const b = await db.completeIntent("K", second.data.claim_token, "INV-RACE", "https://staging/pay-B")
+  assert.equal(b.data.ok, true)
+  const lateA = await db.completeIntent("K", first.data.claim_token, "INV-RACE", "https://staging/pay-A")
+  assert.equal(lateA.data.ok, false)
+  assert.equal(lateA.data.reason, "stale_token")
+  assert.equal(state.intent.payment_url, "https://staging/pay-B", "late A must not overwrite B's URL")
 })

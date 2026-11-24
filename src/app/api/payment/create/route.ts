@@ -91,12 +91,13 @@ export function makeCreatePOST(deps: CreateDeps) {
     })
     if (!result.payment_url) return bad("Payment URL tidak tersedia", 502)
 
-    // Fenced completion: only the claim owner (matching durable request id) may finalize.
-    const marked = await deps.db.updateIntent(key, {
-      status: "provider_created", payment_url: result.payment_url,
-      updated_at: new Date().toISOString(),
-    }, providerRequestId)
-    if (marked.error) return bad("Checkout dibuat tapi gagal dicatat; retry aman", 503)
+    // Atomic fenced completion: the claim token rotates on every acquisition; a late
+    // writer from an expired lease cannot overwrite the current owner's URL/state.
+    const token = claim.data?.claim_token
+    if (!token) return bad("Klaim intent tidak memiliki token", 503)
+    const marked = await deps.db.completeIntent(key, token, invoiceNumber, result.payment_url)
+    if (marked.error) return bad("Gagal menyelaraskan intent", 503)
+    if (marked.data?.ok === false) return bad(`Checkout tidak diselesaikan: ${marked.data.reason}`, 409)
 
     return Response.json({ success: true, payment_url: result.payment_url, invoice: invoiceNumber })
   }

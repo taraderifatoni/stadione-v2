@@ -213,3 +213,16 @@ is fenced by `.eq("doku_request_id", providerRequestId)` in `updateIntent`; a st
 and cannot mark provider_created. Tests 123/123 with log. Attempted FRESH DB rerun of MIG15
 negatives over SSH returned **rc=255 (connect timeout)**; earlier persisted MIG15 receipts remain
 the only DB evidence this checkpoint — no new DB claim.
+
+## 18. Atomic claim generation/token fencing
+
+Migration `20260730000016_claim_token_fencing.sql`: `claim_payment_intent` now rotates
+`claim_token` and increments `claim_generation` on EVERY acquisition (including post-expiry)
+while keeping the durable provider `doku_request_id` stable. New atomic
+`complete_checkout_intent(key, token, invoice, url)` accepts only `status=claiming` +
+exact token + exact invoice and flips to `provider_created` in one statement; stale/empty token
+is rejected. Route uses the returned token, not an equality filter on the stable provider ID.
+124/124 tests with persisted log; adapter-level simulation proves A/B same provider ID with
+different tokens, B completes, late A rejected and URL unchanged. SQL execution proof on a real
+DB remains PENDING: bounded SSH probe returned rc=124 connect timeout this milestone; no mock
+error is presented as DB race proof. Provider sandbox/concurrency DB effects are still open.

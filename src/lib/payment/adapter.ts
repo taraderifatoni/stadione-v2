@@ -27,6 +27,7 @@ export interface PaymentDb {
   claimIntent(key: string): Promise<DbResult<any>>
   finalizeOfflineRefund(key: string): Promise<DbResult<any>>
   prepareCheckout(args: Record<string, unknown>): Promise<DbResult<any>>
+  completeIntent(key: string, token: string, invoice: string, url: string): Promise<DbResult<any>>
 }
 
 export function supabasePaymentDb(): PaymentDb {
@@ -126,6 +127,12 @@ export function supabasePaymentDb(): PaymentDb {
     },
     async finalizeOfflineRefund(key) {
       const r = await db.rpc("finalize_offline_refund", { p_key: key })
+      return ok(r.data, r.error)
+    },
+    async completeIntent(key, token, invoice, url) {
+      const r = await db.rpc("complete_checkout_intent", {
+        p_key: key, p_token: token, p_invoice: invoice, p_url: url,
+      })
       return ok(r.data, r.error)
     },
     async prepareCheckout(args) {
