@@ -34,3 +34,24 @@ First screenshot `docs/juara/screenshots/w02-staging-login/01-owner-juara-1440.p
 real authenticated shell/palette, but club context shows **"Data belum bisa dimuat. Muat ulang
 halaman."** and "Belum ada klub" although DB has 3 memberships. Tenant-context resolution needs
 investigation before acceptance; no visual acceptance claimed. Proxy identity receipt persisted.
+
+## Tenant root cause: QA JWT role empty (audit `OWNER_REP_EXACT_CANDIDATE_LOGIN_AUDIT.md`)
+
+Diagnosis confirmed: isolated GoTrue issued tokens with `role=""` and empty `aud`; authenticated
+PostgREST then failed SQLSTATE 22023 `role "" does not exist`, which surfaced as app `clubs/me` 500
+and the misleading "Belum ada klub"/0/Aktif dashboard.
+
+Repairs applied to the **isolated** fixture only (production untouched):
+- GoTrue admin API set each QA user `role=authenticated` and reset its test password; fresh tokens
+  now decode `role=authenticated`, `sub` matching the QA user (values not persisted/printed).
+- Staging `auth.uid()` now reads both legacy `request.jwt.claim.sub` and PostgREST v14
+  `request.jwt.claims->>'sub'`.
+- A `GOTRUE_JWT_AUD=authenticated` trial broke QA password login (400 invalid_credentials) and was
+  **reverted**; aud remains empty but PostgREST accepts the tokens.
+- Authenticated REST verified: `juara_club_members` 200, `juara_clubs` 200 with a fresh Owner token.
+- Fresh browser login on exact candidate 3201: URL `/juara`, the previous "Data belum bisa dimuat"
+  error is gone after `auth.uid()` fix, but club context still shows "Belum ada klub".
+
+Next: resolve why the membership lookup still returns no club for the authenticated sub (RLS
+policy/column/claim diagnosis) and only then capture final visual states. No RLS bypass or
+service_role in browser. Provider guard scope (checkout only) remains a separate open item.
