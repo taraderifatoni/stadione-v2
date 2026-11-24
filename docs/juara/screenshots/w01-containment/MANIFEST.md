@@ -16,3 +16,7 @@
 | maintenance-checkout-denied-390-full.png | same blocked state with bottom controls visible | 390 full page |
 
 No production migration/deploy/live charge/spend. Provider sandbox/idempotency and release approval remain OPEN.
+
+## Independent OwnerRep review — 2026-11-25
+
+All five images opened, hashes/dimensions verified. Accepted as specific denied-checkout evidence, NOT production maintenance UX or broad network-isolation acceptance. 1024 viewport does not show bottom error; other frames show raw failure/no receipt. Actual guard permits arbitrary high loopback ports: reviewer-owned unallowlisted port35709 returned200. Runbook original sections remain contradictory to appendix. Audit: `/home/taradfs/stadione-v2/docs/execution/OWNER_REP_W01_CONTAINED_MAINTENANCE_AUDIT.md`. Old payment rollback remains FAILED.

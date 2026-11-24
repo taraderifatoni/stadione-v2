@@ -1,0 +1,115 @@
+{
+  "result": "W01_STATIC_ASSERTIONS_PASS",
+  "artifact_sha256": "96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b",
+  "checks": [
+    {
+      "name": "no_fetch_client",
+      "pass": true
+    },
+    {
+      "name": "no_outbound_http_request",
+      "pass": true
+    },
+    {
+      "name": "no_supabase_or_provider_client",
+      "pass": true
+    },
+    {
+      "name": "single_loopback_server",
+      "pass": true
+    },
+    {
+      "name": "policy_denies_rest_rpc_api",
+      "pass": true
+    },
+    {
+      "name": "policy_upstream_none",
+      "pass": true
+    },
+    {
+      "name": "html_has_no_payment_controls",
+      "pass": true
+    },
+    {
+      "name": "html_instructs_no_resubmit",
+      "pass": true
+    },
+    {
+      "name": "allowed_static_page",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "csp_no_inline_scripts",
+      "pass": true,
+      "detail": "checked by source"
+    },
+    {
+      "name": "allowed_health",
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "mode": "static-maintenance",
+        "artifact_sha256": "96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b",
+        "upstream_enabled": false,
+        "mutating_paths_enabled": false
+      }
+    },
+    {
+      "name": "deny_payment_refund",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"path\":\"/api/payment/refund\",\"method\":\"POST\"}"
+      }
+    },
+    {
+      "name": "deny_payment_callback",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"path\":\"/api/payment/callback\",\"method\":\"POST\"}"
+      }
+    },
+    {
+      "name": "deny_rest_write",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"path\":\"/rest/v1/bookings\",\"method\":\"POST\"}"
+      }
+    },
+    {
+      "name": "deny_rest_read",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"path\":\"/rest/v1/bookings\",\"method\":\"GET\"}"
+      }
+    },
+    {
+      "name": "deny_rpc",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"path\":\"/rest/v1/rpc/next_counter\",\"method\":\"POST\"}"
+      }
+    },
+    {
+      "name": "deny_auth",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"path\":\"/auth/v1/token\",\"method\":\"POST\"}"
+      }
+    },
+    {
+      "name": "deny_legacy_pos",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"path\":\"/pos\",\"method\":\"GET\"}"
+      }
+    }
+  ]
+}

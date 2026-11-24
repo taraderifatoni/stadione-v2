@@ -1,0 +1,40 @@
+{
+  "html_sha256": "96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b",
+  "files": [
+    {
+      "file": "static-maintenance-1024.png",
+      "sha256": "e833101c8ff51c08d35d05f41bcece0250d6d73f53e3b6201fbddcfebdaea767",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-24T23:21:04Z"
+    },
+    {
+      "file": "static-maintenance-1440.png",
+      "sha256": "31ab2ef7b733e3dca314b54439902fddded333226d822ea807db52621c274173",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T23:21:01Z"
+    },
+    {
+      "file": "static-maintenance-390-full.png",
+      "sha256": "d218ab5b81f726042f1fe3d83ebbc2e6aa6045cd0c7f7c72566e7b12a861d431",
+      "width": 390,
+      "height": 1260,
+      "mtime_utc": "2026-11-24T23:21:08Z"
+    },
+    {
+      "file": "static-maintenance-390.png",
+      "sha256": "312fc6d9d41deec319725bbf96bc2d9da336c995d016e20c3a1eb3b02b059fb2",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T23:21:08Z"
+    },
+    {
+      "file": "static-maintenance-768.png",
+      "sha256": "eac632276e4d01734ced7e5968a42080f00e41a5399a1b7c9815af57eea04d72",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-24T23:21:06Z"
+    }
+  ]
+}

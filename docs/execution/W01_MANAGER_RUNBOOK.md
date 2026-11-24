@@ -1,123 +1,151 @@
-# W01 Manager operational runbook — manual verification and escalation
+# W01 Manager Recovery Runbook — integrated operator procedure
 
-Scope: POS checkout unknown outcome, blocked split-reservation confirmation, and uncertain refund.
-This is a MANUAL operational procedure. No step claims automatic recovery or provider-side facts.
-Never edit payment tables directly; all state changes must go through the application's
-authoritative routes/RPCs with a named, authorized actor.
+Status: integrated from D1's consolidated single procedure (`W01_MANAGER_RECOVERY_RUNBOOK_DRAFT.md`,
+185 lines). This REPLACES the earlier role table, identification, authoritative-state and case
+sections; no conflicting appendix remains. Not release approval. PM is **interim technical
+escalation DRI**; a named human venue owner/incident owner is still UNASSIGNED by Owner/CTO.
 
-## Roles and authority
+## 0. Non-negotiable principles
 
-| Action | Allowed actor | Required authority |
+1. No-resubmit applies to `pending`, `unknown`, and `settled`: 202/`PROCESSING`, lost response,
+   timeout, null provider ID, failed/malformed lookup, and settled replay do NOT authorize a new
+   submission.
+2. Sole exception: explicitly verified provider `FAILED` may be retried under §4.1 with recorded
+   authorization and the same identity/key.
+3. Transport failure is NOT `FAILED`: the route returns `REFUND_PROVIDER_UNKNOWN` (502); the
+   `threw/null -> failed` mapping in `classifyRefundResult` is bookkeeping only.
+4. Never change status by raw SQL; transitions only through authorized application routes/RPCs.
+5. Do not claim provider funds moved or did not move. The app can only state local confirmation.
+6. Staging stub is not provider truth; raw RPC/permission text is never shown to users.
+7. The split-confirmation RPC is NOT a receipt. It changes `bookings.status` and returns
+   `{ok, reason, booking_id}` only; no supported manager resume UI has been demonstrated.
+8. Without a real manager UI, a blocked split stays `BLOCKED — ESCALATE_TO_ENGINEERING`.
+
+## 1. Roles and real authority
+
+| Actor / role | May actually do | May NOT do |
 |---|---|---|
-| Verify payment status | venue `owner` or `manager` | active POS session at that venue |
-| Confirm a blocked split reservation | venue `owner` or `manager` | `w01_confirm_split_reservation` RPC (owner/manager only, `pending` state check) |
-| Re-check an existing refund attempt | venue `owner` or `manager` | `POST /api/payment/refund` with the SAME tender id (reconciles; never resubmits) |
-| Approve manual confirmation | venue `owner` or delegated `manager` | recorded in the audit trail below |
-| Modify payment/booking state by raw SQL | NOBODY in normal operations | forbidden; only an emergency change with separate Owner/CTO authorization and change record |
+| Cashier / venue staff | Read status, copy references, relay sanitized messages, escalate | Change status, call RPC, submit refund, confirm reservation, mutate data |
+| Venue `owner` / `manager` (role, not a named human) | Submit refund; give recorded authorization for a verified FAILED retry; decide reservation outcome only through a supported UI | Confirm via RPC outside UI, invent UI, use another account |
+| PM — interim technical escalation DRI (role) | Receive blocked/unknown escalations, name authorized engineering, coordinate evidence/containment, integrate the runbook | Act as venue manager, promise automatic follow-up, execute production without separate mandate |
+| Engineering named by PM | Handle BLOCKED cases on owned/isolated resources | Use production access or old build without a separate mandate |
+| service_role (trusted server) | Run preflight/finalize RPCs server-side | Be used by staff/UI or recorded in logs |
 
-## 1. Unknown checkout outcome (DOKU)
+`not_authorized` escalates to venue owner/manager, then to PM as technical DRI if no supported path
+exists. Record role + reference + time; do not invent a human name.
 
-1. Capture from the cashier screen: invoice/reference, request id if shown, time (UTC+7), amount, venue.
-2. Tell the cashier **not to pay again** and keep the POS open.
-3. Use the POS **Verifikasi Status Pembayaran** control once. It calls `POST /api/payment/status`
-   with the authoritative invoice/booking id. The server writes the terminal result through
-   `w01_resolve_checkout`; if the write fails the API reports 503 and the status is NOT terminal.
-4. If the panel remains unresolved, escalate to the venue manager with the captured reference.
-5. Never declare "paid", "failed", "not charged" or "refunded" from a timeout alone.
+## 2. Identification before any action
 
-## 2. Blocked split reservation (cash/split tender saved, booking still pending)
+Collect and match: tender `pos_transactions.id`/`transactionId`, `booking_id`, `reference_type` +
+`reference_id`, `venue_id` from `shifts.venue_id`, venue/shift, `amount`, payment method, DOKU invoice
+and `payment_id`, refund key `REFUND-<tender>`, `provider_refund_id`, attempt status and
+`provider_result`, runtime BUILD_ID/commit, route, role, environment and time (UTC+7).
 
-1. The UI message is truthful: tender saved, reservation not confirmed, manager verification required.
-2. Manager confirms the booking and tender in the authoritative app view (POS/report) — amount,
-   venue, slot and tender rows must agree. Do not infer from a screenshot or cashier note.
-3. Only the venue owner/manager may complete confirmation through the application's
-   `w01_confirm_split_reservation` RPC. The function locks the booking, requires `pending`, checks
-   venue role, uses a conditional update and raises on unexpected row count.
-4. While unresolved, payment stays blocked and **no receipt may be issued**. If the RPC returns an
-   authorization or state failure, record the code and escalate; do not bypass it with SQL.
-5. After confirmation the receipt appears only on an exact `ok=true` response.
+Preflight correlation must pass: tender `completed` + `settled` + amount > 0; exactly one paid
+`payment_records` with same venue/reference/amount; no paid record of the same reference at another
+venue; for online, non-empty invoice, exactly one `invoices` mapping and `invoice.total_amount =
+tender.amount`; no other live attempt key on the tender. Cash/split skips invoice but keeps
+venue/amount/state/role checks.
 
-## 3. Refund pending / unknown
+## 3. Authoritative read order (read-only)
 
-1. Identify the tender id, original invoice, refund attempt key (`REFUND-<tender id>`), provider
-   refund id when present, amount, and the response code observed by the cashier.
-2. A `202 pending` or `502 REFUND_PROVIDER_UNKNOWN` means **not confirmed in this app**. It does not
-   prove whether funds moved externally. Do not submit a second refund with a new identity.
-3. Retrying `POST /api/payment/refund` with the SAME tender id reconciles the durable attempt:
-   it polls the provider once and finalizes at most once. A `200 duplicate` is the normal replay.
-4. If the response is `409 REFUND_PROVIDER_MISMATCH` or `503 Finalisasi belum terkonfirmasi`, stop;
-   preserve the response body and escalate. Do not re-run repeatedly and do not mark the tender
-   refunded manually.
-5. Only a `200` with `success:true` from the authoritative route is a confirmed refund.
+1. Attempt first by `idempotency_key`: `settled` + valid ID = duplicate; offline settled without ID
+   needs explicit finalize acknowledgement (failure = 503, not success); `pending` = reconcile the
+   SAME attempt, do not resubmit; `failed` = distinguish verified FAILED (§4.1) from transport
+   failure/unknown.
+2. `w01_refund_preflight(txn, user, invoice, key)`: service_role, read-only, NOT a row lock; two
+   reads do not prove immunity to concurrent mutation.
+3. Booking status: read current `pending`/`confirmed`/`cancelled`/other. The RPC is not an operator
+   instruction and prints no receipt (MIG19:4-22).
+4. Online checkout: `POST /api/payment/status`; terminal only `paid`/`failed`/`refunded`;
+   `unknown`/pending remains unconfirmed.
+5. Refund provider verdict `settle | pending | failed | unknown | reject` from the SAME attempt;
+   `unknown`/`reject` is never success.
+6. Staging ledger: compare `refund_submit` vs `refund_lookup` per invoice.
 
-## 4. Mandatory audit trail
+There is NO universal "polls once" rule. Every request reads the same attempt; lookup counts are
+recorded, not assumed fixed for all states.
 
-One entry per incident, append-only, stored with the daily POS evidence (no secrets or tokens):
+## 4. Single operator procedure
 
-```
-time_utc7 | venue | actor + role | booking_id / tender_id | invoice / attempt key
-observed_http_code + code | authoritative state read (table/route + timestamp)
-action_taken | approver | follow_up_owner | resolution_time
-```
+| Case | Read state | Allowed action | Forbidden / final status |
+|---|---|---|---|
+| R1 | `settled` + refund ID | Report duplicate/existing refund_id; stop | Resubmit, new invoice, SQL status |
+| R2 | `pending` + stored SUCCESS, correlation valid | Reconcile same attempt; finalize once; success only with `ok=true` acknowledgement | Treat stored SUCCESS as final, SQL finalize, new submit |
+| R3 | `pending` + PROCESSING/PENDING/no result | Poll SAME attempt; 202 is not terminal; `unknown` -> 502 | Resubmit, claim done |
+| R4 | Lost response / timeout / null ID / lookup unavailable / malformed / `unknown` | Keep PENDING/UNKNOWN; escalate manager venue -> PM DRI; verify when provider contract exists | Payment "Verifikasi Status" for refund, resubmit, funds claim |
+| R5 | Explicit verified FAILED | Retry ONLY under §4.1 conditions | Treat unknown/malformed as FAILED, new attempt/invoice, SQL status |
+| R6 | Ineligible: `source_not_paid`, `foreign_venue`, invoice/amount mismatch, `not_authorized`, correlation mismatch | Stop; fix via approved business flow; escalate if data disputed | Force refund, SQL update, borrow account |
+| R7 | Split tender saved + booking `pending`, real UI action available | Authorized owner/manager confirms through the AVAILABLE UI, then re-verify booking `confirmed`, exactly one row | Assume RPC prints receipt, repeat confirm, re-pay, SQL status |
+| R8 | Split denial / ambiguous transport / NO manager resume UI | `BLOCKED — ESCALATE_TO_ENGINEERING`; sanitized message + booking reference; manager venue -> PM DRI -> authorized engineering | Direct RPC confirm, ignore `not_pending`, promise automatic follow-up, invent receipt |
+| R9 | Online checkout `doku_status='UNCONFIRMED'` | Use checkout **Verifikasi Status** with invoice/booking/request id; clear only on terminal | Assume it resolves cash split, re-pay |
 
-Never paste provider secrets, JWTs, full bank numbers or raw signatures into the trail.
+For a settled cash-split tender with a still-pending booking, the payment verification control is
+NOT relevant: this is manual/blocked escalation, not automatic recovery.
 
-## 5. Prohibited actions
+### 4.1 Verified FAILED retry — the only exception
 
-- Direct `UPDATE`/`DELETE` on `payment_records`, `pos_transactions`, `invoices`, `bookings`,
-  `doku_refund_attempts` or `refunds` as a routine fix.
-- Treating `payment_details` JSON edits as authoritative settlement.
-- Recharging, issuing a second refund identity, or issuing a receipt while state is unknown.
-- Claiming provider idempotency or sandbox behaviour from local no-live adapter evidence.
-- Using production credentials for experiments; all rehearsal must use owned disposable fixtures.
+1. Verdict must be `failed` with `reason='provider_failed'` from a validated provider FAILED status,
+   not transport/lookup/malformed failure.
+2. Venue owner/manager gives recorded authorization: role, time, reason, tender/booking reference;
+   PM DRI records receipt of the escalation without replacing the venue role.
+3. Preflight passes again; no other pending/settled attempt on the tender; venue/reference/amount/
+   invoice identical.
+4. Retry uses the SAME `REFUND-<tender>` key (`retryRefundAttempt`: failed -> pending), not a new
+   attempt/invoice; at most one effective submit verified in the ledger.
+5. Success only after a valid `finalizeAcknowledgement`; `data.ok !== true`, error or malformed
+   identity yields 503, not success.
 
-## 6. Escalation
+### 4.2 Split access boundary
 
-Unresolved after the checks above, or any mismatch/authorization failure: stop POS action, attach
-the audit entry and escalate to the venue owner then CTO/Owner. Provider-side verification requires
-the external sandbox/contract gate, which remains open.
+`w01_confirm_split_reservation` checks `auth.uid()` + venue owner/manager + `pending` + `ROW_COUNT=1`
+and returns JSON only; the wrapper `confirmSplitReservation` merely forwards it. The only user-facing
+text is "hubungi pengelola venue (manager) untuk konfirmasi manual" — an escalation instruction, not
+a button/screen. Without a demonstrated UI/resume path the state is `BLOCKED — ESCALATE_TO_ENGINEERING`.
 
-## 7. Integrated D1 case matrix (source: `W01_MANAGER_RECOVERY_RUNBOOK_DRAFT.md`)
+## 5. Escalation (PM = interim technical DRI)
 
-D1 (`ses_juara_div1_domain`, `opencode-go/hy4-flash-free`) delivered the detailed draft at
-`/home/taradfs/stadione-v2/docs/execution/W01_MANAGER_RECOVERY_RUNBOOK_DRAFT.md` (HEAD read `40c45d2`).
-Its operational decisions are adopted here; the draft remains the authoritative long-form source.
-
-| Case | Authorized action | Prohibited |
+| Trigger | To | Evidence carried |
 |---|---|---|
-| R1 settled replay with valid refund id | Report duplicate; stop | New refund, new invoice, manual status |
-| R2 stored SUCCESS not finalized | Reuse SAME request; server reconciles and finalizes once; success only with valid `finalizeAcknowledgement` | Treat stored SUCCESS as final, manual finalize SQL |
-| R3 unknown / lost response / null id / malformed lookup | Keep pending/unknown; do not resubmit; escalate with tender, `REFUND-<tender>`, ledger counts | Payment "Verifikasi Status" for refund, new refund, funds claim |
-| R4 explicit provider FAILED, verified | Route marks attempt failed; retry ONLY with recorded owner/manager authorization, preflight still eligible, SAME `REFUND-<tender>` key, one effective submit, success only with valid `finalizeAcknowledgement` | New attempt/invoice, treating unknown/malformed as FAILED, manual status edit |
-| R5 ineligible preflight | Stop; fix data through approved business flow; escalate if data disputed | Force refund, SQL update, use another account |
-| R6 split tender saved, booking pending | **BLOCKED — ESCALATE_TO_ENGINEERING** unless a real manager UI action exists. RPC only flips `bookings.status` and returns `{ok,reason,booking_id}`; it does NOT print a receipt. Verify booking `confirmed` (exactly one row) after any authorized action | Cashier confirms, repeat confirmation, re-pay, manual booking UPDATE |
-| R7 split denial / ambiguous transport | Do not re-pay; escalate to manager with booking reference; manual decision recorded | Manual confirmed state, ignore `not_pending`, promise automatic follow-up |
-| R8 online checkout UNCONFIRMED | Use **Verifikasi Status** with invoice/booking/request id; clear only on terminal status | Assume it resolves cash-split, re-pay |
+| `not_authorized` / cashier unsure | venue owner/manager role | booking ref, venue, time, sanitized AUTH code, cashier role |
+| Refund unknown / malformed / null ID | manager venue -> PM DRI -> engineering | tender ID, attempt key, provider ID, `REFUND_PROVIDER_UNKNOWN`, submit/lookup counts, BUILD_ID |
+| Verified FAILED retry | owner/manager authorization -> PM DRI | verdict/reason, key, preflight trace, one-submit plan |
+| Correlation reject / mismatch | PM DRI -> CTO | preflight reason, ids, read evidence, no credentials |
+| Split blocked / no manager UI | manager venue -> PM DRI -> authorized engineering | booking status, tender, role, BLOCKED reason, written decision |
+| Provider sandbox/idempotency | Owner via PM/CTO | missing contract fields/questions |
 
-**Critical distinction retained:** a settled cash-split tender with a still-pending booking must be
-ESCALATED to authorized engineering/manager — never to the payment verification control. No
-supported manager resume UI has been demonstrated; RPC existence is not an operational action.
-No scheduler exists for automatic recheck; do not promise one.
+No automatic escalation or automatic recheck is implemented; do not promise one. Every incident
+records a functional actor/role and interim DRI; a named human venue owner is still to be assigned.
 
-## 8. Escalation and evidence additions from D1
+## 6. Mandatory audit trail
 
-- `not_authorized` → manager/owner venue with sanitized AUTH code and booking reference.
-- `REFUND_PROVIDER_UNKNOWN` / malformed lookup / null id → manager venue then PM, carrying tender id,
-  attempt key, ledger submit/lookup counts and BUILD_ID.
-- `REJECT` / correlation mismatch → PM then CTO, carrying exact reason and IDs, never credentials.
-- Audit trail must include HTTP code + exact reason code, attempt status before/after, ledger counts,
-  and who authorized manual confirmation with the decision basis.
-- Staging stub facts are not provider facts: outbound DOKU is blocked by `assertProviderNetworkAllowed`,
-  `stagingStatus.amount=0`, null-id lookup returns `null`; sandbox/idempotency contract remains OPEN.
+Record without secrets: UTC+7 time, route, BUILD_ID/commit, environment, actor ROLE; tender/booking/
+reference/venue/invoice/amount/method; idempotency key, attempt status before/after, provider ID,
+lookup verdict; exact reason code + HTTP status; ledger submit/lookup counts; FAILED retry
+authorization (role/time/reason/reference); split decision basis and verified booking status; visual
+evidence with metadata opened by PM before review. All numbers come from read state.
 
-## 9. Integration note
+## 7. Limits
 
-The D1 open item "exact owner/DB binding at fixture entrypoint" is resolved in this worktree:
-`scripts/juara/w01_owned_manifest.sh` now REFUSES SQL when either `W01_EXPECTED_OWNER` or
-`W01_EXPECTED_DB` is missing or mismatched; the rollback package used both on every execution.
-D1 corrected its exclusive draft (203 lines) with §4A state-dependent retry: never-resubmit applies
-only to `settled`, `pending`+SUCCESS, `PROCESSING/PENDING` and all `unknown` paths; explicit verified
-`FAILED` (`reason=provider_failed`) is the sole retry exception under recorded authorization and the
-same idempotency key. §4B marks split confirmation `BLOCKED — ESCALATE_TO_ENGINEERING` because no
-manager UI/resume action exists and the RPC does not issue a receipt. Other open items (provider
-contract, named incident owner, release acceptance) remain OPEN.
+- Staging stub is deterministic no-network simulation; `stagingStatus.amount=0` is not business data.
+- Provider live path/contract unverified; missing correlation fields are not claimed as checked.
+- Preflight is read-only, not a row-lock/concurrency proof.
+- No manager resume UI; RPC prints no receipt; manual/blocked handling only.
+- Old payment rollback is FAILED and RETIRED. Broad isolation claim withdrawn: the historical guard
+  allowed unlisted loopback :35709; only tested denial paths remain as evidence. Static maintenance
+  fallback is availability-only, PREPARED until reviewed, not data/report compatibility.
+- Acceptance is scoped, never release approval.
+
+## 8. Open decisions
+
+Provider sandbox/idempotency contract; whether to build a real manager resume UI; named venue-human
+incident owner (PM interim only); policy for `not_pending` bookings with saved tender; verifiable
+static fallback activation boundary; automatic recheck if ever desired; final release acceptance.
+
+## 9. Source references
+
+`src/app/api/payment/refund/route.ts`, `src/lib/payment/refund-guard.ts`, `src/lib/payment/decisions.ts`,
+`src/lib/payment/adapter.ts`, MIG19/MIG20, `src/lib/pos/{reservations,escalation-copy,recovery-controller}.ts`,
+`src/lib/doku/*`, and audits `OWNER_REP_W01_REFUND_ACKNOWLEDGEMENT_AUDIT.md`,
+`OWNER_REP_W01_ROLLBACK_RUNBOOK_AUDIT.md`, `OWNER_REP_W01_CONTAINED_MAINTENANCE_AUDIT.md`.
+D1 source draft: `/home/taradfs/stadione-v2/docs/execution/W01_MANAGER_RECOVERY_RUNBOOK_DRAFT.md`.

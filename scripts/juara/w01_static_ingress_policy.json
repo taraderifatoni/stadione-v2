@@ -1,0 +1,36 @@
+{
+  "policy_id": "w01-static-maintenance-ingress-v1",
+  "note": "Activation-time ingress contract. PM prepares locally; NO production deploy/network change. The standalone static server enforces this on its own loopback port; at activation the same rules MUST be enforced at the shared ingress for every POS/public/admin host before the legacy app is taken out of service.",
+  "allowed": [
+    { "method": "GET,HEAD", "path": "/", "response": "static HTML, no controls, no data" },
+    { "method": "GET,HEAD", "path": "/healthz", "response": "static health JSON with artifact hash, upstream_enabled=false" }
+  ],
+  "denied": [
+    { "match": "METHOD != GET and != HEAD", "reason": "MAINTENANCE_STATIC_DENIED" },
+    { "match": "/api/payment/*", "reason": "MAINTENANCE_STATIC_DENIED" },
+    { "match": "/api/payment/callback", "reason": "MAINTENANCE_STATIC_DENIED" },
+    { "match": "/api/offline/*", "reason": "MAINTENANCE_STATIC_DENIED" },
+    { "match": "/api/staff/*", "reason": "MAINTENANCE_STATIC_DENIED" },
+    { "match": "/api/admin/*", "reason": "MAINTENANCE_STATIC_DENIED" },
+    { "match": "/api/juara/*", "reason": "MAINTENANCE_STATIC_DENIED" },
+    { "match": "/rest/v1/*", "reason": "MAINTENANCE_STATIC_DENIED" },
+    { "match": "/rest/v1/rpc/*", "reason": "MAINTENANCE_STATIC_DENIED" },
+    { "match": "/auth/v1/*", "reason": "MAINTENANCE_STATIC_DENIED" },
+    { "match": "/pos/*", "action": "rewrite to static / (no legacy controls)" },
+    { "match": "/booking/*", "action": "rewrite to static / (no checkout)" },
+    { "match": "/admin/*", "action": "rewrite to static /" },
+    { "match": "/juara/*", "action": "rewrite to static /" }
+  ],
+  "upstream": {
+    "supabase_rest": "none",
+    "supabase_auth": "none",
+    "doku_provider": "none",
+    "credentials": "none present in static artifact"
+  },
+  "activation_requirements": [
+    "Apply at ingress for pos.stadione.pro, public and admin hosts; fail closed for any unmatched path.",
+    "Disable legacy payment/callback/REST/RPC routes at ingress, not only in UI.",
+    "No production network/firewall change without separate Owner/CTO authorization.",
+    "Static fallback is availability only: no financial report compatibility, no data access."
+  ]
+}

@@ -1,0 +1,14 @@
+{"at":"2026-11-24T23:20:40.137Z","decision":"allow","path":"/","method":"GET","artifact_sha256":"96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b"}
+{"at":"2026-11-24T23:20:40.164Z","decision":"allow","path":"/healthz","method":"GET"}
+{"at":"2026-11-24T23:20:40.167Z","decision":"deny","path":"/api/payment/refund","method":"POST"}
+{"at":"2026-11-24T23:20:40.168Z","decision":"deny","path":"/api/payment/callback","method":"POST"}
+{"at":"2026-11-24T23:20:40.170Z","decision":"deny","path":"/rest/v1/bookings","method":"POST"}
+{"at":"2026-11-24T23:20:40.171Z","decision":"deny","path":"/rest/v1/bookings","method":"GET"}
+{"at":"2026-11-24T23:20:40.173Z","decision":"deny","path":"/rest/v1/rpc/next_counter","method":"POST"}
+{"at":"2026-11-24T23:20:40.174Z","decision":"deny","path":"/auth/v1/token","method":"POST"}
+{"at":"2026-11-24T23:20:40.177Z","decision":"deny","path":"/pos","method":"GET"}
+{"at":"2026-11-24T23:20:57.027Z","decision":"allow","path":"/","method":"GET","artifact_sha256":"96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b"}
+{"at":"2026-11-24T23:20:59.149Z","decision":"allow","path":"/","method":"GET","artifact_sha256":"96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b"}
+{"at":"2026-11-24T23:21:01.673Z","decision":"allow","path":"/","method":"GET","artifact_sha256":"96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b"}
+{"at":"2026-11-24T23:21:04.103Z","decision":"allow","path":"/","method":"GET","artifact_sha256":"96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b"}
+{"at":"2026-11-24T23:21:06.484Z","decision":"allow","path":"/","method":"GET","artifact_sha256":"96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b"}

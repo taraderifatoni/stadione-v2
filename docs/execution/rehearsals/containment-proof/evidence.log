@@ -65,3 +65,11 @@ GATE POSITION
 VISUAL / PM
  Five changed containment screenshots at 1440/1024/768/390 + 390 full-page opened individually;
  hashes/dimensions indexed 5/5. Prior failure PNGs were not recaptured.
+
+LATEST AUDIT CORRECTION (OWNER_REP_W01_CONTAINED_MAINTENANCE_AUDIT.md:14-20)
+ The broad claim "only allowlisted maintenance + Next IPC" is WITHDRAWN. Reviewer loaded the actual
+ guard with allow=127.0.0.1:3214 and fetched an unlisted local canary on :35709 -> HTTP200
+ UNALLOWLISTED_LOCAL_CANARY, because ports 30000-65535 were accepted as presumed IPC and Unix paths
+ were unrestricted. This JS shim is not an OS/network boundary. Retain ONLY the tested-path facts:
+ denied checkout, 8 unchanged table hashes, 41 allow/14 deny ledger. Old payment rollback is RETIRED;
+ do not rerun legacy mutations or expand the shim. Static maintenance fallback replaces this path.

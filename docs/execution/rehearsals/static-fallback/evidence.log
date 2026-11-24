@@ -1,0 +1,52 @@
+W01 STATIC MAINTENANCE FALLBACK + CONSISTENT RUNBOOK — SANITIZED EVIDENCE
+25 Nov 2026 (UTC+7). No legacy Next app, no database/provider upstream, no credentials, no deploy.
+
+ARTIFACT HASHES (sha256)
+ html 96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b
+ server 9c74ac5142f2c640094c8982e9948491d801b9be7166186054d74f9de8fe0009
+ ingress policy 3df3b24938a36fec080e6aaa78ac7de822eb548cbeabc3dc7272146a1ccafb77
+ assertions 9e32031ec4d4419e6b2cbcdd9e8e793b6ccadea58f84d0d187663f4198f0d48a
+ integrated runbook 835ea8285f3fc4db379773bc984397d8a294365cbe0b9b30f8bb3a015da2cafc
+
+STATIC SERVER
+ scripts/juara/w01_static_maintenance.js is plain Node http + fs + crypto only: no fetch, no
+ http/https.request, no Supabase/provider client and no credentials. Allowlist is exactly GET/HEAD
+ on '/' and '/healthz'; every other path/method (including /api/**, /rest/v1/**, /rest/v1/rpc/**,
+ /auth/v1/**, legacy UI) returns 403 MAINTENANCE_STATIC_DENIED. Health advertises
+ upstream_enabled=false and the HTML artifact hash.
+
+ASSERTIONS (scripts/juara/w01_static_assertions.mjs -> assertions.log)
+ W01_STATIC_ASSERTIONS_PASS. Checks: no outbound client in source; no Supabase/provider tokens;
+ single loopback server; ingress policy denies REST/RPC/API and has no upstream; HTML has no
+ interactive controls and tells staff not to resubmit; GET / 200 with maintenance copy; GET /healthz
+ 200 with matching hash and upstream_enabled=false; POST refund/callback, POST/GET REST bookings,
+ POST RPC, POST auth token and GET legacy /pos all 403 with exact code. Dedicated access ledger:
+ 2 allowed reads, 7 denied requests. Zero upstream attempts by construction and ledger.
+
+RUNBOOK REPLACEMENT
+ docs/execution/W01_MANAGER_RUNBOOK.md was REWRITTEN IN PLACE from D1's consolidated 185-line
+ procedure, not appended. Stale instructions removed: universal "reconciles; never resubmits",
+ manager RPC confirmation, "receipt after ok=true", universal "retry polls once". Current text:
+ no-resubmit for pending/unknown/settled; explicit verified FAILED sole controlled retry exception;
+ split case BLOCKED — ESCALATE_TO_ENGINEERING with no receipt; PM interim technical DRI only,
+ named human venue owner still UNASSIGNED. D6 design requirements reviewed against the actual
+ static files and satisfied at this local scale; no runtime/SSH work duplicated.
+
+PROGRESS REPORTING
+ docs/execution/PROGRESS_ROLLUP_86_GROUPS.md preserves the 86-group baseline (55 Development,
+ 3 Testing, 6 Production, 22 Backlog; JUARA 34 / Main Stadione 45 / Academy 7). It separates
+ implemented/tested, reviewer-accepted SCOPED slices, production-verified (not established), and
+ stale/unknown. No weighted percent is asserted because scope/weights are not agreed. Recent work
+ was predominantly safety repair, not roadmap feature delivery. Critical path and parallel owners
+ are named; no ACK loop.
+
+VISUAL / PM
+ Five static maintenance screenshots at 1440/1024/768/390 + 390 full-page opened individually;
+ hashes/dimensions indexed 5/5. Page contains information only — no payment/VOID/confirmation
+ controls, no financial totals, no misleading claim. Static fallback is availability-only, PREPARED
+ until reviewer acceptance, not data/report compatibility or production deployment.
+
+OLD CONTAINMENT CLAIM WITHDRAWN
+ Historical guard broad-isolation wording corrected in W01_REMAINING_GATES.md and containment-proof
+ evidence: reviewer reached unlisted loopback :35709; only tested denial paths are retained; old
+ payment rollback remains FAILED/RETIRED. No shim expansion or legacy runtime rerun.
