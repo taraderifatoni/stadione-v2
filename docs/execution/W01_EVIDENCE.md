@@ -204,3 +204,12 @@ report/shift exclusion and real POS proof remain open.
 calls); prepare_checkout rejection for foreign/mismatched reference is 422 before claim/provider;
 MIG15 real-DB negatives already prove exact POS identity and replay guards. Evidence is adapter/
 SQL boundary only; durable concurrent replay and provider sandbox remain open.
+
+## 17. Durable request ID + fenced completion
+
+`generateSignature` now accepts a forced Request-Id; `fetchWithRetry` and `createDokuPayment`
+propagate the stored `providerRequestId` from `prepare_checkout` onto the wire. Intent completion
+is fenced by `.eq("doku_request_id", providerRequestId)` in `updateIntent`; a stale writer gets 503
+and cannot mark provider_created. Tests 123/123 with log. Attempted FRESH DB rerun of MIG15
+negatives over SSH returned **rc=255 (connect timeout)**; earlier persisted MIG15 receipts remain
+the only DB evidence this checkpoint — no new DB claim.

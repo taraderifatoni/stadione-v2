@@ -83,6 +83,7 @@ export function makeCreatePOST(deps: CreateDeps) {
     const result = await deps.createPayment({
       amount,
       invoiceNumber,
+      requestId: providerRequestId,
       itemName: body.itemName || "Stadione Pembayaran",
       customerName: body.userName || user,
       customerEmail: body.userEmail || "customer@stadione.pro",
@@ -90,10 +91,11 @@ export function makeCreatePOST(deps: CreateDeps) {
     })
     if (!result.payment_url) return bad("Payment URL tidak tersedia", 502)
 
+    // Fenced completion: only the claim owner (matching durable request id) may finalize.
     const marked = await deps.db.updateIntent(key, {
       status: "provider_created", payment_url: result.payment_url,
       updated_at: new Date().toISOString(),
-    })
+    }, providerRequestId)
     if (marked.error) return bad("Checkout dibuat tapi gagal dicatat; retry aman", 503)
 
     return Response.json({ success: true, payment_url: result.payment_url, invoice: invoiceNumber })

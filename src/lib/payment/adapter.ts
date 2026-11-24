@@ -22,7 +22,7 @@ export interface PaymentDb {
   finalizeRefund(key: string): Promise<DbResult<any>>
   paymentIntent(key: string): Promise<DbResult<any>>
   insertIntent(row: Record<string, unknown>): Promise<DbResult<any>>
-  updateIntent(key: string, patch: Record<string, unknown>): Promise<DbResult<any>>
+  updateIntent(key: string, patch: Record<string, unknown>, expectedRequestId?: string): Promise<DbResult<any>>
   retryRefundAttempt(key: string): Promise<DbResult<any>>
   claimIntent(key: string): Promise<DbResult<any>>
   finalizeOfflineRefund(key: string): Promise<DbResult<any>>
@@ -108,8 +108,10 @@ export function supabasePaymentDb(): PaymentDb {
       const r = await db.from("payment_intents").insert(row).select().single()
       return ok(r.data, r.error)
     },
-    async updateIntent(key, patch) {
-      const r = await db.from("payment_intents").update(patch).eq("idempotency_key", key).select().single()
+    async updateIntent(key, patch, expectedRequestId) {
+      let q = db.from("payment_intents").update(patch).eq("idempotency_key", key)
+      if (expectedRequestId) q = q.eq("doku_request_id", expectedRequestId)
+      const r = await q.select().single()
       return ok(r.data, r.error)
     },
     async retryRefundAttempt(key) {

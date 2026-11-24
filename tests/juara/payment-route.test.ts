@@ -88,8 +88,9 @@ function fakeDb(overrides: Record<string, any> = {}): { db: PaymentDb; calls: Ca
       state.intent = row
       return { data: row, error: null }
     },
-    updateIntent: async (key: string, patch: any) => {
-      calls.push({ name: "updateIntent", args: [key, patch] })
+    updateIntent: async (key: string, patch: any, expected?: string) => {
+      calls.push({ name: "updateIntent", args: [key, patch, expected] })
+      if (overrides.updateIntent) return overrides.updateIntent
       state.intent = { ...(state.intent || {}), ...patch }
       return { data: state.intent, error: null }
     },
@@ -510,4 +511,27 @@ test("eligibility: prepare_checkout rejects foreign venue before provider (adapt
   assert.equal(res.status, 422)
   assert.equal(providerCalls, 0)
   assert.equal(calls.some((c) => c.name === "claimIntent"), false)
+})
+
+test("request ID: durable identity is passed to provider and fences intent completion", async () => {
+  const { db, calls } = fakeDb()
+  let seenRequestId = ""
+  const post = makeCreatePOST({ db, sessionUserId: async () => "u1",
+    createPayment: (async (i: any) => { seenRequestId = i.requestId;
+      return { payment_url: "https://pay", invoice_number: i.invoiceNumber } }) as any, siteUrl: "https://x" })
+  const res = await post(new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "b1" }) }))
+  assert.equal(res.status, 200)
+  assert.equal(seenRequestId, "DOI-test")
+  const upd = calls.find((c) => c.name === "updateIntent")!
+  assert.equal(upd.args[2], "DOI-test")
+})
+
+test("fencing: stale writer with wrong request id cannot complete intent", async () => {
+  const { db } = fakeDb({ updateIntent: { data: null, error: { message: "fenced" } } })
+  const post = makeCreatePOST({ db, sessionUserId: async () => "u1",
+    createPayment: (async (i: any) => ({ payment_url: "https://pay", invoice_number: i.invoiceNumber })) as any, siteUrl: "https://x" })
+  const res = await post(new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "b1" }) }))
+  assert.equal(res.status, 503)
+  const body = await res.json()
+  assert.match(body.error, /gagal dicatat|Gagal/)
 })
