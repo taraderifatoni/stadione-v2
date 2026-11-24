@@ -18,6 +18,7 @@ say(){ printf '%s\n' "$*" | tee -a "$LOG"; }
 die(){ say "MIG16_FAIL $*"; exit 1; }
 
 # Ownership state, all zero until positively established.
+LOCAL_DIR=""
 LOCK_ACQUIRED=0; DB_OWNED=0; HOST_DIR_OWNED=0; CONT_DIR_OWNED=0; FAILS=0
 [[ -z "${W01_STAGE:-}" ]] || die "W01_STAGE override refused"
 
@@ -27,6 +28,7 @@ sql1(){ sshb "docker exec $CNAME psql -U postgres -d postgres -tA -q -c \"$1\"";
 finish(){
   local rc=$1; trap - EXIT
   local cleanup_rc=0
+  if [ -n "$LOCAL_DIR" ]; then rm -rf -- "$LOCAL_DIR" || cleanup_rc=1; fi
   if [ "$DB_OWNED" -eq 1 ]; then
     sql1 "DROP DATABASE IF EXISTS $DB" >/dev/null 2>&1 || cleanup_rc=1
     N=$(sql1 "select count(*) from pg_database where datname='$DB'" 2>/dev/null) || cleanup_rc=1
@@ -73,14 +75,15 @@ for f in 20260730000001_foundation.sql 20260730000002_booking.sql 20260730000003
   [ "$LH" = "$RH" ] || die "remote hash mismatch $f"
 done
 # Rehearsal transform of foundation only (pg_cron cannot run in a non-postgres DB); record hashes.
-# Transform runs INSIDE the container where the file actually lives.
-# Effective foundation is produced LOCALLY into the owned host dir, uploaded, then copied into
+# Transform locally in an exclusively owned local directory, then verify copied bytes.
+# Effective foundation is produced LOCALLY, uploaded to the owned host dir, then copied into
 # the owned container dir. Its hash is asserted, not merely logged.
+LOCAL_DIR=$(mktemp -d /tmp/w01-mig16-local.XXXXXX)
 SRC=supabase/migrations/20260730000001_foundation.sql
-grep -v '^CREATE EXTENSION IF NOT EXISTS pg_cron;' "$SRC" > "$REMOTE_DIR/foundation.effective.sql"
+grep -v '^CREATE EXTENSION IF NOT EXISTS pg_cron;' "$SRC" > "$LOCAL_DIR/foundation.effective.sql"
 SRC_SHA=$(sha256sum "$SRC" | cut -d' ' -f1)
-EXP_SHA=$(sha256sum "$REMOTE_DIR/foundation.effective.sql" | cut -d' ' -f1)
-scp -o BatchMode=yes -o ConnectTimeout=15 "$REMOTE_DIR/foundation.effective.sql" "$HOST:$REMOTE_DIR/foundation.effective.sql" >/dev/null || die "effective upload"
+EXP_SHA=$(sha256sum "$LOCAL_DIR/foundation.effective.sql" | cut -d' ' -f1)
+scp -o BatchMode=yes -o ConnectTimeout=15 "$LOCAL_DIR/foundation.effective.sql" "$HOST:$REMOTE_DIR/foundation.effective.sql" >/dev/null || die "effective upload"
 sshb "docker cp $REMOTE_DIR/foundation.effective.sql $CNAME:$C_REMOTE/foundation.effective.sql >/dev/null" || die "effective copy"
 EFF_SHA=$(sshb "docker exec $CNAME sha256sum $C_REMOTE/foundation.effective.sql" | cut -d' ' -f1) || die "effective hash"
 [ "$EFF_SHA" = "$EXP_SHA" ] || die "effective hash mismatch expected=$EXP_SHA actual=$EFF_SHA"

@@ -14,6 +14,10 @@ case "$a" in
   *"CREATE DATABASE"*) [ "${STUB_CREATE_FAIL:-0}" = 1 ] && exit 8; exit 0 ;;
   *sha256sum*)
       base=$(printf '%s' "$a" | sed 's#.*/##')
+      if [ "$base" = foundation.effective.sql ]; then
+        grep -v '^CREATE EXTENSION IF NOT EXISTS pg_cron;' "$STUB_ROOT/supabase/migrations/20260730000001_foundation.sql" | sha256sum | cut -d' ' -f1
+        exit 0
+      fi
       local_file=$(find "$STUB_ROOT" -name "$base" 2>/dev/null | head -1)
       [ -n "$local_file" ] && sha256sum "$local_file" | cut -d' ' -f1
       exit 0 ;;
@@ -29,6 +33,7 @@ exit 0
 STUB
 chmod +x "$BIN/ssh" "$BIN/scp"
 export PATH="$BIN:$PATH" STUB_LOG="$ST/calls" STUB_ROOT="$ROOT"
+trap 'rm -rf -- "$BIN" "$ST"' EXIT
 PASS=0; FAIL=0
 check(){ if eval "$2"; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); echo "FAIL $1"; fi; }
 run(){ : > "$ST/calls"; (cd "$ROOT" && bash docs/execution/rehearsals/w01_mig16_rehearsal.sh) >"$ST/out" 2>&1 || true; }
