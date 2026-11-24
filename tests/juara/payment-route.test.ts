@@ -671,3 +671,22 @@ test("refund: fresh provider throw -> 502 unknown, no attempt write or settlemen
   assert.doesNotMatch(JSON.stringify(b), /RAW/)
   assert.equal(calls.some((c) => c.name === "finalizeRefund"), false)
 })
+
+test("refund: throw then recovery reuses original identity, no resubmit, exactly one finalize", async () => {
+  let polls = 0
+  const { db, calls } = fakeDb({ refundAttempt: { data: { status: "pending", provider_refund_id: "rf-original",
+    original_invoice: "INV-ORIG", provider_result: { status: "PROCESSING" } }, error: null } })
+  const post = makeRefundPOST({ db, sessionUserId: async () => "u1", venueRole: async () => "owner",
+    providerRefund: (async () => { throw new Error("should not resubmit") }) as any,
+    lookupRefund: (async () => { polls++; if (polls === 1) throw new Error("transport"); return { refund_id: "rf-original", status: "SUCCESS" } }) as any,
+    userEmailForBooking: async () => "" })
+  const req = () => new Request("http://localhost/api/payment/refund", { method: "POST", body: JSON.stringify({ transactionId: "t1" }) })
+  const r1 = await post(req()); const b1 = await r1.json()
+  assert.equal(r1.status, 502); assert.equal(b1.code, "REFUND_PROVIDER_UNKNOWN"); assert.equal(b1.refund_id, "rf-original")
+  const r2 = await post(req()); const b2 = await r2.json()
+  assert.equal(r2.status, 200); assert.equal(b2.reconciled, true)
+  assert.equal(polls, 2)
+  assert.equal(calls.filter((c) => c.name === "finalizeRefund").length, 1)
+  assert.equal(calls.some((c) => c.name === "insertRefundAttempt"), false)
+  assert.equal(calls.some((c) => c.name === "providerRefund"), false)
+})

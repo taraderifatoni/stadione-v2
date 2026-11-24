@@ -21,3 +21,6 @@
 
 No production mutation/deploy/live charge/spend. Sandbox, exact refund eligibility and
 app/schema rollback remain OPEN.
+
+## OwnerRep independent review — 2026-11-25
+All7 original PNGs opened,7/7 hashes/dimensions matched;148/148 tests independently rerun. Demonstrated unknown notice, split-failure and immediate-refund-success visual slices ACCEPTED. Overall W01 release HOLD: recoverable server-correlated uncertainty/concurrency, strict assertion exit-status handling and remaining release gates. See `/home/taradfs/stadione-v2/docs/execution/OWNER_REP_W01_STRICT_CORRECTNESS_AUDIT.md`. No production approval.

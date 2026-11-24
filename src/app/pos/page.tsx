@@ -180,6 +180,17 @@ export default function PosPage() {
 
   useEffect(() => { if (shift) loadTransactions() }, [shift, tab])
 
+  useEffect(() => {
+    if (unresolvedCheckout) return
+    const u = transactions.find((t: any) =>
+      t.payment_details?.doku_status === "UNCONFIRMED" && t.settlement_status === "pending")
+    if (u) setUnresolvedCheckout({
+      bookingId: String(u.reference_id || ""),
+      invoice: String(u.payment_details?.invoice || ""),
+      requestId: String(u.payment_details?.request_id || ""),
+    })
+  }, [transactions, unresolvedCheckout])
+
   async function loadVenues() {
     const { data: { session } } = await supabase.auth.getSession()
     if (!session) return
@@ -288,20 +299,25 @@ export default function PosPage() {
 
   async function bookSlot() {
     if (!shift || !selectedSlot || !selectedCourt) { setMsg("Pilih slot"); setMsgType("error"); return }
-    // Never create a second booking/invoice while an earlier checkout outcome is unconfirmed.
-    const { data: prior } = await supabase.from("bookings").select("id")
+    setLoading(true); setMsg("")
+    // Fail CLOSED: an unavailable precheck is never treated as "no prior checkout".
+    const { data: prior, error: priorErr } = await supabase.from("bookings").select("id,payment_details")
       .eq("court_slot_id", selectedSlot.id).eq("booking_date", bookingDate).eq("status", "pending").limit(1)
+    if (priorErr) {
+      setMsg("Tidak dapat memeriksa status checkout sebelumnya. Tidak ada booking baru dibuat; coba lagi.")
+      setMsgType("error"); setLoading(false); return
+    }
     if (prior && prior.length > 0) {
-      setMsg("Masih ada checkout belum terkonfirmasi untuk slot ini. Jangan bayar ulang; hubungi kasir untuk verifikasi.")
+      const ref = (prior[0] as any)?.payment_details?.invoice || ""
+      setMsg(`Masih ada checkout belum terkonfirmasi untuk slot ini${ref ? ` (ref ${ref})` : ""}. Jangan bayar ulang; gunakan Verifikasi Status.`)
       setMsgType("pending"); setLoading(false); return
     }
     if (unresolvedCheckout) {
-      setMsg("Checkout sebelumnya belum terkonfirmasi. Jangan bayar ulang; gunakan verifikasi pembayaran.")
+      setMsg(`Checkout sebelumnya belum terkonfirmasi (ref ${unresolvedCheckout.invoice || unresolvedCheckout.bookingId}). Gunakan Verifikasi Status.`)
       setMsgType("pending"); setLoading(false); return
     }
     const price = selectedSlot.price || 0
-    if (!validateSplit(price)) return
-    setLoading(true); setMsg("")
+    if (!validateSplit(price)) { setLoading(false); return }
 
     // Baseline pos_transactions CHECK allows only completed/refunded; settlement is tracked in payment_details.
     const txnStatus = "completed"
@@ -320,10 +336,12 @@ export default function PosPage() {
     // Invoice identity is server-owned; POS supplies only the validated POS transaction id.
     let posTxnId = ""
 
+    let posTxnDetails: Record<string, unknown> = {}
     if (paymentMethod === "split") {
       const splitResult = await createSplitTxns(booking.id, "booking", booking.id)
       if (!splitResult.ok) {
-        setMsg("Gagal menyimpan rincian split. Tidak ada struk pembayaran yang diterbitkan.")
+        await supabase.from("bookings").delete().eq("id", booking.id)
+        setMsg("Gagal menyimpan rincian split. Booking dibatalkan; tidak ada struk pembayaran.")
         setMsgType("error"); setLoading(false); return
       }
     } else {
@@ -339,6 +357,7 @@ export default function PosPage() {
       }).select().single()
       if (posErr || !posTxn) { setMsg(posErr?.message || "Gagal menyimpan transaksi"); setMsgType("error"); setLoading(false); return }
       posTxnId = posTxn.id
+      posTxnDetails = posTxn.payment_details || {}
     }
 
     let dokuData: any = null
@@ -370,12 +389,17 @@ export default function PosPage() {
         const uncertain = err.code === "PROVIDER_OUTCOME_UNKNOWN" || !dokuStatusKnown
         if (uncertain) {
           // Keep POS pending; preserve server correlation for late callback / reconciliation.
-          await supabase.from("pos_transactions").update({
-            payment_details: { doku_status: "UNCONFIRMED", invoice: dokuData?.invoice || null,
-              request_id: dokuData?.request_id || null },
+          const correlation = { doku_status: "UNCONFIRMED", invoice: dokuData?.invoice || null,
+            request_id: dokuData?.request_id || null }
+          const { error: corrErr } = await supabase.from("pos_transactions").update({
+            payment_details: { ...(posTxnDetails || {}), ...correlation },
           }).eq("reference_id", booking.id).eq("payment_method", "doku").eq("settlement_status", "pending")
-          setUnresolvedCheckout({ bookingId: booking.id, invoice: dokuData?.invoice || "", requestId: dokuData?.request_id || "" })
-          setMsg("Status pembayaran belum dapat dipastikan. Jangan bayar ulang; simpan referensi ini untuk verifikasi.")
+          if (corrErr) {
+            setMsg("Gagal menyimpan referensi checkout. Hubungi kasir; jangan bayar ulang.")
+            setMsgType("error"); setLoading(false); return
+          }
+          setUnresolvedCheckout({ bookingId: booking.id, invoice: correlation.invoice || "", requestId: correlation.request_id || "" })
+          setMsg(`Status pembayaran belum dapat dipastikan. Ref: ${correlation.invoice || booking.id}. Jangan bayar ulang; gunakan Verifikasi Status.`)
           setMsgType("pending"); setLoading(false); return
         }
         await supabase.from("pos_transactions")
@@ -424,7 +448,8 @@ export default function PosPage() {
     if (paymentMethod === "split") {
       const splitResult = await createSplitTxns(null, "walkin", refId)
       if (!splitResult.ok) {
-        setMsg("Gagal menyimpan rincian split. Tidak ada struk pembayaran yang diterbitkan.")
+        await supabase.from("bookings").delete().eq("id", booking.id)
+        setMsg("Gagal menyimpan rincian split. Booking dibatalkan; tidak ada struk pembayaran.")
         setMsgType("error"); setLoading(false); return
       }
     } else {
@@ -521,6 +546,43 @@ export default function PosPage() {
       setMsgType(outcome.kind === "failure" ? "error" : outcome.kind)
     } finally {
       loadTransactions()
+      setLoading(false)
+    }
+  }
+
+  async function verifyUnresolved() {
+    if (!unresolvedCheckout?.invoice) return
+    setLoading(true); setMsg("")
+    try {
+      const res = await fetch("/api/payment/status", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invoice: unresolvedCheckout.invoice, requestId: unresolvedCheckout.requestId }),
+      })
+      const raw = await res.text()
+      let body: any = null
+      try { body = raw ? JSON.parse(raw) : null } catch { body = null }
+      if (!res.ok || !body?.ok) {
+        setMsg("Verifikasi tidak dapat diselesaikan. Status tetap belum terkonfirmasi; jangan bayar ulang.")
+        setMsgType("error"); return
+      }
+      if (body.status === "paid") {
+        setUnresolvedCheckout(null)
+        setMsg(`Pembayaran terverifikasi lunas (ref ${unresolvedCheckout.invoice}).`)
+        setMsgType("success")
+      } else if (body.status === "failed") {
+        setUnresolvedCheckout(null)
+        setMsg(`Pembayaran ditolak server (ref ${unresolvedCheckout.invoice}). Slot dapat digunakan kembali.`)
+        setMsgType("error")
+      } else {
+        setMsg(`Pembayaran masih belum terkonfirmasi (ref ${unresolvedCheckout.invoice}). Jangan bayar ulang.`)
+        setMsgType("pending")
+      }
+    } catch {
+      setMsg("Verifikasi gagal dihubungi. Status tetap belum terkonfirmasi; jangan bayar ulang.")
+      setMsgType("error")
+    } finally {
+      loadTransactions()
+      loadSlots(selectedCourt.id, bookingDate)
       setLoading(false)
     }
   }
@@ -654,6 +716,11 @@ export default function PosPage() {
                       submitLabel="Bayar & Konfirmasi"
                     />}
                     {msg && tab === "booking" && <div style={noticeStyle({ marginTop: 8 })}>{msg}</div>}
+                    {unresolvedCheckout && tab === "booking" && (
+                      <button onClick={verifyUnresolved} disabled={loading} style={{ ...S.btnOutline, width: "100%", marginTop: 8 }}>
+                        Verifikasi Status Pembayaran
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

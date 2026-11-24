@@ -1,0 +1,28 @@
+BUILD source=8079eb37a2e6210d2b694bf5fb5936d425a1024d PORT=3210 SCENARIO=pending
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of /home/taradfs/package-lock.json as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package-lock.json
+
+▲ Next.js 16.2.12 (Turbopack)
+- Environments: .env.local
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.6s
+  Running TypeScript ...
+Failed to type check.
+
+./src/app/pos/page.tsx:451:59
+Type error: Cannot find name 'booking'.
+
+  [90m449 |[0m ...itResult = [36mawait[0m createSplitTxns([36mnull[0m, [32m"walkin"[0m, refId)
+  [90m450 |[0m ...tResult.ok) {
+[31m[1m>[0m [90m451 |[0m ...upabase.[36mfrom[0m([32m"bookings"[0m).[36mdelete[0m().eq([32m"id"[0m, booking.id)
+  [90m    |[0m                                               [31m[1m^[0m
+  [90m452 |[0m ...[32m"Gagal menyimpan rincian split. Booking dibatalkan; tidak ada struk pembayaran."[0m)
+  [90m453 |[0m ...ype([32m"error"[0m); setLoading([36mfalse[0m); [36mreturn[0m
+  [90m454 |[0m ...
+Next.js build worker exited with code: 1 and signal: null
