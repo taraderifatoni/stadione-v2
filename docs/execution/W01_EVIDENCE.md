@@ -447,3 +447,10 @@ VPS check: DB_EXISTS=0, OWNED_BACKENDS=0, host/container run dirs absent. Receip
 mig16_concurrent_runtime_receipt.json; identity/run logs + per-run .sha and .race-stream persisted.
 This is REAL concurrent SQL proof on a disposable DB only — NOT production, NOT release approval;
 authenticated POS/JUARA screenshots, provider sandbox, app/schema rollback and W02 journeys pending.
+
+## 38. Scope correction (no SQL rerun)
+
+Per OWNER_REP_CONCURRENT_RUNTIME_AUDIT.md: phase2 `canonical`/`total` both count
+public.payment_intents (one winning intent, no B duplicate); they do NOT count
+payment_records/invoices. Phase1 separately proves the payment/invoice 1|1 correlation. Receipt
+clarified; raw history preserved; accepted concurrency not rerun for wording.

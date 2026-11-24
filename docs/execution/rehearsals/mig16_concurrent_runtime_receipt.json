@@ -20,7 +20,11 @@
     "assertions": "MIG16_ALL_ASSERTIONS_OK"
   },
   "two_session": {
-    "distinct_real_backends": {"control": 466664, "A": 466671, "B": 466678},
+    "distinct_real_backends": {
+      "control": 466664,
+      "A": 466671,
+      "B": 466678
+    },
     "phase1": "committed A claim -> fresh B lease_held -> deterministic expiry -> B takeover+complete -> late A stale_token (winner URL/state/token unchanged, one canonical payment+mapping)",
     "phase2": {
       "observation": "RACE_PHASE2 one_success_one_leaseheld pidA=466671 pidB=466678 (B blocked by A via pg_blocking_pids before A COMMIT)",
@@ -51,5 +55,7 @@
     "No broad kill; identity-scoped cancellation/termination only.",
     "Real PostgreSQL backend teardown validated by absence polls + independent read-only check; not PID recycling proof.",
     "Not authenticated POS/JUARA UI acceptance, not provider sandbox, not app/schema rollback compatibility, not W02 journeys."
-  ]
+  ],
+  "phase2_scope_clarification": "phase2 canonical/total queries BOTH count public.payment_intents (one winning intent + no B duplicate); they do NOT count payment_records/invoices. Phase1 separately proves payment_records/invoices correlation with an actual 1|1 count. No concurrency rerun for wording.",
+  "scope_correction_source": "OWNER_REP_CONCURRENT_RUNTIME_AUDIT.md"
 }
