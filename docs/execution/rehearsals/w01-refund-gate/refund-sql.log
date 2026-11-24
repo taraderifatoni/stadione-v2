@@ -1,15 +1,20 @@
 OWNER=w01-pos-stage-20261124T221114Z_277548 DB=w01_pos_stage_20261124221114_277548 manifest_validated=yes
 OWNED_SQL_EXEC db=w01_pos_stage_20261124221114_277548 file=scripts/juara/w01_refund_assertions.sql
-ERROR:  invalid input syntax for type uuid: ""
-LINE 7:     'reference_id', coalesce(v_txn.reference_id,''))
-                                                        ^
-QUERY:  jsonb_build_object('ok', true, 'reason', 'online_eligible',
-    'venue_id', v_venue::text, 'tender_id', v_txn.id::text, 'amount', v_txn.amount,
-    'payment_method', v_txn.payment_method, 'booking_id',
-    coalesce(v_txn.booking_id::text,''), 'invoice', v_payment.doku_invoice_id,
-    'invoice_id', v_invoice.id::text, 'payment_id', v_payment.id::text,
-    'online', true, 'reference_type', coalesce(v_txn.reference_type,''),
-    'reference_id', coalesce(v_txn.reference_id,''))
-CONTEXT:  PL/pgSQL function w01_refund_preflight(uuid,uuid,text,text) line 111 at RETURN
-PL/pgSQL function pg_temp_42.w01_expect_ok(uuid,uuid,text,text,text) line 5 at assignment
+ w01_expect_ok 
+---------------
+ 
+(1 row)
+
+ w01_expect_reason 
+-------------------
+ 
+(1 row)
+
+ w01_expect_reason 
+-------------------
+ 
+(1 row)
+
+ERROR:  foreign_venue: expected foreign_venue, got {"ok": false, "reason": "not_authorized"}
+CONTEXT:  PL/pgSQL function pg_temp_42.w01_expect_reason(uuid,uuid,text,text,text,text) line 7 at RAISE
 OWNED_SQL_RC file=scripts/juara/w01_refund_assertions.sql rc=3

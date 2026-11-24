@@ -49,7 +49,8 @@ SELECT pg_temp.w01_expect_reason('ffffffff-0000-0000-0000-000000000001'::uuid,'6
 INSERT INTO public.shifts(id,venue_id,staff_id,status) VALUES ('dddddddd-0000-0000-0000-000000000002','aaaaaaaa-0000-0000-0000-000000000002','63f97f86-5e15-4ed4-baf2-3719fd5ce322','open') ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.pos_transactions(id,shift_id,reference_type,reference_id,amount,payment_method,status,settlement_status,payment_details)
 VALUES ('ffffffff-0000-0000-0000-000000000002','dddddddd-0000-0000-0000-000000000002','booking','eeeeeeee-0000-0000-0000-000000000001',150000,'doku','completed','settled','{}') ON CONFLICT (id) DO NOTHING;
-SELECT pg_temp.w01_expect_reason('ffffffff-0000-0000-0000-000000000002'::uuid,'63f97f86-5e15-4ed4-baf2-3719fd5ce322'::uuid,'INV-REFUND-OK','REFUND-ffffffff-foreign','foreign_venue','foreign_venue');
+-- caller is an owner of venue 2, so this reaches the authoritative venue/payment correlation check
+SELECT pg_temp.w01_expect_reason('ffffffff-0000-0000-0000-000000000002'::uuid,'7739ed51-5a53-4a44-b2e8-ab8cdc9c310d'::uuid,'INV-REFUND-OK','REFUND-ffffffff-foreign','foreign_venue','foreign_venue');
 
 -- unpaid / failed source
 UPDATE public.payment_records SET status='pending' WHERE id='ffffffff-0000-0000-0000-000000000101';
