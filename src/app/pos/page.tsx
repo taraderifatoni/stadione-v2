@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useAuth } from "@/hooks/useAuth"
 import { summarizeShift, isSettled, isRefunded, isPending, walkinMethodAllowed, WALKIN_ALLOWED_METHODS } from "@/lib/pos/report"
 import { cancelReservation } from "@/lib/pos/reservations"
+import { verifyUnresolved as runRecoveryVerification } from "@/lib/pos/recovery-controller"
 import { classifyRefundResponse, classifyRefundNetworkError } from "@/lib/pos/refund-ui"
 
 const S = {
@@ -344,7 +345,7 @@ export default function PosPage() {
     if (paymentMethod === "split") {
       const splitResult = await createSplitTxns(booking.id, "booking", booking.id)
       if (!splitResult.ok) {
-        const cancelled = await cancelReservation(supabase.from("bookings") as any, booking.id)
+        const cancelled = await cancelReservation(supabase as any, booking.id)
         if (cancelled.ok) {
           setMsg("Gagal menyimpan rincian split. Reservasi dibatalkan; tidak ada struk pembayaran.")
           setMsgType("error")
@@ -560,42 +561,15 @@ export default function PosPage() {
   }
 
   async function verifyUnresolved() {
-    if (!unresolvedCheckout?.invoice) return
-    setLoading(true); setMsg("")
-    try {
-      const res = await fetch("/api/payment/status", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ invoice: unresolvedCheckout.invoice, bookingId: unresolvedCheckout.bookingId,
-          requestId: unresolvedCheckout.requestId }),
-      })
-      const raw = await res.text()
-      let body: any = null
-      try { body = raw ? JSON.parse(raw) : null } catch { body = null }
-      if (!res.ok || !body?.ok) {
-        setMsg("Verifikasi tidak dapat diselesaikan. Status tetap belum terkonfirmasi; jangan bayar ulang.")
-        setMsgType("error"); return
-      }
-      if (["paid", "failed", "refunded"].includes(body.status)) {
-        const label = body.status === "paid" ? "terverifikasi lunas"
-          : body.status === "refunded" ? "terverifikasi direfund" : "ditolak server"
-        setUnresolvedCheckout(null)
-        setMsg(`Pembayaran ${label} (ref ${body.invoice || unresolvedCheckout.bookingId}).`)
-        setMsgType(body.status === "paid" ? "success" : "error")
-      } else if (body.status === "unknown") {
-        setMsg(`Server belum memiliki korespondensi untuk ref ${body.invoice || unresolvedCheckout.bookingId}. Hubungi kasir; jangan bayar ulang.`)
-        setMsgType("error")
-      } else {
-        setMsg(`Pembayaran masih belum terkonfirmasi (ref ${body.invoice || unresolvedCheckout.bookingId}). Jangan bayar ulang.`)
-        setMsgType("pending")
-      }
-    } catch {
-      setMsg("Verifikasi gagal dihubungi. Status tetap belum terkonfirmasi; jangan bayar ulang.")
-      setMsgType("error")
-    } finally {
-      loadTransactions()
-      loadSlots(selectedCourt.id, bookingDate)
-      setLoading(false)
-    }
+    await runRecoveryVerification({
+      fetch: (...args) => fetch(...args),
+      setLoading, setMsg, setMsgType,
+      clearUnresolved: () => setUnresolvedCheckout(null),
+      loadTransactions: async () => { await loadTransactions() },
+      loadSlots: selectedCourt ? (cid, date) => loadSlots(cid, date) : undefined,
+      selectedCourtId: selectedCourt?.id ?? null,
+      bookingDate,
+    }, unresolvedCheckout)
   }
 
   if (!user) return (

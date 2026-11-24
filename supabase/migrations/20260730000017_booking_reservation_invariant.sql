@@ -8,16 +8,16 @@ BEGIN
   SELECT count(*) INTO conflicts FROM (
     SELECT court_slot_id, booking_date
     FROM public.bookings
-    WHERE status = 'pending' AND court_slot_id IS NOT NULL AND booking_date IS NOT NULL
+    WHERE status IN ('pending','confirmed') AND court_slot_id IS NOT NULL AND booking_date IS NOT NULL
     GROUP BY court_slot_id, booking_date
     HAVING count(*) > 1
   ) d;
   IF conflicts > 0 THEN
-    RAISE EXCEPTION 'RESERVATION_INVARIANT_CONFLICT: % slot/date groups have multiple pending bookings; resolve before migration', conflicts;
+    RAISE EXCEPTION 'RESERVATION_INVARIANT_CONFLICT: % slot/date groups have multiple active bookings; resolve before migration', conflicts;
   END IF;
 END $$;
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_pending_booking_slot_date
-  ON public.bookings(court_slot_id, booking_date) WHERE status = 'pending';
+CREATE UNIQUE INDEX IF NOT EXISTS uq_active_booking_slot_date
+  ON public.bookings(court_slot_id, booking_date) WHERE status IN ('pending','confirmed');
 
 COMMIT;

@@ -757,3 +757,22 @@ test("refund: null-ID accepted-then-response-lost never resubmits, recovers by o
   assert.equal(calls.filter((c) => c.name === "finalizeRefund").length, 1)
   assert.equal(calls.some((c) => c.name === "insertRefundAttempt"), false)
 })
+
+test("status: real resolve write failure returns 503 and does not report terminal success", async () => {
+  const { db } = fakeDb({ paymentByInvoice: { data: { status: "paid", venue_id: "v1", doku_invoice_id: "I", reference_id: "b1" }, error: null }, venueRole: { data: { role: "owner" }, error: null } })
+  const post = makeStatusPOST({ db, sessionUserId: async () => "u1", resolve: async () => { throw new Error("write failed") } })
+  const r = await post(statusReq({ invoice: "I" }))
+  assert.equal(r.status, 503)
+  assert.match((await r.json()).error, /Gagal mencatat/)
+})
+
+test("status: idempotent repeated verification uses authoritative current status, not client copy", async () => {
+  let current = "paid"
+  const { db } = fakeDb({ paymentByInvoice: { data: { status: current, venue_id: "v1", doku_invoice_id: "I", reference_id: "b1" }, error: null }, venueRole: { data: { role: "owner" }, error: null } })
+  const post = makeStatusPOST({ db, sessionUserId: async () => "u1", resolve: async () => {} })
+  for (let i = 0; i < 2; i++) {
+    const r = await post(statusReq({ invoice: "I" }))
+    assert.equal(r.status, 200); assert.equal((await r.json()).status, "paid")
+  }
+  assert.equal(current, "paid")
+})

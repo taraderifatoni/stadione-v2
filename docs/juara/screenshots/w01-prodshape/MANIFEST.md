@@ -21,3 +21,6 @@
 
 No production migration/deployment/live charge/spend. Sandbox, exact refund eligibility and
 app/schema rollback remain OPEN.
+
+## OwnerRep review — 2026-11-25
+All7 original PNGs opened, hashes/dimensions7/7; tests159/159 independently rerun. Responsive pending-panel layout/focus ACCEPTED. Functional recovery CHANGES REQUIRED: actual handler booking-only no-op and before-court null dereference reproduced; production resolve write/race safeguards incomplete. Paid/failed/unavailable visual matrix pending. See `/home/taradfs/stadione-v2/docs/execution/OWNER_REP_W01_PRODSHAPE_AUDIT.md`. No release approval.

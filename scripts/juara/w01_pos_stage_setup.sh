@@ -70,7 +70,7 @@ CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
                   (current_setting('request.jwt.claims',true)::json->>'sub')::uuid) $$;
 SQL
 
-FILES="20260730000001_foundation.sql 20260730000002_booking.sql 20260730000003_booking_advanced.sql 20260730000004_platform.sql 20260730000005_pos.sql 20260730000006_membership.sql 20260730000012_payment_webhook_events.sql 20260730000013_payment_refund_finalize.sql 20260730000014_payment_settlement_and_claim.sql 20260730000015_prepare_checkout.sql 20260730000016_claim_token_fencing.sql 20260730000017_booking_reservation_invariant.sql"
+FILES="20260730000001_foundation.sql 20260730000002_booking.sql 20260730000003_booking_advanced.sql 20260730000004_platform.sql 20260730000005_pos.sql 20260730000006_membership.sql 20260730000012_payment_webhook_events.sql 20260730000013_payment_refund_finalize.sql 20260730000014_payment_settlement_and_claim.sql 20260730000015_prepare_checkout.sql 20260730000016_claim_token_fencing.sql 20260730000017_booking_reservation_invariant.sql 20260730000018_checkout_terminal_resolve.sql"
 for f in $FILES; do
   src="supabase/migrations/$f"; [ -f "$src" ] || src="docs/execution/rehearsals/$f"
   [ -f "$src" ] || { echo "MISSING_PINNED_SOURCE $f"; exit 2; }
@@ -130,7 +130,6 @@ BEGIN
   END LOOP;
 END $$;
 GRANT INSERT, UPDATE, SELECT ON public.bookings, public.pos_transactions, public.shifts TO authenticated;
-GRANT DELETE ON public.bookings TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.doku_refund_attempts, public.refunds, public.pos_transactions, public.bookings, public.payment_records, public.invoices, public.payment_intents TO service_role;
 SQL
 log "W01_POS_STAGE_READY db=$DB"

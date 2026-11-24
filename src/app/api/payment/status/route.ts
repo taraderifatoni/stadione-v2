@@ -49,7 +49,8 @@ export function makeStatusPOST(deps: StatusDeps) {
     const referenceId = String(record?.reference_id || bookingId || "")
 
     if ((status === "paid" || status === "failed" || status === "refunded") && deps.resolve && referenceId) {
-      await deps.resolve(resolvedInvoice, referenceId, status)
+      try { await deps.resolve(resolvedInvoice, referenceId, status) }
+      catch { return Response.json({ error: "Gagal mencatat status terminal di server" }, { status: 503 }) }
     }
     return Response.json({ ok: true, status, invoice: resolvedInvoice, reference_id: referenceId }, { status: 200 })
   }
@@ -65,11 +66,10 @@ export async function POST(request: Request) {
     },
     resolve: async (invoice, bookingId, status) => {
       const admin = createAdminClient()
-      await admin.from("pos_transactions").update({
-        payment_details: { doku_status: "RESOLVED", resolved_status: status,
-          invoice, reference_id: bookingId },
-      }).eq("reference_id", bookingId).eq("payment_method", "doku")
-      if (status === "failed") await admin.from("bookings").update({ status: "cancelled" }).eq("id", bookingId)
+      const { data, error } = await admin.rpc("w01_resolve_checkout", {
+        p_invoice: invoice, p_booking_id: bookingId, p_expected_status: status,
+      })
+      if (error || !(data as any)?.ok) throw new Error("terminal_resolve_failed")
     },
   })
   return _post(request)
