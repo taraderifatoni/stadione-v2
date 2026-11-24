@@ -1,107 +1,109 @@
 #!/usr/bin/env python3
-"""Lifecycle tests for the actual driver main() with DEPENDENCY-INJECTED fake sessions (no DB)."""
-import importlib.util, os, pathlib, sys, tempfile, uuid
+"""Actual main(), stateful fake sessions. No PostgreSQL/network proof."""
+import contextlib, importlib.util, io, os, pathlib, re, sys, tempfile, threading, time
+sys.dont_write_bytecode=True
+ROOT=pathlib.Path(__file__).resolve().parents[2]
+spec=importlib.util.spec_from_file_location('driver',ROOT/'docs/execution/rehearsals/mig16-concurrency/two_session_race.py')
+mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-DRIVER = ROOT / "docs/execution/rehearsals/mig16-concurrency/two_session_race.py"
-spec = importlib.util.spec_from_file_location("race_driver", DRIVER)
-mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+class Model:
+    def __init__(self,mode):
+        self.mode=mode;self.sessions=[];self.intents={};self.held=False
+        self.blocked=threading.Event();self.release=threading.Event();self.actions=[]
+    def session(self,db,timeout,log,deadline,tag=''):
+        return Fake(self,db,timeout,deadline,tag)
 
-class FakeSession:
-    created = []
-    claims = []
-    success_count = 0
-    completes = 0
-    def __init__(self, db, timeout, log, deadline, tag=""):
-        self.tag, self.pid = tag, 100 + len(FakeSession.created)
-        self.backend_start = "2026-11-24 00:00:00+00"
-        self.closed = False
-        FakeSession.created.append(self)
-    def sql(self, statement):
-        if "pg_backend_pid()" in statement: return [str(self.pid)]
-        if "backend_start::text" in statement: return [self.backend_start]
-        if "pg_stat_activity" in statement: return []
-        return ["ok"]
-    def json1(self, expression):
-        if "prepare_checkout" in expression:
-            return {"ok": True, "invoice": "INV-1", "request_id": "DOI-1"}
-        if "claim_payment_intent" in expression:
-            FakeSession.claims.append(expression)
-            n = len(FakeSession.claims)
-            if n in (2, 5): return {"ok": False, "reason": "lease_held"}
-            FakeSession.success_count += 1
-            gen = FakeSession.success_count
-            return {"ok": True, "claim_token": f"TOK{gen}", "claim_generation": gen,
-                    "doku_request_id": "DOI-1", "invoice": "INV-1"}
-        if "complete_checkout_intent" in expression:
-            FakeSession.completes += 1
-            if FakeSession.completes >= 2: return {"ok": False, "reason": "stale_token"}
-            return {"ok": True}
-        return {"ok": True}
+class Fake:
+    def __init__(self,m,db,timeout,deadline,tag):
+        self.m=m;self.db=db;self.timeout=timeout;self.deadline=deadline;self.tag=tag
+        self.pid=100+len(m.sessions);self.backend_start='2026-11-24 00:00:00+00'
+        self.closed=False;self.alive=True;m.sessions.append(self)
+    def sql(self,q):
+        if self.closed: raise RuntimeError('closed transport')
+        if time.monotonic()>self.deadline: raise TimeoutError('expired session budget')
+        m=self.m
+        if q.startswith('set statement_timeout'): return []
+        if q=='BEGIN': m.held=True;return []
+        if q=='COMMIT': m.held=False;m.release.set();return []
+        if q.startswith('update public.payment_intents'):
+            m.intents[re.search("idempotency_key='([^']+)'",q)[1]]['expired']=True;return []
+        if 'pg_blocking_pids' in q:
+            if not m.blocked.wait(.5): raise RuntimeError('B did not start')
+            if m.mode=='observation_failure': raise RuntimeError('injected observer failure')
+            if m.mode=='expired_work':
+                self.deadline=time.monotonic()-1;raise TimeoutError('injected work expiry')
+            return ['1']
+        if 'pg_stat_activity' in q:
+            pid=int(re.search(r'pid=(\d+)',q)[1]);target=next(s for s in m.sessions if s.pid==pid)
+            for part in (f"datname='{target.db}'",f"application_name='{target.tag}'",f"backend_start='{target.backend_start}'::timestamptz"):
+                assert part in q, 'incomplete identity predicate'
+            if 'pg_cancel_backend' in q or 'pg_terminate_backend' in q:
+                assert target is not self and not target.tag.endswith('-ctl'),'control/self targeted'
+                m.actions.append((self.pid,target.pid,q))
+                if target.tag.endswith('-B'): m.release.set()
+                if 'pg_terminate_backend' in q: target.alive=False
+                return ['t']
+            return [str(pid)] if target.alive else []
+        if 'from public.payment_records' in q and 'count(*)' in q: return ['1|1']
+        if 'from public.payment_intents where' in q:
+            row=m.intents[re.search("idempotency_key='([^']+)'",q)[1]]
+            if 'payment_url' in q: return [f"{row['status']}|{row['url']}|{row['token']}|{row['gen']}"]
+            return [f"{row['status']}|{row['token']}|{row['gen']}"]
+        raise RuntimeError('UNSUPPORTED SQL '+q)
+    def json1(self,q):
+        m=self.m;args=re.findall("'([^']*)'",q);key=args[0]
+        if 'prepare_checkout' in q:
+            assert key not in m.intents
+            m.intents[key]={'invoice':'INV-'+key,'provider':'DOI-'+key,'gen':0,'status':'intent','expired':False,'token':None,'url':None}
+            r=m.intents[key];return {'ok':True,'invoice':r['invoice'],'request_id':r['provider']}
+        r=m.intents[key]
+        if 'claim_payment_intent' in q:
+            if 'RACE2-' in key and self.tag.endswith('-B') and m.held:
+                m.blocked.set()
+                if not m.release.wait(1): raise TimeoutError('model B not released')
+            if r['status']=='claiming' and not r['expired']:return {'ok':False,'reason':'lease_held'}
+            r.update(gen=r['gen']+1,status='claiming',expired=False)
+            r['token']='TOKEN-'+key+'-'+str(r['gen'])
+            return {'ok':True,'invoice':r['invoice'],'doku_request_id':r['provider'],'claim_token':r['token'],'claim_generation':r['gen']}
+        if 'complete_checkout_intent' in q:
+            if args[1]!=r['token']:return {'ok':False,'reason':'stale_token'}
+            assert args[2]==r['invoice'];r.update(status='provider_created',url=args[3]);return {'ok':True}
+        raise RuntimeError('UNSUPPORTED RPC '+q)
     def close(self):
-        self.closed = True
-        return ["fake close failure"] if getattr(self, "fail_close", False) else []
+        self.closed=True;self.alive=False
+        return ['injected close failure'] if self.m.mode=='close_failure' and self.tag.endswith('-A') else []
 
-MANIFESTS = []
-def setup_manifest(run):
-    lock = pathlib.Path("/tmp") / f"w01-mig16-{run}.lock"
-    if lock.exists(): raise RuntimeError("fixture collision; refusing to adopt")
-    lock.mkdir()
-    MANIFESTS.append(lock)
-    (lock / "manifest").write_text(f"w01-mig16-{run}\nw01_mig16_{run.replace('-','')}\n")
-    return str(lock)
-def teardown_manifests():
-    for lock in MANIFESTS:
-        (lock / "manifest").unlink(missing_ok=True); lock.rmdir()
-
-RUN = f"20990101t{os.getpid():06d}z-{os.getpid()}"
-ARGS = ["--db", "w01_mig16_" + RUN.replace("-", ""), "--run-id", RUN,
-        "--venue", "aaaaaaaa-0000-0000-0000-000000000001", "--user", "bbbbbbbb-0000-0000-0000-000000000002",
-        "--booking", "cccccccc-0000-0000-0000-000000000003", "--pos", "dddddddd-0000-0000-0000-000000000004",
-        "--amount", "150000", "--log", "/tmp/life-race.log"]
-
-def invoke(monkey=None):
-    global ARGS
-    run = f"20990101t{os.getpid():06d}z-{uuid.uuid4().hex[:8]}"
-    ARGS = ["--db", "w01_mig16_" + run.replace("-", ""), "--run-id", run,
-        "--venue", "aaaaaaaa-0000-0000-0000-000000000001", "--user", "bbbbbbbb-0000-0000-0000-000000000002",
-        "--booking", "cccccccc-0000-0000-0000-000000000003", "--pos", "dddddddd-0000-0000-0000-000000000004",
-        "--amount", "150000", "--log", "/tmp/life-race.log"]
-    setup_manifest(run)
-    FakeSession.created = []; FakeSession.claims = []; FakeSession.success_count = 0; FakeSession.completes = 0
-    original = mod.Session
-    mod.Session = monkey or FakeSession
-    old_argv = sys.argv; sys.argv = ["two_session_race.py"] + ARGS
-    import io, contextlib
-    out = io.StringIO()
+def exercise(mode,index):
+    run=f'20990101t000000z-{os.getpid()}{index}'
+    lock=pathlib.Path('/tmp')/f'w01-mig16-{run}.lock'
+    lock.mkdir()  # exclusive; collision must never be adopted or removed
+    old_session=mod.Session;old_argv=sys.argv
     try:
-        with contextlib.redirect_stdout(out): rc = mod.main()
-        return rc, out.getvalue()
+        db='w01_mig16_'+run.replace('-','')
+        (lock/'manifest').write_text(f'w01-mig16-{run}\n{db}\n')
+        with tempfile.TemporaryDirectory(prefix='lifecycle-logs-') as tmp:
+            model=Model(mode);mod.Session=model.session
+            sys.argv=['driver','--db',db,'--run-id',run,'--amount','150000','--timeout','2','--log',tmp+'/log']
+            for i,key in enumerate(('venue','user','booking','pos'),1):sys.argv+=['--'+key,f'00000000-0000-0000-0000-{i:012d}']
+            output=io.StringIO()
+            with contextlib.redirect_stdout(output):rc=mod.main()
+            out=output.getvalue();expected=0 if mode=='success' else 1
+            assert rc==expected,(mode,rc,out)
+            assert ('MIG16_TWO_SESSION_PROOF_OK' in out)==(mode=='success'),out
+            assert all(s.closed and not s.alive for s in model.sessions),out
+            assert not mod.WORKERS,'worker registry not drained'
+            assert model.actions,'cleanup mutations never exercised'
+            if mode=='success':assert 'RACE_PHASE2' in out and 'MIG16_CLEANUP_OK' in out,out
+            if mode=='close_failure':assert 'RACE_CLEANUP_FAIL' in out,out
+            if mode in ('observation_failure','expired_work'):
+                assert model.release.is_set(),'blocked worker never cancelled'
+                assert 'MIG16_CLEANUP_OK' in out,out
+            print('PASS',mode,'rc='+str(rc),'all_sessions_closed=True','identity_predicates_checked=True')
     finally:
-        mod.Session = original; sys.argv = old_argv
+        mod.Session=old_session;sys.argv=old_argv
+        (lock/'manifest').unlink(missing_ok=True);lock.rmdir()
+    assert not lock.exists()
 
-PASS = FAIL = 0
-def check(name, cond):
-    global PASS, FAIL
-    if cond: PASS += 1
-    else: FAIL += 1; print("FAIL", name)
-
-rc, out = invoke()
-check("success rc0", rc == 0)
-check("proof marker emitted", "MIG16_TWO_SESSION_PROOF_OK" in out)
-check("cleanup ok marker", "MIG16_CLEANUP_OK" in out)
-check("control not targeted", all("ctl" not in s.tag or s.pid not in [100,101,102] for s in FakeSession.created) or "pg_terminate_backend" not in out)
-
-# cleanup failure forces nonzero and no proof marker
-class FailClose(FakeSession):
-    def close(self):
-        self.closed = True
-        return ["injected close failure"]
-rc, out = invoke(FailClose)
-check("cleanup failure nonzero", rc == 1)
-check("no proof marker on cleanup failure", "MIG16_TWO_SESSION_PROOF_OK" not in out)
-check("all sessions closed despite failure", all(s.closed for s in FakeSession.created))
-
-print(f"TWO_SESSION_LIFECYCLE_TESTS pass={PASS} fail={FAIL}")
-teardown_manifests()
-sys.exit(0 if FAIL == 0 else 1)
+if __name__=='__main__':
+    for i,mode in enumerate(('success','close_failure','observation_failure','expired_work')):exercise(mode,i)
+    print('TWO_SESSION_LIFECYCLE_SCENARIOS 4/4 STATEFUL_SIMULATION_ONLY')
