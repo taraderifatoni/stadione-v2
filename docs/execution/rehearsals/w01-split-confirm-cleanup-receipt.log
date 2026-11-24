@@ -1,0 +1,7 @@
+W01 SPLIT CONFIRMATION PACKAGE — OWNED RESOURCE CLEANUP (verified)
+Stopped: 265060 next-server :3210; 265004 node pos_proxy :3209; 265006 node pos_host_proxy :3211;
+265007 tunnel holder; ssh tunnel PIDs from owned manifest. SIGTERM for node/next, SIGKILL for
+holder/tunnels. Verified all PIDs absent, host ports 3209/3210/3211/13999/13113 absent, tunnel
+manifest removed. Remote: container w01-pos-rest-split removed; DB w01_pos_stage_20261124213111_264546
+dropped; w01_pos_stage count 0; lock removed; no rest container, no 3113 listener. No broad kill;
+pre-existing isolated GoTrue users and W02 containers retained. No production mutation/charge.
