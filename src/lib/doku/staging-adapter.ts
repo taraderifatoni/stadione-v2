@@ -78,7 +78,9 @@ export async function stagingRefundStatus(refundId: string, invoice: string): Pr
   const id = refundId || `STUB-REFUND-${identity(invoice)}`
   ledger("refund_lookup", { refund_id: refundId || null, invoice })
   if (s === "refund_failed" || s === "refund_lookup_unavailable") throw new Error("STUB_REFUND_LOOKUP_UNAVAILABLE")
-  if (s === "refund_lookup_malformed") return { refund_id: id, status: "UNEXPECTED" }
+  if (s === "refund_lookup_malformed") {
+    return { refund_id: id, status: "UNEXPECTED" as DokuRefundResult["status"] }
+  }
   if (s === "refund_lookup_conflict") return { refund_id: `STUB-CONFLICT-${identity(invoice)}`, status: "SUCCESS" }
   return { refund_id: id, status: s === "refund_success" ? "SUCCESS" : "PROCESSING" }
 }
