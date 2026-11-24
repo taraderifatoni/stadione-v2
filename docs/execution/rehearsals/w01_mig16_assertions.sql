@@ -192,26 +192,34 @@ BEGIN
   IF prep->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'seed rollback %',prep; END IF;
 END $$;
 
--- Durable baseline captured OUTSIDE the transaction that will be rolled back.
+-- Baseline persists across the following top-level rollback in this psql session.
 CREATE TEMP TABLE m16_baseline AS
-SELECT p.idempotency_key, p.status, p.payment_url, p.claim_generation, p.claim_token,
-       (SELECT count(*) FROM public.payment_records pr WHERE pr.doku_invoice_id=p.invoice_number) AS records,
-       (SELECT count(*) FROM public.invoices i WHERE i.invoice_number=p.invoice_number) AS mappings
+SELECT p.idempotency_key, p.invoice_number, to_jsonb(p) AS intent,
+       (SELECT jsonb_agg(to_jsonb(pr) ORDER BY pr.id) FROM public.payment_records pr
+         WHERE pr.doku_invoice_id=p.invoice_number) AS records,
+       (SELECT jsonb_agg(to_jsonb(i) ORDER BY i.id) FROM public.invoices i
+         WHERE i.invoice_number=p.invoice_number) AS mappings
 FROM public.payment_intents p WHERE p.idempotency_key='PAY-RB2';
 
 BEGIN;
 DO $$
-DECLARE prep jsonb; a jsonb; r jsonb; st text;
+DECLARE b m16_baseline%ROWTYPE; a jsonb; r jsonb; cur public.payment_intents%ROWTYPE;
 BEGIN
-  SELECT doku_invoice_id INTO st FROM public.payment_records
-   WHERE reference_id=(SELECT reference_id FROM public.payment_intents WHERE idempotency_key='PAY-RB2') LIMIT 1;
-  a := public.claim_payment_intent('PAY-RB2',60);
-  IF a->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'rollback claim %',a; END IF;
-  r := public.complete_checkout_intent('PAY-RB2',a->>'claim_token',st,'https://staging/rollback');
+  IF (SELECT count(*) FROM m16_baseline) <> 1 THEN RAISE EXCEPTION 'baseline cardinality'; END IF;
+  SELECT * INTO STRICT b FROM m16_baseline;
+  IF nullif(b.invoice_number,'') IS NULL OR jsonb_array_length(b.records) IS DISTINCT FROM 1
+     OR jsonb_array_length(b.mappings) IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'baseline correlation'; END IF;
+  a := public.claim_payment_intent(b.idempotency_key,60);
+  IF a->>'ok' IS DISTINCT FROM 'true' OR nullif(a->>'claim_token','') IS NULL
+     OR a->>'invoice' IS DISTINCT FROM b.invoice_number THEN RAISE EXCEPTION 'rollback claim %',a; END IF;
+  r := public.complete_checkout_intent(b.idempotency_key,a->>'claim_token',b.invoice_number,'https://staging/rollback');
   IF r->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'rollback complete %',r; END IF;
-  SELECT status, payment_url, claim_generation, claim_token INTO st, st2, gen, tok
-    FROM public.payment_intents WHERE idempotency_key='PAY-RB2';
-  IF st2 IS DISTINCT FROM 'provider_created' OR nullif(st,'') IS NULL OR gen IS NULL THEN
+  SELECT * INTO STRICT cur FROM public.payment_intents WHERE idempotency_key=b.idempotency_key;
+  IF cur.status IS DISTINCT FROM 'provider_created'
+     OR cur.payment_url IS DISTINCT FROM 'https://staging/rollback'
+     OR cur.claim_generation IS DISTINCT FROM (b.intent->>'claim_generation')::int + 1
+     OR cur.claim_token IS DISTINCT FROM a->>'claim_token'
+     OR cur.claim_token IS NOT DISTINCT FROM b.intent->>'claim_token' THEN
     RAISE EXCEPTION 'in-transaction mutation missing';
   END IF;
 END $$;
@@ -220,18 +228,16 @@ ROLLBACK;
 DO $$
 DECLARE b m16_baseline%ROWTYPE; cur record;
 BEGIN
-  SELECT * INTO b FROM m16_baseline;
-  IF NOT FOUND THEN RAISE EXCEPTION 'baseline missing'; END IF;
-  SELECT p.status, p.payment_url, p.claim_generation, p.claim_token,
-    (SELECT count(*) FROM public.payment_records pr WHERE pr.doku_invoice_id=p.invoice_number) AS records,
-    (SELECT count(*) FROM public.invoices i WHERE i.invoice_number=p.invoice_number) AS mappings
-  INTO cur FROM public.payment_intents p WHERE p.idempotency_key='PAY-RB2';
-  IF cur.status IS DISTINCT FROM b.status OR cur.payment_url IS DISTINCT FROM b.payment_url
-     OR cur.claim_generation IS DISTINCT FROM b.claim_generation
-     OR cur.claim_token IS DISTINCT FROM b.claim_token
-     OR cur.records IS DISTINCT FROM b.records OR cur.mappings IS DISTINCT FROM b.mappings THEN
-    RAISE EXCEPTION 'rollback state mismatch';
-  END IF;
+  IF (SELECT count(*) FROM m16_baseline) <> 1 THEN RAISE EXCEPTION 'baseline cardinality'; END IF;
+  SELECT * INTO STRICT b FROM m16_baseline;
+  SELECT to_jsonb(p) AS intent,
+    (SELECT jsonb_agg(to_jsonb(pr) ORDER BY pr.id) FROM public.payment_records pr
+      WHERE pr.doku_invoice_id=b.invoice_number) AS records,
+    (SELECT jsonb_agg(to_jsonb(i) ORDER BY i.id) FROM public.invoices i
+      WHERE i.invoice_number=b.invoice_number) AS mappings
+  INTO STRICT cur FROM public.payment_intents p WHERE p.idempotency_key=b.idempotency_key;
+  IF cur.intent IS DISTINCT FROM b.intent OR cur.records IS DISTINCT FROM b.records
+     OR cur.mappings IS DISTINCT FROM b.mappings THEN RAISE EXCEPTION 'rollback state mismatch'; END IF;
 END $$;
 DROP TABLE m16_baseline;
 SELECT 'MIG16_ALL_SERIAL_PROOFS_OK' AS result;

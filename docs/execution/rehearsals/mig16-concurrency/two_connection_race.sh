@@ -1,3 +1,7 @@
+#!/usr/bin/env bash
+echo "DISABLED: true two-session race is not implemented; no database command executed" >&2
+exit 2
+
 # DISABLED — superseded by integrated serial fixture; true two-session race is unimplemented.
 # DO NOT EXECUTE.
 #!/usr/bin/env bash
