@@ -140,7 +140,7 @@ export default function SquadPreview() {
           {mode === "loaded" && (
             <p className="ju-state-note">Klik atau tekan Enter pada baris untuk membuka inspector.</p>
           )}
-          {mode !== "loaded" && (
+          {mode === "loading" && (
             <p className="ju-state-note" role="status">Memuat data sintetis…</p>
           )}
         </section>

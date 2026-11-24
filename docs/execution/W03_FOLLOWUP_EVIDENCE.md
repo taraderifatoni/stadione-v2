@@ -28,3 +28,16 @@ Preserved the visually accepted slice/palette; no redesign, no recapture of unaf
 Status: Review. Reviewer visually accepted the prior synthetic slice; this follow-up needs its
 3 affected images opened (done by PM) and reviewer confirmation. Authenticated Owner/SD gate
 remains separate W02 isolated-Auth work.
+
+## Audit `OWNER_REP_W03_FOLLOWUP_AUDIT.md` — accepted + minor copy fix
+
+Reviewer ACCEPTED the bounded safe-gate/focus corrections and independently ran the script;
+current artifact at that review was `u5Hji4EpWe2c6-r8LSSbt` (older `eNPd…` receipt belongs to
+the earlier stage and is not relabelled). All four `w03-focus` images were opened, including
+`03` as historical programmatic-focus and `04` as actual keyboard ring evidence.
+
+Minor regression fixed: loading helper is shown only in `loading` mode. Browser receipts:
+empty=false, error=false, loading=true for the string "Memuat data sintetis…". Affected capture
+`docs/juara/screenshots/w03-focus/05-loading-only-390.png`. New build `docs/execution/w03-build.log`
+regenerated. `w03-focus` now contains 5 files, not 3. This checkpoint covers only that fix;
+previous evidence remains unchanged as history.
