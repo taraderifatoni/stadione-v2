@@ -1,0 +1,13 @@
+PASS success rc=0
+PASS racefail rc=1
+PASS preexisting rc=1
+PASS queryfail rc=1
+PASS createfail rc=1
+PASS foreignhost rc=1
+PASS foreigncontainer rc=1
+PASS hashfail rc=1
+PASS migrationfail rc=1
+PASS assertfail rc=1
+PASS dropfail rc=1
+PASS cleanupqueryfail rc=1
+MIG16_FILESYSTEM_MODEL_TESTS 12/12 SQL_SIMULATED_ONLY

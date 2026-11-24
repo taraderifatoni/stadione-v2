@@ -33,8 +33,6 @@ def stub():
             i=3 if a[2]!='-i' else 4
             run(a[i:],'container'); return
         if a[0]=='psql':
-            if any('from public.venues' in x for x in a):
-                print('aaaaaaaa-0000-0000-0000-000000000001|bbbbbbbb-0000-0000-0000-000000000002|cccccccc-0000-0000-0000-000000000003|dddddddd-0000-0000-0000-000000000004|150000'); return
             db=root/'db'
             if '-c' in a:
                 q=a[a.index('-c')+1]
@@ -47,7 +45,10 @@ def stub():
                 if q.startswith('DROP DATABASE'):
                     if mode=='dropfail': raise RuntimeError('drop injected')
                     db.unlink(missing_ok=True); return
-                if 'from public.venues' in q:
+                if 'from public.payment_intents i join public.invoices' in q:
+                    expected='w01_mig16_'+os.environ['W01_RUN_ID'].replace('-','')
+                    assert a[a.index('-d')+1]==expected and db.exists(), 'wrong fixture DB'
+                    assert 'inv.invoice_number=i.invoice_number' in q and "i.idempotency_key='PAY-RB2'" in q
                     print('aaaaaaaa-0000-0000-0000-000000000001|bbbbbbbb-0000-0000-0000-000000000002|cccccccc-0000-0000-0000-000000000003|dddddddd-0000-0000-0000-000000000004|150000'); return
                 raise RuntimeError('unknown SQL command')
             assert db.exists()
@@ -68,8 +69,16 @@ def stub():
         a=shlex.split(sys.argv[-1]); a=[x for x in a if x not in ('2>/dev/null','>/dev/null')]
         if a and a[0]=='python3':
             script=[x for x in a if 'two_session_race.py' in x]
-            assert script and Path(script[0]).exists(), 'race script not uploaded'
-            assert '--db' in a and '--run-id' in a and '--venue' in a and '--user' in a and '--booking' in a and '--pos' in a and '--amount' in a
+            assert script and path(script[0]).is_file(), 'race script not uploaded'
+            assert hashlib.sha256(path(script[0]).read_bytes()).digest()==hashlib.sha256((HERE.parent/'mig16-concurrency/two_session_race.py').read_bytes()).digest()
+            assert '--db' in a and '--run-id' in a and '--venue' in a and '--user' in a and '--booking' in a and '--pos' in a and '--amount' in a and '--log' in a
+            opts=dict(zip(a[2::2],a[3::2]))
+            assert opts['--run-id']==os.environ['W01_RUN_ID']
+            assert opts['--db']=='w01_mig16_'+opts['--run-id'].replace('-','')
+            assert path(opts['--log']).parent==path(script[0]).parent
+            assert [opts[x] for x in ('--user','--booking','--pos','--venue','--amount')]==[
+                'aaaaaaaa-0000-0000-0000-000000000001','bbbbbbbb-0000-0000-0000-000000000002',
+                'cccccccc-0000-0000-0000-000000000003','dddddddd-0000-0000-0000-000000000004','150000']
             log('race python3 validated')
             if mode=='racefail': raise RuntimeError('race injected')
             return

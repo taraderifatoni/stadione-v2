@@ -110,12 +110,13 @@ RSHA=$(sha256sum "$RACE" | cut -d' ' -f1)
 scp -o BatchMode=yes -o ConnectTimeout=15 "$RACE" "$HOST:$REMOTE_DIR/two_session_race.py" >/dev/null || die "race upload"
 RRSHA=$(sshb "sha256sum $REMOTE_DIR/two_session_race.py" | cut -d' ' -f1) || die "race hash"
 [ "$RRSHA" = "$RSHA" ] || die "race hash mismatch"
-IDS=$(sqlDB "select i.user_id||'|'||i.reference_id||'|'||t.id||'|'||i.venue_id||'|'||i.amount::text from public.payment_intents i join public.invoices inv on inv.invoice_number=i.doku_invoice_id join public.pos_transactions t on t.id=inv.pos_transaction_id where i.idempotency_key='PAY-RB2' and exists (select 1 from public.venues v where v.id=i.venue_id and v.slug='m16rem')") || die "race fixture query"
+IDS=$(sqlDB "select i.user_id||'|'||i.reference_id||'|'||t.id||'|'||i.venue_id||'|'||i.amount::text from public.payment_intents i join public.invoices inv on inv.invoice_number=i.invoice_number join public.pos_transactions t on t.id=inv.pos_transaction_id where i.idempotency_key='PAY-RB2' and exists (select 1 from public.venues v where v.id=i.venue_id and v.slug='m16rem')") || die "race fixture query"
 NIDS=$(printf '%s\n' "$IDS" | grep -c '|')
 [ "$NIDS" -eq 1 ] || die "race fixture cardinality"
 IFS='|' read -r R_USER R_BOOKING R_POS R_VENUE R_AMOUNT <<< "$IDS"
-for v in "$R_USER" "$R_BOOKING" "$R_POS" "$R_VENUE" "$R_AMOUNT"; do
-  [[ "$v" =~ ^[0-9a-fA-F-]{36}$|^[0-9]+(\.[0-9]+)?$ ]] || die "race fixture malformed identity/amount"
+for v in "$R_USER" "$R_BOOKING" "$R_POS" "$R_VENUE"; do
+  [[ "$v" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]] || die "race fixture malformed UUID"
 done
-sshb "python3 $REMOTE_DIR/two_session_race.py --db $DB --run-id $RUN --venue $R_VENUE --user $R_USER --booking $R_BOOKING --pos $R_POS --amount $R_AMOUNT" || die "two-session race"
+[[ "$R_AMOUNT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || die "race fixture malformed amount"
+sshb "python3 $REMOTE_DIR/two_session_race.py --db $DB --run-id $RUN --venue $R_VENUE --user $R_USER --booking $R_BOOKING --pos $R_POS --amount $R_AMOUNT --log $REMOTE_DIR/race-session.log" || die "two-session race"
 say "MIG16_TWO_SESSION_PHASE_OK race_sha=$RSHA"
