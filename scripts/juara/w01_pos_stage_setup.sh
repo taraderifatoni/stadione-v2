@@ -30,6 +30,10 @@ finish(){
     [ "$(sqlpg "select count(*) from pg_database where datname='$DB'")" = "0" ] || cleanup_rc=1
   fi
   [ "$HOST_DIR_OWNED" -eq 1 ] && { sshb "rm -rf $REMOTE_DIR" >/dev/null 2>&1 || cleanup_rc=1; }
+  if [ "$rc" -eq 0 ] && [ "$cleanup_rc" -eq 0 ] && [ "${W01_POS_RETAIN:-0}" = "1" ] && [ "$LOCK_HELD" -eq 1 ]; then
+    log "W01_POS_STAGE_RETAINED db=$DB lock=$LOCK owner=$OWNER"
+    exit 0
+  fi
   if [ "$cleanup_rc" -eq 0 ] && [ "$rc" -eq 0 ] && [ "$LOCK_HELD" -eq 1 ]; then
     sshb "rm -f $OWNER_MARKER && rmdir $LOCK" >/dev/null 2>&1 || cleanup_rc=1
     [ "$cleanup_rc" -eq 0 ] && log "W01_POS_STAGE_CLEANUP_OK" || log "W01_POS_STAGE_CLEANUP_FAIL $cleanup_rc"
