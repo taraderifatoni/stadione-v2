@@ -48,3 +48,31 @@ test("provider guard: zero outbound fetch for all exact exports with dummy crede
     }
   }
 })
+
+test("staging adapter: deterministic scenarios with zero network", async () => {
+  const prevStub = process.env.PAYMENT_PROVIDER_STUB
+  const prevScenario = process.env.PAYMENT_PROVIDER_STUB_SCENARIO
+  let fetches = 0
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = (async () => { fetches++; throw new Error("network") }) as any
+  process.env.PAYMENT_PROVIDER_STUB = "1"
+  try {
+    const { stagingCheckout, stagingStatus, stagingRefund } = await import("../../src/lib/doku/staging-adapter.ts")
+    for (const [scenario, check] of [
+      ["pending", () => { assert.equal(stagingStatus("INV-1").status, "PENDING"); assert.equal(stagingRefund().status, "PROCESSING") }],
+      ["success", () => assert.equal(stagingStatus("INV-1").status, "SUCCESS")],
+      ["refund_success", () => assert.equal(stagingRefund().status, "SUCCESS")],
+      ["failure", () => assert.throws(() => stagingCheckout({ invoiceNumber: "INV-1", amount: 1 }))],
+    ] as const) {
+      process.env.PAYMENT_PROVIDER_STUB_SCENARIO = scenario
+      check()
+    }
+    assert.equal(fetches, 0)
+  } finally {
+    globalThis.fetch = originalFetch
+    if (prevStub === undefined) delete process.env.PAYMENT_PROVIDER_STUB
+    else process.env.PAYMENT_PROVIDER_STUB = prevStub
+    if (prevScenario === undefined) delete process.env.PAYMENT_PROVIDER_STUB_SCENARIO
+    else process.env.PAYMENT_PROVIDER_STUB_SCENARIO = prevScenario
+  }
+})
