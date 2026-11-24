@@ -641,3 +641,33 @@ test("create: no payment URL -> same unknown outcome and stable correlation, no 
   assert.equal(calls.some((c) => c.name === "completeIntent"), false)
   assert.ok(state.intent)
 })
+
+// ---- Refund provider throw -> structured unknown, no settlement, identity preserved ----
+test("refund: stored PROCESSING + provider status throw -> 502 unknown, no finalize, identity kept", async () => {
+  const { db, calls } = fakeDb({ refundAttempt: { data: { status: "pending", provider_refund_id: "rf-throw",
+    original_invoice: "INV-ORIG", provider_result: { status: "PROCESSING" } }, error: null } })
+  const post = makeRefundPOST({ db, sessionUserId: async () => "u1", venueRole: async () => "owner",
+    providerRefund: (async () => ({ refund_id: "rf-throw", status: "SUCCESS" })) as any,
+    lookupRefund: async () => { throw new Error("SECRET_TOKEN leaked") }, userEmailForBooking: async () => "" })
+  const res = await post(refundRequest())
+  assert.equal(res.status, 502)
+  const b = await res.json()
+  assert.equal(b.code, "REFUND_PROVIDER_UNKNOWN")
+  assert.equal(b.refund_id, "rf-throw")
+  assert.doesNotMatch(JSON.stringify(b), /SECRET_TOKEN/)
+  assert.equal(calls.some((c) => c.name === "finalizeRefund"), false)
+  assert.equal(calls.some((c) => c.name === "updateRefundAttempt"), false)
+})
+
+test("refund: fresh provider throw -> 502 unknown, no attempt write or settlement", async () => {
+  const { db, calls } = fakeDb({ refundAttempt: { data: null, error: null } })
+  const post = makeRefundPOST({ db, sessionUserId: async () => "u1", venueRole: async () => "owner",
+    providerRefund: (async () => { throw new Error("RAW") }) as any,
+    lookupRefund: async () => null, userEmailForBooking: async () => "" })
+  const res = await post(refundRequest())
+  assert.equal(res.status, 502)
+  const b = await res.json()
+  assert.equal(b.code, "REFUND_PROVIDER_UNKNOWN")
+  assert.doesNotMatch(JSON.stringify(b), /RAW/)
+  assert.equal(calls.some((c) => c.name === "finalizeRefund"), false)
+})

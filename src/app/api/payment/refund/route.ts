@@ -51,7 +51,17 @@ export function makeRefundPOST(deps: RefundDeps) {
       }
       if (stored?.status === "PROCESSING" || stored?.status === "PENDING" || !stored) {
         // Real reconciliation: poll the provider, never a terminal 202.
-        const polled = await deps.lookupRefund(prior.data.provider_refund_id || "", prior.data.original_invoice || "")
+        let polled: DokuRefundResult | null = null
+        let pollFailed = false
+        try {
+          polled = await deps.lookupRefund(prior.data.provider_refund_id || "", prior.data.original_invoice || "")
+        } catch { pollFailed = true }
+        if (pollFailed) {
+          return Response.json({
+            error: "Status refund belum dapat dipastikan. Jangan ajukan refund ulang; hubungi kasir untuk verifikasi.",
+            code: "REFUND_PROVIDER_UNKNOWN", refund_id: prior.data.provider_refund_id || null,
+          }, { status: 502 })
+        }
         if (!polled) return bad("Status provider tidak dapat diverifikasi; retry", 503)
         const pstate = classifyRefundResult(polled, false)
         if (pstate === "failed") {
@@ -122,7 +132,12 @@ export function makeRefundPOST(deps: RefundDeps) {
                 bankAccountName: body.customerBankName }
             : { deliveryChannel: "EMAIL" }),
         })
-      } catch { threw = true }
+      } catch {
+        return Response.json({
+          error: "Status refund belum dapat dipastikan. Jangan ajukan refund ulang; hubungi kasir untuk verifikasi.",
+          code: "REFUND_PROVIDER_UNKNOWN", refund_id: prior?.data?.provider_refund_id || null,
+        }, { status: 502 })
+      }
     } else {
       result = { refund_id: "offline", status: "SUCCESS" }
     }

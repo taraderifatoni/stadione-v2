@@ -155,6 +155,7 @@ export default function PosPage() {
   const [foundMember, setFoundMember] = useState<any>(null)
   const [transactions, setTransactions] = useState<any[]>([])
   const [refundModal, setRefundModal] = useState<{ txnId: string; txn: any } | null>(null)
+  const [unresolvedCheckout, setUnresolvedCheckout] = useState<{ bookingId: string; invoice: string; requestId: string } | null>(null)
   const [refundReason, setRefundReason] = useState("")
   const [refundBankCode, setRefundBankCode] = useState("")
   const [refundBankAccount, setRefundBankAccount] = useState("")
@@ -268,20 +269,36 @@ export default function PosPage() {
     return true
   }
 
-  async function createSplitTxns(bookingId: string | null, refType: string, refId: string) {
+  async function createSplitTxns(bookingId: string | null, refType: string, refId: string): Promise<{ ok: boolean; error?: string }> {
     const rows = splitPayments.filter(r => Number(r.amount) > 0)
     const txnDetails = rows.map(r => `${r.method}:${Number(r.amount).toLocaleString("id-ID")}`).join("; ")
-    for (const r of rows) {
-      await supabase.from("pos_transactions").insert({
-        shift_id: shift.id, booking_id: bookingId || undefined, reference_type: refType,
-        reference_id: refId, amount: Number(r.amount), payment_method: r.method, status: "completed",
-        payment_details: { split_group: refId, split_methods: txnDetails },
-      })
+    // ONE statement for all tenders: a failed tender rejects the whole batch.
+    const payload = rows.map(r => ({
+      shift_id: shift.id, booking_id: bookingId || undefined, reference_type: refType,
+      reference_id: refId, amount: Number(r.amount), payment_method: r.method, status: "completed",
+      settlement_status: r.method === "cash" ? "settled" : "pending",
+      payment_details: { split_group: refId, split_methods: txnDetails, split_methods_list: rows.map(x => x.method) },
+    }))
+    const { data, error } = await supabase.from("pos_transactions").insert(payload).select("id")
+    if (error || !data || data.length !== rows.length) {
+      return { ok: false, error: error?.message || "jumlah tender tidak lengkap" }
     }
+    return { ok: true }
   }
 
   async function bookSlot() {
     if (!shift || !selectedSlot || !selectedCourt) { setMsg("Pilih slot"); setMsgType("error"); return }
+    // Never create a second booking/invoice while an earlier checkout outcome is unconfirmed.
+    const { data: prior } = await supabase.from("bookings").select("id")
+      .eq("court_slot_id", selectedSlot.id).eq("booking_date", bookingDate).eq("status", "pending").limit(1)
+    if (prior && prior.length > 0) {
+      setMsg("Masih ada checkout belum terkonfirmasi untuk slot ini. Jangan bayar ulang; hubungi kasir untuk verifikasi.")
+      setMsgType("pending"); setLoading(false); return
+    }
+    if (unresolvedCheckout) {
+      setMsg("Checkout sebelumnya belum terkonfirmasi. Jangan bayar ulang; gunakan verifikasi pembayaran.")
+      setMsgType("pending"); setLoading(false); return
+    }
     const price = selectedSlot.price || 0
     if (!validateSplit(price)) return
     setLoading(true); setMsg("")
@@ -304,7 +321,11 @@ export default function PosPage() {
     let posTxnId = ""
 
     if (paymentMethod === "split") {
-      await createSplitTxns(booking.id, "booking", booking.id)
+      const splitResult = await createSplitTxns(booking.id, "booking", booking.id)
+      if (!splitResult.ok) {
+        setMsg("Gagal menyimpan rincian split. Tidak ada struk pembayaran yang diterbitkan.")
+        setMsgType("error"); setLoading(false); return
+      }
     } else {
       const details: any = {}
       if (referenceNo.trim()) details.reference_no = referenceNo.trim()
@@ -320,6 +341,8 @@ export default function PosPage() {
       posTxnId = posTxn.id
     }
 
+    let dokuData: any = null
+    let dokuStatusKnown = false
     if (paymentMethod === "doku") {
       try {
         const dokuRes = await fetch("/api/payment/create", {
@@ -329,19 +352,36 @@ export default function PosPage() {
             userName: user.email, userEmail: user.email }),
         })
         const raw = await dokuRes.text()
-        let dokuData: any = null
         try { dokuData = raw ? JSON.parse(raw) : null } catch { dokuData = null }
-        if (!dokuRes.ok || !dokuData?.payment_url) {
-          throw new Error(dokuData?.error || "Penyedia tidak dapat dihubungi; pembayaran belum dibuat. Coba lagi.")
+        if (dokuData?.code === "PROVIDER_OUTCOME_UNKNOWN") {
+          const e: any = new Error(dokuData.error || "Status pembayaran belum dapat dipastikan.")
+          e.code = dokuData.code; throw e
         }
+        if (dokuRes.status >= 400 || !dokuData?.payment_url) {
+          const e: any = new Error(dokuData?.error || "Respons penyedia tidak dapat dibaca.")
+          e.code = "CHECKOUT_FAILED"; throw e
+        }
+        dokuStatusKnown = true
         dokuUrl = dokuData.payment_url
         canonicalInvoice = dokuData.invoice as string
         if (!canonicalInvoice) throw new Error("Invoice server tidak tersedia")
       } catch (e) {
+        const err = e as Error & { code?: string }
+        const uncertain = err.code === "PROVIDER_OUTCOME_UNKNOWN" || !dokuStatusKnown
+        if (uncertain) {
+          // Keep POS pending; preserve server correlation for late callback / reconciliation.
+          await supabase.from("pos_transactions").update({
+            payment_details: { doku_status: "UNCONFIRMED", invoice: dokuData?.invoice || null,
+              request_id: dokuData?.request_id || null },
+          }).eq("reference_id", booking.id).eq("payment_method", "doku").eq("settlement_status", "pending")
+          setUnresolvedCheckout({ bookingId: booking.id, invoice: dokuData?.invoice || "", requestId: dokuData?.request_id || "" })
+          setMsg("Status pembayaran belum dapat dipastikan. Jangan bayar ulang; simpan referensi ini untuk verifikasi.")
+          setMsgType("pending"); setLoading(false); return
+        }
         await supabase.from("pos_transactions")
           .update({ settlement_status: "failed" }).eq("reference_id", booking.id)
           .eq("payment_method", "doku").eq("settlement_status", "pending")
-        setMsg("Checkout gagal: " + (e as Error).message + ". Tidak ada struk pembayaran diterbitkan.")
+        setMsg("Checkout gagal: " + err.message + ". Tidak ada struk pembayaran diterbitkan.")
         setMsgType("error"); setLoading(false); return
       }
     }
@@ -358,6 +398,7 @@ export default function PosPage() {
       split: paymentMethod === "split" ? splitPayments.filter(r => Number(r.amount) > 0) : null,
     })
     setMsgType("success")
+    setUnresolvedCheckout(null)
     setSelectedSlot(null); setSplitPayments(emptySplit()); setPaymentMethod("cash"); setReferenceNo("")
     loadSlots(selectedCourt.id, bookingDate)
     loadTransactions()
@@ -381,7 +422,11 @@ export default function PosPage() {
     let dokuUrl = ""
 
     if (paymentMethod === "split") {
-      await createSplitTxns(null, "walkin", refId)
+      const splitResult = await createSplitTxns(null, "walkin", refId)
+      if (!splitResult.ok) {
+        setMsg("Gagal menyimpan rincian split. Tidak ada struk pembayaran yang diterbitkan.")
+        setMsgType("error"); setLoading(false); return
+      }
     } else {
       const details: any = { note: walkinNote || "Walk-in payment" }
       if (referenceNo.trim()) details.reference_no = referenceNo.trim()
