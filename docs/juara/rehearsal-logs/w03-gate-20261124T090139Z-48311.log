@@ -1,0 +1,1 @@
+ASSERT_FAIL: port 3106 already occupied; choose GATE_PORT (refusing to touch occupant)

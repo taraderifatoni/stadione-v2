@@ -14,15 +14,15 @@
 
 ⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
   Creating an optimized production build ...
-✓ Compiled successfully in 8.9s
+✓ Compiled successfully in 6.8s
   Running TypeScript ...
-  Finished TypeScript in 10.2s ...
+  Finished TypeScript in 10.9s ...
   Collecting page data using 15 workers ...
-  Generating static pages using 15 workers (0/56) ...
-  Generating static pages using 15 workers (14/56) 
-  Generating static pages using 15 workers (28/56) 
-  Generating static pages using 15 workers (42/56) 
-✓ Generating static pages using 15 workers (56/56) in 916ms
+  Generating static pages using 15 workers (0/54) ...
+  Generating static pages using 15 workers (13/54) 
+  Generating static pages using 15 workers (26/54) 
+  Generating static pages using 15 workers (40/54) 
+✓ Generating static pages using 15 workers (54/54) in 574ms
   Finalizing page optimization ...
 
 Route (app)
@@ -83,8 +83,8 @@ Route (app)
 ├ ƒ /juara/auth/callback
 ├ ○ /juara/login
 ├ ○ /juara/playbooks
-├ ○ /juara/preview/boardroom
-├ ○ /juara/review/shell
+├ ƒ /juara/preview/boardroom
+├ ƒ /juara/review/shell
 ├ ○ /juara/signup
 ├ ○ /juara/vision
 ├ ƒ /login

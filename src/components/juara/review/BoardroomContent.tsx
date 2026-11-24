@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 type ViewMode = "loaded" | "empty" | "error"
 type Decision = { id: string; title: string; owner: string; status: string; impact: string }
@@ -14,7 +14,13 @@ const DECISIONS: Decision[] = [
 export default function BoardroomContent() {
   const [mode, setMode] = useState<ViewMode>("loaded")
   const [selected, setSelected] = useState<Decision | null>(null)
+  const rowRefs = useRef<Record<string, HTMLTableRowElement | null>>({})
   const rows = mode === "loaded" ? DECISIONS : []
+  function closeInspector() {
+    const id = selected?.id
+    setSelected(null)
+    if (id) requestAnimationFrame(() => rowRefs.current[id]?.focus())
+  }
 
   return (
     <div className="ju-preview-shell">
@@ -49,7 +55,7 @@ export default function BoardroomContent() {
                 <thead><tr><th scope="col">Keputusan</th><th scope="col">Owner</th><th scope="col">Status</th></tr></thead>
                 <tbody>
                   {rows.map((d) => (
-                    <tr key={d.id} tabIndex={0} data-selected={selected?.id === d.id}
+                    <tr key={d.id} ref={(el) => { rowRefs.current[d.id] = el }} tabIndex={0} data-selected={selected?.id === d.id}
                       aria-selected={selected?.id === d.id} onClick={() => setSelected(d)}
                       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelected(d) } }}>
                       <td>{d.title}</td><td>{d.owner}</td><td><span className="ju-badge">{d.status}</span></td>
@@ -70,7 +76,7 @@ export default function BoardroomContent() {
               <div className="ju-inspector-field"><span>Status</span><b>{selected.status}</b></div>
             </div>
             <div className="ju-inspector-actions">
-              <button className="ju-btn" onClick={() => setSelected(null)} aria-label="Tutup inspector dan kembali">
+              <button className="ju-btn" onClick={closeInspector} aria-label="Tutup inspector dan kembali">
                 Tutup inspector
               </button>
             </div>

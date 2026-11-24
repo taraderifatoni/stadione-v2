@@ -330,6 +330,9 @@
 .ju-skeleton { height: 12px; border-radius: 4px; background: #E6EAF3; animation: ju-pulse 1.1s ease-in-out infinite; }
 @keyframes ju-pulse { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
 .ju-preview-shell :focus-visible { outline: 2px solid var(--ju-accent); outline-offset: 2px; }
+.ju-drawer a:focus-visible, .ju-drawer button:focus-visible, .ju-menu-toggle:focus-visible {
+  outline: 2px solid var(--ju-accent); outline-offset: 2px;
+}
 @media (max-width: 1024px) {
   .ju-board-layout { grid-template-columns: minmax(0, 1fr) 360px; }
 }

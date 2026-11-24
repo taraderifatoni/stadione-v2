@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 /**
  * D3 visual preview — DATA SINTETIS. Bukan modul produksi, bukan KPI riil.
@@ -30,6 +30,12 @@ export default function SquadPreview() {
   const [mode, setMode] = useState<ViewMode>("loaded")
   const [selected, setSelected] = useState<Player | null>(null)
   const [inspectorOpen, setInspectorOpen] = useState(true)
+  const rowRefs = useRef<Record<string, HTMLTableRowElement | null>>({})
+  function closeInspector() {
+    const id = selected?.id
+    setInspectorOpen(false)
+    if (id) requestAnimationFrame(() => rowRefs.current[id]?.focus())
+  }
 
   const rows = mode === "empty" || mode === "error" ? [] : SYNTHETIC
   const choose = (p: Player) => {
@@ -111,6 +117,7 @@ export default function SquadPreview() {
                   {rows.map((p) => (
                     <tr
                       key={p.id}
+                      ref={(el) => { rowRefs.current[p.id] = el }}
                       tabIndex={0}
                       data-selected={selected?.id === p.id}
                       aria-selected={selected?.id === p.id}
@@ -134,7 +141,7 @@ export default function SquadPreview() {
             <p className="ju-state-note">Klik atau tekan Enter pada baris untuk membuka inspector.</p>
           )}
           {mode !== "loaded" && (
-            <p className="ju-state-note" role="status">Tidak ada baris pada tampilan ini.</p>
+            <p className="ju-state-note" role="status">Memuat data sintetis…</p>
           )}
         </section>
 
@@ -149,7 +156,7 @@ export default function SquadPreview() {
               <div className="ju-inspector-field"><span>Status</span><b>{selected.status}</b></div>
             </div>
             <div className="ju-inspector-actions">
-              <button className="ju-btn ju-btn-primary" onClick={() => setInspectorOpen(false)}>
+              <button className="ju-btn ju-btn-primary" onClick={closeInspector}>
                 Tutup inspector
               </button>
               <button className="ju-btn" onClick={() => setSelected(SYNTHETIC[0])}>
