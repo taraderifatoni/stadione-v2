@@ -1,0 +1,60 @@
+W02 ROLE-AWARE WIZARD + RECOVERY STATUS — FOCUSED EVIDENCE (sanitized)
+Date 25 Nov 2026 (Asia/Jakarta UTC+7). No tokens/passwords/secret values logged.
+
+APP SOURCE / BUILD (focused fix)
+  app_source = e36508b36a9ae56569c347f6e2919b3ea7f17413
+  build_id   = 1PwUqmDDxE-EpmGO0oPw4 (fresh rebuild, distinct from prior pyfUDwLU8dfxR96r6CKvC)
+  candidate  = 127.0.0.1:3208 PID 197588; proxy 3199 PID 197514; tunnels holder 197747
+  test-infra/rehearsal revisions 839f493/80bdc14 are prior evidence, NOT app build pins.
+
+SOURCE CORRECTIONS
+  Wizard resolves ACTUAL club role via /api/juara/v1/clubs/me before loading finance; fail-closed
+  (no equity state, explicit unavailable status) while unresolved or on error.
+  Initial draft no longer carries the frontend default equity (15_000_000_000); server equity is
+  used ONLY when the role has salary.read (OWNER/CEO/FINANCE_CONTROLLER) and the server actually
+  returned a positive numeric value. No default reconstruction on first load, reload or restore.
+  Step 5 hides the equity input entirely for non-finance roles and shows an explicit note.
+  persistDraft sends a stripped draft for non-finance roles (payload has guardrails.scrMax only).
+  Generate/export fail closed without a real server equity: submit/savePlaybook/downloadPdf guard
+  with a clear message; direct API generate with an equity-less payload returns 400 (schema).
+  downloadPdf no longer sends hardcoded {downloader:"Owner", role:"OWNER"}; server derives identity.
+  draft-recovery.ts: restored status now "Edit lokal sudah dipulihkan ke form. Pilih Simpan draf
+  untuk menyimpannya; jika versi server berubah lagi, Anda akan diminta memuat versi terbaru."
+  Green notice is conditional on restoredLocal so it no longer claims the server version is loaded.
+
+QA EQUITY DISTINCT FROM DEFAULT
+  QA Club equity changed from default 15000000000 to 12345678900 via OWNER real-session PUT (rev 7->8).
+  OWNER UI step 5 shows 12345678900 (server value), never the 15000000000 default.
+
+SD ASSERTIONS (API + DOM + PAYLOAD + ROLE ACTION)
+  GET /api/juara/v1/vision/draft : guardrailKeys=[scrMax], hasEquity=false
+  DOM step 5 : equity inputs=0; body does NOT contain 15000000000 nor 12345678900;
+               note "Data finansial tidak ditampilkan untuk peran Anda..." visible (all 5 viewports)
+  Captured PUT payload on "Simpan draf" : keys=[scrMax], hasEquity=false, expectedRevision=8
+  Non-finance save succeeds (HTTP200); direct generate without equity -> HTTP400 (fail closed)
+  Generate button click shows guard error: "Data finansial klub hanya tersedia untuk peran yang berhak..."
+  After SD save, SD reload and SD conflict/recovery cycle: OWNER equity remains 12345678900
+  (checked at rev 9 and rev 11); no invented equity flashes in SD DOM on first load/reload/recovery.
+  Same-path OWN positive via the application write interface:
+  SD PUT /api/juara/v1/vision/draft -> HTTP200 rev 10 (membership-derived club, no foreign target).
+
+SCOPED CROSS-TENANT WRITE CLAIM (corrected)
+  Earlier direct REST PATCH owner-token -> Other Club returned 403 (42501). New same-path control
+  shows SD direct REST PATCH to OWN club ALSO returns the same 403. Therefore direct REST PATCH is
+  denied by table privilege for BOTH own and foreign targets and does NOT prove tenant RLS write
+  isolation. Tenant write enforcement is asserted at the application interface: clubId is derived
+  from membership with no foreign target parameter, own-positive PUT succeeds, and tenant_assert
+  CROSS_TENANT_OWNER_READ status=200 rows=0 denied=True proves read isolation. No production
+  permission was relaxed; no foreign fixture was mutated.
+
+CAPTION CORRECTION
+  Historical closure-sd-finance-step-{1440,390}.png actually show step 4 "Filosofi Arsitektur
+  Skuad", NOT finance. They are retained as history with this correction; the real finance step is
+  closure-sd-finance-visibility-* (old build) and role-sd-finance-hidden-* (current build).
+
+VISUAL
+  8 fresh role-aware images at 1440/1024/768/390/375 (SD hidden-finance) plus Owner distinct-equity
+  and conflict/restored status at 1440. PM opened all 8: no equity input/number on SD, clear note,
+  no clipping/overflow, correct premium palette, corrected recovery copy. No new defect found.
+  PNG_INDEX.json has 63 entries with per-image app_source/build_id generation and SHA256/dimensions.
+  Reviewer must open actual images; no independent replay of historical browser actions claimed.

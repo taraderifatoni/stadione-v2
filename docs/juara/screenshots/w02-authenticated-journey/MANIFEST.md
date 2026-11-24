@@ -12,7 +12,11 @@
 | Generation | Purpose | App source | Build ID | Candidate |
 |---|---|---|---|---|
 | Original 19 images (history, PASS layout) | first authenticated capture | `f5f3a88f8f5de0b49555e8d6d828d052bf6a805b` | `eKTToPan_VZNQUhyxX-wz` | `127.0.0.1:3206` PID 187585 |
-| Closure images (current submission) | corrected wizard copy/layout + full UI restore proof | `e9bbb0dc6139e2262294d3fb508c510db64723f8` | `pyfUDwLU8dfxR96r6CKvC` | `127.0.0.1:3207` PID 191727 |
+| Closure images (previous submission) | corrected wizard copy/layout + full UI restore proof | `e9bbb0dc6139e2262294d3fb508c510db64723f8` | `pyfUDwLU8dfxR96r6CKvC` | `127.0.0.1:3207` PID 191727 |
+| Role-aware images (CURRENT submission) | SD finance hidden + fail-closed actions + recovery copy | `e36508b36a9ae56569c347f6e2919b3ea7f17413` | `1PwUqmDDxE-EpmGO0oPw4` | `127.0.0.1:3208` PID 197588 |
+
+`PNG_INDEX.json` records `generation`, `app_source` and `build_id` PER IMAGE (63 entries: 19 original,
+36 closure, 8 role-aware). Do not attribute historical images to the current build.
 
 Test-infra / rehearsal revision `1931b9e` is the prior evidence commit, NOT an app build pin.
 Startup helper `w02_candidate_start.sh` prints current git HEAD with an existing `.next` build; the
@@ -22,6 +26,7 @@ independent attestation above is the `.next/BUILD_ID` plus build log `w02-closur
 `docs/juara/OWNER_REP_TECHNICAL_PLAN.md`, `docs/juara/design/boardroom-prototype.html`, accepted W03 premium shell. Shell uses navy surfaces, neutral cards and cobalt primary; the ochre logo/active-edge accent is ALSO present — do not claim every accent is cobalt.
 
 ## Bukti (functional/sanitized)
+`docs/juara/rehearsal-logs/w02-role-aware-evidence.log` (current),
 `docs/juara/rehearsal-logs/w02-closure-evidence.log`,
 `docs/juara/rehearsal-logs/w02-closure-tenant-assert.log`,
 `docs/juara/rehearsal-logs/w02-authenticated-journey-evidence.log`,
@@ -40,11 +45,26 @@ independent attestation above is the `.next/BUILD_ID` plus build log `w02-closur
 | SD wizard + finance step | 1440/390 | `closure-sd-vision-*.png`, `closure-sd-finance-step-*.png`, `closure-sd-finance-visibility-*.png` |
 | Mobile below-fold + drawer open/close/focus | 390 | `closure-owner-dashboard-390-full.png`, `closure-owner-dashboard-390-bottom.png`, `closure-owner-drawer-open-390.png`, `closure-owner-drawer-closed-390.png`, `closure-owner-drawer-focus-390.png` |
 
-## Deviasi
-Original accepted dashboard/palette captures preserved as history; not re-captured because source of those views did not change. Corrected narrative: at 1024 the shell shows an ICON RAIL; hamburger appears at narrower widths. One historical minor wrap ("Simpan draf") was fixed with scoped `.ju-wizard-save { white-space: nowrap }` and flexible status, verified absent in all closure images. Product copy no longer exposes "engine rumus"/"hardcode".
+## Role-aware images (CURRENT build `1PwUqmDDxE-EpmGO0oPw4`)
+| File | Role | State | Viewport |
+|---|---|---|---|
+| role-sd-finance-hidden-1440.png | sd.qa | step 5 finance: NO equity input/value; explicit "Data finansial tidak ditampilkan..." note; only SCR field | 1440x900 |
+| role-sd-finance-hidden-1024.png | sd.qa | same, icon rail | 1024x768 |
+| role-sd-finance-hidden-768.png | sd.qa | same, aside stacked | 768x1024 |
+| role-sd-finance-hidden-390.png | sd.qa | same, mobile | 390x844 |
+| role-sd-finance-hidden-375.png | sd.qa | same, narrow mobile | 375x812 |
+| role-owner-finance-distinct-1440.png | owner.qa | step 5 shows server equity `12345678900`, NOT the frontend default `15000000000` | 1440x900 |
+| role-owner-conflict-status-1440.png | owner.qa | conflict banner with explicit "Klik Muat versi terbaru" | 1440x900 |
+| role-owner-restored-status-1440.png | owner.qa | corrected restored status (local form, save still required) | 1440x900 |
+
+## Deviasi / corrections
+- Original accepted dashboard/palette captures preserved as history; not re-captured because source of those views did not change. Corrected narrative: at 1024 the shell shows an ICON RAIL; hamburger appears at narrower widths. One historical minor wrap ("Simpan draf") was fixed with scoped `.ju-wizard-save { white-space: nowrap }`; product copy no longer exposes "engine rumus"/"hardcode".
+- Historical `closure-sd-finance-step-{1440,390}.png` are MISNAMED: pixels show step 4 "Filosofi Arsitektur Skuad", NOT finance. Retained as history with this annotation; real finance evidence is `closure-sd-finance-visibility-*` (old build) and `role-sd-finance-hidden-*` (current build).
+- The earlier foreign REST PATCH 403 claim is SCOPED, not tenant-write proof: same-path control shows SD direct REST PATCH to its OWN club also returns 403 (table privilege). Tenant enforcement is claimed at the application interface (membership-derived clubId, own-positive PUT 200, cross-tenant READ 200 with 0 rows). No production permission relaxed.
+- `Generate Playbook` remains clickable for SD but is fail-closed in the handler with a clear role message (direct API without equity returns 400); no invented equity is submitted or displayed.
 
 ## Pemeriksaan PM
-All 36 closure images opened individually, plus all 19 originals previously. No clipping, overlap, horizontal overflow or label wrap; conflict/server-load/restore/save/reload states readable and distinct; mobile full-page and drawer open/close/focus verified; role context and premium palette preserved. No critical/high defect found. Keyboard focus ring verified on drawer link (solid outline).
+All 19 originals, 36 closure and 8 role-aware images opened individually. No clipping, overlap, horizontal overflow or label wrap; conflict/server-load/restore/save/reload states readable and distinct; mobile full-page and drawer open/close/focus verified; role context and premium palette preserved. The previously HIGH SD finance defect is fixed: SD DOM/API/payload omit equity at every viewport, with no default flash; Owner sees a distinct server equity. Keyboard focus ring verified on drawer link. No critical/high defect found in current images.
 
 ## Review
 OwnerRep opened all 36 closure images and verified all 55 PNG hashes/dimensions. PARTIAL ACCEPTANCE: Owner restore/layout and mobile navigation evidence accepted; SD finance UI CHANGES REQUIRED (default equity shown as editable under SD), plus remaining recovery-status copy. See `/home/taradfs/stadione-v2/docs/execution/OWNER_REP_W02_CLOSURE_VISUAL_AUDIT.md`. Functional acceptance remains scoped to inspected evidence, not independent replay.
