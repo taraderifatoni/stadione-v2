@@ -96,6 +96,9 @@ INSERT INTO public.venues(id,name,slug) VALUES ('aaaaaaaa-0000-0000-0000-0000000
 INSERT INTO public.venue_roles(id,user_id,venue_id,role) VALUES
  (gen_random_uuid(),'63f97f86-5e15-4ed4-baf2-3719fd5ce322','aaaaaaaa-0000-0000-0000-000000000001','owner'),
  (gen_random_uuid(),'92cb0a11-4adf-4c3a-b527-1025a9b95f12','aaaaaaaa-0000-0000-0000-000000000001','manager');
+INSERT INTO public.venues(id,name,slug) VALUES ('aaaaaaaa-0000-0000-0000-000000000002','Other Venue','other-venue');
+INSERT INTO public.venue_roles(id,user_id,venue_id,role) VALUES
+ (gen_random_uuid(),'7739ed51-5a53-4a44-b2e8-ab8cdc9c310d','aaaaaaaa-0000-0000-0000-000000000002','owner');
 INSERT INTO public.courts(id,venue_id,name,court_type,is_active) VALUES ('bbbbbbbb-0000-0000-0000-000000000001','aaaaaaaa-0000-0000-0000-000000000001','QA Court','futsal',true);
 ALTER TABLE public.court_slots ADD COLUMN IF NOT EXISTS start_time time, ADD COLUMN IF NOT EXISTS end_time time;
 INSERT INTO public.court_slots(id,court_id,start_time,end_time) VALUES
