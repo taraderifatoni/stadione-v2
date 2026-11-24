@@ -364,3 +364,14 @@ and commits A BEFORE awaiting B's result, and terminates/reaps only its own veri
 with absence re-check. Local input-validation tests `two_session_driver_inputs 3/3` reject uppercase
 run id, unbound DB, malformed UUID and invalid amount/timeout before any child starts. Runner and
 filesystem_model.py remained frozen to the direct-help owner. NO remote concurrency execution.
+
+## 31. Driver transport/lifecycle repair — LOCAL GATE NOT PASSED
+
+Peer-reviewed direct-help d1428ed (runner invoice_number/log/UUID fixes, model 12/12 SQL-simulated).
+Driver rewritten with canonical lowercase run-id/DB binding, binary unbuffered pipes, explicit
+per-stream buffers and newline framing, global deadline, statement/lock/idle-transaction timeouts,
+correct phase-2 ordering (A claim in open transaction -> B worker -> pg_blocking_pids observation
+-> A COMMIT -> join B), JSON type checks and owned-backend cleanup with accumulated failures.
+Input tests 3/3 pass. HOWEVER local transport tests are 3/5 (combined result+marker and partial
+line cases fail with the current fake-docker harness); the driver safety gate is NOT passed.
+No remote concurrent execution. Accepted serial runtime 7208a46, app/UI/W02 unchanged.
