@@ -46,8 +46,8 @@ export default function SquadPreview() {
 
       <div className="ju-board-head" style={{ marginTop: 18 }}>
         <div>
-          <h1 style={{ fontSize: 20, margin: 0 }}>Ruang Direksi — preview</h1>
-          <div className="ju-board-meta">Musim sintetis 2026/27 · klub contoh · akses review</div>
+          <h1 style={{ fontSize: 20, margin: 0 }}>Preview Skuad — data sintetis</h1>
+          <div className="ju-board-meta">Klub contoh · Musim 2026/27 · data sintetis · bukan menu produksi</div>
         </div>
         <nav aria-label="Status tampilan" className="ju-preview-toolbar" style={{ margin: 0 }}>
           {(["loaded", "loading", "empty", "error"] as ViewMode[]).map((m) => (

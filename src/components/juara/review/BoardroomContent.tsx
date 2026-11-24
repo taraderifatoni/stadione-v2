@@ -69,6 +69,11 @@ export default function BoardroomContent() {
               <div className="ju-inspector-field"><span>Owner</span><b>{selected.owner}</b></div>
               <div className="ju-inspector-field"><span>Status</span><b>{selected.status}</b></div>
             </div>
+            <div className="ju-inspector-actions">
+              <button className="ju-btn" onClick={() => setSelected(null)} aria-label="Tutup inspector dan kembali">
+                Tutup inspector
+              </button>
+            </div>
             <p className="ju-state-note">Belum ada aksi nyata pada slice review ini.</p>
           </aside>
         )}

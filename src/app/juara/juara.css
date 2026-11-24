@@ -333,6 +333,14 @@
 @media (max-width: 1024px) {
   .ju-board-layout { grid-template-columns: minmax(0, 1fr) 360px; }
 }
+@media (min-width: 901px) and (max-width: 1024px) {
+  .ju-sidebar { width: 68px; flex-basis: 68px; padding: 18px 8px; }
+  .ju-sidebar .ju-brandmark { font-size: 0; }
+  .ju-sidebar .ju-brandmark span { font-size: 17px; }
+  .ju-nav-label, .ju-sidebar-foot { display: none; }
+  .ju-navitem { justify-content: center; font-size: 0; padding: 10px 0; }
+  .ju-board-layout { grid-template-columns: minmax(0, 1fr) 340px; }
+}
 @media (max-width: 900px) {
   .ju-board-layout { grid-template-columns: 1fr; }
   .ju-inspector { position: static; }
@@ -358,10 +366,8 @@
   .ju-auth { grid-template-columns: 1fr; }
   .ju-auth-brand { display: none; }
   .ju-auth-side { padding: 32px 20px; }
-  .ju-sidebar { width: 100%; flex: none; padding: 12px; gap: 10px; }
-  .ju-sidebar .ju-brandmark, .ju-sidebar-foot, .ju-nav-label { display: none; }
-  .ju-nav { display: flex; overflow-x: auto; gap: 4px; }
-  .ju-navitem { white-space: nowrap; padding: 8px 10px; }
+  .ju-sidebar { display: none; } /* single canvas; navigation via drawer */
+  .ju-main { width: 100%; }
   .ju-shell { flex-direction: column; }
   .ju-topbar { padding: 0 16px; }
   .ju-search { display: none; }

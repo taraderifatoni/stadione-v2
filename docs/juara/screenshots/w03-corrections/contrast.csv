@@ -1,0 +1,12 @@
+pair,foreground,background,ratio,min,pass
+text on canvas,#172033,#F3F5F8,14.90,4.5,true
+text on panel,#172033,#FFFFFF,16.27,4.5,true
+muted on canvas,#5A6578,#F3F5F8,5.39,4.5,true
+action label on cobalt,#FFFFFF,#3859D6,5.89,4.5,true
+selected row text,#172033,#EEF2FF,14.55,4.5,true
+focus ring on canvas,#3859D6,#F3F5F8,5.39,3,true
+error text on error bg,#B4232A,#FEF2F2,5.97,4.5,true
+nav text on navy sidebar,#E8EEF6,#101827,15.22,4.5,true
+badge text on badge bg,#405267,#EEF2FF,7.17,4.5,true
+border on canvas,#DDE3EC,#F3F5F8,1.18,1,true
+banner text on navy,#F3F5F8,#101827,16.27,4.5,true

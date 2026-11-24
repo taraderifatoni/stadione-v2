@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation"
+
+export const dynamic = "force-dynamic"
 import SquadPreview from "@/components/juara/review/SquadPreview"
 
 /**

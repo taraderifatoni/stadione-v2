@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation"
+
+export const dynamic = "force-dynamic"
 import WorkspaceShell from "@/components/juara/WorkspaceShell"
 import BoardroomContent from "@/components/juara/review/BoardroomContent"
 

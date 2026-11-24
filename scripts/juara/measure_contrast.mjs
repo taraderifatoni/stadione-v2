@@ -19,6 +19,9 @@ const pairs = [
   ["action label on cobalt", "#FFFFFF", "#3859D6", 4.5],
   ["selected row text", "#172033", "#EEF2FF", 4.5],
   ["focus ring on canvas", "#3859D6", "#F3F5F8", 3.0],
+  ["error text on error bg", "#B4232A", "#FEF2F2", 4.5],
+  ["nav text on navy sidebar", "#E8EEF6", "#101827", 4.5],
+  ["badge text on badge bg", "#405267", "#EEF2FF", 4.5],
   ["border on canvas", "#DDE3EC", "#F3F5F8", 1.0],
   ["banner text on navy", "#F3F5F8", "#101827", 4.5],
 ]
@@ -30,6 +33,6 @@ for (const [name, fg, bg, min] of pairs) {
   allPass = allPass && pass
   out += `${name},${fg},${bg},${r.toFixed(2)},${min},${pass}\n`
 }
-fs.writeFileSync(new URL("../../docs/juara/screenshots/w03-rework/contrast.csv", import.meta.url), out)
+fs.writeFileSync(new URL("../../docs/juara/screenshots/w03-corrections/contrast.csv", import.meta.url), out)
 console.log(out.trim())
 process.exit(allPass ? 0 : 1)
