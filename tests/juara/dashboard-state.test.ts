@@ -59,3 +59,11 @@ test("dashboard: retry recovers after a prior failure (no cached error)", async 
   assert.equal(second.clubState, "ready")
   assert.deepEqual(second.errors, [])
 })
+
+test("dashboard: malformed 200 payloads are unavailable, not confirmed empty", async () => {
+  const r = await loadDashboard(async (u) => u.includes("clubs")
+    ? ok({}) : ok({ playbooks: "not-an-array" }))
+  assert.equal(r.clubState, "unavailable")
+  assert.equal(r.playbookState, "unavailable")
+  assert.deepEqual(r.errors, ["club", "playbook"])
+})

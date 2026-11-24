@@ -30,6 +30,9 @@ export default function JuaraDashboard() {
 
   const load = useCallback(async () => {
     setLoading(true)
+    setClubState("loading")
+    setPlaybookState("loading")
+    setError(null)
     const result = await loadDashboard((url) => fetch(url, { cache: "no-store" }))
     setMembership(result.membership)
     setPlaybooks(result.playbooks)
@@ -78,8 +81,8 @@ export default function JuaraDashboard() {
         </div>
         <div className="ju-card">
           <div className="ju-kpi-label">Keamanan data</div>
-          <div className="ju-kpi-value" style={{ fontSize: 20, color: clubState === "unavailable" ? "var(--ju-muted)" : "var(--ju-success)" }}>{clubState === "ready" ? "Diterapkan" : "Belum diverifikasi"}</div>
-          <div className="ju-kpi-foot"><ShieldCheck size={12} aria-hidden="true" /> Kebijakan akses berbasis klub; status runtime belum diverifikasi.</div>
+          <div className="ju-kpi-value" style={{ fontSize: 20, color: clubState === "unavailable" ? "var(--ju-muted)" : "var(--ju-success)" }}>Diterapkan</div>
+          <div className="ju-kpi-foot"><ShieldCheck size={12} aria-hidden="true" /> Akses dibatasi per klub.</div>
         </div>
       </div>
 

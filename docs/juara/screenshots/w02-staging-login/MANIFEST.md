@@ -17,6 +17,8 @@ screens with correct club context and negative controls are still pending. No fa
   same login frame. Canonical image = `04-cobalt-login-1440.png`; `03` is a duplicate/history frame,
   not a second state. Limited desktop login direction only — no authenticated dashboard proof.
 - Capture env: headless Chromium via agent-browser 0.33.1, viewport 1440×900, zoom 100%, full-page,
-  Asia/Jakarta (UTC+7), 24 Nov 2026. Build `_F4T6e-qXXAfTtaOCqNWW`. Listener PID 96617 (child Next
-  server); recorded PID 96604 is the npm parent whose cwd is the W02 worktree. Route `/juara/login`.
+  Asia/Jakarta (UTC+7), 24 Nov 2026. The 03/04 PIXELS were captured at build
+  `P0wCmoB6FhB2QHiHuCTPD`; listener PID 96617 (child Next server), parent PID 96604 (cwd W02).
+  Route `/juara/login`. Newer candidate builds (`_F4T6e-qXXAfTtaOCqNWW` and later) have NO matching
+  screenshot pixels and are listed separately below — no historical image is relabelled.
 - Browser/role: no session in this browser session, synthetic staging fixture only; no fake cookie.

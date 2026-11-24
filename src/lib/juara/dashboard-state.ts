@@ -22,7 +22,8 @@ export async function loadDashboard(
     const res = await fetchImpl("/api/juara/v1/clubs/me")
     if (!res.ok) throw new Error("club fetch failed")
     const body = await res.json()
-    membership = body?.membership ?? null
+    if (typeof body !== "object" || body === null || !("membership" in body)) throw new Error("malformed clubs payload")
+    membership = body.membership ?? null
     clubState = "ready"
   } catch {
     clubState = "unavailable"
@@ -33,7 +34,8 @@ export async function loadDashboard(
     const res = await fetchImpl("/api/juara/v1/playbooks")
     if (!res.ok) throw new Error("playbook fetch failed")
     const body = await res.json()
-    playbooks = Array.isArray(body?.playbooks) ? body.playbooks : []
+    if (typeof body !== "object" || body === null || !Array.isArray(body.playbooks)) throw new Error("malformed playbooks payload")
+    playbooks = body.playbooks
     playbookState = "ready"
   } catch {
     playbookState = "unavailable"

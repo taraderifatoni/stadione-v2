@@ -40,6 +40,10 @@ http.createServer((req, res) => {
   }
   const u = new URL(req.url, "http://localhost")
   const p = u.pathname
+  if (p.startsWith("/stub/")) {
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8" })
+    return res.end("<!doctype html><title>STAGING PROVIDER STUB</title><h1>STAGING PROVIDER STUB — UI only</h1><p>" + p + "</p>")
+  }
   if (p.startsWith("/rest/v1/")) {
     return forward(req, res, REST_PORT, p.slice("/rest/v1".length) + u.search)
   }

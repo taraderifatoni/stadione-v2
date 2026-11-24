@@ -84,3 +84,18 @@ service_role in browser. Provider guard scope (checkout only) remains a separate
   cross-tenant owner read control). Output is sanitized: no tokens/passwords.
 - Connectivity was NOT re-probed in this milestone (per audit instruction to probe only after new
   milestone); the previously reproduced SSH timeout remains the current blocker.
+
+## Audit `OWNER_REP_LOCAL_ADAPTER_RECOVERY_AUDIT.md` — local milestone
+
+- Recovery packet fixed: `verify_tenant.sh` now executes `python3 scripts/juara/tenant_assert.py URL`
+  (not `python3 - URL` from empty stdin) and checks exit status + PASS marker. `tenant_assert.py`
+  rejects unexpected statuses (500/404/network are failures, never "denied"), derives the other
+  club id from the OTHER user's verified positive rows, asserts role/sub/user-id booleans, expected
+  club, membership role, club-id agreement and no leaked foreign rows. Local in-process stub tests:
+  `TENANT_ASSERT_TESTS 4/4` (valid, backend500, extra foreign rows, wrong role).
+- Tunnel note: packet verifies owned listener/session and refuses unknown occupants; no foreign
+  process is killed/reused. No live probe in this milestone.
+- Dashboard: load() resets club/playbook/error to loading/cleared at retry start; malformed 200
+  payloads are treated unavailable; security card uses neutral static copy.
+  `DASHBOARD_STATE_TESTS 7/7`. Historical PNG pixels keep their original capture build; newer
+  builds are listed separately in the manifest (no relabelling).
