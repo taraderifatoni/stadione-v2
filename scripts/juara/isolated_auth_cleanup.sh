@@ -15,6 +15,7 @@ if ! ssh_cmd "mkdir $LOCK/exec 2>/dev/null"; then
   echo "CLEANUP_FAIL: execution lease held by another run" | tee -a "$LOG"; exit 5
 fi
 LEASE_HELD=1
+RELEASE_FAILED=0
 release_lease() {
   [ "$LEASE_HELD" -eq 1 ] || return 0
   if ssh_cmd "rmdir $LOCK/exec"; then LEASE_HELD=0; echo "CLEANUP_EXEC_RELEASED" | tee -a "$LOG"
@@ -25,6 +26,8 @@ trap release_lease EXIT
 MANIFEST=$(ssh_cmd "cat $LOCK/manifest 2>/dev/null" 2>/dev/null)
 MST=$?
 if [ "$MST" -ne 0 ]; then note_fail "manifest read/status failure ($MST)"; exit 1; fi
+LINES=$(printf '%s\n' "$MANIFEST" | grep -c .)
+if [ "$LINES" -ne 5 ]; then note_fail "manifest must contain exactly 5 fields (got $LINES)"; exit 2; fi
 OWNED_OWNER=$(printf '%s\n' "$MANIFEST" | sed -n '1p')
 OWNED_CONTAINER=$(printf '%s\n' "$MANIFEST" | sed -n '2p')
 OWNED_DB=$(printf '%s\n' "$MANIFEST" | sed -n '3p')
@@ -35,7 +38,8 @@ STATE=$(printf '%s\n' "$MANIFEST" | sed -n '5p')
 if [ "$OWNED_CONTAINER" != "w02-gotrue-test" ] || [ "$OWNED_DB" != "w02_auth_stage" ] || [ "$OWNED_ROLE" != "w02_auth" ]; then
   note_fail "manifest resource triple invalid"; exit 2
 fi
-if [ -n "$OWNER" ] && [ "$OWNER" != "$OWNED_OWNER" ]; then note_fail "owner mismatch"; exit 2; fi
+if [ -z "$OWNER" ]; then note_fail "W02_AUTH_OWNER is required"; exit 2; fi
+if [ "$OWNER" != "$OWNED_OWNER" ]; then note_fail "owner mismatch"; exit 2; fi
 
 # Already released: verify actual absence again under the lease (no silent zero-resource no-op).
 if [ "$STATE" = "released" ]; then
@@ -47,7 +51,11 @@ if [ "$STATE" = "released" ]; then
   [ "${DBN:-x}" = "0" ] || note_fail "database still present"
   ROLEN=$(ssh_cmd "docker exec $DB psql -U postgres -d postgres -tA -q -c \"select count(*) from pg_roles where rolname='$OWNED_ROLE'\"" 2>/dev/null) || note_fail "role query failed"
   [ "${ROLEN:-x}" = "0" ] || note_fail "role still present"
-  if [ "$FAILS" -eq 0 ]; then echo "ISOLATED_AUTH_CLEANUP_ALREADY_VERIFIED" | tee -a "$LOG"; release_lease; exit 0; fi
+  if [ "$FAILS" -eq 0 ]; then
+    release_lease
+    if [ "$RELEASE_FAILED" -eq 1 ]; then echo "CLEANUP_ERRORS=1 release_failed" | tee -a "$LOG"; exit 1; fi
+    echo "ISOLATED_AUTH_CLEANUP_ALREADY_VERIFIED" | tee -a "$LOG"; exit 0
+  fi
   echo "CLEANUP_ERRORS=$FAILS" | tee -a "$LOG"; exit 1
 fi
 if [ "$STATE" != "active" ]; then note_fail "unknown manifest state: ${STATE:-none}"; exit 2; fi
@@ -70,5 +78,7 @@ if [ "$FAILS" -eq 0 ]; then
   else note_fail "release manifest write failed"; fi
 fi
 release_lease
+RELEASE_FAILED=${RELEASE_FAILED:-0}
+[ "$RELEASE_FAILED" -eq 1 ] && FAILS=$((FAILS+1))
 if [ "$FAILS" -eq 0 ]; then echo "ISOLATED_AUTH_CLEANUP_OK owner=$OWNED_OWNER" | tee -a "$LOG"; exit 0; fi
 echo "CLEANUP_ERRORS=$FAILS marker_retained=$LOCK/manifest" | tee -a "$LOG"; exit 1

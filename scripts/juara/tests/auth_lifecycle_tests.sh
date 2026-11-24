@@ -8,6 +8,7 @@ mkdir -p "$STATE/lock"
 cat > "$BIN/ssh" <<'STUB'
 #!/usr/bin/env bash
 args="$*"
+echo "$args" >> /tmp/as.log
 case "$args" in
   *"mkdir $STUB_LOCK/exec"*) mkdir "$STUB_LOCK/exec" 2>/dev/null && exit 0 || exit 1 ;;
   *"cat $STUB_LOCK/manifest"*) cat "$STUB_LOCK/manifest" 2>/dev/null || exit 1 ;;

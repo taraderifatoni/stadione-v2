@@ -46,7 +46,7 @@ if [ -n "$CUR_OWNER" ]; then
   fi
   echo "AUTH_LOCK_ADOPTED owner=$OWNER manifest_verified"
 else
-  ssh -o ConnectTimeout=15 "$HOST" "printf '%s\n' '$OWNER' '$AUTH' '$AUTHDB' '$DBROLE' 'active' > $LOCK/manifest" || { echo "AUTH_MANIFEST_WRITE_FAIL"; exit 2; }
+  ssh -o ConnectTimeout=15 "$HOST" "printf '%s\n' '$OWNER' '$AUTH' '$AUTHDB' '$DBROLE' 'active' > $LOCK/manifest.tmp && mv $LOCK/manifest.tmp $LOCK/manifest" || { echo "AUTH_MANIFEST_WRITE_FAIL"; exit 2; }
   echo "AUTH_LOCK_ACQUIRED owner=$OWNER"
 fi
 

@@ -55,3 +55,10 @@ LAST. Absent manifest triggers real resource-absence queries under lease before 
 orphan resources fail. Bootstrap validates the full manifest (including state `released`, which
 requires fresh setup) under the same lease. Tests: CLEANUP_LIFECYCLE 9/9, AUTH 10/10,
 CLEANUP 28/28, ORCH 9/9. Live QA fixture untouched.
+
+## Audit `OWNER_REP_PREPARED_CHECKOUT_PERSISTENT_LOCK_AUDIT.md`
+
+All release paths now return nonzero on lease-release failure (including released-state branch);
+owner is mandatory and must match exactly; manifest must have exactly five valid fields; manifest
+replacement is atomic (tmp+rename). Test `CLEANUP_LIFECYCLE 10/10` includes injected rmdir failure
+on released state. AUTH/cleanup/orch suites still pass. Staging routing/login is the next milestone.

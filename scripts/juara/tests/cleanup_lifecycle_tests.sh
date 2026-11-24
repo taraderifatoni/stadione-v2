@@ -26,7 +26,7 @@ esac
 STUB
 chmod +x "$BIN/ssh"
 export PATH="$BIN:$PATH" CL_ROOT="$ST/lock" CL_STATE="$ST" CL_LOG="$ST/cmds.log" \
-  W02_AUTH_LOCK="$ST/lock" W02_AUTH_OWNER=owner-1 JUARA_AUTH_HOST=stub
+  W02_AUTH_LOCK="$ST/lock" W02_AUTH_OWNER=owner-1 JUARA_AUTH_HOST=stub STUB_RELEASE_FAIL=${STUB_RELEASE_FAIL:-0}
 PASS=0; FAIL=0
 check(){ if eval "$2"; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); echo "FAIL $1"; fi; }
 seed(){ printf '%s\n' owner-1 w02-gotrue-test w02_auth_stage w02_auth active > "$ST/lock/manifest"; touch "$ST/container" "$ST/db" "$ST/role"; : > "$CL_LOG"; }
@@ -49,5 +49,10 @@ seed; mkdir -p "$ST/lock/exec"
 (cd "$ROOT" && bash scripts/juara/isolated_auth_cleanup.sh) >"$ST/out3" 2>&1; rc=$?
 check "held lease refused" '[ "$rc" -eq 5 ]'
 check "held lease zero mutation" '[ "$(grep -c "docker rm -f" "$CL_LOG" || true)" = "0" ]'
+# released manifest + failed lease release must be nonzero
+seed
+printf '%s\n' owner-1 w02-gotrue-test w02_auth_stage w02_auth released > "$ST/lock/manifest"
+(cd "$ROOT" && STUB_RELEASE_FAIL=1 bash scripts/juara/isolated_auth_cleanup.sh) >"$ST/out4" 2>&1; rc=$?
+check "failed release rc nonzero" '[ "$rc" -ne 0 ]'
 printf 'CLEANUP_LIFECYCLE_TESTS pass=%d fail=%d\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
