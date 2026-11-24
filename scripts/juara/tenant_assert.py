@@ -14,10 +14,17 @@ def validate_endpoint(url):
     if u.port is None or not (1 <= u.port <= 65535):
         return False
     return True
+
+def validate_redirect_target(url):
+    """Every redirect must remain on the same plain loopback origin (path allowed)."""
+    try: u = urlsplit(url)
+    except Exception: return False
+    if u.scheme != "http" or u.username or u.password: return False
+    return u.hostname in ("127.0.0.1", "localhost") and u.port is not None
 if not validate_endpoint(PROXY):
     print("TENANT_ASSERT_FAIL endpoint not a plain loopback origin"); sys.exit(2)
 
-EXPECTED_IDS = {"owner": ["c1"], "sd": ["c1"], "other": ["c2"]}
+EXPECTED_CLUB_IDS = {"owner": "06f814b3-6c1d-4ac2-8e5c-f160be4521bd", "sd": "06f814b3-6c1d-4ac2-8e5c-f160be4521bd", "other": "d2b8e322-b3a1-4fff-a26b-d1070f571a30"}
 QA = {
     "owner": ("owner.qa@w02.test", "d910e594-4d71-4ad5-82ae-1a3664d46df1", "QA Club", "OWNER"),
     "sd": ("sd.qa@w02.test", "a0e98016-22fb-46d9-adce-0bdcacfb696a", "QA Club", "SPORTING_DIRECTOR"),
@@ -28,12 +35,22 @@ PASSWORD = "QaTest-Only-2026!"
 def post(path, body):
     r = urllib.request.Request(PROXY + path, method="POST", data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(r, timeout=10) as x: return x.status, json.loads(x.read().decode())
+    with OPENER.open(r, timeout=10) as x:
+        if not validate_redirect_target(x.geturl()): raise AssertionError("redirect final URL not loopback")
+        return x.status, json.loads(x.read().decode())
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise AssertionError(f"redirect refused: {code}")
+
+OPENER = urllib.request.build_opener(NoRedirect)
 
 def get(path, token, expected=200):
     r = urllib.request.Request(PROXY + path, headers={"apikey": token, "Authorization": "Bearer " + token})
     try:
-        with urllib.request.urlopen(r, timeout=10) as x:
+        with OPENER.open(r, timeout=10) as x:
+            if not validate_redirect_target(x.geturl()):
+                raise AssertionError("final URL is not the plain loopback origin")
             status = x.status
             raw = x.read().decode()
     except urllib.error.HTTPError as e:
@@ -67,9 +84,10 @@ for role, (email, uid, club, want_role) in QA.items():
     own_ids = [c.get("id") for c in clubs]
     expected_ok = club in own_names and len(members) > 0
     role_match = any(m.get("role") == want_role for m in members)
-    no_foreign = all(c == club for c in own_names) and all(i in own_ids for i in own_ids)
-    club_ids_match = all(m.get("club_id") in own_ids for m in members)
-    user_ids_match = all(m.get("user_id") == uid for m in members)
+    expected_id = EXPECTED_CLUB_IDS.get(role)
+    no_foreign = all(c == club for c in own_names) and own_ids == [expected_id]
+    club_ids_match = bool(members) and all(m.get("club_id") == expected_id for m in members)
+    user_ids_match = bool(members) and all(m.get("user_id") == uid for m in members)
     print(f"ROLE={role} role_claim={role_ok} sub_match={sub_ok} user_id_ok={id_ok} "
           f"members={len(members)} clubs={len(clubs)} expected_club={expected_ok} "
           f"role_match={role_match} no_foreign_rows={no_foreign} club_ids_match={club_ids_match} user_ids_match={user_ids_match}")

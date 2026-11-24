@@ -14,6 +14,8 @@ ssh -o BatchMode=yes -o ConnectTimeout=8 "$HOST" "true" || fail "SSH unreachable
 OWNER=$(date -u +%Y%m%dT%H%M%SZ)-$$
 MANIFEST="$LOG.owner"
 : > "$MANIFEST"
+cleanup_owned(){ while read -r line; do pid=$(printf '%s' "$line" | sed -n 's/.*pid=\([0-9]*\).*/\1/p'); [ -n "$pid" ] && kill "$pid" 2>/dev/null || true; done < "$MANIFEST"; }
+trap cleanup_owned EXIT   # registered BEFORE any tunnel mutation
 for spec in "13999:127.0.0.1:3999" "13103:127.0.0.1:3103"; do
   local_port=${spec%%:*}; target=${spec#*:}
   if ss -ltn 2>/dev/null | grep -q ":${local_port} "; then
@@ -30,8 +32,6 @@ for spec in "13999:127.0.0.1:3999" "13103:127.0.0.1:3103"; do
     kill -0 "$pid" 2>/dev/null || fail "owned tunnel $local_port died"
   fi
 done
-cleanup_owned(){ while read -r line; do pid=$(printf '%s' "$line" | sed -n 's/.*pid=\([0-9]*\).*/\1/p'); [ -n "$pid" ] && kill "$pid" 2>/dev/null || true; done < "$MANIFEST"; }
-trap cleanup_owned EXIT
 sleep 1
 [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:13999/health)" = 200 ] || fail "isolated Auth health"
 [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 'http://127.0.0.1:13103/venues?select=id&limit=1')" = 200 ] || fail "isolated REST health"

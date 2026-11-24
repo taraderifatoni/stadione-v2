@@ -28,9 +28,9 @@ class Stub(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         s = self.scenario; sub = self.who()
         if "/user" in self.path: return self.reply(200, {"id": sub})
-        own = {"d910e594-4d71-4ad5-82ae-1a3664d46df1": ("c1", "QA Club", "OWNER"),
-               "a0e98016-22fb-46d9-adce-0bdcacfb696a": ("c1", "QA Club", "SPORTING_DIRECTOR"),
-               "103c28d9-3cf1-499b-8e06-4ab6eee623df": ("c2", "Other Club", "OWNER")}.get(sub, ("c1", "QA Club", "OWNER"))
+        own = {"d910e594-4d71-4ad5-82ae-1a3664d46df1": ("06f814b3-6c1d-4ac2-8e5c-f160be4521bd", "QA Club", "OWNER"),
+               "a0e98016-22fb-46d9-adce-0bdcacfb696a": ("06f814b3-6c1d-4ac2-8e5c-f160be4521bd", "QA Club", "SPORTING_DIRECTOR"),
+               "103c28d9-3cf1-499b-8e06-4ab6eee623df": ("d2b8e322-b3a1-4fff-a26b-d1070f571a30", "Other Club", "OWNER")}.get(sub, ("06f814b3-6c1d-4ac2-8e5c-f160be4521bd", "QA Club", "OWNER"))
         cid, cname, want_role = own
         if "juara_clubs" in self.path:
             return self.reply(200, [{"id": cid, "name": cname}])
@@ -41,7 +41,7 @@ class Stub(http.server.BaseHTTPRequestHandler):
                 if self.path.split("club_id=eq.")[1].split("&")[0] != cid:
                     return self.reply(200, [])   # RLS / filter denial
             if s == "backend500": return self.reply(500, {})
-            if s == "extra_foreign": return self.reply(200, [{"club_id": "c2", "role": "OWNER", "user_id": sub}])
+            if s == "extra_foreign": return self.reply(200, [{"club_id": "d2b8e322-b3a1-4fff-a26b-d1070f571a30", "role": "OWNER", "user_id": sub}])
             if s == "wrong_role": return self.reply(200, [{"club_id": cid, "role": "VIEWER", "user_id": sub}])
             return self.reply(200, [{"club_id": cid, "role": want_role, "user_id": sub}])
         self.reply(404, {})

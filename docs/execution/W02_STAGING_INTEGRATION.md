@@ -111,3 +111,14 @@ service_role in browser. Provider guard scope (checkout only) remains a separate
   identity and `stagingStatus` consumed by the refund lookup. W01 111/111.
 - Dashboard security copy neutral ("Berbasis klub"), login helper wording plain, rendered state
   fixture captured at 1440 for loading/error/empty/data with labelled manifest; PM opened all 4.
+
+## Audit `OWNER_REP_URL_TUNNEL_RENDER_AUDIT.md` — local slice
+
+- Tunnel cleanup trap registered BEFORE first mutation; owned PID manifest; unknown occupants refused.
+- Tenant check uses real seeded club UUIDs (QA Club `06f814…`, Other `d2b8…`), removes tautology,
+  rejects redirects and non-loopback final URLs, validates port; TENANT_ASSERT_TESTS 6/6.
+- Stub refund lifecycle separate from payment status: refund_success maps status SUCCESS so
+  pending→success reconciliation closes; refund_failed maps FAILED. W01 113/113.
+- Review harness now flag-gated (no fake auth cookie): same build 404 flag-off / 200 flag-on.
+  Fixture semantics corrected (empty has no invented role/data state shows 2 rows + Liga 2;
+  error spacing). 4 final 1440 images opened by PM; manifest pins build/route/time.
