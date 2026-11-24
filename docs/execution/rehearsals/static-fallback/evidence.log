@@ -54,7 +54,9 @@ OLD CONTAINMENT CLAIM WITHDRAWN
 CORRECTIONS AFTER OWNER_REP_W01_STATIC_MAINTENANCE_AUDIT (runtime-only, HTML unchanged)
  New hashes: server f3efc576800fded7e45ed9fc0c51f3d543d3bfeb9dcbf5569fb38b44e5d5d4cf ; ingress policy d6a517bbbb8be55711adcd7113be5541803144521121af30bb441f7ef5e6ccf3 ; assertions e1124ca57331be5e51d4cde4bc979bcf56b7a82bf280722820f9ca75cc69d30b.
  Server now validates the RAW request target before any URL parsing: exact '/' or '/healthz' only,
- GET/HEAD only, any query/traversal/absolute-form/malformed target denied 403/400 without throwing.
+ GET/HEAD only. Raw allowlist rejects query/traversal/absolute-form/malformed targets with
+ 403 MAINTENANCE_STATIC_DENIED (actual `//[` response, per OWNER_REP_W01_STATIC_CORRECTIONS_REPRO.log:5);
+ the try/catch 400 MALFORMED_REQUEST_TARGET is only an unexercised fallback for unexpected parse errors.
  Health JSON includes process_pid; proof PID 316763 stayed alive and returned 200 after all raw
  malformed/traversal probes, including '//[' (previous ERR_INVALID_URL exit1) and '/api/../'
  (previous normalization to '/' -> 200). Assertions PASSED with CSP directive checks (no || true)
