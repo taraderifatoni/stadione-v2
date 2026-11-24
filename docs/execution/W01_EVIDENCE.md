@@ -344,3 +344,14 @@ pin and invokes it before cleanup. Model extended for race upload/python and a r
 the local filesystem model currently fails the new fixture-ID orchestration step; therefore the
 local safety gate is NOT passed. Accepted serial runtime evidence is preserved; NO new remote
 execution of the concurrent phase was performed. True two-session proof remains pending.
+
+## 29. Two-session driver repair — local gate STILL NOT PASSED
+
+Repaired driver contract: target-DB query helper (`sqlDB`) with -X/-v ON_ERROR_STOP, exact
+intent→invoice→POS join and cardinality/UUID/amount validation; RPC results parsed as single JSONB
+values (no pipe kv or table-column assumptions); bounded selector-based stdout/stderr reads with
+deadlines and DB timeouts; owned children registered immediately and reaped with cleanup failures
+propagated; phase 2 uses real pg_blocking_pids observation of B blocked by A before commit.
+Model updated for pipe-delimited validated fixture IDs, 13 uploads and argument-validated python
+stub. HOWEVER the local model still fails the success case at the race-script upload validation
+assertion. Gate not passed; no remote concurrent execution. Accepted serial evidence preserved.

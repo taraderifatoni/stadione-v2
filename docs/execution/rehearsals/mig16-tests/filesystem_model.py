@@ -34,7 +34,7 @@ def stub():
             run(a[i:],'container'); return
         if a[0]=='psql':
             if any('from public.venues' in x for x in a):
-                print('aaaa|bbbb|cccc|dddd|150000'); return
+                print('aaaaaaaa-0000-0000-0000-000000000001|bbbbbbbb-0000-0000-0000-000000000002|cccccccc-0000-0000-0000-000000000003|dddddddd-0000-0000-0000-000000000004|150000'); return
             db=root/'db'
             if '-c' in a:
                 q=a[a.index('-c')+1]
@@ -48,7 +48,7 @@ def stub():
                     if mode=='dropfail': raise RuntimeError('drop injected')
                     db.unlink(missing_ok=True); return
                 if 'from public.venues' in q:
-                    print('aaaa|bbbb|cccc|dddd|150000'); return
+                    print('aaaaaaaa-0000-0000-0000-000000000001|bbbbbbbb-0000-0000-0000-000000000002|cccccccc-0000-0000-0000-000000000003|dddddddd-0000-0000-0000-000000000004|150000'); return
                 raise RuntimeError('unknown SQL command')
             assert db.exists()
             if '-f' in a:
@@ -67,7 +67,10 @@ def stub():
     else:
         a=shlex.split(sys.argv[-1]); a=[x for x in a if x not in ('2>/dev/null','>/dev/null')]
         if a and a[0]=='python3':
-            log('race python3')
+            script=[x for x in a if 'two_session_race.py' in x]
+            assert script and Path(script[0]).exists(), 'race script not uploaded'
+            assert '--db' in a and '--run-id' in a and '--venue' in a and '--user' in a and '--booking' in a and '--pos' in a and '--amount' in a
+            log('race python3 validated')
             if mode=='racefail': raise RuntimeError('race injected')
             return
         run(a)
@@ -102,7 +105,7 @@ def tests():
             if mode=='success':
                 assert 'MIG16_TWO_SESSION_PHASE_OK' in out
                 assert 'PGCRON_TRANSFORM' in out and 'MIG16_ALL_ASSERTIONS_OK' in out
-                assert calls.count('scp ')==12 and sum(line.startswith('container psql ') and ' -f ' in line for line in calls.splitlines())==11
+                assert calls.count('scp ')==13 and sum(line.startswith('container psql ') and ' -f ' in line for line in calls.splitlines())==11
             for suffix in ('.log','.log.sha'): (runner.parent/f'w01_mig16_{runid}{suffix}').unlink(missing_ok=True)
             print('PASS',mode,'rc='+str(proc.returncode))
     print(f'MIG16_FILESYSTEM_MODEL_TESTS {len(modes)}/{len(modes)} SQL_SIMULATED_ONLY')
