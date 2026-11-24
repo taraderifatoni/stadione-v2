@@ -1,4 +1,4 @@
-W01 STATIC MAINTENANCE PACKAGE — OWNED RESOURCE CLEANUP (verified)
-Stopped owned standalone static server PID on loopback :3216. Verified PID absent and port 3216
-listener absent. No database, tunnel, PostgREST, GoTrue, provider or legacy app process was started
-in this package; no credential or outbound call existed. No production mutation/deploy/charge.
+W01 STATIC FALLBACK CORRECTION — OWNED RESOURCE CLEANUP (verified)
+Stopped owned standalone static server PID 316763 on loopback :3216 after same-PID post-malformed
+health proof. Verified PID absent and port 3216 listener absent. No database, tunnel, PostgREST,
+GoTrue, provider, legacy app or credential was used. No production mutation/deploy/live charge.

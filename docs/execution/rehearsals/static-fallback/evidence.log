@@ -50,3 +50,16 @@ OLD CONTAINMENT CLAIM WITHDRAWN
  Historical guard broad-isolation wording corrected in W01_REMAINING_GATES.md and containment-proof
  evidence: reviewer reached unlisted loopback :35709; only tested denial paths are retained; old
  payment rollback remains FAILED/RETIRED. No shim expansion or legacy runtime rerun.
+
+CORRECTIONS AFTER OWNER_REP_W01_STATIC_MAINTENANCE_AUDIT (runtime-only, HTML unchanged)
+ New hashes: server f3efc576800fded7e45ed9fc0c51f3d543d3bfeb9dcbf5569fb38b44e5d5d4cf ; ingress policy d6a517bbbb8be55711adcd7113be5541803144521121af30bb441f7ef5e6ccf3 ; assertions e1124ca57331be5e51d4cde4bc979bcf56b7a82bf280722820f9ca75cc69d30b.
+ Server now validates the RAW request target before any URL parsing: exact '/' or '/healthz' only,
+ GET/HEAD only, any query/traversal/absolute-form/malformed target denied 403/400 without throwing.
+ Health JSON includes process_pid; proof PID 316763 stayed alive and returned 200 after all raw
+ malformed/traversal probes, including '//[' (previous ERR_INVALID_URL exit1) and '/api/../'
+ (previous normalization to '/' -> 200). Assertions PASSED with CSP directive checks (no || true)
+ and a local weakened-CSP negative control that correctly FAILS the same assertion. Access ledger
+ after correction: 3 allowed reads, 13 denied targets. Activation ingress contract (optional UI
+ rewrites) is now explicitly separated from executed local behavior (403, no rewrites, no upstream).
+ HTML hash remains 96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b; the five
+ visually accepted PNGs are preserved and not recaptured for server-only corrections.

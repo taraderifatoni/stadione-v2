@@ -1,36 +1,35 @@
 {
-  "policy_id": "w01-static-maintenance-ingress-v1",
-  "note": "Activation-time ingress contract. PM prepares locally; NO production deploy/network change. The standalone static server enforces this on its own loopback port; at activation the same rules MUST be enforced at the shared ingress for every POS/public/admin host before the legacy app is taken out of service.",
-  "allowed": [
-    { "method": "GET,HEAD", "path": "/", "response": "static HTML, no controls, no data" },
-    { "method": "GET,HEAD", "path": "/healthz", "response": "static health JSON with artifact hash, upstream_enabled=false" }
-  ],
-  "denied": [
-    { "match": "METHOD != GET and != HEAD", "reason": "MAINTENANCE_STATIC_DENIED" },
-    { "match": "/api/payment/*", "reason": "MAINTENANCE_STATIC_DENIED" },
-    { "match": "/api/payment/callback", "reason": "MAINTENANCE_STATIC_DENIED" },
-    { "match": "/api/offline/*", "reason": "MAINTENANCE_STATIC_DENIED" },
-    { "match": "/api/staff/*", "reason": "MAINTENANCE_STATIC_DENIED" },
-    { "match": "/api/admin/*", "reason": "MAINTENANCE_STATIC_DENIED" },
-    { "match": "/api/juara/*", "reason": "MAINTENANCE_STATIC_DENIED" },
-    { "match": "/rest/v1/*", "reason": "MAINTENANCE_STATIC_DENIED" },
-    { "match": "/rest/v1/rpc/*", "reason": "MAINTENANCE_STATIC_DENIED" },
-    { "match": "/auth/v1/*", "reason": "MAINTENANCE_STATIC_DENIED" },
-    { "match": "/pos/*", "action": "rewrite to static / (no legacy controls)" },
-    { "match": "/booking/*", "action": "rewrite to static / (no checkout)" },
-    { "match": "/admin/*", "action": "rewrite to static /" },
-    { "match": "/juara/*", "action": "rewrite to static /" }
-  ],
+  "policy_id": "w01-static-maintenance-ingress-v2",
+  "note": "PM prepared this locally only; NO production deploy/network change. The standalone static server has no rewrite capability: it serves exactly two raw origin-form targets and returns 403 for everything else. At activation, a SEPARATE ingress contract must enforce the same deny-by-default plus optional UI rewrites; those rewrites are NOT implemented or tested by the standalone server.",
+  "executed_local_behavior": {
+    "allow_raw_exact": ["/", "/healthz"],
+    "allowed_methods": ["GET", "HEAD"],
+    "query_policy": "any '?' in the raw target is denied; no query parameters are accepted",
+    "all_other_raw_targets": "403 MAINTENANCE_STATIC_DENIED before URL normalization",
+    "malformed_or_absolute_or_traversal": "403/400 MALFORMED_REQUEST_TARGET; server stays alive",
+    "rewrites": "NONE — legacy UI paths are 403 locally, not rewritten",
+    "upstream": "none"
+  },
+  "activation_ingress_contract": {
+    "applies_to": ["pos.stadione.pro", "public host", "admin host"],
+    "deny_first": ["METHOD != GET/HEAD", "/api/** including callback/checkin/staff/admin/juara", "/rest/v1/** including GET", "/rest/v1/rpc/** and /rpc/**", "/auth/v1/**", "encoded/traversal/absolute-form variants"],
+    "optional_ui_rewrites": [
+      { "match": "/pos/**", "action": "rewrite to static / (activation only, not executed locally)" },
+      { "match": "/booking/**", "action": "rewrite to static / (activation only, not executed locally)" },
+      { "match": "/admin/**", "action": "rewrite to static / (activation only, not executed locally)" },
+      { "match": "/juara/**", "action": "rewrite to static / (activation only, not executed locally)" }
+    ],
+    "activation_requirements": [
+      "Apply deny-first rules before any rewrite; fail closed for unmatched paths.",
+      "No legacy payment/callback/REST/RPC route may remain reachable.",
+      "No production network/firewall change without separate Owner/CTO authorization.",
+      "Static fallback is availability only: no financial data, no report compatibility."
+    ]
+  },
   "upstream": {
     "supabase_rest": "none",
     "supabase_auth": "none",
     "doku_provider": "none",
     "credentials": "none present in static artifact"
-  },
-  "activation_requirements": [
-    "Apply at ingress for pos.stadione.pro, public and admin hosts; fail closed for any unmatched path.",
-    "Disable legacy payment/callback/REST/RPC routes at ingress, not only in UI.",
-    "No production network/firewall change without separate Owner/CTO authorization.",
-    "Static fallback is availability only: no financial report compatibility, no data access."
-  ]
+  }
 }

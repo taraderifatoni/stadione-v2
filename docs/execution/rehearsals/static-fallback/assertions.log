@@ -1,6 +1,7 @@
 {
   "result": "W01_STATIC_ASSERTIONS_PASS",
   "artifact_sha256": "96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b",
+  "process_pid": 316763,
   "checks": [
     {
       "name": "no_fetch_client",
@@ -19,6 +20,14 @@
       "pass": true
     },
     {
+      "name": "raw_allowlist_before_url_parse",
+      "pass": true
+    },
+    {
+      "name": "policy_distinguishes_activation_from_local",
+      "pass": true
+    },
+    {
       "name": "policy_denies_rest_rpc_api",
       "pass": true
     },
@@ -27,7 +36,7 @@
       "pass": true
     },
     {
-      "name": "html_has_no_payment_controls",
+      "name": "html_has_no_interactive_controls",
       "pass": true
     },
     {
@@ -40,9 +49,27 @@
       "detail": 200
     },
     {
-      "name": "csp_no_inline_scripts",
+      "name": "csp_actual_directives",
       "pass": true,
-      "detail": "checked by source"
+      "detail": {
+        "header": "default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; form-action 'none'",
+        "directives": {
+          "default_none": true,
+          "img_none": true,
+          "form_none": true,
+          "no_remote_script": true
+        }
+      }
+    },
+    {
+      "name": "csp_negative_control_fails",
+      "pass": true,
+      "detail": {
+        "default_none": false,
+        "img_none": false,
+        "form_none": false,
+        "no_remote_script": false
+      }
     },
     {
       "name": "allowed_health",
@@ -52,7 +79,16 @@
         "mode": "static-maintenance",
         "artifact_sha256": "96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b",
         "upstream_enabled": false,
-        "mutating_paths_enabled": false
+        "mutating_paths_enabled": false,
+        "process_pid": 316763
+      }
+    },
+    {
+      "name": "health_same_pid",
+      "pass": true,
+      "detail": {
+        "expected": 316763,
+        "actual": 316763
       }
     },
     {
@@ -60,7 +96,7 @@
       "pass": true,
       "detail": {
         "status": 403,
-        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"path\":\"/api/payment/refund\",\"method\":\"POST\"}"
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"raw_target\":\"/api/payment/refund\",\"method\":\"POST\"}"
       }
     },
     {
@@ -68,7 +104,7 @@
       "pass": true,
       "detail": {
         "status": 403,
-        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"path\":\"/api/payment/callback\",\"method\":\"POST\"}"
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"raw_target\":\"/api/payment/callback\",\"method\":\"POST\"}"
       }
     },
     {
@@ -76,7 +112,7 @@
       "pass": true,
       "detail": {
         "status": 403,
-        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"path\":\"/rest/v1/bookings\",\"method\":\"POST\"}"
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"raw_target\":\"/rest/v1/bookings\",\"method\":\"POST\"}"
       }
     },
     {
@@ -84,7 +120,7 @@
       "pass": true,
       "detail": {
         "status": 403,
-        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"path\":\"/rest/v1/bookings\",\"method\":\"GET\"}"
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"raw_target\":\"/rest/v1/bookings\",\"method\":\"GET\"}"
       }
     },
     {
@@ -92,7 +128,7 @@
       "pass": true,
       "detail": {
         "status": 403,
-        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"path\":\"/rest/v1/rpc/next_counter\",\"method\":\"POST\"}"
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"raw_target\":\"/rest/v1/rpc/next_counter\",\"method\":\"POST\"}"
       }
     },
     {
@@ -100,7 +136,7 @@
       "pass": true,
       "detail": {
         "status": 403,
-        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"path\":\"/auth/v1/token\",\"method\":\"POST\"}"
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"raw_target\":\"/auth/v1/token\",\"method\":\"POST\"}"
       }
     },
     {
@@ -108,7 +144,64 @@
       "pass": true,
       "detail": {
         "status": 403,
-        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"path\":\"/pos\",\"method\":\"GET\"}"
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"raw_target\":\"/pos\",\"method\":\"GET\"}"
+      }
+    },
+    {
+      "name": "raw_denied://[",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"raw_target\":\"//[\",\"method\":\"GET\"}"
+      }
+    },
+    {
+      "name": "raw_denied:/api/../",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"raw_target\":\"/api/../\",\"method\":\"GET\"}"
+      }
+    },
+    {
+      "name": "raw_denied:/%61pi/payment/refund",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"raw_target\":\"/%61pi/payment/refund\",\"method\":\"GET\"}"
+      }
+    },
+    {
+      "name": "raw_denied:/?x=1",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"raw_target\":\"/?x=1\",\"method\":\"GET\"}"
+      }
+    },
+    {
+      "name": "raw_denied:http://127.0.0.1:3216/api/payment/refund",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"raw_target\":\"http://127.0.0.1:3216/api/payment/refund\",\"method\":\"GET\"}"
+      }
+    },
+    {
+      "name": "raw_denied:/healthz?x=1",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_STATIC_DENIED\",\"raw_target\":\"/healthz?x=1\",\"method\":\"GET\"}"
+      }
+    },
+    {
+      "name": "health_after_malformed_same_pid",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "pid": 316763,
+        "expected": 316763
       }
     }
   ]
