@@ -1,0 +1,12 @@
+PGCRON_TRANSFORM source=e250c964423e3400ee56ce212299ea944eee795c132511e3e22352bb07bf75cd expected=b53f4cd73837d9a8b78d106206ea5936ae44a6d775a79b964918eb200d74b856 actual=b53f4cd73837d9a8b78d106206ea5936ae44a6d775a79b964918eb200d74b856
+psql:/tmp/w01-mig16-20261124t152726z-168773-container/foundation.effective.sql:137: NOTICE:  policy "Venue owners can manage roles" for relation "public.venue_roles" does not exist, skipping
+psql:/tmp/w01-mig16-20261124t152726z-168773-container/foundation.effective.sql:225: NOTICE:  trigger "on_auth_user_created" for relation "auth.users" does not exist, skipping
+psql:/tmp/w01-mig16-20261124t152726z-168773-container/20260730000014_payment_settlement_and_claim.sql:131: NOTICE:  trigger "trg_sync_pos_settlement" for relation "public.pos_transactions" does not exist, skipping
+MIG16_SCHEMA_OK
+           result           
+----------------------------
+ MIG16_ALL_SERIAL_PROOFS_OK
+(1 row)
+
+MIG16_ALL_ASSERTIONS_OK
+MIG16_CLEANUP_OK

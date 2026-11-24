@@ -320,3 +320,16 @@ exits 2 immediately. Local suites rerun: model 11/11 (SQL SIMULATED ONLY), owner
 refusal 4/4. README and archived SQL copies corrected: canonical executable is
 `w01_mig16_assertions.sql` only. One bounded connectivity probe follows; no SQL claim until actual
 execution.
+
+## 27. ACTUAL MIG16 SQL execution (owned disposable DB) — PASS
+
+After peer review and a successful bounded SSH probe, the source-pinned owned runner executed once
+on PostgreSQL 15.8. Identity: source `5e3b2d8e87f0e7a9578142d31ee1a4fbd8ae70f4`,
+runner SHA `c17cd1dc…`, SQL SHA `2cc6a0e1…`, PG `PostgreSQL 15.8`. Result: `MIG16_SCHEMA_OK`,
+`MIG16_ALL_SERIAL_PROOFS_OK`, `MIG16_ALL_ASSERTIONS_OK`, `MIG16_CLEANUP_OK`, exit 0. Effective
+foundation SHA expected=actual (`b53f4cd7…`). Evidence: mig16_runtime_identity.log,
+mig16_runtime_run.log, mig16_connectivity_probe.log. This is REAL serial SQL execution including
+SET ROLE ACL controls, committed-style lease takeover semantics inside the documented single
+transaction, full-JSON transactional rollback comparison and callback assertions. It is NOT a
+two-connection concurrency proof, not app/schema rollback compatibility, not provider sandbox and
+not authenticated POS/JUARA visual acceptance — those gates remain open.

@@ -1,0 +1,5 @@
+SOURCE_SHA=5e3b2d8e87f0e7a9578142d31ee1a4fbd8ae70f4
+RUNNER_SHA=c17cd1dc5d5e843c20f1e5c399720f402dc293bf0438b20ea4a339ced647349a
+SQL_SHA=2cc6a0e138aac976414c95bf9d8947f406ff57b80d608a74716c2ce06939ba3a
+PG_VERSION=bash: -c: line 1: syntax error near unexpected token `('
+PG_VERSION=PostgreSQL 15.8 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 13.2.0, 64-bit
