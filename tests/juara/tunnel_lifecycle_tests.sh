@@ -22,19 +22,29 @@ export PATH="$BIN:$PATH" STUB_LOG="$ST/calls.log" STUB_PIDS="$ST/pids" STUB_STAT
 cleanup_fixture(){
   local rc=$?
   trap - EXIT
+  local cleanup_rc=0
+  tunnel_cleanup || cleanup_rc=$?
+  [ "$cleanup_rc" -ne 0 ] && rc=1
   for pf in "$ST"/manifest*; do
     [ -f "$pf" ] || continue
     while IFS= read -r line; do
       pid=$(printf '%s' "$line" | sed -n 's/.*pid=\([0-9]*\).*/\1/p')
       [ -n "$pid" ] || continue
-      kill -0 "$pid" 2>/dev/null && kill "$pid" 2>/dev/null || true
+      if kill -0 "$pid" 2>/dev/null; then
+        kill "$pid" 2>/dev/null || rc=1
+        for _ in $(seq 1 20); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+        kill -0 "$pid" 2>/dev/null && { kill -9 "$pid" 2>/dev/null || rc=1; }
+        wait "$pid" 2>/dev/null || true
+      fi
+      kill -0 "$pid" 2>/dev/null && rc=1
     done < "$pf"
   done
   sleep 0.3
   rm -rf -- "$BIN" "$ST" 2>/dev/null || true
   exit "$rc"
 }
-trap cleanup_fixture EXIT
+tunnel_install_trap(){ trap cleanup_fixture EXIT; }
+tunnel_install_trap
 PASS=0; FAIL=0
 check(){ if eval "$2"; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); echo "FAIL $1"; fi; }
 fresh(){ rm -f "$ST/pids" "$ST/calls.log" "$ST/ss.out"; : > "$ST/pids"; : > "$ST/calls.log"; unset STUB_SSH_DIE STUB_SS_FAIL; }
@@ -44,7 +54,7 @@ fresh; echo "LISTEN 0 511 127.0.0.1:45998 " > "$ST/ss.out"
 M=$ST/manifest1; tunnel_init owner-1 "$M"
 tunnel_acquire stub "$ST/log" "45991:127.0.0.1:1" "45998:127.0.0.1:2"
 rc=$?
-trap 'cleanup_fixture; tunnel_cleanup' EXIT
+
 check "second-failure rc1" '[ "$rc" -eq 1 ]'
 check "reason port occupied" '[ "$TUNNEL_FAIL_REASON" = "port_occupied:45998" ]'
 first_pid=$(sed -n 's/.*pid=\([0-9]*\).*/\1/p' "$M")
@@ -58,7 +68,7 @@ fresh; export STUB_SS_FAIL=1
 M=$ST/manifest2; tunnel_init owner-2 "$M"
 tunnel_acquire stub "$ST/log2" "45992:127.0.0.1:1"
 rc=$?
-trap 'cleanup_fixture; tunnel_cleanup' EXIT
+
 check "ss failure rc1" '[ "$rc" -eq 1 ]'
 check "ss failure reason" '[ "$TUNNEL_FAIL_REASON" = "ss_failure" ]'
 check "zero ssh calls" '[ ! -s "$ST/calls.log" ]'
@@ -68,11 +78,11 @@ fresh
 M=$ST/manifest3; tunnel_init owner-3 "$M"
 tunnel_acquire stub "$ST/log3" "45993:127.0.0.1:1" "45994:127.0.0.1:2"
 rc=$?
-trap 'cleanup_fixture; tunnel_cleanup' EXIT
+
 check "acquire success rc0" '[ "$rc" -eq 0 ]'
 p1=$(sed -n '1p' "$M" | sed -n 's/.*pid=\([0-9]*\).*/\1/p'); p2=$(sed -n '2p' "$M" | sed -n 's/.*pid=\([0-9]*\).*/\1/p')
 check "two owned pids" '[ -n "$p1" ] && [ -n "$p2" ]'
-check "two manifest records were created" '[ "$(grep -c "127.0.0.1:4599" "$ST/calls.log")" -eq 2 ]'
+check "two manifest records were created" '[ "$(grep -c "owned:" "$M")" -eq 2 ]'
 tunnel_cleanup
 check "both terminated" '! kill -0 "$p1" 2>/dev/null && ! kill -0 "$p2" 2>/dev/null'
 

@@ -20,6 +20,7 @@ OWNED_PIDS=""
 cleanup_tests(){
   local rc=$?
   trap - EXIT
+  if [ -f "$ST/case-pids" ]; then OWNED_PIDS="$OWNED_PIDS $(cat "$ST/case-pids")"; fi
   for pid in $OWNED_PIDS; do
     kill -0 "$pid" 2>/dev/null && kill "$pid" 2>/dev/null || true
   done
@@ -60,48 +61,54 @@ run_case(){ # $1=cleanup_mode(success|fail) $2=task_mode(success|fail)
   local pid
   pid=$(tail -1 "$ST/case-pids" 2>/dev/null)
   [ -n "$pid" ] && { CASE_PIDS="$CASE_PIDS $pid"; OWNED_PIDS="$OWNED_PIDS $pid"; }
-  echo "$case_rc"
+  CASE_RC=$case_rc
 }
 
-rc=$(run_case success success)
+run_case success success; rc=$CASE_RC
 check "both success -> exit0" '[ "$rc" -eq 0 ]'
 check "both success -> WRAPPER_OK" 'grep -q WRAPPER_OK "$ST/out-success-success"'
-rc=$(run_case fail success)
+run_case fail success; rc=$CASE_RC
 check "task ok + cleanup fail -> nonzero" '[ "$rc" -ne 0 ]'
 check "cleanup fail -> WRAPPER_FAIL" 'grep -q "WRAPPER_FAIL original=0 cleanup=1" "$ST/out-fail-success"'
-rc=$(run_case success fail)
+run_case success fail; rc=$CASE_RC
 check "task fail + cleanup ok -> original nonzero preserved" '[ "$rc" -eq 7 ]'
 check "original fail receipt" 'grep -q "WRAPPER_FAIL original=7 cleanup=0" "$ST/out-success-fail"'
-# Register only manifest-owned children from the cases above.
-for mf in "$ST"/m-*; do
-  [ -f "$mf" ] || continue
-  pid=$(sed -n 's/.*pid=\([0-9]*\).*/\1/p' "$mf" | head -1)
-  [ -n "$pid" ] && CASE_PIDS="$CASE_PIDS $pid"
+check "all three case PIDs registered in parent" '[ "$(printf "%s\n" $CASE_PIDS | wc -l)" -eq 3 ]'
+# Terminate only this run's recorded case PIDs. The independent sentinel must survive.
+for pid in $CASE_PIDS; do
+  kill -0 "$pid" 2>/dev/null && kill "$pid" 2>/dev/null || true
+  for _ in $(seq 1 20); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null || true
+  check "case pid terminated" '! kill -0 "$pid" 2>/dev/null'
 done
-check "unrelated sentinel survives" 'kill -0 "$SENTINEL" 2>/dev/null'
-# terminate only OUR case children, then reap before asserting absence
-for pid in $CASE_PIDS; do kill -0 "$pid" 2>/dev/null && kill "$pid" 2>/dev/null || true; done
-sleep 0.5
-for pid in $CASE_PIDS; do kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null || true; done
-for pid in $CASE_PIDS; do check "case pid terminated" '! kill -0 "$pid" 2>/dev/null'; done
+check "unrelated sentinel survives case cleanup" 'kill -0 "$SENTINEL" 2>/dev/null'
 
-# Interrupted-run proof: terminate the wrapper mid-flight; owned child must be reaped, sentinel survives.
-INT_ST=$(mktemp -d /tmp/w02-int.XXXXXX)
-timeout -s TERM 2 bash -c '
+# Send TERM only to the wrapper PID (not a process group). The wrapper must clean its child.
+INT_ST="$ST/interrupted"; mkdir "$INT_ST"
+bash -c '
   source "$1/scripts/juara/lib/tunnels.sh"
+  trap "exit 143" TERM
   tunnel_init owner "$2/manifest"
-  tunnel_acquire stub "$2/log" "45996:127.0.0.1:1"
-  echo $$ > "$2/parent"
-  sleep 30
-' _ "$ROOT" "$INT_ST" >/dev/null 2>&1 || true
-sleep 0.5
+  tunnel_acquire stub "$2/log" "45996:127.0.0.1:1" || exit 1
+  echo READY > "$2/ready"
+  while :; do sleep 0.1; done
+' _ "$ROOT" "$INT_ST" >"$INT_ST/output" 2>&1 &
+wrapper_pid=$!; OWNED_PIDS="$OWNED_PIDS $wrapper_pid"
+for _ in $(seq 1 50); do [ -f "$INT_ST/ready" ] && break; sleep 0.1; done
 owner_pid=$(sed -n 's/.*pid=\([0-9]*\).*/\1/p' "$INT_ST/manifest" 2>/dev/null | head -1)
-if [ -n "$owner_pid" ]; then
-  check "interrupted owner child reaped" '! kill -0 "$owner_pid" 2>/dev/null'
-else
-  check "interrupted owner child reaped" 'true'
+check "interrupted fixture reached ready" '[ -f "$INT_ST/ready" ]'
+check "owned child exists before TERM" '[ -n "$owner_pid" ] && kill -0 "$owner_pid" 2>/dev/null'
+[ -n "$owner_pid" ] && OWNED_PIDS="$OWNED_PIDS $owner_pid"
+kill -TERM "$wrapper_pid" 2>/dev/null || true
+for _ in $(seq 1 50); do kill -0 "$wrapper_pid" 2>/dev/null || break; sleep 0.1; done
+if kill -0 "$wrapper_pid" 2>/dev/null; then
+  check "wrapper exits within bound" 'false'
+  kill -KILL "$wrapper_pid" 2>/dev/null || true
 fi
+wait "$wrapper_pid"; interrupt_rc=$?
+check "wrapper preserves TERM exit" '[ "$interrupt_rc" -eq 143 ]'
+check "owned child absent after wrapper-only TERM" '[ -n "$owner_pid" ] && ! kill -0 "$owner_pid" 2>/dev/null'
+check "interruption cleanup receipt" 'grep -q "WRAPPER_FAIL original=143 cleanup=0" "$INT_ST/output"'
 check "sentinel survives interruption" 'kill -0 "$SENTINEL" 2>/dev/null'
-rm -rf "$INT_ST"
 printf 'WRAPPER_EXIT_TESTS pass=%d fail=%d\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
