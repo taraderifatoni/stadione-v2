@@ -76,3 +76,42 @@ Never paste provider secrets, JWTs, full bank numbers or raw signatures into the
 Unresolved after the checks above, or any mismatch/authorization failure: stop POS action, attach
 the audit entry and escalate to the venue owner then CTO/Owner. Provider-side verification requires
 the external sandbox/contract gate, which remains open.
+
+## 7. Integrated D1 case matrix (source: `W01_MANAGER_RECOVERY_RUNBOOK_DRAFT.md`)
+
+D1 (`ses_juara_div1_domain`, `opencode-go/hy4-flash-free`) delivered the detailed draft at
+`/home/taradfs/stadione-v2/docs/execution/W01_MANAGER_RECOVERY_RUNBOOK_DRAFT.md` (HEAD read `40c45d2`).
+Its operational decisions are adopted here; the draft remains the authoritative long-form source.
+
+| Case | Authorized action | Prohibited |
+|---|---|---|
+| R1 settled replay with valid refund id | Report duplicate; stop | New refund, new invoice, manual status |
+| R2 stored SUCCESS not finalized | Reuse SAME request; server reconciles and finalizes once; success only with valid `finalizeAcknowledgement` | Treat stored SUCCESS as final, manual finalize SQL |
+| R3 unknown / lost response / null id / malformed lookup | Keep pending/unknown; do not resubmit; escalate with tender, `REFUND-<tender>`, ledger counts | Payment "Verifikasi Status" for refund, new refund, funds claim |
+| R4 explicit provider FAILED | Route marks attempt failed; retry only after cause fixed, same key | New attempt/invoice, manual status edit |
+| R5 ineligible preflight | Stop; fix data through approved business flow; escalate if data disputed | Force refund, SQL update, use another account |
+| R6 split tender saved, booking pending | Owner/manager confirms once through `w01_confirm_split_reservation`; receipt only on exact `ok=true` | Cashier confirms, repeat confirmation, re-pay, manual booking UPDATE |
+| R7 split denial / ambiguous transport | Do not re-pay; escalate to manager with booking reference; manual decision recorded | Manual confirmed state, ignore `not_pending`, promise automatic follow-up |
+| R8 online checkout UNCONFIRMED | Use **Verifikasi Status** with invoice/booking/request id; clear only on terminal status | Assume it resolves cash-split, re-pay |
+
+**Critical distinction retained:** a settled cash-split tender with a still-pending booking must go to
+manual manager confirmation — never to the payment verification control. No scheduler exists for
+automatic recheck; do not promise one.
+
+## 8. Escalation and evidence additions from D1
+
+- `not_authorized` → manager/owner venue with sanitized AUTH code and booking reference.
+- `REFUND_PROVIDER_UNKNOWN` / malformed lookup / null id → manager venue then PM, carrying tender id,
+  attempt key, ledger submit/lookup counts and BUILD_ID.
+- `REJECT` / correlation mismatch → PM then CTO, carrying exact reason and IDs, never credentials.
+- Audit trail must include HTTP code + exact reason code, attempt status before/after, ledger counts,
+  and who authorized manual confirmation with the decision basis.
+- Staging stub facts are not provider facts: outbound DOKU is blocked by `assertProviderNetworkAllowed`,
+  `stagingStatus.amount=0`, null-id lookup returns `null`; sandbox/idempotency contract remains OPEN.
+
+## 9. Integration note
+
+The D1 open item "exact owner/DB binding at fixture entrypoint" is resolved in this worktree:
+`scripts/juara/w01_owned_manifest.sh` now REFUSES SQL when either `W01_EXPECTED_OWNER` or
+`W01_EXPECTED_DB` is missing or mismatched; the rollback package used both on every execution.
+Other D1 open items (resume-confirmation workflow, provider contract, release acceptance) remain OPEN.
