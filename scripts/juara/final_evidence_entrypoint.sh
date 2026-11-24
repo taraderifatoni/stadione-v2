@@ -17,10 +17,8 @@ fail() { log "ASSERT_FAIL: $*"; exit 1; }
 
 # Reject overrides that cannot be propagated to the remote helper/assertions.
 if [ -n "${JUARA_DB_STAGE:-}" ] || [ -n "${JUARA_DB_ROLE:-}" ] || [ -n "${JUARA_PGRST_CONTAINER:-}" ] || [ -n "${JUARA_SSH_TARGET:-}" ]; then
-  if [ "${JUARA_ALLOW_OVERRIDES:-0}" != "1" ]; then
-    echo "ASSERT_FAIL: resource overrides need JUARA_ALLOW_OVERRIDES=1 and full propagation" >&2
-    exit 2
-  fi
+  echo "ASSERT_FAIL: external resource overrides are not supported; names are derived per run" >&2
+  exit 2
 fi
 
 # Credential presence only (never values) BEFORE any remote/side effect.
@@ -31,11 +29,13 @@ APP_URL=${JUARA_APP_URL:-http://127.0.0.1:3105}
 PROXY_URL=${JUARA_PROXY_URL:-http://127.0.0.1:3104}
 SSH_TARGET=${JUARA_SSH_TARGET:-root@31.97.49.146}
 DB_CONTAINER=${JUARA_DB_CONTAINER:-supabase-db-zurmq2lrm9hj510fmnj1seqr}
-DB_STAGE=${JUARA_DB_STAGE:-juara_evclose_stage}
-DB_ROLE=${JUARA_DB_ROLE:-pgrst_evclose}
-PGRST_CONTAINER=${JUARA_PGRST_CONTAINER:-pgrst-evclose}
 RESOURCE_OWNER=${JUARA_RESOURCE_OWNER:-w02-$(date -u +%Y%m%dT%H%M%SZ)-$$}
-OWNER_MARKER="/tmp/w02-owner-${RESOURCE_OWNER}"
+RUN_SUFFIX=$(printf '%s' "$RESOURCE_OWNER" | tr -cd 'a-z0-9' | cut -c1-16)
+DB_STAGE="juara_evclose_stage_${RUN_SUFFIX}"
+DB_ROLE="pgrst_evclose_${RUN_SUFFIX}"
+PGRST_CONTAINER="pgrst-evclose-${RUN_SUFFIX}"
+LOCK_DIR=/tmp/w02-evclose.lock
+OWNER_MARKER="$LOCK_DIR/manifest"
 for u in "$APP_URL" "$PROXY_URL"; do
   host=${u#*://}; host=${host%%:*}
   [ "$host" = "127.0.0.1" ] || [ "$host" = "localhost" ] || fail "non-local endpoint $u"
@@ -53,6 +53,7 @@ ORIGINAL_EXISTS=0; CANDIDATE_WRITTEN=0; ORIGINAL_MODE=""; ORIGINAL_HASH=""
 export EV_LOG="$LOG" EV_TMPDIR="$TMPDIR_EV" EV_BACKUP_ENV="$BACKUP_ENV" EV_ENV_FILE="$ENV_FILE"
 export EV_SSH_TARGET="$SSH_TARGET" EV_DB_CONTAINER="$DB_CONTAINER" EV_DB_STAGE="$DB_STAGE"
 export EV_DB_ROLE="$DB_ROLE" EV_PGRST_CONTAINER="$PGRST_CONTAINER" EV_RESOURCE_OWNER="$RESOURCE_OWNER"
+export EV_OWNER_MARKER="$OWNER_MARKER" EV_LOCK_DIR="$LOCK_DIR"
 
 cleanup() {
   local rc=$?
@@ -69,9 +70,11 @@ cleanup() {
 }
 trap cleanup EXIT   # registered before any side effect
 
-# Acquire ownership BEFORE any remote mutation, with a manifest of expected resources.
-if ! ssh -o ConnectTimeout=20 "$SSH_TARGET"     "test ! -e $OWNER_MARKER && printf '%s\n' '$RESOURCE_OWNER' '$PGRST_CONTAINER' '$DB_STAGE' '${DB_STAGE}_fail' '$DB_ROLE' > $OWNER_MARKER"; then
-  fail "cannot acquire exclusive ownership marker"
+# Atomic exclusive lock (mkdir is atomic) + per-run manifest, before any mutation.
+if ! ssh -o ConnectTimeout=20 "$SSH_TARGET" "
+    mkdir $LOCK_DIR 2>/dev/null &&
+    printf '%s\n' '$RESOURCE_OWNER' '$PGRST_CONTAINER' '$DB_STAGE' '${DB_STAGE}_fail' '$DB_ROLE' > $OWNER_MARKER"; then
+  fail "cannot acquire exclusive lock; another run owns staging resources"
 fi
 log "source_sha=$SOURCE_SHA runner_sha256=$RUNNER_SHA dirty=$DIRTY owner=$RESOURCE_OWNER"
 log "boundary: auth=production GoTrue; REST/DB=isolated staging juara_evclose_stage"
@@ -79,12 +82,12 @@ log "boundary: auth=production GoTrue; REST/DB=isolated staging juara_evclose_st
 # 1. Clean staging (target guard, nonempty fixture, cutover rollback proof).
 scp -o ConnectTimeout=20 database/juara/migrations/*.sql "$SSH_TARGET":/tmp/juara-mig-staging/ >/dev/null
 scp -o ConnectTimeout=20 scripts/juara/evidence_closure_rehearsal.sh "$SSH_TARGET":/tmp/evclose.sh >/dev/null
-ssh -o ConnectTimeout=20 "$SSH_TARGET" "docker rm -f pgrst-evclose >/dev/null 2>&1 || true
+ssh -o ConnectTimeout=20 "$SSH_TARGET" "docker rm -f $PGRST_CONTAINER >/dev/null 2>&1 || true
   docker exec $DB_CONTAINER psql -U postgres -d postgres -q \
-    -c 'DROP DATABASE IF EXISTS juara_evclose_stage_fail;' \
-    -c 'DROP DATABASE IF EXISTS juara_evclose_stage;' \
-    -c 'DROP ROLE IF EXISTS pgrst_evclose;'
-  chmod 700 /tmp/evclose.sh && bash /tmp/evclose.sh --keep" >>"$LOG" 2>&1 || fail "staging setup"
+    -c 'DROP DATABASE IF EXISTS ${DB_STAGE}_fail;' \
+    -c 'DROP DATABASE IF EXISTS $DB_STAGE;' \
+    -c 'DROP ROLE IF EXISTS $DB_ROLE;'
+  chmod 700 /tmp/evclose.sh && JUARA_STAGE='$DB_STAGE' JUARA_ROLE='$DB_ROLE' JUARA_PGRST='$PGRST_CONTAINER' bash /tmp/evclose.sh --keep" >>"$LOG" 2>&1 || fail "staging setup"
 scp -o ConnectTimeout=20 "$SSH_TARGET":/tmp/juara-evclose.log docs/juara/rehearsal-logs/evidence-closure-runner.log >/dev/null
 grep -q 'ASSERT_PASS: cutover_atomic' docs/juara/rehearsal-logs/evidence-closure-runner.log || fail "cutover assertion missing"
 
@@ -142,7 +145,7 @@ curl -fsS -o /dev/null "$APP_URL/juara/login" || fail "app did not bind 3105"
 ANON=$(grep '^NEXT_PUBLIC_SUPABASE_ANON_KEY=' "$CANDIDATE_ENV" | cut -d= -f2-)
 [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$PROXY_URL/rest/v1/juara_clubs?select=id&limit=1" -H "apikey: $ANON")" = "200" ] || fail "staging REST proxy not ready"
 ss -ltnp 2>/dev/null | grep -q ':3105 ' || fail "port owner not verifiable"
-CLUB=$(ssh -o ConnectTimeout=20 "$SSH_TARGET" "docker exec $DB_CONTAINER psql -U postgres -d juara_evclose_stage -tA -q -c \"select name from juara_clubs order by name limit 1;\"")
+CLUB=$(ssh -o ConnectTimeout=20 "$SSH_TARGET" "docker exec $DB_CONTAINER psql -U postgres -d $DB_STAGE -tA -q -c \"select name from juara_clubs order by name limit 1;\"")
 [ "$CLUB" = "Fixture Club" ] || fail "backend is not staging fixture: $CLUB"
 log "runtime_backend=$CLUB build_id=$BUILD_ID port=3105 pgid=$APP_PGID"
 

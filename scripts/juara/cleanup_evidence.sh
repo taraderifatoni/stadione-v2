@@ -11,7 +11,8 @@ SSH_TARGET="${EV_SSH_TARGET:-root@31.97.49.146}"
 DB_CONTAINER="${EV_DB_CONTAINER:-supabase-db-zurmq2lrm9hj510fmnj1seqr}"
 DB_STAGE="${EV_DB_STAGE:-juara_evclose_stage}"; DB_ROLE="${EV_DB_ROLE:-pgrst_evclose}"
 PGRST="${EV_PGRST_CONTAINER:-pgrst-evclose}"; OWNER="${EV_RESOURCE_OWNER:-}"
-OWNER_MARKER="/tmp/w02-owner-${OWNER}"
+OWNER_MARKER="${EV_OWNER_MARKER:-/tmp/w02-owner-${OWNER}}"
+LOCK_DIR="${EV_LOCK_DIR:-}"
 clog() { printf '%s\n' "$*" | tee -a "$LOG"; }
 FAILS=0; note_fail() { clog "CLEANUP_FAIL: $1"; FAILS=$((FAILS+1)); }
 
@@ -78,7 +79,7 @@ if [ "$FAILS" -eq 0 ]; then
 fi
 if [ "$FAILS" -eq 0 ]; then
   if [ -n "$OWNER" ]; then
-    ssh -o ConnectTimeout=20 "$SSH_TARGET" "rm -f $OWNER_MARKER" >>"$LOG" 2>&1 || note_fail "remove owner marker after verification"
+    ssh -o ConnectTimeout=20 "$SSH_TARGET" "rm -f $OWNER_MARKER; [ -n '$LOCK_DIR' ] && rmdir $LOCK_DIR 2>/dev/null || true" >>"$LOG" 2>&1 || note_fail "release lock after verification"
   fi
 fi
 if [ "$FAILS" -eq 0 ]; then

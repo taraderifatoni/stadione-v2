@@ -12,7 +12,7 @@ cat > "$BIN/ssh" <<'EOF'
 #!/usr/bin/env bash
 printf 'ssh %s\n' "$*" >> "$STUB_LOG"
 case "$*" in
-  *"test -f /tmp/w02-owner-"*) [ -f "$STUB_STATE/marker" ] && exit 0 || exit 1 ;;
+  *"test -f "*"marker"*) [ -f "$STUB_STATE/marker" ] && exit 0 || exit 1 ;;
   *"docker rm -f"*)
      if [ "${STUB_RM_FAIL:-0}" = 1 ]; then echo "rm failed" >&2; exit 1; fi
      rm -f "$STUB_STATE/container"; exit 0 ;;
@@ -20,7 +20,7 @@ case "$*" in
   *"DROP DATABASE"*) [ "${STUB_DROP_FAIL:-0}" = 1 ] && { echo "drop failed" >&2; exit 1; }; rm -f "$STUB_STATE/db" "$STUB_STATE/role"; exit 0 ;;
   *"pg_database"*) [ -f "$STUB_STATE/db" ] && echo 1 || echo 0; exit 0 ;;
   *"pg_roles"*) [ -f "$STUB_STATE/role" ] && echo 1 || echo 0; exit 0 ;;
-  *"rm -f /tmp/w02-owner-"*) rm -f "$STUB_STATE/marker"; exit 0 ;;
+  *"rm -f "*"marker"*) rm -f "$STUB_STATE/marker"; exit 0 ;;
 esac
 exit 0
 EOF
@@ -46,6 +46,7 @@ run_cleanup() {
     export EV_SSH_TARGET="${TARGET:-root@31.97.49.146}" EV_DB_CONTAINER=supabase-db-zurmq2lrm9hj510fmnj1seqr
     export EV_DB_STAGE=juara_evclose_stage EV_DB_ROLE=pgrst_evclose EV_PGRST_CONTAINER=pgrst-evclose
     export EV_RESOURCE_OWNER="${OWNER:-qa-owner}" EV_PORTS=45999
+export EV_OWNER_MARKER="$WORK/state/marker" EV_LOCK_DIR="$WORK/state/lock"
     export EV_ORIGINAL_EXISTS="${OE:-0}" EV_CANDIDATE_WRITTEN="${CW:-0}"
     export EV_ORIGINAL_MODE="${OM:-}" EV_ORIGINAL_HASH="${OH:-}"
     export EV_ENV_FILE="${EF:-$WORK/env}" EV_BACKUP_ENV="${EB:-$WORK/backup}"

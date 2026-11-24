@@ -1,16 +1,45 @@
 #!/usr/bin/env bash
-# Remove ONLY resources created by the W02 isolated Auth bootstrap.
+# Remove ONLY the W02 isolated Auth resources named in the owned manifest.
 set -uo pipefail
 DB=supabase-db-zurmq2lrm9hj510fmnj1seqr
-AUTH=w02-gotrue-test
-AUTHDB=w02_auth_stage
-DBROLE=w02_auth
-FAILS=0
-docker rm -f "$AUTH" >/dev/null 2>&1 || FAILS=$((FAILS+1))
-docker exec "$DB" psql -U postgres -d postgres -q -v ON_ERROR_STOP=1 \
-  -c "DROP DATABASE IF EXISTS $AUTHDB;" -c "DROP ROLE IF EXISTS $DBROLE;" >/dev/null 2>&1 || FAILS=$((FAILS+1))
-if docker ps -a --format '{{.Names}}' | grep -qx "$AUTH"; then echo "CLEANUP_FAIL: container remains"; FAILS=$((FAILS+1)); fi
-COUNT=$(docker exec "$DB" psql -U postgres -d postgres -tA -q -c "select count(*) from pg_database where datname='$AUTHDB'" 2>/dev/null)
-[ "$COUNT" = "0" ] || { echo "CLEANUP_FAIL: db remains"; FAILS=$((FAILS+1)); }
-if [ "$FAILS" -eq 0 ]; then echo "ISOLATED_AUTH_CLEANUP_OK"; exit 0; fi
-echo "CLEANUP_ERRORS=$FAILS"; exit 1
+LOCK=/tmp/w02-auth.lock
+HOST=${JUARA_AUTH_HOST:-root@31.97.49.146}
+OWNER=${W02_AUTH_OWNER:-}
+FAILS=0; note_fail(){ echo "CLEANUP_FAIL: $1"; FAILS=$((FAILS+1)); }
+
+MANIFEST=$(ssh -o ConnectTimeout=15 "$HOST" "cat $LOCK/manifest 2>/dev/null" 2>/dev/null) || MANIFEST=""
+if [ -z "$MANIFEST" ]; then
+  echo "ISOLATED_AUTH_CLEANUP_NOOP lock_absent"
+  exit 0
+fi
+OWNED_OWNER=$(printf '%s\n' "$MANIFEST" | sed -n '1p')
+OWNED_CONTAINER=$(printf '%s\n' "$MANIFEST" | sed -n '2p')
+OWNED_DB=$(printf '%s\n' "$MANIFEST" | sed -n '3p')
+OWNED_ROLE=$(printf '%s\n' "$MANIFEST" | sed -n '4p')
+if [ -z "$OWNER" ] || [ "$OWNER" != "$OWNED_OWNER" ]; then
+  echo "CLEANUP_REFUSED owner mismatch (manifest=$OWNED_OWNER requested=${OWNER:-none})"
+  exit 2
+fi
+
+# Strict enumeration before/after; failures fail closed.
+BEFORE=$(ssh -o ConnectTimeout=15 "$HOST" "docker ps -a --format '{{.Names}}'" 2>/dev/null) || { note_fail "docker enumeration failed"; BEFORE=""; }
+printf '%s\n' "$BEFORE" | grep -qx "$OWNED_CONTAINER" || note_fail "owned container not in enumeration"
+
+if ! ssh -o ConnectTimeout=15 "$HOST" "docker rm -f $OWNED_CONTAINER" >/dev/null 2>&1; then
+  note_fail "docker rm failed"
+fi
+if ! ssh -o ConnectTimeout=15 "$HOST" "docker exec $DB psql -U postgres -d postgres -q -v ON_ERROR_STOP=1 -c 'DROP DATABASE IF EXISTS $OWNED_DB;' -c 'DROP ROLE IF EXISTS $OWNED_ROLE;'" >/dev/null 2>&1; then
+  note_fail "SQL drop failed"
+fi
+AFTER=$(ssh -o ConnectTimeout=15 "$HOST" "docker ps -a --format '{{.Names}}'" 2>/dev/null) || { note_fail "post enumeration failed"; AFTER=""; }
+printf '%s\n' "$AFTER" | grep -qx "$OWNED_CONTAINER" && note_fail "container still present"
+DBN=$(ssh -o ConnectTimeout=15 "$HOST" "docker exec $DB psql -U postgres -d postgres -tA -q -c \"select count(*) from pg_database where datname='$OWNED_DB'\"" 2>/dev/null) || note_fail "db query failed"
+[ "${DBN:-x}" = "0" ] || note_fail "database still present ($DBN)"
+ROLEN=$(ssh -o ConnectTimeout=15 "$HOST" "docker exec $DB psql -U postgres -d postgres -tA -q -c \"select count(*) from pg_roles where rolname='$OWNED_ROLE'\"" 2>/dev/null) || note_fail "role query failed"
+[ "${ROLEN:-x}" = "0" ] || note_fail "role still present ($ROLEN)"
+
+if [ "$FAILS" -eq 0 ]; then
+  ssh -o ConnectTimeout=15 "$HOST" "rm -f $LOCK/manifest && rmdir $LOCK" >/dev/null 2>&1 || note_fail "lock release failed"
+fi
+if [ "$FAILS" -eq 0 ]; then echo "ISOLATED_AUTH_CLEANUP_OK owner=$OWNER db=$OWNED_DB role=$OWNED_ROLE container=$OWNED_CONTAINER"; exit 0; fi
+echo "CLEANUP_ERRORS=$FAILS marker_retained=$LOCK/manifest"; exit 1

@@ -6,9 +6,9 @@ set -euo pipefail
 
 DB=supabase-db-zurmq2lrm9hj510fmnj1seqr
 CONTAINER=supabase-db-zurmq2lrm9hj510fmnj1seqr
-STAGE=juara_evclose_stage
-ROLE=pgrst_evclose
-PGRST=pgrst-evclose
+STAGE=${JUARA_STAGE:-juara_evclose_stage}
+ROLE=${JUARA_ROLE:-pgrst_evclose}
+PGRST=${JUARA_PGRST:-pgrst-evclose}
 PORT=3103
 MIG=/tmp/juara-mig-staging
 LOG=/tmp/juara-evclose.log
@@ -33,7 +33,9 @@ trap cleanup EXIT
 # Target guard
 HOST=$(docker exec "$CONTAINER" hostname 2>/dev/null || true)
 [ -n "$HOST" ] || fail "target container tidak ditemukan"
-case "$STAGE" in juara_evclose_stage) ;; *) fail "nama staging tidak diizinkan";; esac
+case "$STAGE" in juara_evclose_stage|juara_evclose_stage_[a-z0-9_]*) ;; *) fail "nama staging tidak diizinkan";; esac
+case "$ROLE" in pgrst_evclose|pgrst_evclose_[a-z0-9_]*) ;; *) fail "nama role tidak diizinkan";; esac
+case "$PGRST" in pgrst-evclose|pgrst-evclose-[a-z0-9-]*) ;; *) fail "nama container tidak diizinkan";; esac
 
 : > "$LOG"
 echo "TARGET host=$HOST db=$STAGE role=$ROLE port=$PORT" | tee -a "$LOG"
@@ -50,8 +52,8 @@ DO $$ BEGIN
  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; END IF;
 END $$;
-GRANT anon TO pgrst_evclose; GRANT authenticated TO pgrst_evclose;
-GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role, pgrst_evclose;
+GRANT anon TO "$ROLE"; GRANT authenticated TO "$ROLE";
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role, "$ROLE";
 CREATE SCHEMA IF NOT EXISTS auth;
 CREATE TABLE IF NOT EXISTS auth.users (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), email TEXT);
 CREATE OR REPLACE FUNCTION auth.uid() RETURNS UUID LANGUAGE sql STABLE AS $$
