@@ -165,3 +165,9 @@ Non-DOKU POS receipt number restored (canonical DOKU invoice retained). Real DB 
 negative fixtures `MIG15_NEGATIVES_OK`: same-venue/same-price wrong booking rejected, different-POS
 replay rejected, changed-amount replay rejected, valid replay keeps one invoice mapping and one
 payment record. SQL + log persisted under rehearsals/. Remaining release gates unchanged.
+
+## 12. Provider no-live guard (audit `OWNER_REP_W02_CANDIDATE_ROUTING_AUDIT.md`)
+
+`src/lib/doku/client.ts` now throws before any fetch when `PAYMENT_PROVIDER_STUB=1`, so staging
+cannot silently call the live provider. This is a call blocker, not a deterministic stub adapter;
+provider sandbox/idempotency proof remains a separate release gate.

@@ -81,6 +81,13 @@ export interface DokuStatusResult {
   raw: any
 }
 
+/** Staging safety: never allow a real provider call when the test stub flag is set. */
+function assertLiveProviderAllowed(): void {
+  if (process.env.PAYMENT_PROVIDER_STUB === "1") {
+    throw new Error("PAYMENT_PROVIDER_STUB=1: live provider calls are disabled")
+  }
+}
+
 export async function createDokuPayment(input: {
   amount: number
   invoiceNumber: string
@@ -90,6 +97,7 @@ export async function createDokuPayment(input: {
   itemName?: string
   callbackUrl?: string
 }): Promise<DokuPaymentResult> {
+  assertLiveProviderAllowed()
   const body = JSON.stringify({
     order: {
       amount: input.amount,
