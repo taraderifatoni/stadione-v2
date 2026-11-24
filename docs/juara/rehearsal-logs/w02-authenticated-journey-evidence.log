@@ -1,0 +1,56 @@
+W02 AUTHENTICATED JOURNEY — EVIDENCE (sanitized; no tokens/passwords)
+Capture date: 24 Nov 2026, timezone Asia/Jakarta (UTC+7)
+
+CANDIDATE PIN
+  source_sha      = f5f3a88f8f5de0b49555e8d6d828d052bf6a805b
+  build_id        = eKTToPan_VZNQUhyxX-wz
+  candidate_port  = 127.0.0.1:3206
+  listener_pid    = 187585 (parent 187585, cwd W02 worktree)
+  browser_bundle  = /_next/static/chunks/35iqrknel2fq4.js, 0wwq_2mjk8ze1.js (verified on all candidates)
+  proxy           = 127.0.0.1:3199 (isolated_proxy.js, owned PID 189576)
+  tunnels         = 13999->127.0.0.1:3999 (GoTrue), 13103->127.0.0.1:3103 (PostgREST)
+  auth endpoint   = loopback isolated GoTrue (w02-gotrue-test)
+  rest endpoint   = loopback isolated PostgREST (w02-postgrest-test, DB w02_app_stage)
+  env normalize   = JUARA_ENCRYPTION_KEYS array -> {kid:base64} map at runtime (no source/env file edited)
+  provider_guard  = PAYMENT_PROVIDER_STUB=1 (no live charge)
+
+REAL QA LOGINS (agent-browser, separate sessions, no fake cookies)
+  owner.qa@w02.test  -> /juara  => "Selamat datang, QA Club", KLUB QA Club, Peran OWNER, Kompetisi Liga 2
+  sd.qa@w02.test     -> /juara  => "Selamat datang, QA Club", Peran SPORTING_DIRECTOR, Liga 2
+  other.qa@w02.test  -> /juara  => "Selamat datang, Other Club", Peran OWNER, Kompetisi Liga 3
+  API /juara/v1/clubs/me + /juara/v1/playbooks returned 200 for all three sessions.
+
+ROLE-APPROPRIATE API
+  SD vision draft GET: revision=2, guardrails keys=[scrMax], hasEquity=false (finance field hidden for SD)
+  Owner vision draft GET: guardrails includes equity=15000000000 (finance visible for OWNER)
+
+SERVER SAVE / RELOAD / CAS CONFLICT / RECOVERY (Owner real session)
+  UI "Simpan draf"        => "Draf tersimpan", revision 0 -> 1, persisted draft targetOutcome=CHAMPION
+  GET after save          => revision 1, draft present (reload proof)
+  PUT expectedRevision=0  => HTTP 409 code=VERSION_CONFLICT ("Draf berubah di sesi lain")
+  GET after conflict      => revision 1, targetOutcome still CHAMPION (winner NOT overwritten)
+  PUT expectedRevision=1  => HTTP 200, revision 2, targetOutcome=MID_TABLE (recovery)
+  UI conflict banner      => "Draf di server sudah berubah..." + "Muat versi terbaru" button
+  UI recovery             => "Versi server dimuat. Salinan edit lokal tersimpan..." + "Pulihkan edit lokal"
+                              (explicit restore only; no automatic overwrite of server winner)
+
+TENANT / CROSS-TENANT (python3 scripts/juara/tenant_assert.py http://127.0.0.1:3199)
+  ROLE=owner clubs=1 expected_club=True role_match=True no_foreign_rows=True
+  ROLE=sd    clubs=1 expected_club=True role_match=True no_foreign_rows=True
+  ROLE=other clubs=1 expected_club=True role_match=True no_foreign_rows=True
+  CROSS_TENANT_OWNER_READ status=200 rows=0 denied=True
+  TENANT_ASSERT_PASS roles=owner,sd,other
+  Note: an earlier run showed alternating 502 "socket hang up" from the isolated proxy
+  (Node keep-alive pooling against a closing upstream). Fixed with agent:false + connection:close
+  in isolated_proxy.js; re-verified 8/8 clubs queries OK, then tenant_assert PASS above.
+  No 500/404/network failure was ever counted as a denial.
+
+PM VISUAL INSPECTION (all 19 images opened)
+  PASS: premium navy sidebar / neutral surfaces / cobalt primary preserved.
+  PASS: club context, role label, competition visible at every viewport.
+  PASS: responsive navigation (hamburger <=1024), no horizontal overflow, no clipping.
+  PASS: conflict (red) and recovery (green/notice) states render with clear actions.
+  MINOR (non-blocking): owner-vision-recovered-1440.png — "Simpan draf" label wraps to two
+  lines because the inline status text consumes row width. Button remains usable/readable.
+  Proposed fix (deferred, requires rebuild+recapture): white-space:nowrap on .ju-btn.
+  No critical/high defect observed. Reviewer to open actual images for visual acceptance.

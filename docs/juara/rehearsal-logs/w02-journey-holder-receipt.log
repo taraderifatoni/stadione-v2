@@ -1,0 +1,6 @@
+holder_pid=185635
+manifest=/tmp/w02-journey-20261124T162210Z-185635.tunnels
+tunnel_pids=185644,185648
+owner=w02-journey-20261124T162210Z-185635
+ports=13999->3999,13103->3103
+health=AUTH200 REST200 PROXY_REST200

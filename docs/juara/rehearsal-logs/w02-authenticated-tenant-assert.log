@@ -1,0 +1,5 @@
+ROLE=owner role_claim=True sub_match=True user_id_ok=True members=1 clubs=1 expected_club=True role_match=True no_foreign_rows=True club_ids_match=True user_ids_match=True
+ROLE=sd role_claim=True sub_match=True user_id_ok=True members=1 clubs=1 expected_club=True role_match=True no_foreign_rows=True club_ids_match=True user_ids_match=True
+ROLE=other role_claim=True sub_match=True user_id_ok=True members=1 clubs=1 expected_club=True role_match=True no_foreign_rows=True club_ids_match=True user_ids_match=True
+CROSS_TENANT_OWNER_READ status=200 rows=0 denied=True
+TENANT_ASSERT_PASS roles=owner,sd,other

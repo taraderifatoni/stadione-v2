@@ -9,7 +9,8 @@ const TIMEOUT_MS = 8000
 function forward(req, res, port, path) {
   const up = http.request({
     host: "127.0.0.1", port, method: req.method, path,
-    headers: { ...req.headers, host: `127.0.0.1:${port}` },
+    headers: { ...req.headers, host: `127.0.0.1:${port}`, connection: "close" },
+    agent: false, // no pooled keep-alive: isolated upstream closes idle sockets (alternating 502)
     timeout: TIMEOUT_MS,
   }, (r) => {
     res.writeHead(r.statusCode || 502, {
