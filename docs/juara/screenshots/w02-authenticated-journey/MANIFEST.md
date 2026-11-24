@@ -47,4 +47,4 @@ Original accepted dashboard/palette captures preserved as history; not re-captur
 All 36 closure images opened individually, plus all 19 originals previously. No clipping, overlap, horizontal overflow or label wrap; conflict/server-load/restore/save/reload states readable and distinct; mobile full-page and drawer open/close/focus verified; role context and premium palette preserved. No critical/high defect found. Keyboard focus ring verified on drawer link (solid outline).
 
 ## Review
-VISUAL REVIEW PENDING — Owner Representative/reviewer must open actual images (including PNG_INDEX hashes) before acceptance. Functional/tenant acceptance is scoped to the sanitized evidence above, not a fresh independent replay.
+OwnerRep opened all 36 closure images and verified all 55 PNG hashes/dimensions. PARTIAL ACCEPTANCE: Owner restore/layout and mobile navigation evidence accepted; SD finance UI CHANGES REQUIRED (default equity shown as editable under SD), plus remaining recovery-status copy. See `/home/taradfs/stadione-v2/docs/execution/OWNER_REP_W02_CLOSURE_VISUAL_AUDIT.md`. Functional acceptance remains scoped to inspected evidence, not independent replay.

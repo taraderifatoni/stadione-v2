@@ -29,6 +29,6 @@ export function chooseLocalDraft(localBackup: DraftObject, server: DraftObject):
     draft: cloneDraft(localBackup),
     localBackup: cloneDraft(localBackup),
     restoredLocal: true,
-    status: "Edit lokal dipulihkan di atas revision server. Menyimpan akan menimpa perubahan server yang belum Anda lihat.",
+    status: "Edit lokal sudah dipulihkan ke form. Pilih Simpan draf untuk menyimpannya; jika versi server berubah lagi, Anda akan diminta memuat versi terbaru.",
   }
 }

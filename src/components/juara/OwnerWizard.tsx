@@ -18,6 +18,8 @@ import {
 } from "@/lib/juara/tactics"
 import { Check, Download, Save } from "lucide-react"
 import { chooseLocalDraft, chooseServerDraft, cloneDraft } from "@/lib/juara/draft-recovery"
+import { can } from "@/lib/juara/capabilities"
+import type { JuaraRole } from "@/lib/juara/rbac"
 
 type Draft = {
   leagueTier: "LIGA_1" | "LIGA_2" | "LIGA_3" | "ACADEMY_PRO"
@@ -33,7 +35,7 @@ type Draft = {
   width: Width
   passingStyle: PassingStyle
   philosophy: { star: number; competitive: number; academy: number }
-  guardrails: { equity: number; scrMax: number }
+  guardrails: { equity?: number; scrMax: number }
 }
 
 interface Generated {
@@ -74,6 +76,31 @@ const INITIAL: Draft = {
   guardrails: { equity: 15_000_000_000, scrMax: 65 },
 }
 
+const ROLE_SET: JuaraRole[] = ["OWNER", "CEO", "SPORTING_DIRECTOR", "HEAD_COACH", "FINANCE_CONTROLLER", "CLUB_SECRETARY"]
+
+/** Never invent a financial value: strip equity from a draft for roles that cannot see it. */
+function stripEquity(d: Draft): Draft {
+  const g: Record<string, unknown> = { ...d.guardrails }
+  delete g.equity
+  return { ...d, guardrails: g as Draft["guardrails"] }
+}
+
+/** Merge server draft with UI defaults but WITHOUT reconstructing equity from defaults. */
+function mergeDraft(base: Draft, server: Partial<Draft>, seeEquity: boolean): Draft {
+  const merged = {
+    ...base, ...server,
+    philosophy: { ...base.philosophy, ...(server.philosophy ?? {}) },
+    guardrails: { ...base.guardrails, ...(server.guardrails ?? {}) },
+  } as Draft
+  const g: Record<string, unknown> = { ...merged.guardrails }
+  delete g.equity
+  if (seeEquity) {
+    const e = (server.guardrails as Record<string, unknown> | undefined)?.equity
+    if (typeof e === "number" && Number.isFinite(e) && e > 0) g.equity = e
+  }
+  return { ...merged, guardrails: g as Draft["guardrails"] }
+}
+
 const LABELS = [
   "Profil Kompetisi & Titik Awal",
   "Horizon & Target Prestasi",
@@ -91,7 +118,7 @@ const OUTCOME_LABEL: Record<Draft["targetOutcome"], string> = {
 
 export default function OwnerWizard() {
   const [step, setStep] = useState(0)
-  const [draft, setDraft] = useState<Draft>(INITIAL)
+  const [draft, setDraft] = useState<Draft>(stripEquity(INITIAL))
   const [result, setResult] = useState<Generated | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pdfLoading, setPdfLoading] = useState(false)
@@ -103,6 +130,11 @@ export default function OwnerWizard() {
   const [revision, setRevision] = useState(0)
   const [conflict, setConflict] = useState(false)
   const [localBackup, setLocalBackup] = useState<Draft | null>(null)
+  const [role, setRole] = useState<JuaraRole | null>(null)
+  const [roleResolved, setRoleResolved] = useState(false)
+  const [restoredLocal, setRestoredLocal] = useState(false)
+  const canSeeEquity = roleResolved && role !== null && can("salary.read", role)
+  const canGenerate = canSeeEquity && typeof draft.guardrails.equity === "number" && draft.guardrails.equity > 0
 
   const philosophyTotal =
     draft.philosophy.star + draft.philosophy.competitive + draft.philosophy.academy
@@ -173,7 +205,7 @@ export default function OwnerWizard() {
       const res = await fetch("/api/juara/v1/vision/draft", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ draft, expectedRevision: revision }),
+        body: JSON.stringify({ draft: canSeeEquity ? draft : stripEquity(draft), expectedRevision: revision }),
       })
       const body = await res.json()
       if (!res.ok) {
@@ -200,17 +232,13 @@ export default function OwnerWizard() {
       if (!res.ok) throw new Error(body.error ?? "Gagal memuat versi terbaru")
       const server = body.draft as Record<string, unknown> | null
       if (!server) throw new Error("Server belum memiliki draf")
-      const merged = {
-        ...INITIAL,
-        ...server,
-        philosophy: { ...INITIAL.philosophy, ...(server.philosophy as object ?? {}) },
-        guardrails: { ...INITIAL.guardrails, ...(server.guardrails as object ?? {}) },
-      } as Draft
+      const merged = mergeDraft(INITIAL, server as Partial<Draft>, canSeeEquity)
       const choice = chooseServerDraft(merged, localBackup as unknown as Record<string, unknown> | null)
       setDraft(choice.draft as unknown as Draft)
       setLocalBackup(choice.localBackup as unknown as Draft | null)
       setRevision(typeof body.revision === "number" ? body.revision : 0)
       setConflict(false)
+      setRestoredLocal(false)
       setDraftStatus(choice.status)
     } catch (e) {
       setDraftStatus(e instanceof Error ? e.message : "Gagal memuat versi terbaru")
@@ -219,41 +247,53 @@ export default function OwnerWizard() {
 
   function restoreLocalEdit() {
     if (!localBackup) return
+    const safeBackup = canSeeEquity ? localBackup : stripEquity(localBackup)
     const choice = chooseLocalDraft(
-      localBackup as unknown as Record<string, unknown>,
+      safeBackup as unknown as Record<string, unknown>,
       draft as unknown as Record<string, unknown>
     )
     setDraft(choice.draft as unknown as Draft)
+    setRestoredLocal(choice.restoredLocal)
     setDraftStatus(choice.status)
     // Revision sengaja tidak diubah: local backup dipakai di atas revision server.
   }
 
   useEffect(() => {
     const ctrl = new AbortController()
-    void Promise.resolve().then(async () => {
+    void (async () => {
       try {
+        // Resolve the ACTUAL club role first; fail closed while unresolved or on error.
+        const mr = await fetch("/api/juara/v1/clubs/me", { cache: "no-store", signal: ctrl.signal })
+        if (!mr.ok) { setRoleResolved(true); setDraftStatus("Konteks klub belum tersedia"); return }
+        const mj = await mr.json()
+        const rawRole: unknown = mj?.membership?.role
+        if (typeof rawRole !== "string" || !ROLE_SET.includes(rawRole as JuaraRole)) {
+          setRoleResolved(true); setDraftStatus("Konteks klub belum tersedia"); return
+        }
+        const resolved = rawRole as JuaraRole
+        const seeEquity = can("salary.read", resolved)
+        setRole(resolved); setRoleResolved(true)
         const res = await fetch("/api/juara/v1/vision/draft", { cache: "no-store", signal: ctrl.signal })
         if (!res.ok) return
         const body = await res.json()
         if (body.draft && typeof body.draft === "object") {
-          const d = body.draft as Partial<Draft>
-          setDraft({
-            ...INITIAL,
-            ...d,
-            philosophy: { ...INITIAL.philosophy, ...(d.philosophy ?? {}) },
-            guardrails: { ...INITIAL.guardrails, ...(d.guardrails ?? {}) },
-          })
+          setDraft(mergeDraft(INITIAL, body.draft as Partial<Draft>, seeEquity))
           setRevision(typeof body.revision === "number" ? body.revision : 0)
           setDraftStatus("Draf dimuat")
         }
       } catch {
-        // no draft yet — normal for a new club
+        setRoleResolved(true)
+        setDraftStatus("Konteks klub belum tersedia")
       }
-    })
+    })()
     return () => ctrl.abort()
   }, [])
 
+  const financeGuard = () => canGenerate ||
+    "Data finansial klub hanya tersedia untuk peran yang berhak. Hubungi Owner untuk generate/ekspor playbook."
+
   async function submit() {
+    if (!canGenerate) { setError(financeGuard() as string); return }
     const parsed = playbookGenerateSchema.safeParse(draft)
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Input tidak valid")
@@ -274,6 +314,7 @@ export default function OwnerWizard() {
   }
 
   async function downloadPdf() {
+    if (!canGenerate) { setPdfError(financeGuard() as string); return }
     const parsed = playbookGenerateSchema.safeParse(draft)
     if (!parsed.success) return
     setPdfLoading(true)
@@ -284,7 +325,7 @@ export default function OwnerWizard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...parsed.data,
-          meta: { downloader: "Owner", role: "OWNER", timestamp: new Date().toLocaleString("id-ID") },
+          meta: { timestamp: new Date().toLocaleString("id-ID") },
         }),
       })
       if (!res.ok) throw new Error("Gagal mengunduh PDF")
@@ -302,6 +343,7 @@ export default function OwnerWizard() {
   }
 
   async function savePlaybook() {
+    if (!canGenerate) { setSaveError(financeGuard() as string); return }
     const parsed = playbookGenerateSchema.safeParse(draft)
     if (!parsed.success) return
     setSaveLoading(true)
@@ -516,13 +558,19 @@ export default function OwnerWizard() {
 
         {step === 4 && (
           <>
-            <label className="ju-field">
-              Equity pemilik (Rp)
-              <input className="ju-input" type="number" min={1} value={draft.guardrails.equity}
-                onChange={(e) => setDraft((d) => ({
-                  ...d, guardrails: { ...d.guardrails, equity: Number(e.target.value) },
-                }))} />
-            </label>
+            {canSeeEquity ? (
+              <label className="ju-field">
+                Equity pemilik (Rp)
+                <input className="ju-input" type="number" min={1} value={draft.guardrails.equity ?? ""}
+                  onChange={(e) => setDraft((d) => ({
+                    ...d, guardrails: { ...d.guardrails, equity: Number(e.target.value) },
+                  }))} />
+              </label>
+            ) : (
+              <p className="ju-inline-note" role="status">
+                Data finansial tidak ditampilkan untuk peran Anda. Nilai Equity dikelola oleh Owner.
+              </p>
+            )}
             <label className="ju-field">
               Ambang SCR maksimum (%)
               <input className="ju-input" type="number" min={58} max={100} value={draft.guardrails.scrMax}
@@ -582,7 +630,9 @@ export default function OwnerWizard() {
           </div>
 
           <div className="ju-auto-note" style={{ marginTop: 14 }}>
-            Equity yang Anda input: <b>{formatRupiah(draft.guardrails.equity)}</b>.
+            {canSeeEquity && typeof draft.guardrails.equity === "number"
+              ? <>Equity yang Anda input: <b>{formatRupiah(draft.guardrails.equity)}</b>.</>
+              : "Data finansial tidak tersedia untuk peran Anda."}
             Ilustrasi amortisasi: Rp 1.650.000.000 / 36 bulan = Rp 550.000.000 per tahun
             (contoh RULEBOOK, bukan hasil klub Anda).
           </div>
@@ -613,8 +663,9 @@ export default function OwnerWizard() {
 
       {localBackup && !conflict && (
         <div className="ju-notice ju-backup-note" role="status">
-          Versi server sudah dimuat. Salinan edit lokal tetap tersedia. Pulihkan untuk mengisi form;
-          perubahan baru disimpan setelah Anda memilih Simpan draf.
+          {restoredLocal
+            ? "Edit lokal sudah dipulihkan ke form. Pilih Simpan draf untuk menyimpannya; jika versi server berubah lagi, Anda akan diminta memuat versi terbaru."
+            : "Versi server sudah dimuat. Salinan edit lokal tetap tersedia. Pulihkan untuk mengisi form; perubahan baru disimpan setelah Anda memilih Simpan draf."}
           <button type="button" className="ju-btn" onClick={restoreLocalEdit}>
             Pulihkan edit lokal
           </button>
