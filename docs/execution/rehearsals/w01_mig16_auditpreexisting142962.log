@@ -1,0 +1,2 @@
+MIG16_FAIL target already exists (refusing unowned resource)
+MIG16_CLEANUP_FAIL rc=1 (evidence retained)

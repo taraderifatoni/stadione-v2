@@ -250,3 +250,18 @@ payment paid + POS settlement + duplicate no-op + single record. Explicitly labe
 fixture; concurrent two-connection race, SET ROLE service execution and rollback rehearsal remain
 open. Local stub refusals `MIG16_REFUSAL_TESTS 4/4` prove fixed-stage and held-lock refusal with
 zero remote mutation. Remote execution NOT attempted in this milestone; DB proof still pending.
+
+## 21. Ownership state machine fix (DO NOT RUN remote until local gate)
+
+Unsafe cleanup path fixed: DB is dropped ONLY when `DB_OWNED=1` (set after a confirmed successful
+CREATE); pre-existing DB, failed existence query and CREATE collision schedule ZERO DROP and retain
+the lock. Trap is installed immediately after lock acquisition; manifest/lock are removed LAST only
+after verified absence and zero failures. Canonical lowercase run id with no truncation ensures
+one-to-one DB/lock mapping; `W01_STAGE` override refused. Host and container dirs are both owned and
+cleaned; uploads are pinned and hash-verified on the container. Foundation transform for pg_cron is
+recorded explicitly (no cluster config change). SQL PUBLIC ACL assertion corrected to `IF EXISTS`
+with `aclexplode(coalesce(proacl,acldefault(...)))` on the exact function, generation/token
+persistence asserted; early-callback claim reduced to an honest mapping check (not an executed early
+event). Stateful stub tests `MIG16_OWNERSHIP_TESTS 9/9` prove pre-existing/query-fail/CREATE-fail
+produce no DROP and no lock removal. Two-connection race, SET ROLE execution and rollback remain
+open. No remote execution attempted.

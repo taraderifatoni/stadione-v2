@@ -49,6 +49,8 @@ BEGIN
   IF done->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'B completion failed %',done; END IF;
   late := public.complete_checkout_intent('PAY-M16', a->>'claim_token', v_invoice, 'https://staging/pay-A');
   IF late->>'ok' IS DISTINCT FROM 'false' THEN RAISE EXCEPTION 'late A accepted'; END IF;
+  SELECT claim_generation, claim_token INTO n, st FROM public.payment_intents WHERE idempotency_key='PAY-M16';
+  IF n IS NULL OR n < 2 OR nullif(st,'') IS NULL THEN RAISE EXCEPTION 'generation/token not persisted'; END IF;
   SELECT payment_url INTO st FROM public.payment_intents WHERE idempotency_key='PAY-M16';
   IF st <> 'https://staging/pay-B' THEN RAISE EXCEPTION 'late A overwrote URL'; END IF;
 
@@ -58,8 +60,12 @@ BEGIN
 
   -- ACL metadata: PUBLIC pseudo-role is grantee 0 in pg_proc.proacl; anon/authenticated must not execute.
   IF NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace ns ON ns.oid=p.pronamespace
+    WHERE ns.nspname='public' AND p.proname='complete_checkout_intent') THEN RAISE EXCEPTION 'function missing'; END IF;
+  IF EXISTS (
+    SELECT 1 FROM pg_proc p JOIN pg_namespace ns ON ns.oid=p.pronamespace
+    CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) x
     WHERE ns.nspname='public' AND p.proname='complete_checkout_intent'
-      AND EXISTS (SELECT 1 FROM aclexplode(p.proacl) x WHERE x.grantee=0 AND x.privilege_type='EXECUTE')) THEN
+      AND x.grantee=0 AND x.privilege_type='EXECUTE') THEN
     RAISE EXCEPTION 'PUBLIC EXECUTE still granted';
   END IF;
   IF has_function_privilege('service_role','public.complete_checkout_intent(TEXT,TEXT,TEXT,TEXT)','EXECUTE') IS NOT TRUE

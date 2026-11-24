@@ -1,70 +1,88 @@
 #!/usr/bin/env bash
-# W01 MIG16 owned, unique, self-contained rehearsal on a disposable DB. Never touches production DB.
+# W01 MIG16 rehearsal on a DISPOSABLE, run-owned DB. Never drops anything it did not create.
 set -euo pipefail
 HOST=${W01_DB_HOST:-root@31.97.49.146}
 CNAME=supabase-db-zurmq2lrm9hj510fmnj1seqr
 RUN=${W01_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)-$$}
+# Canonical lowercase identity: unquoted CREATE folds to lowercase, so use one validated form.
+RUN=$(printf '%s' "$RUN" | tr 'A-Z' 'a-z')
+[[ "$RUN" =~ ^[0-9]{8}t[0-9]{6}z-[0-9]+$ ]] || { echo "MIG16_FAIL invalid run id"; exit 2; }
 OWNER="w01-mig16-${RUN}"
-DB="w01_mig16_${RUN//-/}"      # unique per run; digits/letters only
-DB=${DB:0:60}
-LOCK="/tmp/w01-mig16-${OWNER}.lock"
-REMOTE_DIR="/tmp/w01-mig16-${OWNER}"
+DB="w01_mig16_${RUN//-/}"          # no truncation: one-to-one with the lock
+LOCK="/tmp/${OWNER}.lock"
+REMOTE_DIR="/tmp/${OWNER}"; C_REMOTE="/tmp/${OWNER}/container"
 LOG="docs/execution/rehearsals/w01_mig16_${RUN}.log"
 : > "$LOG"
 say(){ printf '%s\n' "$*" | tee -a "$LOG"; }
 die(){ say "MIG16_FAIL $*"; exit 1; }
 
-# 1. Local guard: only allowlisted run-derived names may ever be dropped/created.
-[[ "$DB" =~ ^w01_mig16_[0-9A-Za-z]+$ ]] || die "unsafe DB name"
-[[ "$OWNER" =~ ^w01-mig16-[0-9A-Za-z-]+$ ]] || die "unsafe owner"
-[[ -z "${W01_STAGE:-}" ]] || die "W01_STAGE override is refused (no fixed/shared targets)"
+# Ownership state, all zero until positively established.
+LOCK_ACQUIRED=0; DB_OWNED=0; HOST_DIR_OWNED=0; CONT_DIR_OWNED=0; FAILS=0
+[[ -z "${W01_STAGE:-}" ]] || die "W01_STAGE override refused"
 
 sshb(){ ssh -o BatchMode=yes -o ConnectTimeout=8 "$HOST" "$1"; }
-sshb "true" || die "SSH unreachable rc=$?"
+sql1(){ sshb "docker exec $CNAME psql -U postgres -d postgres -tA -q -c \"$1\""; }
 
-# 2. Exclusive owner lock BEFORE any remote mutation.
-if ! sshb "mkdir $LOCK 2>/dev/null"; then die "lock held or unwritable (no mutation performed)"; fi
-sshb "printf '%s\\n' '$OWNER' '$DB' > $LOCK/manifest" || die "manifest write failed"
-CLEANED=0
-cleanup(){
-  local rc=$?; trap - EXIT
-  if [ "$CLEANED" -eq 0 ]; then
-    sshb "docker exec $CNAME psql -U postgres -d postgres -q -c 'DROP DATABASE IF EXISTS $DB;'" >/dev/null 2>&1 || rc=1
-    sshb "rm -rf $REMOTE_DIR" >/dev/null 2>&1 || rc=1
-    sshb "rm -f $LOCK/manifest && rmdir $LOCK" >/dev/null 2>&1 || rc=1
-    N=$(sshb "docker exec $CNAME psql -U postgres -d postgres -tA -q -c \"select count(*) from pg_database where datname='$DB'\"" 2>/dev/null) || rc=1
-    [ "$N" = "0" ] || rc=1
-    CLEANED=1
+finish(){
+  local rc=$1; trap - EXIT
+  local cleanup_rc=0
+  if [ "$DB_OWNED" -eq 1 ]; then
+    sql1 "DROP DATABASE IF EXISTS $DB" >/dev/null 2>&1 || cleanup_rc=1
+    N=$(sql1 "select count(*) from pg_database where datname='$DB'" 2>/dev/null) || cleanup_rc=1
+    [ "$N" = "0" ] || cleanup_rc=1
   fi
-  [ "$rc" -eq 0 ] && say "MIG16_CLEANUP_OK" || say "MIG16_CLEANUP_FAIL rc=$rc (evidence retained)"
-  exit "$rc"
+  [ "$CONT_DIR_OWNED" -eq 1 ] && { sshb "docker exec $CNAME rm -rf $C_REMOTE" >/dev/null 2>&1 || cleanup_rc=1; }
+  [ "$HOST_DIR_OWNED" -eq 1 ] && { sshb "rm -rf $REMOTE_DIR" >/dev/null 2>&1 || cleanup_rc=1; }
+  # Lock/manifest are removed LAST, only after verified cleanup and no failures.
+  if [ "$cleanup_rc" -eq 0 ] && [ "$rc" -eq 0 ] && [ "$LOCK_ACQUIRED" -eq 1 ]; then
+    sshb "rm -f $LOCK/manifest && rmdir $LOCK" >/dev/null 2>&1 || cleanup_rc=1
+    [ "$cleanup_rc" -eq 0 ] && say MIG16_CLEANUP_OK || say "MIG16_CLEANUP_FAIL rc=$cleanup_rc"
+  else
+    say "MIG16_EVIDENCE_RETAINED lock=$LOCK cleanup_rc=$cleanup_rc task_rc=$rc"
+  fi
+  [ "$rc" -eq 0 ] && [ "$cleanup_rc" -eq 0 ] && exit 0 || exit 1
 }
-trap cleanup EXIT
+on_exit(){ local rc=$?; finish "$rc"; }
 
-# 3. Refuse pre-existing/unowned DB; bootstrap a self-contained fixture.
-EXISTS=$(sshb "docker exec $CNAME psql -U postgres -d postgres -tA -q -c \"select count(*) from pg_database where datname='$DB'\"" 2>/dev/null) || die "existence query failed"
-[ "$EXISTS" = "0" ] || die "target already exists (refusing unowned resource)"
-sshb "mkdir -p $REMOTE_DIR" || die "remote dir"
+sshb "true" || die "SSH unreachable"
+# Acquire lock, then install trap IMMEDIATELY (before manifest write or any mutation).
+sshb "mkdir $LOCK 2>/dev/null" || die "lock held or unwritable (zero mutation)"
+LOCK_ACQUIRED=1
+trap on_exit EXIT
+sshb "printf '%s\\n' '$OWNER' '$DB' > $LOCK/manifest" || die "manifest write failed"
+
+# Refuse any pre-existing DB; query failure is NOT absence.
+N=$(sql1 "select count(*) from pg_database where datname='$DB'") || die "existence query failed (no mutation)"
+[ "$N" = "0" ] || die "target already exists (refusing unowned resource)"
+
+# Run-owned directories on BOTH host and container, before any docker cp.
+sshb "mkdir -p $REMOTE_DIR" || die "host dir"; HOST_DIR_OWNED=1
+sshb "docker exec $CNAME mkdir -p $C_REMOTE" || die "container dir"; CONT_DIR_OWNED=1
 for f in 20260730000001_foundation.sql 20260730000002_booking.sql 20260730000003_booking_advanced.sql 20260730000004_platform.sql 20260730000005_pos.sql 20260730000006_membership.sql 20260730000012_payment_webhook_events.sql 20260730000014_payment_settlement_and_claim.sql 20260730000015_prepare_checkout.sql 20260730000016_claim_token_fencing.sql w01_mig16_assertions.sql; do
-  src="docs/execution/rehearsals/$f"
-  [ -f "$src" ] || src="supabase/migrations/$f"
+  src="docs/execution/rehearsals/$f"; [ -f "$src" ] || src="supabase/migrations/$f"
   [ -f "$src" ] || die "missing pinned source $f"
   sha256sum "$src" >> "$LOG.sha"
   scp -o BatchMode=yes -o ConnectTimeout=15 "$src" "$HOST:$REMOTE_DIR/$f" >/dev/null || die "upload $f"
+  sshb "docker cp $REMOTE_DIR/$f $CNAME:$C_REMOTE/$f >/dev/null" || die "container copy $f"
+  LH=$(sha256sum "$src" | cut -d' ' -f1)
+  RH=$(sshb "docker exec $CNAME sha256sum $C_REMOTE/$f" | cut -d' ' -f1) || die "remote hash $f"
+  [ "$LH" = "$RH" ] || die "remote hash mismatch $f"
 done
-sshb "docker exec $CNAME psql -U postgres -d postgres -q -c 'CREATE DATABASE $DB;'" || die "create DB"
-# Self-contained auth bootstrap (pg_cron is intentionally NOT applied to a non-postgres DB).
+# Rehearsal transform of foundation only (pg_cron cannot run in a non-postgres DB); record hashes.
+sshb "grep -v '^CREATE EXTENSION IF NOT EXISTS pg_cron;' $C_REMOTE/20260730000001_foundation.sql > $C_REMOTE/foundation.effective.sql" || die "transform"
+say "PGCRON_TRANSFORM source=$(sha256sum supabase/migrations/20260730000001_foundation.sql | cut -d' ' -f1)"
+
+sql1 "CREATE DATABASE $DB" >/dev/null || die "CREATE failed (ownership ambiguous; no DROP scheduled)"
+DB_OWNED=1   # only set AFTER a confirmed successful create
+# Self-contained auth bootstrap; verify prerequisites read-only, never mutate shared roles.
 sshb "docker exec -i $CNAME psql -U postgres -d $DB -q -v ON_ERROR_STOP=1" < <(printf '%s\n' \
   'CREATE EXTENSION IF NOT EXISTS pgcrypto;' 'CREATE SCHEMA IF NOT EXISTS auth;' \
   'CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text);' \
   "CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS \$\$ SELECT coalesce(NULLIF(current_setting('request.jwt.claim.sub',true),'')::uuid,(current_setting('request.jwt.claims',true)::json->>'sub')::uuid) \$\$;" ) || die "auth bootstrap"
-for f in 20260730000001_foundation.sql 20260730000002_booking.sql 20260730000003_booking_advanced.sql 20260730000004_platform.sql 20260730000005_pos.sql 20260730000006_membership.sql 20260730000012_payment_webhook_events.sql 20260730000014_payment_settlement_and_claim.sql 20260730000015_prepare_checkout.sql 20260730000016_claim_token_fencing.sql; do
-  sshb "docker cp $REMOTE_DIR/$f $CNAME:$REMOTE_DIR/$f >/dev/null"
-  sshb "docker exec $CNAME psql -U postgres -d $DB -q -v ON_ERROR_STOP=1 -f $REMOTE_DIR/$f" >/dev/null || die "migration $f"
+for f in foundation.effective 20260730000002_booking 20260730000003_booking_advanced 20260730000004_platform 20260730000005_pos 20260730000006_membership 20260730000012_payment_webhook_events 20260730000014_payment_settlement_and_claim 20260730000015_prepare_checkout 20260730000016_claim_token_fencing; do
+  sshb "docker exec $CNAME psql -U postgres -d $DB -q -v ON_ERROR_STOP=1 -f $C_REMOTE/$f.sql" >/dev/null || die "migration $f"
 done
 say MIG16_SCHEMA_OK
-sshb "docker cp $REMOTE_DIR/w01_mig16_assertions.sql $CNAME:$REMOTE_DIR/a.sql >/dev/null"
-sshb "docker exec $CNAME psql -U postgres -d $DB -q -v ON_ERROR_STOP=1 -f $REMOTE_DIR/a.sql" || die "assertions"
+sshb "docker exec $CNAME psql -U postgres -d $DB -q -v ON_ERROR_STOP=1 -f $C_REMOTE/w01_mig16_assertions.sql" || die "assertions"
 say MIG16_ALL_ASSERTIONS_OK
-# Scope notes: serial state fixture; no concurrent two-connection race, no service_role SET ROLE
-# execution, no rollback rehearsal yet. These remain separate open proof items.
+# SERIAL fixture only: no two-connection race, SET ROLE execution or rollback rehearsal yet.
