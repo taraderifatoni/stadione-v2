@@ -271,7 +271,8 @@ export default function PosPage() {
     if (!validateSplit(price)) return
     setLoading(true); setMsg("")
 
-    const txnStatus = paymentMethod === "doku" ? "pending" : "completed"
+    // Baseline pos_transactions CHECK allows only completed/refunded; settlement is tracked in payment_details.
+    const txnStatus = "completed"
 
     const { data: booking, error: be } = await supabase.from("bookings").insert({
       court_slot_id: selectedSlot.id, venue_id: selectedVenue.id, user_id: user.id,
@@ -283,6 +284,7 @@ export default function PosPage() {
     if (be || !booking) { setMsg(be?.message || "Gagal booking"); setMsgType("error"); setLoading(false); return }
 
     let dokuUrl = ""
+    let dokuInvoice = ""
     if (paymentMethod === "doku") {
       try {
         const dokuRes = await fetch("/api/payment/create", {
@@ -291,6 +293,7 @@ export default function PosPage() {
         })
         const dokuData = await dokuRes.json()
         dokuUrl = dokuData.payment_url || ""
+        dokuInvoice = dokuData.invoice || ""
       } catch { /* fallthrough — show invoice without link */ }
     }
 
@@ -301,11 +304,21 @@ export default function PosPage() {
       if (referenceNo.trim()) details.reference_no = referenceNo.trim()
       if ((paymentMethod === "qris" || paymentMethod === "transfer") && referenceNo.trim()) details.manual_verified = false
       if (dokuUrl) details.doku_url = dokuUrl
-      await supabase.from("pos_transactions").insert({
+      if (dokuInvoice) { details.doku_invoice_id = dokuInvoice; details.doku_status = "PENDING" }
+      const { data: posTxn, error: posErr } = await supabase.from("pos_transactions").insert({
         shift_id: shift.id, booking_id: booking.id, reference_type: "booking",
         reference_id: booking.id, amount: price, payment_method: paymentMethod, status: txnStatus,
         payment_details: Object.keys(details).length > 0 ? details : undefined,
-      })
+      }).select().single()
+      if (posErr || !posTxn) { setMsg(posErr?.message || "Gagal menyimpan transaksi"); setLoading(false); return }
+      // Exact checkout -> invoice -> POS linkage for the webhook correlation.
+      if (dokuInvoice) {
+        const { error: invErr } = await supabase.from("invoices").insert({
+          venue_id: selectedVenue.id, pos_transaction_id: posTxn.id,
+          invoice_number: dokuInvoice, total_amount: price,
+        })
+        if (invErr) { setMsg(invErr.message); setLoading(false); return }
+      }
     }
 
     const methodLabel = paymentMethod === "split"
@@ -334,7 +347,8 @@ export default function PosPage() {
     setLoading(true); setMsg("")
 
     const refId = crypto.randomUUID()
-    const txnStatus = paymentMethod === "doku" ? "pending" : "completed"
+    // Baseline pos_transactions CHECK allows only completed/refunded; settlement is tracked in payment_details.
+    const txnStatus = "completed"
     let dokuUrl = ""
 
     if (paymentMethod === "split") {
@@ -344,7 +358,7 @@ export default function PosPage() {
       if (referenceNo.trim()) details.reference_no = referenceNo.trim()
       if ((paymentMethod === "qris" || paymentMethod === "transfer") && referenceNo.trim()) details.manual_verified = false
       if (dokuUrl) details.doku_url = dokuUrl
-      await supabase.from("pos_transactions").insert({
+      const { data: posTxn, error: posErr } = await supabase.from("pos_transactions").insert({
         shift_id: shift.id, reference_type: "walkin", reference_id: refId,
         amount, payment_method: paymentMethod, status: txnStatus,
         payment_details: details,

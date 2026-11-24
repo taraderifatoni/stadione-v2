@@ -23,8 +23,13 @@ export function canonicalReference(body: {
   throw new Error("Jenis referensi tidak dikenal")
 }
 
-const TERMINAL_PAID = new Set(["paid", "refunded"])
-const BACKWARD = new Set(["pending", "failed", "expired", "cancelled"])
+// Explicit transition graph, mirrored in migration 20260730000012 process_doku_notification.
+const ALLOWED: Record<string, Set<string>> = {
+  pending: new Set(["paid", "failed"]),
+  paid: new Set(["refunded"]),
+  failed: new Set(["paid"]),
+  refunded: new Set(), // terminal
+}
 
 /**
  * DOKU Checkout official guidance: ignore FAILED (customer may retry with another
@@ -39,12 +44,11 @@ export function nextPaymentStatus(
   if (method === "CHECKOUT" && providerStatus === "FAILED") return null
   const mapped: Record<string, string> = {
     SUCCESS: "paid", PENDING: "pending", REDIRECT: "pending",
-    REFUNDED: "refunded", EXPIRED: "expired", TIMEOUT: "failed", FAILED: "failed",
+    REFUNDED: "refunded", EXPIRED: "failed", TIMEOUT: "failed", FAILED: "failed",
   }
   const next = mapped[providerStatus]
   if (!next) return null
-  if (TERMINAL_PAID.has(current) && BACKWARD.has(next)) return null
-  if (next === current) return null
+  if (!ALLOWED[current]?.has(next)) return null
   return next
 }
 

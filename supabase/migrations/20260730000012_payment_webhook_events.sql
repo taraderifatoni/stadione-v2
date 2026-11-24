@@ -1,6 +1,7 @@
 -- W01 / S3 — atomic, retryable DOKU notification inbox and refund idempotency.
 -- Additive + SECURITY DEFINER RPC. Reserved in docs/execution/MIGRATION_REGISTER.md.
 -- No destructive change; rollback = drop function/tables (only this migration's objects).
+BEGIN;
 
 CREATE TABLE IF NOT EXISTS public.doku_webhook_events (
   request_id TEXT PRIMARY KEY,
@@ -26,6 +27,24 @@ CREATE TABLE IF NOT EXISTS public.doku_refund_attempts (
 );
 ALTER TABLE public.doku_refund_attempts ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.doku_refund_attempts FROM anon, authenticated;
+ALTER TABLE public.doku_refund_attempts ADD COLUMN IF NOT EXISTS provider_result JSONB;
+
+-- Durable intent: persisted BEFORE the external checkout call.
+CREATE TABLE IF NOT EXISTS public.payment_intents (
+  idempotency_key TEXT PRIMARY KEY,
+  reference_type TEXT NOT NULL,
+  reference_id UUID NOT NULL,
+  user_id UUID NOT NULL,
+  venue_id UUID NOT NULL,
+  amount NUMERIC NOT NULL,
+  invoice_number TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL CHECK (status IN ('intent','provider_created')),
+  payment_url TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE public.payment_intents ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.payment_intents FROM anon, authenticated;
 
 -- Guard against duplicate success notifications on webhook retry.
 CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_doku_event
@@ -54,6 +73,9 @@ DECLARE
   v_next TEXT;
   v_invoice RECORD;
   v_booking RECORD;
+  v_pos_id UUID;
+  v_n INT;
+  v_pos_updated BOOLEAN := false;
 BEGIN
   -- 1. Atomic durable claim. Only a true duplicate is acknowledged as duplicate.
   INSERT INTO public.doku_webhook_events
@@ -65,6 +87,9 @@ BEGIN
   RETURNING * INTO v_event;
 
   IF v_event.status = 'processed' THEN
+    IF v_event.payload_hash <> p_payload_hash OR v_event.invoice_number <> p_invoice THEN
+      RETURN jsonb_build_object('ok', false, 'reason', 'event_conflict');
+    END IF;
     RETURN jsonb_build_object('ok', true, 'duplicate', true, 'invoice', p_invoice);
   END IF;
   IF v_event.status = 'processing' AND v_event.attempts > 1 THEN
@@ -101,13 +126,14 @@ BEGIN
     WHEN 'REFUNDED' THEN 'refunded'
     WHEN 'PENDING' THEN 'pending'
     WHEN 'REDIRECT' THEN 'pending'
-    WHEN 'EXPIRED' THEN 'expired'
+    WHEN 'EXPIRED' THEN 'failed'
     WHEN 'TIMEOUT' THEN 'failed'
     WHEN 'FAILED' THEN 'failed'   -- ignored below for Checkout
     ELSE NULL END;
   IF v_provider = 'FAILED' THEN v_next := NULL; END IF;
-  IF v_payment.status IN ('paid', 'refunded')
-     AND v_next IN ('pending', 'failed', 'expired') THEN v_next := NULL; END IF;
+  -- Explicit allowed transition graph. refunded is terminal; failed->paid allowed on retry.
+  IF v_payment.status = 'refunded' THEN v_next := NULL; END IF;
+  IF v_payment.status = 'paid' AND v_next IN ('pending', 'failed') THEN v_next := NULL; END IF;
   IF v_next IS NULL OR v_next = v_payment.status THEN
     UPDATE public.doku_webhook_events
       SET status = 'processed', updated_at = now()
@@ -133,20 +159,23 @@ BEGIN
         WHERE id = v_booking.id;
     END IF;
 
-    -- 7. POS: resolve the exact invoice → one pos_transaction; preserve payment_details.
-    FOR v_invoice IN
-      SELECT pos_transaction_id FROM public.invoices WHERE invoice_number = p_invoice
-    LOOP
+    -- 7. POS: exactly one invoice→pos_transaction mapping; baseline schema has no
+    -- 'pending' POS status, so settlement is tracked in payment_details.doku_status.
+    SELECT count(*), min(pos_transaction_id::text)::uuid INTO v_n, v_pos_id
+      FROM public.invoices WHERE invoice_number = p_invoice;
+    IF v_n = 1 THEN
       UPDATE public.pos_transactions
-         SET status = 'completed',
-             payment_details = coalesce(payment_details, '{}'::jsonb) || jsonb_build_object(
+         SET payment_details = coalesce(payment_details, '{}'::jsonb) || jsonb_build_object(
                'doku_status', v_provider,
                'doku_invoice_id', p_invoice,
                'doku_channel', p_payload -> 'channel' ->> 'id',
                'doku_paid_at', p_payload -> 'transaction' ->> 'date'
              )
-       WHERE id = v_invoice.pos_transaction_id AND status = 'completed';
-    END LOOP;
+       WHERE id = v_pos_id AND status IN ('completed', 'refunded');
+      v_pos_updated := FOUND;
+    ELSE
+      v_pos_updated := false;  -- reported in result; never a silent assumed mapping
+    END IF;
   END IF;
 
   -- 8. One notification per verified event; deduped by metadata key.
@@ -167,9 +196,13 @@ BEGIN
    WHERE request_id = p_request_id;
 
   RETURN jsonb_build_object('ok', true, 'invoice', p_invoice,
-                            'status', v_next, 'duplicate', false);
+                            'status', v_next, 'duplicate', false,
+                            'pos_updated', v_pos_updated);
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.process_doku_notification(TEXT, TEXT, JSONB, TEXT, NUMERIC, TEXT, UUID, TEXT, UUID) FROM anon, authenticated;
+-- CRITICAL: SECURITY DEFINER functions grant EXECUTE to PUBLIC by default.
+-- Revoke PUBLIC explicitly, in the same transaction as CREATE, before any grant.
+REVOKE ALL ON FUNCTION public.process_doku_notification(TEXT, TEXT, JSONB, TEXT, NUMERIC, TEXT, UUID, TEXT, UUID) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.process_doku_notification(TEXT, TEXT, JSONB, TEXT, NUMERIC, TEXT, UUID, TEXT, UUID) TO service_role;
+COMMIT;

@@ -19,6 +19,11 @@ export interface PaymentDb {
   updatePosTransaction(id: string, patch: Record<string, unknown>): Promise<DbResult<any>>
   updateBooking(id: string, patch: Record<string, unknown>): Promise<DbResult<any>>
   insertRefund(row: Record<string, unknown>): Promise<DbResult<any>>
+  finalizeRefund(key: string): Promise<DbResult<any>>
+  paymentIntent(key: string): Promise<DbResult<any>>
+  insertIntent(row: Record<string, unknown>): Promise<DbResult<any>>
+  updateIntent(key: string, patch: Record<string, unknown>): Promise<DbResult<any>>
+  retryRefundAttempt(key: string): Promise<DbResult<any>>
 }
 
 export function supabasePaymentDb(): PaymentDb {
@@ -86,6 +91,28 @@ export function supabasePaymentDb(): PaymentDb {
     },
     async insertRefund(row) {
       const r = await db.from("refunds").insert(row).select().single()
+      return ok(r.data, r.error)
+    },
+    async finalizeRefund(key) {
+      const r = await db.rpc("finalize_doku_refund", { p_key: key })
+      return ok(r.data, r.error)
+    },
+    async paymentIntent(key) {
+      const r = await db.from("payment_intents").select("*").eq("idempotency_key", key).maybeSingle()
+      return ok(r.data, r.error)
+    },
+    async insertIntent(row) {
+      const r = await db.from("payment_intents").insert(row).select().single()
+      return ok(r.data, r.error)
+    },
+    async updateIntent(key, patch) {
+      const r = await db.from("payment_intents").update(patch).eq("idempotency_key", key).select().single()
+      return ok(r.data, r.error)
+    },
+    async retryRefundAttempt(key) {
+      const r = await db.from("doku_refund_attempts")
+        .update({ status: "pending", updated_at: new Date().toISOString() })
+        .eq("idempotency_key", key).eq("status", "failed").select().single()
       return ok(r.data, r.error)
     },
   }

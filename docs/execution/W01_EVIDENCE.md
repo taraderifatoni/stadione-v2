@@ -33,10 +33,43 @@ Catatan: `CREATE EXTENSION pg_cron` dijalankan dengan baris dihapus pada **copy 
 karena pg_cron hanya boleh di DB `postgres`; file migrasi asli di repo tidak diubah.
 SSH sempat timeout sekali, lalu berhasil; tidak ada operasi terhadap DB produksi.
 
-## 3. Batas
+## 3. Rework audit kedua (`OWNER_REP_W01_REWORK_AUDIT.md`)
+
+Tidak ada accepted piece yang ditulis ulang. Enam temuan baru ditutup:
+
+1. **ACL**: `REVOKE ALL ... FROM PUBLIC, anon, authenticated` ditaruh dalam transaksi yang sama
+   dengan `CREATE FUNCTION`; `GRANT` hanya untuk `service_role`. Dibuktikan dengan
+   `has_function_privilege` (PUBLIC/anon/authenticated = false, service_role = true) dan
+   direct RPC anon → `insufficient_privilege`, service_role → sukses.
+2. **State graph**: `refunded` terminal (`refunded→SUCCESS` diabaikan); `EXPIRED` dipetakan ke
+   `failed` karena baseline CHECK hanya `pending/paid/failed/refunded` — tidak ada nilai `expired`
+   ilegal. Graf eksplisit identik di TS dan SQL.
+3. **POS**: `SELECT count(*), min(pos_transaction_id::text)::uuid` mensyaratkan **tepat satu**
+   invoice → POS record; settlement dicatat di `payment_details.doku_status` karena baseline CHECK
+   hanya `completed/refunded`. Halaman POS kini menulis `doku_invoice_id` dan baris `invoices`
+   saat checkout dibuat (sebelumnya invoice acak client-side dan tidak ada linkage).
+4. **Event conflict**: request_id yang sama dengan hash/invoice berbeda → `event_conflict`, bukan duplicate.
+5. **Refund recovery**: `provider_result` dipersisten; 202 direkonsiliasi ke SUCCESS lewat
+   `finalize_doku_refund` atomik; attempt `failed` bisa retry; error klaim DB → 503 (bukan 202);
+   eligibility + invoice paid eksak + write lokal atomik; finalisasi gagal → 503 retry, bukan success.
+6. **Durable intent**: `payment_intents` ditulis **sebelum** provider call; retry memakai invoice yang
+   sama dan tidak membuat checkout kedua; kegagalan persistence lokal mengembalikan 503 + intent
+   recoverable, bukan 200 palsu.
+
+Bukti executable: `docs/execution/rehearsals/w01_rehearsal.sh`, `w01_assertions.sql`,
+`w01_rollback.sql`, `w01_run.log` (MIGRATIONS_OK, ACL_OK, SUCCESS_DUP_CONFLICT_OK,
+STATE_GRAPH_OK, FAULT_ATOMICITY_OK, REFUND_FINALIZE_OK, ROLLBACK_COMPATIBLE),
+`w01_build.log`. Fault injection: trigger gagal pada INSERT notifikasi **setelah** write
+payment/booking → transaksi TCP rollback; payment/booking/event/notification tetap bersih.
+
+Tes: **101/101** (17 route test baru dari audit pertama + 4 skenario audit kedua).
+Full `npm run build` (dengan `.env.local`) **exit 0** — compiled + TypeScript + 54 static pages.
+
+## 4. Batas
 
 - Tidak ada deploy, migrasi produksi, transaksi riil, atau kredensial dicetak.
 - RPC dan route baru **belum** dilepas ke produksi; payment risk masih aktif sampai gate.
+- Direct RPC anon diblokir di DB rehearsal; lingkungan produksi belum diverifikasi ACL-nya.
 - Reviewer wajib membuka bukti ini; PM tidak self-accept.
 - Worktree: `/home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety`,
   branch `feat/pod/S3/W01-payment-safety`.

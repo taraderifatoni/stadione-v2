@@ -18,49 +18,69 @@ export function makeRefundPOST(deps: RefundDeps) {
   return async function POST(request: Request) {
     const user = await deps.sessionUserId()
     if (!user) return bad("Butuh sesi login", 401)
-
     const body = await request.json().catch(() => null) as {
       transactionId?: string; reason?: string
       customerBankCode?: string; customerBankAccount?: string; customerBankName?: string
     } | null
     if (!body?.transactionId) return bad("transactionId wajib", 400)
 
-    const { data: txn } = await deps.db.posTransaction(body.transactionId)
+    const { data: txn, error: txnErr } = await deps.db.posTransaction(body.transactionId)
+    if (txnErr) return bad("Gagal membaca transaksi", 503)
     if (!txn) return bad("Transaksi tidak ditemukan", 404)
     const venueId = txn.shifts?.venue_id
     if (!venueId) return bad("Venue transaksi tidak ditemukan", 409)
     const role = await deps.venueRole(user, venueId)
     if (role !== "owner" && role !== "manager") return bad("Tidak berhak refund", 403)
 
-    // Stable idempotency key: one settlement decision per POS transaction.
     const key = `REFUND-${body.transactionId}`
     const prior = await deps.db.refundAttempt(key)
-    if (!prior.error && prior.data) {
-      if (prior.data.status === "settled") {
-        return Response.json({ success: true, duplicate: true, refund_id: prior.data.provider_refund_id })
+    if (prior.error) return bad("Gagal membaca attempt", 503)
+
+    // Reconcile a persisted provider result on every request — 202 is never terminal.
+    if (prior.data?.status === "pending") {
+      const stored = prior.data.provider_result
+      if (stored?.status === "SUCCESS") {
+        const fin = await deps.db.finalizeRefund(key)
+        if (fin.error) return bad("Finalisasi gagal; retry", 503)
+        if (fin.data?.ok === false) return bad(`Finalisasi ditolak: ${fin.data.reason}`, 409)
+        return Response.json({ success: true, refund_id: fin.data?.refund_id, reconciled: true })
       }
-      if (prior.data.status === "pending") {
+      if (stored?.status === "PROCESSING" || stored?.status === "PENDING") {
         return Response.json({ success: true, pending: true, refund_id: prior.data.provider_refund_id }, { status: 202 })
       }
+      // FAILED stored: fall through to a fresh eligible retry.
+      const retried = await deps.db.retryRefundAttempt(key)
+      if (retried.error && !retried.data) return bad("Gagal menyiapkan retry", 503)
+    }
+    if (prior.data?.status === "settled") {
+      return Response.json({ success: true, duplicate: true, refund_id: prior.data.provider_refund_id })
     }
 
-    const online = ["qris", "transfer", "debit", "doku"].includes(txn.payment_method)
+    // Eligibility: paid, exact invoice, not already refunded.
+    if (txn.status === "refunded") return bad("Transaksi sudah direfund", 409)
     const { data: paymentRecord } = txn.reference_id
       ? await deps.db.paymentByReference(txn.reference_id)
       : { data: null }
     const invoice = paymentRecord?.doku_invoice_id
-    if (online && !invoice) return bad("Invoice asal tidak ditemukan; refund tidak diproses", 409)
+    const online = ["qris", "transfer", "debit", "doku"].includes(txn.payment_method)
+    if (online && (!invoice || paymentRecord?.status !== "paid")) {
+      return bad("Invoice paid tidak ditemukan; refund tidak diproses", 409)
+    }
 
     const customerEmail = txn.booking_id ? await deps.userEmailForBooking(txn.booking_id) : ""
-    const claim = await deps.db.insertRefundAttempt({
-      idempotency_key: key, pos_transaction_id: body.transactionId, status: "pending",
-    })
-    if (claim.error) {
-      // Concurrent claim won — report current state, never call provider twice.
+    const claim = (prior.data?.status === "failed")
+      ? await deps.db.retryRefundAttempt(key)
+      : await deps.db.insertRefundAttempt({
+          idempotency_key: key, pos_transaction_id: body.transactionId, status: "pending",
+          requested_by_user_id: user, original_invoice: invoice || null,
+        })
+    if (claim.error && !claim.data) {
+      // Unique conflict from a concurrent request is not an outage: re-read state.
       const now = await deps.db.refundAttempt(key)
-      return now.data?.status === "settled"
-        ? Response.json({ success: true, duplicate: true })
-        : Response.json({ success: true, pending: true }, { status: 202 })
+      if (now.error) return bad("Gagal membaca attempt konkuren", 503)
+      if (now.data?.status === "settled") return Response.json({ success: true, duplicate: true })
+      if (now.data?.status === "pending") return Response.json({ success: true, pending: true }, { status: 202 })
+      return bad("Gagal mengklaim refund", 503)
     }
 
     let result: DokuRefundResult | null = null
@@ -82,64 +102,48 @@ export function makeRefundPOST(deps: RefundDeps) {
     } else {
       result = { refund_id: "offline", status: "SUCCESS" }
     }
-
     const state = classifyRefundResult(result, threw)
-    if (state === "failed") {
-      await deps.db.updateRefundAttempt(key, { status: "failed", updated_at: new Date().toISOString() })
-      return bad("Refund provider gagal; tidak ada perubahan status", 502)
-    }
+    const persisted = await deps.db.updateRefundAttempt(key, {
+      status: state === "settled" ? "pending" : state,
+      provider_refund_id: result?.refund_id || null,
+      provider_result: { ...(result || {}), status: result?.status || "FAILED",
+        original_invoice_number: invoice, reason: body.reason || "Refund from POS" },
+      updated_at: new Date().toISOString(),
+    })
+    if (persisted.error) return bad("Hasil provider gagal dicatat; retry", 503)
+    if (state === "failed") return bad("Refund provider gagal; tidak ada perubahan status", 502)
     if (state === "pending") {
-      await deps.db.updateRefundAttempt(key, {
-        status: "pending", provider_refund_id: result?.refund_id || null,
-        updated_at: new Date().toISOString(),
-      })
       return Response.json({ success: true, pending: true, refund_id: result?.refund_id }, { status: 202 })
     }
 
-    // Settled only after provider SUCCESS. Recovery continues from the attempt row.
-    const patched = await deps.db.updatePosTransaction(body.transactionId, {
-      status: "refunded",
-      payment_details: { ...(txn.payment_details || {}), refund_reason: body.reason,
-        refund_at: new Date().toISOString(), refund_id: result?.refund_id || null },
-    })
-    if (patched.error) {
-      // Leave attempt 'pending'; retry will reconcile without a second provider call.
-      return bad("Gagal memperbarui transaksi; refund akan diretry", 503)
-    }
-    if (txn.booking_id) await deps.db.updateBooking(txn.booking_id, { status: "cancelled" })
-    await deps.db.insertRefund({
-      pos_transaction_id: body.transactionId, requested_by: user, approved_by: user,
-      reason: body.reason || "Refund from POS", amount: Number(txn.amount),
-      status: "approved", resolved_at: new Date().toISOString(),
-    })
-    await deps.db.updateRefundAttempt(key, {
-      status: "settled", provider_refund_id: result?.refund_id || null,
-      updated_at: new Date().toISOString(),
-    })
-    return Response.json({ success: true, refund_id: result?.refund_id || null })
+    // Atomic local finalize via RPC; a partial write never returns settled success.
+    const fin = await deps.db.finalizeRefund(key)
+    if (fin.error) return bad("Finalisasi lokal gagal; retry akan merekonsiliasi", 503)
+    if (fin.data?.ok === false) return bad(`Finalisasi ditolak: ${fin.data.reason}`, 409)
+    return Response.json({ success: true, refund_id: fin.data?.refund_id || result?.refund_id || null })
   }
 }
 
 let _post: ((request: Request) => Promise<Response>) | null = null
 export async function POST(request: Request) {
   if (!_post) _post = makeRefundPOST({
-  db: supabasePaymentDb(),
-  sessionUserId: async () => {
-    const { getSessionUser } = await import("@/lib/auth")
-    return (await getSessionUser())?.id ?? null
-  },
-  venueRole: async (userId, venueId) => {
-    const { getUserVenueRole } = await import("@/lib/auth")
-    return getUserVenueRole(userId, venueId)
-  },
-  providerRefund: createDokuRefund,
-  userEmailForBooking: async (bookingId) => {
-    const { createAdminClient } = await import("@/lib/supabase/admin")
-    const admin = createAdminClient()
-    const { data: booking } = await admin.from("bookings").select("user_id").eq("id", bookingId).maybeSingle()
-    if (!booking?.user_id) return ""
-    const { data } = await admin.from("auth.users").select("email").eq("id", booking.user_id).maybeSingle()
-    return data?.email || ""
+    db: supabasePaymentDb(),
+    sessionUserId: async () => {
+      const { getSessionUser } = await import("@/lib/auth")
+      return (await getSessionUser())?.id ?? null
+    },
+    venueRole: async (userId, venueId) => {
+      const { getUserVenueRole } = await import("@/lib/auth")
+      return getUserVenueRole(userId, venueId)
+    },
+    providerRefund: createDokuRefund,
+    userEmailForBooking: async (bookingId) => {
+      const { createAdminClient } = await import("@/lib/supabase/admin")
+      const admin = createAdminClient()
+      const { data: booking } = await admin.from("bookings").select("user_id").eq("id", bookingId).maybeSingle()
+      if (!booking?.user_id) return ""
+      const { data } = await admin.from("auth.users").select("email").eq("id", booking.user_id).maybeSingle()
+      return data?.email || ""
     },
   })
   return _post(request)

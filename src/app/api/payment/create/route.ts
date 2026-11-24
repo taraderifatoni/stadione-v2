@@ -56,7 +56,28 @@ export function makeCreatePOST(deps: CreateDeps) {
     let amount: number
     try { amount = resolvePaymentAmount(amountSource) } catch (e) { return bad((e as Error).message, 422) }
 
-    const invoiceNumber = buildDokuInvoice(ref.id)
+    // Durable intent BEFORE the external call: a local failure never creates an
+    // unrecoverable orphan checkout or a second collectible invoice.
+    const key = `PAY-${ref.type}-${ref.id}`
+    let intent = await deps.db.paymentIntent(key)
+    if (intent.error) return bad("Gagal membaca intent", 503)
+    if (!intent.data) {
+      const created = await deps.db.insertIntent({
+        idempotency_key: key, reference_type: ref.type, reference_id: ref.id,
+        user_id: userId, venue_id: venueId, amount,
+        invoice_number: buildDokuInvoice(ref.id), status: "intent",
+      })
+      if (created.error) {
+        intent = await deps.db.paymentIntent(key) // concurrent creator won
+        if (!intent.data) return bad("Gagal menyimpan intent", 503)
+      } else intent = created
+    }
+    const invoiceNumber = intent.data!.invoice_number
+    if (intent.data!.status === "provider_created" && intent.data!.payment_url) {
+      return Response.json({ success: true, payment_url: intent.data!.payment_url,
+        invoice: invoiceNumber, replayed: true })
+    }
+
     const result = await deps.createPayment({
       amount,
       invoiceNumber,
@@ -67,12 +88,21 @@ export function makeCreatePOST(deps: CreateDeps) {
     })
     if (!result.payment_url) return bad("Payment URL tidak tersedia", 502)
 
-    const insert = await deps.db.insertPayment({
-      user_id: userId, venue_id: venueId,
-      reference_type: ref.type, reference_id: ref.id,
-      amount, status: "pending", doku_invoice_id: invoiceNumber,
+    const marked = await deps.db.updateIntent(key, {
+      status: "provider_created", payment_url: result.payment_url,
+      updated_at: new Date().toISOString(),
     })
-    if (insert.error) return bad("Gagal menyimpan catatan pembayaran", 500)
+    if (marked.error) return bad("Checkout dibuat tapi gagal dicatat; retry aman", 503)
+
+    const existing = await deps.db.paymentByInvoice(invoiceNumber)
+    if (!existing.error && !existing.data) {
+      const insert = await deps.db.insertPayment({
+        user_id: userId, venue_id: venueId,
+        reference_type: ref.type, reference_id: ref.id,
+        amount, status: "pending", doku_invoice_id: invoiceNumber,
+      })
+      if (insert.error) return bad("Checkout dibuat tapi catatan gagal; retry aman", 503)
+    }
 
     return Response.json({ success: true, payment_url: result.payment_url, invoice: invoiceNumber })
   }

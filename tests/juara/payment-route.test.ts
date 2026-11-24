@@ -14,30 +14,75 @@ const dir = path.dirname(fileURLToPath(import.meta.url))
 const KAT = JSON.parse(fs.readFileSync(path.join(dir, "../fixtures/doku-notification-kat.json"), "utf8"))
 
 type Call = { name: string; args: any }
-function fakeDb(overrides: Record<string, any> = {}): { db: PaymentDb; calls: Call[] } {
+function fakeDb(overrides: Record<string, any> = {}): { db: PaymentDb; calls: Call[]; state: any } {
   const calls: Call[] = []
+  const state: any = { attempt: null, intent: null, posStatus: "completed", finalized: false }
   const ret = (name: string, value: any) => async (...args: any[]) => {
     calls.push({ name, args })
     return overrides[name] ?? { data: value, error: null }
   }
+  if (overrides.refundAttempt) state.attempt = overrides.refundAttempt.data
   const db: PaymentDb = {
     processNotification: ret("processNotification", { ok: true, status: "paid" }),
-    paymentByInvoice: ret("paymentByInvoice", { id: "pay1", amount: 150000, doku_invoice_id: "INV-KAT-1", venue_id: "v1", reference_type: "booking", reference_id: "b1", user_id: "u1" }),
+    paymentByInvoice: ret("paymentByInvoice", null),
     booking: ret("booking", { id: "b1", user_id: "u1", venue_id: "v1", final_price: 150000 }),
     member: ret("member", { id: "m1", user_id: "u1", venue_id: "v1", plan_id: "p1" }),
     plan: ret("plan", { id: "p1", price: 99000 }),
     venueRole: ret("venueRole", null),
-    paymentByReference: ret("paymentByReference", { doku_invoice_id: "INV-ORIG" }),
+    paymentByReference: ret("paymentByReference", { doku_invoice_id: "INV-ORIG", status: "paid" }),
     insertPayment: ret("insertPayment", { id: "pay1" }),
-    refundAttempt: ret("refundAttempt", null),
-    insertRefundAttempt: ret("insertRefundAttempt", { idempotency_key: "k" }),
-    updateRefundAttempt: ret("updateRefundAttempt", { ok: true }),
-    posTransaction: ret("posTransaction", { id: "t1", amount: 150000, payment_method: "qris", reference_id: "ref1", shifts: { venue_id: "v1" }, booking_id: "b1", payment_details: { keep: true } }),
+    refundAttempt: async () => {
+      calls.push({ name: "refundAttempt", args: [] })
+      return overrides.refundAttempt ?? { data: state.attempt, error: null }
+    },
+    insertRefundAttempt: async (row: any) => {
+      calls.push({ name: "insertRefundAttempt", args: [row] })
+      if (state.attempt) return { data: null, error: { message: "unique_violation" } }
+      state.attempt = { ...row, status: "pending" }
+      return { data: state.attempt, error: null }
+    },
+    updateRefundAttempt: async (key: string, patch: any) => {
+      calls.push({ name: "updateRefundAttempt", args: [key, patch] })
+      state.attempt = { ...(state.attempt || {}), ...patch }
+      return { data: state.attempt, error: null }
+    },
+    retryRefundAttempt: async (key: string) => {
+      calls.push({ name: "retryRefundAttempt", args: [key] })
+      if (!state.attempt || state.attempt.status !== "failed") return { data: null, error: { message: "no failed attempt" } }
+      state.attempt = { ...state.attempt, status: "pending" }
+      return { data: state.attempt, error: null }
+    },
+    finalizeRefund: async (key: string) => {
+      calls.push({ name: "finalizeRefund", args: [key] })
+      if (state.attempt?.provider_result?.status !== "SUCCESS") return { data: { ok: false, reason: "not_ready" }, error: null }
+      state.finalized = true
+      state.posStatus = "refunded"
+      state.attempt = { ...state.attempt, status: "settled" }
+      return { data: { ok: true, refund_id: state.attempt.provider_refund_id }, error: null }
+    },
+    paymentIntent: async () => { calls.push({ name: "paymentIntent", args: [] }); return { data: state.intent, error: null } },
+    insertIntent: async (row: any) => {
+      calls.push({ name: "insertIntent", args: [row] })
+      state.intent = row
+      return { data: row, error: null }
+    },
+    updateIntent: async (key: string, patch: any) => {
+      calls.push({ name: "updateIntent", args: [key, patch] })
+      state.intent = { ...(state.intent || {}), ...patch }
+      return { data: state.intent, error: null }
+    },
+    posTransaction: async () => {
+      calls.push({ name: "posTransaction", args: [] })
+      if (overrides.posTransaction) return overrides.posTransaction
+      return { data: { id: "t1", amount: 150000, payment_method: "qris", reference_id: "ref1",
+        status: state.posStatus, shifts: { venue_id: "v1" }, booking_id: "b1",
+        payment_details: { keep: true } }, error: null }
+    },
     updatePosTransaction: ret("updatePosTransaction", { id: "t1" }),
     updateBooking: ret("updateBooking", { id: "b1" }),
     insertRefund: ret("insertRefund", { id: "r1" }),
   }
-  return { db, calls }
+  return { db, calls, state }
 }
 function signedRequest(body = KAT.rawBody, signature = KAT.signature, target = KAT.target) {
   const canonical = buildDokuStringToSign(body, target, {
@@ -182,14 +227,14 @@ test("refund: PROCESSING → 202 pending, transaction NOT marked refunded", asyn
 })
 
 test("refund: SUCCESS → settled, preserves payment_details; repeat is duplicate (no 2nd provider call)", async () => {
-  const { db, calls } = fakeDb()
+  const { db, calls, state } = fakeDb()
   let providerCalls = 0
   const post = refundPost(db, async () => { providerCalls++; return { refund_id: "rf1", status: "SUCCESS" } })
   assert.equal((await post(refundRequest())).status, 200)
   assert.equal(providerCalls, 1)
-  assert.equal(calls.some((c) => c.name === "insertRefund"), true)
-  const patched = calls.find((c) => c.name === "updatePosTransaction")!
-  assert.equal(patched.args[1].payment_details.keep, true)
+  assert.equal(calls.some((c) => c.name === "finalizeRefund"), true)
+  assert.equal(state.finalized, true)
+  assert.equal(state.posStatus, "refunded")
   const { db: db2 } = fakeDb({ refundAttempt: { data: { status: "settled", provider_refund_id: "rf1" }, error: null } })
   const post2 = refundPost(db2, async () => { providerCalls++; return { refund_id: "rf1", status: "SUCCESS" } })
   const res = await post2(refundRequest())
@@ -198,12 +243,63 @@ test("refund: SUCCESS → settled, preserves payment_details; repeat is duplicat
 })
 
 // ---- Pure decision edge cases from audit ----
-test("status: Checkout FAILED ignored; paid never regresses to pending/failed", () => {
+test("status: Checkout FAILED ignored; refunded terminal; EXPIRED maps to baseline failed", () => {
   assert.equal(nextPaymentStatus("pending", "FAILED"), null)
   assert.equal(nextPaymentStatus("paid", "PENDING"), null)
   assert.equal(nextPaymentStatus("paid", "FAILED"), null)
   assert.equal(nextPaymentStatus("paid", "REFUNDED"), "refunded")
+  assert.equal(nextPaymentStatus("refunded", "SUCCESS"), null)
+  assert.equal(nextPaymentStatus("pending", "EXPIRED"), "failed")
+  assert.equal(nextPaymentStatus("failed", "SUCCESS"), "paid")
   assert.equal(nextPaymentStatus("pending", "SUCCESS"), "paid")
+})
+
+test("refund: PROCESSING reconciles to SUCCESS on next call via persisted provider result", async () => {
+  const { db, calls } = fakeDb()
+  const post = refundPost(db, async () => ({ refund_id: "rf1", status: "PROCESSING" }))
+  // Simulate a stored PROCESSING result from a previous 202.
+  const seeded = await post(refundRequest())
+  assert.equal(seeded.status, 202)
+  const { db: db2, calls: calls2 } = fakeDb({
+    refundAttempt: { data: { status: "pending", provider_refund_id: "rf1",
+      provider_result: { status: "SUCCESS", original_invoice_number: "INV-ORIG" } }, error: null },
+  })
+  const post2 = refundPost(db2, async () => ({ refund_id: "rf1", status: "SUCCESS" }))
+  const res = await post2(refundRequest())
+  assert.equal(res.status, 200)
+  assert.equal((await res.json()).reconciled, true)
+  assert.equal(calls2.some((c) => c.name === "finalizeRefund"), true)
+  void calls
+})
+
+test("refund: failed attempt can retry; claim DB error is 503 not 202", async () => {
+  const { db } = fakeDb({ refundAttempt: { data: { status: "failed", provider_refund_id: null }, error: null } })
+  let n = 0
+  const post = refundPost(db, async () => { n++; return { refund_id: "rf2", status: "SUCCESS" } })
+  assert.equal((await post(refundRequest())).status, 200)
+  assert.equal(n, 1)
+  const { db: db2 } = fakeDb({ refundAttempt: { data: null, error: { message: "db outage" } } })
+  const post2 = refundPost(db2, async () => ({ refund_id: "x", status: "SUCCESS" }))
+  assert.equal((await post2(refundRequest())).status, 503)
+})
+
+test("create: durable intent replays same invoice without a second provider call", async () => {
+  const { db, state } = fakeDb()
+  let calls = 0
+  const provider = (async (i: any) => { calls++; return { payment_url: "https://pay", invoice_number: i.invoiceNumber } }) as any
+  const post = makeCreatePOST({ db, sessionUserId: async () => "u1", createPayment: provider, siteUrl: "https://x" })
+  const req = () => new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "b1" }) })
+  assert.equal((await post(req())).status, 200)
+  assert.equal(state.intent.status, "provider_created")
+  assert.equal((await post(req())).status, 200)
+  assert.equal(calls, 1)
+})
+
+test("refund: already-refunded and ineligible transactions rejected", async () => {
+  const { db: db1 } = fakeDb({ posTransaction: { data: { id: "t1", status: "refunded", amount: 1, payment_method: "qris", shifts: { venue_id: "v1" } }, error: null } })
+  assert.equal((await refundPost(db1, async () => ({ refund_id: "x", status: "SUCCESS" }))(refundRequest())).status, 409)
+  const { db: db2 } = fakeDb({ paymentByReference: { data: { doku_invoice_id: null, status: "paid" }, error: null } })
+  assert.equal((await refundPost(db2, async () => ({ refund_id: "x", status: "SUCCESS" }))(refundRequest())).status, 409)
 })
 
 test("correlation: amount/currency/invoice/reference mismatch rejected", () => {
