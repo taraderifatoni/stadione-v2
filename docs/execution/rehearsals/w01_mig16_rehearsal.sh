@@ -10,7 +10,7 @@ RUN=$(printf '%s' "$RUN" | tr 'A-Z' 'a-z')
 OWNER="w01-mig16-${RUN}"
 DB="w01_mig16_${RUN//-/}"          # no truncation: one-to-one with the lock
 LOCK="/tmp/${OWNER}.lock"
-REMOTE_DIR="/tmp/${OWNER}"; C_REMOTE="/tmp/${OWNER}/container"
+REMOTE_DIR="/tmp/${OWNER}-host"; C_REMOTE="/tmp/${OWNER}-container"
 [ ${#DB} -le 63 ] || { echo "MIG16_FAIL DB name over 63 bytes"; exit 2; }
 LOG="docs/execution/rehearsals/w01_mig16_${RUN}.log"
 : > "$LOG"
@@ -74,14 +74,17 @@ for f in 20260730000001_foundation.sql 20260730000002_booking.sql 20260730000003
 done
 # Rehearsal transform of foundation only (pg_cron cannot run in a non-postgres DB); record hashes.
 # Transform runs INSIDE the container where the file actually lives.
-TRANSFORM=$(mktemp /tmp/w01-transform.XXXXXX)
-printf '%s\n' "#!/bin/sh" "grep -v '^CREATE EXTENSION IF NOT EXISTS pg_cron;' $C_REMOTE/20260730000001_foundation.sql > $C_REMOTE/foundation.effective.sql" > "$TRANSFORM"
-scp -o BatchMode=yes -o ConnectTimeout=15 "$TRANSFORM" "$HOST:$TRANSFORM" >/dev/null || die "transform upload"
-sshb "docker cp $TRANSFORM $CNAME:$TRANSFORM >/dev/null" || die "transform copy"
-sshb "docker exec $CNAME sh $TRANSFORM" || die "container transform"
-SRC_SHA=$(sha256sum supabase/migrations/20260730000001_foundation.sql | cut -d' ' -f1)
+# Effective foundation is produced LOCALLY into the owned host dir, uploaded, then copied into
+# the owned container dir. Its hash is asserted, not merely logged.
+SRC=supabase/migrations/20260730000001_foundation.sql
+grep -v '^CREATE EXTENSION IF NOT EXISTS pg_cron;' "$SRC" > "$REMOTE_DIR/foundation.effective.sql"
+SRC_SHA=$(sha256sum "$SRC" | cut -d' ' -f1)
+EXP_SHA=$(sha256sum "$REMOTE_DIR/foundation.effective.sql" | cut -d' ' -f1)
+scp -o BatchMode=yes -o ConnectTimeout=15 "$REMOTE_DIR/foundation.effective.sql" "$HOST:$REMOTE_DIR/foundation.effective.sql" >/dev/null || die "effective upload"
+sshb "docker cp $REMOTE_DIR/foundation.effective.sql $CNAME:$C_REMOTE/foundation.effective.sql >/dev/null" || die "effective copy"
 EFF_SHA=$(sshb "docker exec $CNAME sha256sum $C_REMOTE/foundation.effective.sql" | cut -d' ' -f1) || die "effective hash"
-say "PGCRON_TRANSFORM source=$SRC_SHA effective=$EFF_SHA"
+[ "$EFF_SHA" = "$EXP_SHA" ] || die "effective hash mismatch expected=$EXP_SHA actual=$EFF_SHA"
+say "PGCRON_TRANSFORM source=$SRC_SHA expected=$EXP_SHA actual=$EFF_SHA"
 
 sql1 "CREATE DATABASE $DB" >/dev/null || die "CREATE failed (ownership ambiguous; no DROP scheduled)"
 DB_OWNED=1   # only set AFTER a confirmed successful create

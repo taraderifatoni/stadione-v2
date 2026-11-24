@@ -275,3 +275,12 @@ container via an owned uploaded script; source and effective SHA are recorded. S
 `to_regprocedure(...)` for the exact overload and `aclexplode(coalesce(proacl,acldefault(...)))`.
 `MIG16_OWNERSHIP_TESTS 12/12`. Full remote runner success, two-connection race, SET ROLE and
 rollback remain open; no remote execution attempted.
+
+## 23. Runner container path / transform rework (local gate NOT complete)
+
+Container run root is now a single-level `/tmp/<owner>-container` created exclusively; host root is
+`/tmp/<owner>-host`. The pg_cron transform is produced locally into the owned host dir, uploaded,
+copied into the owned container dir, and its remote SHA is compared with the EXPECTED local SHA
+(not merely logged). Ownership tests still pass. A full-run stub harness with simulated
+host/container filesystems was started but does not yet reproduce the runner's success path;
+therefore the required FULL local gate is NOT passed. No remote execution attempted.
