@@ -15,6 +15,14 @@ DIRTY=$(git diff --stat | tail -1 | tr -s ' ' | cut -c1-120)
 log() { printf '%s\n' "$*" | tee -a "$LOG"; }
 fail() { log "ASSERT_FAIL: $*"; exit 1; }
 
+# Reject overrides that cannot be propagated to the remote helper/assertions.
+if [ -n "${JUARA_DB_STAGE:-}" ] || [ -n "${JUARA_DB_ROLE:-}" ] || [ -n "${JUARA_PGRST_CONTAINER:-}" ] || [ -n "${JUARA_SSH_TARGET:-}" ]; then
+  if [ "${JUARA_ALLOW_OVERRIDES:-0}" != "1" ]; then
+    echo "ASSERT_FAIL: resource overrides need JUARA_ALLOW_OVERRIDES=1 and full propagation" >&2
+    exit 2
+  fi
+fi
+
 # Credential presence only (never values) BEFORE any remote/side effect.
 : "${JUARA_OWNER_PASSWORD:?required before side effects}"
 : "${JUARA_SD_PASSWORD:?required before side effects}"
@@ -61,7 +69,11 @@ cleanup() {
 }
 trap cleanup EXIT   # registered before any side effect
 
-log "source_sha=$SOURCE_SHA runner_sha256=$RUNNER_SHA dirty=$DIRTY"
+# Acquire ownership BEFORE any remote mutation, with a manifest of expected resources.
+if ! ssh -o ConnectTimeout=20 "$SSH_TARGET"     "test ! -e $OWNER_MARKER && printf '%s\n' '$RESOURCE_OWNER' '$PGRST_CONTAINER' '$DB_STAGE' '${DB_STAGE}_fail' '$DB_ROLE' > $OWNER_MARKER"; then
+  fail "cannot acquire exclusive ownership marker"
+fi
+log "source_sha=$SOURCE_SHA runner_sha256=$RUNNER_SHA dirty=$DIRTY owner=$RESOURCE_OWNER"
 log "boundary: auth=production GoTrue; REST/DB=isolated staging juara_evclose_stage"
 
 # 1. Clean staging (target guard, nonempty fixture, cutover rollback proof).
@@ -72,7 +84,7 @@ ssh -o ConnectTimeout=20 "$SSH_TARGET" "docker rm -f pgrst-evclose >/dev/null 2>
     -c 'DROP DATABASE IF EXISTS juara_evclose_stage_fail;' \
     -c 'DROP DATABASE IF EXISTS juara_evclose_stage;' \
     -c 'DROP ROLE IF EXISTS pgrst_evclose;'
-  chmod 700 /tmp/evclose.sh && bash /tmp/evclose.sh --keep && printf '%s' "$RESOURCE_OWNER" > $OWNER_MARKER" >>"$LOG" 2>&1 || fail "staging setup"
+  chmod 700 /tmp/evclose.sh && bash /tmp/evclose.sh --keep" >>"$LOG" 2>&1 || fail "staging setup"
 scp -o ConnectTimeout=20 "$SSH_TARGET":/tmp/juara-evclose.log docs/juara/rehearsal-logs/evidence-closure-runner.log >/dev/null
 grep -q 'ASSERT_PASS: cutover_atomic' docs/juara/rehearsal-logs/evidence-closure-runner.log || fail "cutover assertion missing"
 

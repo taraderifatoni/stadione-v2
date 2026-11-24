@@ -52,7 +52,6 @@ if [ -n "$OWNER" ]; then
         "docker exec $DB_CONTAINER psql -U postgres -d postgres -tA -q -c \"select count(*) from $tbl where $cond\"" 2>>"$LOG") || note_fail "absence query failed ($tbl)"
       [ "${OUT:-x}" = "0" ] || note_fail "$tbl count=$OUT"
     done
-    ssh -o ConnectTimeout=20 "$SSH_TARGET" "rm -f $OWNER_MARKER" >>"$LOG" 2>&1 || note_fail "remove owner marker"
   fi
 fi
 
@@ -76,6 +75,11 @@ fi
 if [ "$FAILS" -eq 0 ]; then
   [ -n "$BACKUP_ENV" ] && [ -f "$BACKUP_ENV" ] && rm -f -- "$BACKUP_ENV"
   [ -e "$TMPDIR_EV" ] && { rm -rf -- "$TMPDIR_EV" || note_fail "remove temp dir"; [ -e "$TMPDIR_EV" ] && note_fail "temp dir still exists"; }
+fi
+if [ "$FAILS" -eq 0 ]; then
+  if [ -n "$OWNER" ]; then
+    ssh -o ConnectTimeout=20 "$SSH_TARGET" "rm -f $OWNER_MARKER" >>"$LOG" 2>&1 || note_fail "remove owner marker after verification"
+  fi
 fi
 if [ "$FAILS" -eq 0 ]; then
   clog "CLEANUP_OK original_exists=$ORIGINAL_EXISTS candidate_written=$CANDIDATE_WRITTEN env_postcondition=verified"

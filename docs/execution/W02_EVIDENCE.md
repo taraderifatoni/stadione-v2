@@ -41,6 +41,12 @@ private-env check + malformed regression eksplisit + suite penuh.
 - Pemeriksaan presence kredensial (nama saja, tanpa nilai) **sebelum** efek remote/build.
 - `umask 077`; manifest artifact berisi `build_id` + hash file, di-hash sekali menjadi `ARTIFACT_SHA256`.
 
+Bukti audit keempat (`OWNER_REP_W02_LIFECYCLE_AUDIT.md`): ownership marker + manifest
+resource diakuisisi **sebelum** mutasi remote; override resource ditolak tanpa
+`JUARA_ALLOW_OVERRIDES=1` dan propagasi penuh; marker **ditahan** sampai semua absence-proof
+lolos (DROP gagal → marker tetap untuk retry). `ORCH_TESTS pass=6 fail=0`,
+`CLEANUP_TESTS pass=28 fail=0` (tambahan: DROP gagal → marker retained).
+
 Bukti audit ketiga (`OWNER_REP_W02_STRICT_CLEANUP_AUDIT.md`):
 `bash scripts/juara/tests/cleanup_tests.sh` → **CLEANUP_TESTS pass=25 fail=0** dengan stub
 **stateful** (bukan selalu 0): resource diawali ada lalu diverifikasi benar-benar terhapus
