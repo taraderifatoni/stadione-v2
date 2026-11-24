@@ -16,3 +16,9 @@ UI, W03 palette, POS refund fallback fix, mixed gross/refund/net accounting, spl
 atomicity, unknown-notice visuals, immediate refund-success copy, scoped throw tests, responsive
 pending panel, terminal paid/failed consistency, MIG19 confirmation ACL, truthful split escalation,
 shared snapshot invariant receipt (declared fixture scope only).
+
+D6 desk review consumed 2026-11-24T22:58:16Z: independent source-pin reconciliation (54c2889 ==
+9bbc8c2 == 40c45d2 on src), same PARTIAL/FAILED gate conclusion, no safer old artifact locally.
+Old binary provenance is commit+log based (build dir removed by verified cleanup; Next BUILD_ID not
+reproducible). Pinned MIG12-20 SHA256 register added in this worktree; destructive w01_rollback.sql
+explicitly prohibited as an operating procedure. Provider sandbox remains the external dependency.

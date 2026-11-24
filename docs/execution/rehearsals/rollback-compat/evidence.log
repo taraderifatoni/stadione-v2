@@ -71,3 +71,22 @@ VISUAL / PM
  9 changed/materially different screenshots opened individually (old report x4, old checkout blocked
  1440/390/390-full, old refund unsafe 1440, candidate continuity 1440); hashes/dimensions indexed 9/9.
  No unchanged accepted W01 screens were recaptured for volume.
+
+D6 INDEPENDENT DESK REVIEW (consumed, not duplicated)
+ D6 ses_juara_div6_devops (opencode-go/hy4-flash-free; one bounded fallback from deepseek
+ provider.free-limit 429 retryAfterMs3947000) delivered
+ /home/taradfs/stadione-v2/docs/execution/W01_ROLLBACK_PREFLIGHT_WORKER.md (141 lines, read-only).
+ It independently confirms the unique source pin 1a2655c / historic build qvS-txjemv-TSPma4ib3y,
+ candidate source 9bbc8c2 / build 07hTLGr62lJix4sRYsm1n, and reconciles the earlier audit pin
+ 54c2889: git diff src is EMPTY between 54c2889, 9bbc8c2 and 40c45d2, so the same BUILD_ID is
+ consistent. D6 concurs: app compatibility PARTIAL, full gate FAILED for checkout+refund; no safer
+ alternative artifact exists locally; forward-fix/containment is preferred.
+ D6 gaps disposition: G-01/G-02/G-05 (old binary/build dir gone after required cleanup; Next BUILD_ID
+ not reproducible) are ACKNOWLEDGED provenance limits — identity rests on source commit + persisted
+ build logs, NOT a binary hash. G-03 addressed by adding this worktree's MIGRATION_REGISTER.md with
+ the pinned MIG12-20 SHA256 list. G-04 resolved by mandatory exact-run bindings in
+ w01_owned_manifest.sh (used on every execution here). G-06 recorded: w01_rollback.sql is destructive
+ and prohibited as an operational procedure. G-07 provider sandbox/idempotency remains OPEN.
+ D6 did NOT replay runtime; its V0-V7 matrix remains a proposal, while PM already executed the
+ equivalent candidate->old->candidate journey with the results above. No new checkpoint is emitted
+ for this integration: it belongs to the already-submitted rollback/runbook milestone.
