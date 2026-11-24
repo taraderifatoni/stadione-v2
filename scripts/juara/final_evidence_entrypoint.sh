@@ -48,12 +48,13 @@ chmod 700 "$TMPDIR_EV"
 ENV_FILE="$ROOT/.env.production.local"
 BACKUP_ENV="$TMPDIR_EV/env.production.local.bak"
 CANDIDATE_ENV="$TMPDIR_EV/candidate.env"
-APP_PID=""; PROXY_PID=""; TUNNEL_PID=""
+APP_PID=""; PROXY_PID=""; TUNNEL_PID=""; LOCK_ACQUIRED=0
 ORIGINAL_EXISTS=0; CANDIDATE_WRITTEN=0; ORIGINAL_MODE=""; ORIGINAL_HASH=""
 export EV_LOG="$LOG" EV_TMPDIR="$TMPDIR_EV" EV_BACKUP_ENV="$BACKUP_ENV" EV_ENV_FILE="$ENV_FILE"
 export EV_SSH_TARGET="$SSH_TARGET" EV_DB_CONTAINER="$DB_CONTAINER" EV_DB_STAGE="$DB_STAGE"
 export EV_DB_ROLE="$DB_ROLE" EV_PGRST_CONTAINER="$PGRST_CONTAINER" EV_RESOURCE_OWNER="$RESOURCE_OWNER"
 export EV_OWNER_MARKER="$OWNER_MARKER" EV_LOCK_DIR="$LOCK_DIR"
+export EV_LOCK_ACQUIRED="0"
 
 cleanup() {
   local rc=$?
@@ -76,6 +77,8 @@ if ! ssh -o ConnectTimeout=20 "$SSH_TARGET" "
     printf '%s\n' '$RESOURCE_OWNER' '$PGRST_CONTAINER' '$DB_STAGE' '${DB_STAGE}_fail' '$DB_ROLE' > $OWNER_MARKER"; then
   fail "cannot acquire exclusive lock; another run owns staging resources"
 fi
+LOCK_ACQUIRED=1
+export EV_LOCK_ACQUIRED=1
 log "source_sha=$SOURCE_SHA runner_sha256=$RUNNER_SHA dirty=$DIRTY owner=$RESOURCE_OWNER"
 log "boundary: auth=production GoTrue; REST/DB=isolated staging juara_evclose_stage"
 

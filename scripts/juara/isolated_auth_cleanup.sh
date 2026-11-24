@@ -2,7 +2,7 @@
 # Remove ONLY the W02 isolated Auth resources named in the owned manifest.
 set -uo pipefail
 DB=supabase-db-zurmq2lrm9hj510fmnj1seqr
-LOCK=/tmp/w02-auth.lock
+LOCK=${W02_AUTH_LOCK:-/tmp/w02-auth.lock}
 HOST=${JUARA_AUTH_HOST:-root@31.97.49.146}
 OWNER=${W02_AUTH_OWNER:-}
 FAILS=0; note_fail(){ echo "CLEANUP_FAIL: $1"; FAILS=$((FAILS+1)); }

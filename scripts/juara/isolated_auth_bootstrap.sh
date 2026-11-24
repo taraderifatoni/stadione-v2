@@ -6,28 +6,28 @@ DB=supabase-db-zurmq2lrm9hj510fmnj1seqr
 AUTHDB=w02_auth_stage
 AUTH=w02-gotrue-test
 DBROLE=w02_auth
-LOCK=/tmp/w02-auth.lock
+LOCK=${W02_AUTH_LOCK:-/tmp/w02-auth.lock}
 HOST=${JUARA_AUTH_HOST:-root@31.97.49.146}
 OWNER=${W02_AUTH_OWNER:-w02-auth-$(date -u +%Y%m%dT%H%M%SZ)-$$}
 DBIP=$(ssh -o ConnectTimeout=15 "$HOST" "docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $DB")
 [ -n "$DBIP" ] || { echo "AUTH_DB_IP_UNAVAILABLE"; exit 3; }
 
-# Atomic lock acquisition. Existing lock with a DIFFERENT owner is a hard stop (zero mutation).
-if ssh -o ConnectTimeout=15 "$HOST" "mkdir $LOCK 2>/dev/null"; then
+# Ownership check FIRST (zero mutation on foreign owner), then one shared execution lease.
+EXISTING=$(ssh -o ConnectTimeout=15 "$HOST" "cat $LOCK/manifest 2>/dev/null" 2>/dev/null | head -1) || EXISTING=""
+if [ -n "$EXISTING" ] && [ "$EXISTING" != "$OWNER" ]; then
+  echo "AUTH_LOCK_FOREIGN owner=$EXISTING; refusing mutation"
+  exit 2
+fi
+# Acquisition is atomic; only one run may hold the execution lease for this owner.
+if ! ssh -o ConnectTimeout=15 "$HOST" "mkdir $LOCK/exec 2>/dev/null"; then
+  echo "AUTH_CONCURRENT_RUN_REFUSED owner=$OWNER"; exit 5
+fi
+release_exec() { ssh -o ConnectTimeout=15 "$HOST" "rmdir $LOCK/exec 2>/dev/null" >/dev/null 2>&1 || true; }
+trap release_exec EXIT
+if [ -z "$EXISTING" ]; then
   ssh -o ConnectTimeout=15 "$HOST" "printf '%s\n' '$OWNER' '$AUTH' '$AUTHDB' '$DBROLE' > $LOCK/manifest"
   echo "AUTH_LOCK_ACQUIRED owner=$OWNER"
 else
-  # Same-owner runs must also serialize: inner run lease via atomic mkdir.
-  if ssh -o ConnectTimeout=15 "$HOST" "mkdir $LOCK/run 2>/dev/null"; then
-    echo "AUTH_RUN_LEASE_ACQUIRED owner=$OWNER"
-  else
-    echo "AUTH_CONCURRENT_RUN_REFUSED owner=$OWNER"; exit 5
-  fi
-  EXISTING=$(ssh -o ConnectTimeout=15 "$HOST" "head -1 $LOCK/manifest 2>/dev/null" || true)
-  if [ "$EXISTING" != "$OWNER" ]; then
-    echo "AUTH_LOCK_FOREIGN owner=${EXISTING:-unknown}; refusing mutation"
-    exit 2
-  fi
   echo "AUTH_LOCK_ADOPTED owner=$OWNER"
 fi
 

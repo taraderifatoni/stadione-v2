@@ -13,6 +13,7 @@ DB_STAGE="${EV_DB_STAGE:-juara_evclose_stage}"; DB_ROLE="${EV_DB_ROLE:-pgrst_evc
 PGRST="${EV_PGRST_CONTAINER:-pgrst-evclose}"; OWNER="${EV_RESOURCE_OWNER:-}"
 OWNER_MARKER="${EV_OWNER_MARKER:-/tmp/w02-owner-${OWNER}}"
 LOCK_DIR="${EV_LOCK_DIR:-}"
+LOCK_ACQUIRED="${EV_LOCK_ACQUIRED:-0}"
 clog() { printf '%s\n' "$*" | tee -a "$LOG"; }
 FAILS=0; note_fail() { clog "CLEANUP_FAIL: $1"; FAILS=$((FAILS+1)); }
 
@@ -32,7 +33,7 @@ if ss -ltn >"$TMPDIR_EV/ss.out" 2>"$TMPDIR_EV/ss.err"; then
 else note_fail "port check command failed: $(cat "$TMPDIR_EV/ss.err" 2>/dev/null)"; fi
 
 # Remote: ownership marker, then guarded real drops, then strict absence proofs.
-if [ -n "$OWNER" ]; then
+if [ -n "$OWNER" ] && [ "$LOCK_ACQUIRED" = 1 ]; then
   if ! ssh -o ConnectTimeout=20 "$SSH_TARGET" "test -f $OWNER_MARKER" >>"$LOG" 2>&1; then
     note_fail "ownership marker missing; refusing to clean remote resources"
   else
@@ -78,7 +79,7 @@ if [ "$FAILS" -eq 0 ]; then
   [ -e "$TMPDIR_EV" ] && { rm -rf -- "$TMPDIR_EV" || note_fail "remove temp dir"; [ -e "$TMPDIR_EV" ] && note_fail "temp dir still exists"; }
 fi
 if [ "$FAILS" -eq 0 ]; then
-  if [ -n "$OWNER" ]; then
+  if [ -n "$OWNER" ] && [ "$LOCK_ACQUIRED" = 1 ]; then
     ssh -o ConnectTimeout=20 "$SSH_TARGET" "rm -f $OWNER_MARKER; [ -n '$LOCK_DIR' ] && rmdir $LOCK_DIR 2>/dev/null || true" >>"$LOG" 2>&1 || note_fail "release lock after verification"
   fi
 fi

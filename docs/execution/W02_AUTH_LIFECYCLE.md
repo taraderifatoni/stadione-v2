@@ -22,3 +22,12 @@ re-verified. No production Auth/account/key touched.
 
 Boundary: dedicated DB shares the Postgres server (logical isolation, not a separate server).
 Next: point app/proxy to isolated Auth + isolated JUARA REST, then real Owner/SD journeys.
+
+## Audit `OWNER_REP_W02_STRICT_W01_RECOVERY_AUDIT.md`
+
+Single shared execution lease for bootstrap/adopt/cleanup paths, acquired before any mutation and
+released only by its owner via trap; foreign owner refused before creating lease; cleanup verifies
+manifest owner and keeps ownership evidence until verified; main runner only releases a lock it
+actually acquired (`EV_LOCK_ACQUIRED`). Tests: `AUTH_LIFECYCLE_TESTS pass=10 fail=0` (run1/run2
+success + lease release, foreign refusal zero mutation, held-lease refusal, sequential retry),
+`CLEANUP_TESTS pass=28 fail=0`, `ORCH_TESTS pass=9 fail=0`. Live QA fixture preserved, not recreated.

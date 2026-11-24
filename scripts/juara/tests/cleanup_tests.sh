@@ -46,7 +46,7 @@ run_cleanup() {
     export EV_SSH_TARGET="${TARGET:-root@31.97.49.146}" EV_DB_CONTAINER=supabase-db-zurmq2lrm9hj510fmnj1seqr
     export EV_DB_STAGE=juara_evclose_stage EV_DB_ROLE=pgrst_evclose EV_PGRST_CONTAINER=pgrst-evclose
     export EV_RESOURCE_OWNER="${OWNER:-qa-owner}" EV_PORTS=45999
-export EV_OWNER_MARKER="$WORK/state/marker" EV_LOCK_DIR="$WORK/state/lock"
+export EV_OWNER_MARKER="$WORK/state/marker" EV_LOCK_DIR="$WORK/state/lock" EV_LOCK_ACQUIRED=1
     export EV_ORIGINAL_EXISTS="${OE:-0}" EV_CANDIDATE_WRITTEN="${CW:-0}"
     export EV_ORIGINAL_MODE="${OM:-}" EV_ORIGINAL_HASH="${OH:-}"
     export EV_ENV_FILE="${EF:-$WORK/env}" EV_BACKUP_ENV="${EB:-$WORK/backup}"
