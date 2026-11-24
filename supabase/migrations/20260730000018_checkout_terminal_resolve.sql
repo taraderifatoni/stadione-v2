@@ -28,7 +28,7 @@ BEGIN
      SET payment_details = COALESCE(payment_details, '{}'::jsonb) || jsonb_build_object(
            'doku_status', 'RESOLVED', 'resolved_status', p_expected_status,
            'invoice', p_invoice, 'reference_id', p_booking_id::text)
-   WHERE reference_id = p_booking_id::text AND payment_method = 'doku';
+   WHERE reference_id = p_booking_id AND payment_method = 'doku';
   GET DIAGNOSTICS v_updated = ROW_COUNT;
   IF v_updated <> 1 THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'record_write_failed');
@@ -38,7 +38,7 @@ BEGIN
     UPDATE public.bookings SET status = 'cancelled'
      WHERE id = p_booking_id AND status = 'pending'
        AND NOT EXISTS (SELECT 1 FROM public.pos_transactions pt
-                        WHERE pt.reference_id = p_booking_id::text
+                        WHERE pt.reference_id = p_booking_id
                           AND pt.settlement_status = 'settled');
     GET DIAGNOSTICS v_book_updated = ROW_COUNT;
   END IF;
@@ -64,7 +64,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.venue_roles vr WHERE vr.venue_id=v_venue AND vr.user_id=auth.uid() AND vr.role IN ('owner','manager')) THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'not_authorized');
   END IF;
-  IF EXISTS (SELECT 1 FROM public.pos_transactions pt WHERE pt.reference_id=p_booking_id::text AND pt.settlement_status='settled') THEN
+  IF EXISTS (SELECT 1 FROM public.pos_transactions pt WHERE pt.reference_id=p_booking_id AND pt.settlement_status='settled') THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'has_settled_tender');
   END IF;
   UPDATE public.bookings SET status='cancelled' WHERE id=p_booking_id AND status='pending';

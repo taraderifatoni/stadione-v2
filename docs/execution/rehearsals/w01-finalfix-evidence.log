@@ -1,0 +1,40 @@
+W01 FINAL CORRECTION PACKAGE — SANITIZED EVIDENCE
+Date 25 Nov 2026 (UTC+7). No live provider, production account/key/schema or charge.
+
+PIN
+ source 9a44af0; build vRcKID3wyzrOM8fsufv-k; DB w01_pos_stage_20261124204700_252847
+ candidate :3210 via :3211; proxy :3209; PostgREST :3113; role staff.qa@w01.test.
+
+REAL HANDLER DEFECTS (reproduced by reviewer) FIXED
+ verifyUnresolved extracted to src/lib/pos/recovery-controller.ts and invoked by the page.
+ Actual-handler tests 4/4: bookingId-only/empty-invoice -> fetches=1 and server-resolved ref;
+ selectedCourt=null + pending reply -> no throw, slotLoads=0, loading always ends false;
+ terminal/unknown/error/network cases unlock only on authoritative terminal. Total suite 164/164.
+ Browser: invoice/request_id removed from payment_details (lost response), panel clicked BEFORE court
+ selection -> verification succeeded via bookingId; no exception, loading cleared.
+
+TRANSACTIONAL TERMINAL RESOLVER
+ New migration 20260730000018_checkout_terminal_resolve.sql: w01_resolve_checkout(invoice,booking,
+ expected_status) re-reads row FOR UPDATE, rejects mismatched status/invoice, MERGES payment_details
+ (JSONB ||), updates only the matching DOKU tender, cancels booking ONLY if still pending and no
+ settled tender, all in one SECURITY DEFINER RPC granted to service_role only. Production route calls
+ RPC and returns 503 on error/ok=false; UI keeps lock. Route tests cover write failure 503 and
+ idempotent repeated verification. Actual SQL execution: paid resolve ok with keep_me preserved,
+ repeat ok (idempotent), zero-correlation ok=false, failed-read+confirmed-booking race -> booking_updated=0
+ and booking stayed confirmed.
+
+RESERVATION / COMPENSATION
+ MIG17 now uq_active_booking_slot_date for status IN ('pending','confirmed') with non-destructive
+ preflight. Fixture applies MIG17+MIG18; strict assertions still PASS. New RPC
+ w01_cancel_unpaid_reservation(uuid), EXECUTE only to authenticated, checks venue role owner/manager,
+ booking still pending, and no settled tender; updates status='cancelled'. Table-wide DELETE grant
+ removed from fixture. Actual execution: owner -> ok/cancelled; foreign-venue owner -> ok=false
+ not_authorized, booking remained pending. Helper uses RPC (3 unit tests), never browser table DELETE.
+
+SCREENSHOTS / PM
+ 10 images in w01-finalfix/, all opened: paid/failed/unavailable terminal states at 1440/1024/768/390
+ (paid at 1440/390), messages readable, no clipping. PNG_INDEX hashes/dims.
+
+OPEN
+ Provider sandbox/idempotency, exact refund eligibility/unknown reconciliation, app/schema rollback
+ and release acceptance remain OPEN. Accepted MIG16/fallback/report/pending-panel slices untouched.
