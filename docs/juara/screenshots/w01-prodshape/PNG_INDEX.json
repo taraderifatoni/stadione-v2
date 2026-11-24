@@ -1,0 +1,84 @@
+{
+  "app_source": "c9695e7",
+  "build_id": "T_a_ZkM8TItXmjja1k7hg",
+  "fixture_db": "w01_pos_stage_20261124202644_246830",
+  "files": [
+    {
+      "file": "recovery-keyboard-focus-1440.png",
+      "sha256": "ccb160764642853f818bd74a2a4d1059038dea07522b80d14fc6d66d8a42bde7",
+      "width": 1440,
+      "height": 900,
+      "viewport": [
+        1440,
+        900
+      ],
+      "mtime_utc": "2026-11-24T20:33:30Z"
+    },
+    {
+      "file": "recovery-panel-1024.png",
+      "sha256": "48718789044111360eabddd9f0fec4076690306f69b7a2a3264a496c60a197a8",
+      "width": 1024,
+      "height": 768,
+      "viewport": [
+        1024,
+        768
+      ],
+      "mtime_utc": "2026-11-24T20:33:25Z"
+    },
+    {
+      "file": "recovery-panel-1440.png",
+      "sha256": "b646421cdb3fcbfbcae9437a17713baadd983c6fd31c97ae67b41165cc096859",
+      "width": 1440,
+      "height": 900,
+      "viewport": [
+        1440,
+        900
+      ],
+      "mtime_utc": "2026-11-24T20:33:23Z"
+    },
+    {
+      "file": "recovery-panel-390-full.png",
+      "sha256": "3f53e01eca4000d479f17f4eb5cfcb106b157602c6586aeb490d8845f6453bbb",
+      "width": 390,
+      "height": 844,
+      "viewport": [
+        390,
+        844
+      ],
+      "mtime_utc": "2026-11-24T20:33:29Z"
+    },
+    {
+      "file": "recovery-panel-390.png",
+      "sha256": "670170c668f8be5f6795dbcb1152ec2a1084422f20f724f5ece6859bb8bf9c50",
+      "width": 390,
+      "height": 844,
+      "viewport": [
+        390,
+        844
+      ],
+      "mtime_utc": "2026-11-24T20:33:29Z"
+    },
+    {
+      "file": "recovery-panel-768.png",
+      "sha256": "7bb0e98c3df8339342f37cf99edb36b17422f29e000b1df4f28c514929ebd89a",
+      "width": 768,
+      "height": 1024,
+      "viewport": [
+        768,
+        1024
+      ],
+      "mtime_utc": "2026-11-24T20:33:27Z"
+    },
+    {
+      "file": "unknown-panel-1440-full.png",
+      "sha256": "6e97774e5baa75fb19ae72c6672ef5d4923e4c55a14edd7db7a7f73fa7b3c516",
+      "width": 1440,
+      "height": 1188,
+      "viewport": [
+        1440,
+        900
+      ],
+      "mtime_utc": "2026-11-24T20:28:29Z"
+    }
+  ]
+}
