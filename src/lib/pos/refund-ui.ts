@@ -12,7 +12,7 @@ export function classifyRefundResponse(status: number, body: unknown, parseError
     return { kind: "failure", message: `${FAIL} (${detail})` }
   }
   if (status === 202 || b.pending === true) {
-    return { kind: "pending", message: "Refund masih diproses provider. Dana belum dikurangi; status akan diverifikasi ulang server." }
+    return { kind: "pending", message: "Refund belum dikonfirmasi di aplikasi ini; hasil provider masih tertunda. Jangan ajukan refund ulang. Hubungi pengelola venue (manager) untuk verifikasi manual." }
   }
   if (status >= 200 && status < 300 && b.success === true) {
     if (b.reconciled) return { kind: "success", message: "Refund dikonfirmasi dan diselesaikan server." }

@@ -20,3 +20,7 @@
 
 No production migration/deploy/live charge/spend. Local adapter proof only; provider sandbox,
 rollback compatibility, manual runbook and release approval remain OPEN.
+
+## OwnerRep independent review — 2026-11-25
+
+All 14 PNGs opened; SHA256/dimensions verified. CHANGES REQUIRED for pending copy: “Dana belum dikurangi” overstates external outcome, and automatic follow-up is not proven. Other captured notices/layout readable; whole refund acceptance blocked by independently reproduced replay/finalization/correlation defects. Success captures use different successive scenario totals across widths. Audit: `/home/taradfs/stadione-v2/docs/execution/OWNER_REP_W01_REFUND_AUTHORITATIVE_AUDIT.md`. No release approval.

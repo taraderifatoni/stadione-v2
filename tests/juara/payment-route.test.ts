@@ -87,16 +87,26 @@ function fakeDb(overrides: Record<string, any> = {}): { db: PaymentDb; calls: Ca
       return { data: { ok: true, claim_generation: state.generation }, error: null }
     },
     finalizeOfflineRefund: async (key: string) => {
-      calls.push({ name: "finalizeOfflineRefund", args: [key] }); state.finalized = true
-      return { data: { ok: true, duplicate: false }, error: null }
+      calls.push({ name: "finalizeOfflineRefund", args: [key] })
+      if (overrides.finalizeOfflineRefund) return overrides.finalizeOfflineRefund
+      if (state.attempt?.status === "settled") {
+        return { data: { ok: true, duplicate: true, refund_id: null }, error: null }
+      }
+      state.finalized = true
+      state.attempt = { ...(state.attempt || {}), status: "settled" }
+      return { data: { ok: true, duplicate: false, refund_id: null }, error: null }
     },
     finalizeRefund: async (key: string) => {
       calls.push({ name: "finalizeRefund", args: [key] })
+      if (overrides.finalizeRefund) return overrides.finalizeRefund
+      if (state.attempt?.status === "settled") {
+        return { data: { ok: true, duplicate: true, refund_id: state.attempt.provider_refund_id }, error: null }
+      }
       if (state.attempt?.provider_result?.status !== "SUCCESS") return { data: { ok: false, reason: "not_ready" }, error: null }
       state.finalized = true
       state.posStatus = "refunded"
       state.attempt = { ...state.attempt, status: "settled" }
-      return { data: { ok: true, refund_id: state.attempt.provider_refund_id }, error: null }
+      return { data: { ok: true, duplicate: false, refund_id: state.attempt.provider_refund_id }, error: null }
     },
     paymentIntent: async () => { calls.push({ name: "paymentIntent", args: [] }); return { data: state.intent, error: null } },
     insertIntent: async (row: any) => {
@@ -891,4 +901,91 @@ test("refund: new staging scenarios are deterministic and ledger-recognisable", 
     else process.env.PAYMENT_STUB_LEDGER = prevLedger
     fsMod.rmSync(dir, { recursive: true, force: true })
   }
+})
+
+// ---- Settled replay: authorized duplicate BEFORE new-refund eligibility ----
+test("refund: actual handler first success then sequential replay is one duplicate, no new submit", async () => {
+  const { db, calls } = fakeDb()
+  let submits = 0
+  const post = refundPost(db, async () => { submits++; return { refund_id: "RF-REPLAY", status: "SUCCESS" } })
+  const req = () => new Request("http://localhost/api/payment/refund", { method: "POST", body: JSON.stringify({ transactionId: "t1" }) })
+  const first = await post(req())
+  assert.equal(first.status, 200)
+  const second = await post(req())
+  assert.equal(second.status, 200)
+  const replay = await second.json()
+  assert.equal(replay.duplicate, true)
+  assert.equal(replay.refund_id, "RF-REPLAY")
+  assert.equal(submits, 1)
+  assert.equal(calls.filter((c) => c.name === "finalizeRefund").length, 1)
+  assert.equal(calls.filter((c) => c.name === "refundPreflight").length, 1, "replay must not re-run new eligibility")
+  assert.equal(calls.filter((c) => c.name === "insertRefundAttempt").length, 1)
+})
+
+test("refund: settled replay by another tenant is denied even with a settled attempt", async () => {
+  const { db } = fakeDb({ refundAttempt: { data: { status: "settled", provider_refund_id: "RF",
+    pos_transaction_id: "t1", original_invoice: "INV-ORIG" }, error: null } })
+  const post = makeRefundPOST({ db, sessionUserId: async () => "u2", venueRole: async () => "staff",
+    providerRefund: (async () => ({ refund_id: "RF", status: "SUCCESS" })) as any,
+    lookupRefund: async () => null, userEmailForBooking: async () => "" })
+  const res = await post(refundRequest())
+  assert.equal(res.status, 403)
+})
+
+test("refund: offline settled replay requires an explicit finalize acknowledgement", async () => {
+  const { db, calls } = fakeDb({ posTransaction: { data: { id: "t1", amount: 50000, payment_method: "cash",
+    reference_id: "ref1", shifts: { venue_id: "v1" }, status: "refunded" }, error: null },
+    refundAttempt: { data: { status: "settled", provider_refund_id: null,
+      pos_transaction_id: "t1", original_invoice: null }, error: null } })
+  const post = makeRefundPOST({ db, sessionUserId: async () => "u1", venueRole: async () => "owner",
+    providerRefund: (async () => ({ refund_id: "offline", status: "SUCCESS" })) as any,
+    lookupRefund: async () => null, userEmailForBooking: async () => "" })
+  const res = await post(refundRequest())
+  assert.equal(res.status, 200)
+  assert.equal((await res.json()).duplicate, true)
+  assert.equal(calls.filter((c) => c.name === "finalizeOfflineRefund").length, 1)
+  assert.equal(calls.some((c) => c.name === "refundPreflight"), false)
+})
+
+// ---- Finalize acknowledgement negative matrix on the ACTUAL handler ----
+test("refund: missing/malformed finalize acknowledgement never reports success", async () => {
+  const badAcks: any[] = [null, {}, { data: null, error: null },
+    { data: { ok: "true", duplicate: false, refund_id: "RF" }, error: null },
+    { data: { ok: true, duplicate: false, refund_id: 12 }, error: null },
+    { data: { ok: true, refund_id: "RF" }, error: null },
+    { data: { ok: true, duplicate: false }, error: null }]
+  for (const ack of badAcks) {
+    const { db, calls } = fakeDb({ finalizeRefund: async () => ack })
+    const post = refundPost(db, async () => ({ refund_id: "RF", status: "SUCCESS" }))
+    const res = await post(refundRequest())
+    assert.notEqual(res.status, 200, JSON.stringify(ack))
+    const body = await res.json()
+    assert.notEqual(body.success, true, JSON.stringify(ack))
+    assert.equal(calls.some((c) => c.name === "updatePosTransaction"), false)
+  }
+  const { db: goodDb } = fakeDb()
+  const res = await refundPost(goodDb, async () => ({ refund_id: "RF", status: "SUCCESS" }))(refundRequest())
+  assert.equal(res.status, 200)
+})
+
+test("refund: malformed polled correlation and malformed stored SUCCESS never settle", async () => {
+  const pollCases: any[] = [
+    { status: "SUCCESS", refund_id: "RF", amount: "999" },
+    { status: "SUCCESS", refund_id: "RF", invoice_number: 12 },
+  ]
+  for (const polled of pollCases) {
+    const { db, calls } = fakeDb({ refundAttempt: { data: { status: "pending", provider_refund_id: "RF",
+      original_invoice: "INV-ORIG", provider_result: { status: "PROCESSING" } }, error: null } })
+    const post = makeRefundPOST({ db, sessionUserId: async () => "u1", venueRole: async () => "owner",
+      providerRefund: (async () => { throw new Error("must not resubmit") }) as any,
+      lookupRefund: async () => polled, userEmailForBooking: async () => "" })
+    const res = await post(refundRequest())
+    assert.equal(res.status, 409, JSON.stringify(polled))
+    assert.equal(calls.some((c) => c.name === "finalizeRefund"), false)
+  }
+  const { db: db2, calls: calls2 } = fakeDb({ refundAttempt: { data: { status: "pending", provider_refund_id: "RF",
+    original_invoice: "INV-ORIG", provider_result: { status: "SUCCESS", amount: "999" } }, error: null } })
+  const res2 = await refundPost(db2, async () => { throw new Error("must not submit") })(refundRequest())
+  assert.equal(res2.status, 409)
+  assert.equal(calls2.some((c) => c.name === "finalizeRefund"), false)
 })

@@ -5,7 +5,10 @@ import { classifyRefundResponse, classifyRefundNetworkError } from "../../src/li
 test("HTTP202 / pending is never success", () => {
   const r = classifyRefundResponse(202, { success: true, pending: true, refund_id: "X" })
   assert.equal(r.kind, "pending")
-  assert.match(r.message, /belum dikurangi/)
+  assert.match(r.message, /belum dikonfirmasi di aplikasi ini/)
+  assert.match(r.message, /Jangan ajukan refund ulang/)
+  assert.match(r.message, /verifikasi manual/)
+  assert.doesNotMatch(r.message, /dana belum dikurangi|diverifikasi ulang server|otomatis/i)
 })
 
 test("confirmed 200 success variants are explicit", () => {

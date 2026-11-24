@@ -1,0 +1,7 @@
+{"scenario":"settled_replay","status":200,"body":{"success":true,"duplicate":true,"refund_id":"RF"},"submits":0,"attemptReads":1}
+{"scenario":"null_finalize","status":503,"body":{"error":"Finalisasi belum terkonfirmasi (malformed_finalize_result); retry akan merekonsiliasi"},"submits":1,"attemptReads":1}
+{"scenario":"malformed_amount","result":{"verdict":"reject","reason":"malformed_provider_amount"}}
+(node:283607) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/src/app/api/payment/refund/route.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w01-payment-safety/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

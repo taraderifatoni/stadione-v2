@@ -3,7 +3,7 @@ import { createDokuRefund, type DokuRefundResult } from "@/lib/doku/refund"
 import { stagingRefund, stagingRefundStatus } from "@/lib/doku/staging-adapter"
 import { supabasePaymentDb, type PaymentDb } from "@/lib/payment/adapter"
 import { classifyRefundResult } from "@/lib/payment/decisions"
-import { lookupDecision, preflightDecision } from "@/lib/payment/refund-guard"
+import { finalizeAcknowledgement, lookupDecision, preflightDecision } from "@/lib/payment/refund-guard"
 
 export interface RefundDeps {
   db: PaymentDb
@@ -63,28 +63,55 @@ export function makeRefundPOST(deps: RefundDeps) {
     if (role !== "owner" && role !== "manager") return bad("Tidak berhak refund", 403)
 
     const key = `REFUND-${body.transactionId}`
-    // Authoritative, read-only trace BEFORE any provider submission or settlement write.
+    // A durable settled attempt is a replay of an already authorized refund, not a new
+    // eligibility decision. Read it BEFORE preflight (a finalized tender is not source_paid).
+    const prior = await deps.db.refundAttempt(key)
+    if (prior.error) return bad("Gagal membaca attempt", 503)
+    if (prior.data?.status === "settled") {
+      const attempt = prior.data
+      if (attempt.pos_transaction_id && String(attempt.pos_transaction_id) !== body.transactionId) {
+        return bad("Identitas refund tidak cocok", 409)
+      }
+      const id = attempt.provider_refund_id
+      if (typeof id === "string" && id.length > 0) {
+        return Response.json({ success: true, duplicate: true, refund_id: id })
+      }
+      // Offline settlement has no provider identity; require an explicit duplicate ack.
+      const ack = finalizeAcknowledgement(await deps.db.finalizeOfflineRefund(key), false)
+      if (!ack.ok) return bad("Finalisasi belum terkonfirmasi; retry", 503)
+      return Response.json({ success: true, duplicate: true, refund_id: ack.refundId })
+    }
+
+    // New/refunding attempts only: authoritative read-only trace BEFORE provider or writes.
     const pre = await deps.db.refundPreflight(body.transactionId, user, null, key)
     if (pre.error) return bad("Gagal memverifikasi kelayakan refund", 503)
     const decision = preflightDecision(pre.data)
     if (!decision.ok) return ineligible(decision.reason)
     const authoritativeInvoice = pre.data?.invoice ?? null
-    const expectedAmount = Number(pre.data?.amount ?? txn.amount)
-    const online = pre.data?.online === true
-
-    const prior = await deps.db.refundAttempt(key)
-    if (prior.error) return bad("Gagal membaca attempt", 503)
+    const expectedAmount = pre.data.amount as number
+    const online = pre.data.online as boolean
 
     // Reconcile a persisted provider result on every request — 202 is never terminal.
     if (prior.data?.status === "pending") {
       const stored = prior.data.provider_result
       if (stored?.status === "SUCCESS") {
-        if (online && authoritativeInvoice && prior.data.original_invoice
-            && prior.data.original_invoice !== authoritativeInvoice) return ineligible("attempt_invoice_conflict")
+        const storedGuard = lookupDecision({
+          storedId: prior.data.provider_refund_id, storedInvoice: prior.data.original_invoice,
+          expectedInvoice: authoritativeInvoice, expectedAmount,
+          polled: { ...stored, refund_id: (stored as any).refund_id ?? prior.data.provider_refund_id },
+        })
+        if (storedGuard.verdict === "reject") {
+          return Response.json({ error: "Hasil refund tersimpan bertentangan dengan transaksi asal; refund tidak diselesaikan.",
+            code: "REFUND_PROVIDER_MISMATCH", reason: storedGuard.reason }, { status: 409 })
+        }
+        if (storedGuard.verdict !== "settle") {
+          return Response.json({ error: "Status refund belum dapat dipastikan. Jangan ajukan refund ulang; hubungi kasir untuk verifikasi.",
+            code: "REFUND_PROVIDER_UNKNOWN", reason: storedGuard.reason }, { status: 502 })
+        }
         const fin = online ? await deps.db.finalizeRefund(key) : await deps.db.finalizeOfflineRefund(key)
-        if (fin.error) return bad("Finalisasi gagal; retry", 503)
-        if (fin.data?.ok === false) return bad(`Finalisasi ditolak: ${fin.data.reason}`, 409)
-        return Response.json({ success: true, refund_id: fin.data?.refund_id, reconciled: true })
+        const ack = finalizeAcknowledgement(fin, online)
+        if (!ack.ok) return bad(`Finalisasi belum terkonfirmasi (${ack.reason}); retry`, 503)
+        return Response.json({ success: true, refund_id: ack.refundId, reconciled: true })
       }
       if (stored?.status === "PROCESSING" || stored?.status === "PENDING" || !stored) {
         // Real reconciliation: poll the provider, never a terminal 202.
@@ -123,6 +150,11 @@ export function makeRefundPOST(deps: RefundDeps) {
           return bad("Refund provider gagal", 502)
         }
         const saved = await deps.db.updateRefundAttempt(key, {
+          // A null-ID attempt is reconciled by its durable invoice; persist the provider identity
+          // BEFORE finalization so the acknowledgement carries a real refund id.
+          ...((!prior.data.provider_refund_id || String(prior.data.provider_refund_id).length === 0)
+              && typeof polled.refund_id === "string" && polled.refund_id.length > 0
+              ? { provider_refund_id: polled.refund_id } : {}),
           provider_result: { ...(polled || {}), status: polled.status,
             original_invoice_number: prior.data.original_invoice || authoritativeInvoice,
             reason: prior.data.provider_result?.reason || "Refund" },
@@ -133,16 +165,13 @@ export function makeRefundPOST(deps: RefundDeps) {
           return Response.json({ success: true, pending: true, refund_id: polled.refund_id }, { status: 202 })
         }
         const rf = await deps.db.finalizeRefund(key)
-        if (rf.error) return bad("Finalisasi gagal; retry", 503)
-        if (rf.data?.ok === false) return bad(`Finalisasi ditolak: ${rf.data.reason}`, 409)
-        return Response.json({ success: true, refund_id: rf.data?.refund_id, reconciled: true })
+        const ack = finalizeAcknowledgement(rf, online)
+        if (!ack.ok) return bad(`Finalisasi belum terkonfirmasi (${ack.reason}); retry`, 503)
+        return Response.json({ success: true, refund_id: ack.refundId, reconciled: true })
       }
       // FAILED stored: fall through to a fresh eligible retry.
       const retried = await deps.db.retryRefundAttempt(key)
       if (retried.error && !retried.data) return bad("Gagal menyiapkan retry", 503)
-    }
-    if (prior.data?.status === "settled") {
-      return Response.json({ success: true, duplicate: true, refund_id: prior.data.provider_refund_id })
     }
 
     const invoice = authoritativeInvoice
@@ -218,11 +247,11 @@ export function makeRefundPOST(deps: RefundDeps) {
       return Response.json({ success: true, pending: true, refund_id: result?.refund_id }, { status: 202 })
     }
 
-    // Atomic local finalize via RPC; a partial write never returns settled success.
+    // Atomic local finalize via RPC; success is reported ONLY with an explicit valid acknowledgement.
     const fin = online ? await deps.db.finalizeRefund(key) : await deps.db.finalizeOfflineRefund(key)
-    if (fin.error) return bad("Finalisasi lokal gagal; retry akan merekonsiliasi", 503)
-    if (fin.data?.ok === false) return bad(`Finalisasi ditolak: ${fin.data.reason}`, 409)
-    return Response.json({ success: true, refund_id: fin.data?.refund_id || result?.refund_id || null })
+    const ack = finalizeAcknowledgement(fin, online)
+    if (!ack.ok) return bad(`Finalisasi belum terkonfirmasi (${ack.reason}); retry akan merekonsiliasi`, 503)
+    return Response.json({ success: true, refund_id: ack.refundId || result?.refund_id || null })
   }
 }
 
