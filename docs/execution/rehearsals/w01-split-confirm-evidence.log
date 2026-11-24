@@ -1,0 +1,38 @@
+W01 SPLIT CONFIRMATION + STRICT RESOLVER EVIDENCE — SANITIZED
+Date 25 Nov 2026 (UTC+7). No live provider, production mutation, deploy or charge.
+
+PIN
+ app 303cfa7; build i4f2Pzi4Ay9JnhqFT4-OY; DB w01_pos_stage_20261124213111_264546
+ candidate :3210 via :3211; proxy :3209; PostgREST :3113; role staff.qa@w01.test.
+
+SPLIT CONFIRMATION (HIGH)
+ New MIG19 w01_confirm_split_reservation(uuid) SECURITY DEFINER: locks booking, requires
+ venue owner/manager role, status exactly pending, conditional UPDATE pending->confirmed,
+ RAISE on rowcount<>1; EXECUTE only to authenticated. UI calls this RPC and issues a receipt
+ ONLY on ok=true. Tests 5/5: success exact; no_booking/not_pending/not_authorized/null/error
+ all false. Suite 166/166. Browser actual split success: booking confirmed, cash tender 150000
+ settled, receipt shown. Forced confirmation denial (scoped REVOKE EXECUTE): "Tender tersimpan
+ tetapi reservasi gagal dikonfirmasi (permission denied...) Hubungi kasir; jangan bayar ulang.",
+ no success receipt; repeated attempts blocked by truthful precheck. Captured 1440 denial and
+ 1024/768/390 recovery views.
+
+STRICT RESOLVER EVIDENCE (MEDIUM)
+ w01_consistency_assertions.sql now uses IS DISTINCT FROM / exact JSONB before-after snapshots
+ with known nonterminal sentinels. Canonical: only mapped tender changes, keep_me preserved,
+ unrelated tender byte-identical. Zero/ambiguous/wrong invoice->POS mappings: exact reason,
+ no row/status/payment_details change (snapshot comparison). PASS marker with ON_ERROR_STOP rc0.
+ w01_consistency_negative_control.sql intentionally mutates the unrelated tender and MUST fail:
+ rc3 with `mutation_detected` observed (negative control valid, not a false-positive pass).
+ Serial state-interleaving fixture is NOT labelled a two-session race; MIG16 race proof untouched.
+
+RESOLVED-IDENTITY BOOKKEEPING
+ resolvedRef.add moved into the terminal clear callback only: pending/502/network cannot mark an
+ identity resolved. Existing controller tests confirm clear only on terminal responses.
+
+VISUAL / PM
+ 5 changed confirmation/recovery screenshots, all opened. PNG_INDEX hashes/dims.
+ Accepted MIG16/W02/report/fallback/terminal-view slices untouched.
+
+OPEN
+ Provider sandbox/idempotency, exact refund eligibility/unknown reconciliation, app/schema
+ rollback and release approval remain OPEN.
