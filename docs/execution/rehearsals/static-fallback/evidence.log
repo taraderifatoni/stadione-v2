@@ -63,3 +63,24 @@ CORRECTIONS AFTER OWNER_REP_W01_STATIC_MAINTENANCE_AUDIT (runtime-only, HTML unc
  rewrites) is now explicitly separated from executed local behavior (403, no rewrites, no upstream).
  HTML hash remains 96eb6470d9c81cea0eeac0921c4e7848ea81043717edfeb958d7d2aa1240a46b; the five
  visually accepted PNGs are preserved and not recaptured for server-only corrections.
+
+WORKER DELIVERABLES INTEGRATED (free opencode-go/hy4-flash-free)
+ D6 /home/taradfs/stadione-v2/docs/execution/W01_STATIC_SOURCE_REVIEW_WORKER.md (126 lines) reviewed
+ the ACTUAL fixed source and confirmed HIGH malformed `//[`, MEDIUM `/api/../`, MEDIUM CSP `|| true`,
+ and the activation-vs-local documentation content are fixed. D6 observed an INTERMEDIATE state where
+ assertions.log still held FAIL from the exact-string policy check and hashes/ledger were stale; that
+ state was superseded before this package: assertions.log now W01_STATIC_ASSERTIONS_PASS with
+ policy check using startsWith('NONE'), evidence hashes match on-disk commits 2cc2f27/027f813, and
+ ledger is 3 allow/13 deny. R-01..R-04 are therefore CLOSED by the final committed run; R-05 is
+ recorded as a pin caveat below. D6's tested-vs-activation distinction is adopted: local behavior is
+ 403/no rewrite/no upstream; activation UI rewrites remain optional, untested, and require deny-first
+ at the shared ingress before any rewrite.
+ R-05 / W02 pin: board's old `pin 5cb87f5` was verified UNRESOLVABLE in both local object stores.
+ Verifiable W02 commits are f30ac70/e36508b/1931b9e/e9929ac and accepted role-aware slice 2231d2c;
+ no release pin is invented. Board and checklist must treat 5cb87f5 as stale until Owner/CTO confirm
+ the artifact hash.
+ D1 /home/taradfs/stadione-v2/docs/execution/W01_JUARA_RELEASE_CRITERIA_REGISTER.md (133 lines) adds
+ a 39-row criteria register (CR-W00..CR-W04 + CR-J01..CR-J34), zero PRODUCTION_VERIFIED rows,
+ 86 baseline preserved, Academy AC01..AC07 separated with 10 open decisions, no weighted percent.
+ D1 wrote its static-gate status from the original audit; the three runtime findings it lists are
+ now fixed locally, while reviewer acceptance of static fallback remains OPEN.
