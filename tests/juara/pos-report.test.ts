@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { summarizeShift, isSettled, isPending, isRefunded } from "../../src/lib/pos/report.ts"
+import { summarizeShift, isSettled, isPending, isRefunded, walkinMethodAllowed } from "../../src/lib/pos/report.ts"
 
 const txn = (o: any) => ({ amount: 100000, payment_method: "doku", status: "completed", ...o })
 
@@ -48,4 +48,9 @@ test("status semantics: settlement_status is authoritative, not date-derived", (
   assert.equal(isPending(txn({ status: "completed", settlement_status: "pending" })), true)
   assert.equal(isRefunded(txn({ status: "refunded" })), true)
   assert.equal(isSettled(txn({ status: "completed" })), false, "online without settlement is not settled")
+})
+
+test("walkin never offers or accepts DOKU until the server checkout contract is wired", () => {
+  assert.equal(walkinMethodAllowed("doku"), false)
+  for (const m of ["cash", "qris", "transfer", "debit", "split"]) assert.equal(walkinMethodAllowed(m), true)
 })

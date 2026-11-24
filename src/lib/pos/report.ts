@@ -80,3 +80,9 @@ export function summarizeShift(txns: PosTxn[]): ShiftSummary {
     failedCount: failed.length,
   }
 }
+
+/** Walk-in online checkout is not wired to the server-prepared contract yet. Contain it explicitly. */
+export const WALKIN_ALLOWED_METHODS = ["cash", "qris", "transfer", "debit", "split"] as const
+export function walkinMethodAllowed(method: string): boolean {
+  return (WALKIN_ALLOWED_METHODS as readonly string[]).includes(method)
+}

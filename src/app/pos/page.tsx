@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useAuth } from "@/hooks/useAuth"
-import { summarizeShift, isSettled, isRefunded, isPending } from "@/lib/pos/report"
+import { summarizeShift, isSettled, isRefunded, isPending, walkinMethodAllowed, WALKIN_ALLOWED_METHODS } from "@/lib/pos/report"
 import { classifyRefundResponse, classifyRefundNetworkError } from "@/lib/pos/refund-ui"
 
 const S = {
@@ -366,7 +366,7 @@ export default function PosPage() {
 
   async function walkinPay() {
     if (!shift) { setMsg("Shift belum dibuka"); setMsgType("error"); return }
-    if (paymentMethod === "doku") {
+    if (!walkinMethodAllowed(paymentMethod)) {
       setMsg("DOKU belum didukung untuk Walk-in. Pilih metode lain; tidak ada transaksi yang dibuat.")
       setMsgType("error"); return
     }
@@ -624,7 +624,7 @@ export default function PosPage() {
                   <div style={S.label}>Catatan</div>
                   <input type="text" value={walkinNote} onChange={e => setWalkinNote(e.target.value)} placeholder="Tiket gym, sewa alat, dll..." style={S.input} />
                   <PaymentSection
-                    allowedMethods={["cash", "qris", "transfer", "debit", "split"]}
+                    allowedMethods={WALKIN_ALLOWED_METHODS as unknown as string[]}
                     total={Number(walkinAmount) || 0}
                     paymentMethod={paymentMethod}
                     splitPayments={splitPayments}
