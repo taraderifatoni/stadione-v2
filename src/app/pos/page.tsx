@@ -344,7 +344,7 @@ export default function PosPage() {
     if (paymentMethod === "split") {
       const splitResult = await createSplitTxns(booking.id, "booking", booking.id)
       if (!splitResult.ok) {
-        const cancelled = await cancelReservation(booking.id)
+        const cancelled = await cancelReservation(supabase.from("bookings") as any, booking.id)
         if (cancelled.ok) {
           setMsg("Gagal menyimpan rincian split. Reservasi dibatalkan; tidak ada struk pembayaran.")
           setMsgType("error")
