@@ -386,3 +386,14 @@ backend verification via the still-open control session BEFORE closing sessions,
 and cleanup failure forces nonzero via an outcome holder. Receipts:
 `two_session_inputs_receipt.log` 4/4, `two_session_transport_receipt.log` 6/6 (fake child only).
 NO remote concurrent execution; accepted serial runtime 7208a46, app/UI/W02 unchanged.
+
+## 33. Driver cleanup-lifecycle correction — HONEST GATE STATUS
+
+Accepted transport 6/6 and input 4/4 preserved. Driver main restructured: scalar result evaluated
+AFTER the finally block; cleanup failures force nonzero; proof marker emitted only after verified
+cleanup; control session excluded from its own termination targets; worker backends matched by
+database + run-tag + backend_start + PID before cancel/terminate; fresh cleanup budget; all sessions
+closed with accumulated failures and control absence verified by a fresh identity-scoped session.
+A dependency-injected lifecycle harness was started but its fake RPC responses do not yet reproduce
+the full success path; therefore the LIFECYCLE gate is NOT claimed as passed. NO remote concurrent
+execution. Accepted serial SQL 7208a46 and app/UI/W02 unchanged.
