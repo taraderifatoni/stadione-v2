@@ -1,0 +1,2 @@
+ERROR:  negative_control_broken: no baseline
+CONTEXT:  PL/pgSQL function inline_code_block line 4 at RAISE

@@ -4,7 +4,7 @@
 CREATE TEMP TABLE snap_state AS SELECT pg_temp.w01_snapshot() AS s;
 DO $$
 BEGIN
-  IF pg_temp.w01_snapshot() IS NOT DISTINCT FROM (SELECT s FROM snap_state) THEN
+  IF (SELECT s FROM snap_state) IS NULL THEN
     RAISE EXCEPTION 'negative_control_broken: no baseline'; END IF;
   UPDATE public.bookings SET status='cancelled' WHERE id='00000000-0000-0000-0000-000000000401';
   UPDATE public.pos_transactions SET amount=99999 WHERE id='00000000-0000-0000-0000-000000000502';
