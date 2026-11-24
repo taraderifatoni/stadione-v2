@@ -3,7 +3,10 @@
 The corrected scenarios are INTEGRATED into `../w01_mig16_assertions.sql`, which the owned runner
 uploads and executes before cleanup; the runner invocation count is unchanged. This consolidated
 file is **prepared only** — no PostgreSQL execution has occurred and no pass/fail is claimed.
-The individual `setrole_assertions.sql`, `rollback_assertions.sql` and `two_connection_race.sh` files are SUPERSEDED by the integrated block and must not be executed as-is; only `mig16_remaining_assertions.sql` holds the corrected scenario copy:
+CANONICAL EXECUTABLE: `../w01_mig16_assertions.sql` ONLY. All files in this directory are
+ARCHIVED / SUPERSEDED history and must NOT be executed. In particular `mig16_remaining_assertions.sql`
+contains an obsolete invalid nested ROLLBACK, and `two_connection_race.sh` exits 2 immediately
+(true two-session race is unimplemented). The corrected scenarios live exclusively in the canonical file.
 
 - `setrole_assertions.sql` — exact-overload ACL via `to_regprocedure`, `aclexplode(coalesce(proacl, acldefault(...)))` for PUBLIC, real `SET LOCAL ROLE service_role` positive control and real `SET ROLE anon/authenticated` denials.
 - `rollback_assertions.sql` — claim/complete transition inside a transaction followed by `ROLLBACK`, asserting intent state restored and no leaked `payment_url`.

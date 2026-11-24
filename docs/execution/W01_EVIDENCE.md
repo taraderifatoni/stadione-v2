@@ -310,3 +310,13 @@ serial label made honest. The broken standalone race script is disabled/archived
 suites still pass: model 11/11 (SQL simulated), ownership 12/12, refusal 4/4. NO PostgreSQL
 execution, no remote run; true two-session race, app/schema rollback compatibility, provider
 sandbox and authenticated POS/JUARA screenshots remain pending.
+
+## 26. Peer review of direct-help 76610e7
+
+Independently inspected the rollback fix: typed intent row, canonical invoice from the PAY-RB2
+baseline (no arbitrary shared-reference LIMIT 1), full JSON baseline for intent plus ordered
+payment-record/invoice rows compared with IS DISTINCT FROM, and STRICT lookups. Race script now
+exits 2 immediately. Local suites rerun: model 11/11 (SQL SIMULATED ONLY), ownership 12/12,
+refusal 4/4. README and archived SQL copies corrected: canonical executable is
+`w01_mig16_assertions.sql` only. One bounded connectivity probe follows; no SQL claim until actual
+execution.

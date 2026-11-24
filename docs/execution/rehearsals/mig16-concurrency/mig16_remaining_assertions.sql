@@ -1,3 +1,4 @@
+-- ARCHIVED / SUPERSEDED — DO NOT EXECUTE. Canonical: ../w01_mig16_assertions.sql
 \set ON_ERROR_STOP on
 -- MIG16 remaining proofs in ONE owned disposable DB. Prepared only; SQL execution pending.
 -- Scenarios: seeded SET ROLE, committed lease expiry/takeover serial race, transactional rollback.

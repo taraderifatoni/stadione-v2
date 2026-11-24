@@ -1,3 +1,4 @@
+-- ARCHIVED / SUPERSEDED — DO NOT EXECUTE. Canonical: ../w01_mig16_assertions.sql
 \set ON_ERROR_STOP on
 -- MIG16 privilege proof in the disposable rehearsal DB. No RLS bypass in browser.
 DO $$

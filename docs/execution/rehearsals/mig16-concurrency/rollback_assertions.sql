@@ -1,3 +1,4 @@
+-- ARCHIVED / SUPERSEDED — DO NOT EXECUTE. Canonical: ../w01_mig16_assertions.sql
 \set ON_ERROR_STOP on
 -- MIG16 transactional rollback proof: claim/completion state must vanish on ROLLBACK.
 DO $$
