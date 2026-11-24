@@ -1,0 +1,76 @@
+{
+  "app_source": "14b5d14",
+  "build_id": "ZstrXqUkcnwQUA5AwJK7Z",
+  "files": [
+    {
+      "file": "confirm-blocked-1024.png",
+      "sha256": "c03907e366795cceeebd0a6f44b82c102552a528ef83449bccb4c19e410cd773",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-24T21:55:08Z"
+    },
+    {
+      "file": "confirm-blocked-1440.png",
+      "sha256": "39cadfbf16dccbce14105461ab3d6f19077a886a43dd817a995fe47311c4996d",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T21:49:20Z"
+    },
+    {
+      "file": "confirm-blocked-390-full.png",
+      "sha256": "7194feee8e8e801410ae6367050777bf1edcc7da6006385629b6029486584315",
+      "width": 390,
+      "height": 1174,
+      "mtime_utc": "2026-11-24T21:53:48Z"
+    },
+    {
+      "file": "confirm-blocked-390.png",
+      "sha256": "3827261974c430dc0969b9c01357836f415c76edb01347ad1c5b8a465a3bcc3a",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T21:53:48Z"
+    },
+    {
+      "file": "confirm-blocked-768.png",
+      "sha256": "e064ef9610d6f4c9fe1b2a8b40de96be36ebdb3af57305d3960f57dbb4ec73c0",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-24T21:55:15Z"
+    },
+    {
+      "file": "confirm-denied-1024.png",
+      "sha256": "8302ff62f3934c7f47469d6f692950cee9d660c1fc2b327a1e30d167cfec9a40",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-24T21:54:35Z"
+    },
+    {
+      "file": "confirm-denied-1440.png",
+      "sha256": "ab5e7eff7135ae27e38880272d58c0a72e639efdf9f60d488b663743f931aa3a",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T21:48:58Z"
+    },
+    {
+      "file": "confirm-denied-390-full.png",
+      "sha256": "bb394523f2950718af88d7c30b63e81172e1b20314f226d1220397b5fe79098f",
+      "width": 390,
+      "height": 1193,
+      "mtime_utc": "2026-11-24T21:53:43Z"
+    },
+    {
+      "file": "confirm-denied-390.png",
+      "sha256": "fab98558965c0dc737d1427625aed4a3c77d1ae8de42058df4fdd5532f93b0d9",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T21:53:42Z"
+    },
+    {
+      "file": "confirm-denied-768.png",
+      "sha256": "3782556bd563e07fdd2d473643ec8f089643c1685176d3ddb16ef53e3f1be247",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-24T21:53:30Z"
+    }
+  ]
+}

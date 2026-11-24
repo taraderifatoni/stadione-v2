@@ -50,7 +50,7 @@ ON CONFLICT (id) DO NOTHING;
 CREATE TEMP TABLE snap_state AS SELECT pg_temp.w01_snapshot() AS s;
 DO $$
 BEGIN
-  IF pg_temp.w01_snapshot() IS NOT DISTINCT FROM (SELECT s FROM snap_state) THEN
+  IF (SELECT s FROM snap_state) IS NULL THEN
     RAISE EXCEPTION 'negative_control_broken: no baseline'; END IF;
   UPDATE public.pos_transactions
      SET payment_details='{"unrelated":"row","doku_status":"MUTATED"}'::jsonb

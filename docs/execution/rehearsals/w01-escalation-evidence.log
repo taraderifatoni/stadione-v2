@@ -1,0 +1,50 @@
+W01 TRUTHFUL SPLIT ESCALATION + COMPLETE INVARIANT RECEIPT — SANITIZED EVIDENCE
+25 Nov 2026 (UTC+7). No production mutation, migration, deploy, live provider or charge.
+
+PIN
+ app 14b5d14; build ZstrXqUkcnwQUA5AwJK7Z; DB w01_pos_stage_20261124214714_268919
+ candidate :3210 via :3211; proxy :3209; PostgREST :3113; role staff.qa@w01.test.
+ Suite 171/171 (node --test with alias loader). Fixture from MIG17/18/19, all applied.
+
+1 TRUTHFUL ESCALATION (MEDIUM)
+ bookSlot precheck now distinguishes DOKU UNCONFIRMED (real Verifikasi Status control) from a
+ cash-split reservation still pending: "Reservasi belum dikonfirmasi (ref ...). Jangan bayar
+ ulang; hubungi pengelola venue (manager) untuk konfirmasi manual."
+ MIG19 confirmation failure copy no longer exposes permission/function detail; it names a safe
+ booking UUID and the same manager escalation. Raw detail is reduced to a sanitized AUTH/STATE/
+ OTHER code in console.warn only. Pure module src/lib/pos/escalation-copy.ts + 5 tests verify:
+ no raw RPC text in user copy, no "Verifikasi Status" in the cash path, no automatic-recovery
+ promise. Duplicate global/inline notices removed.
+ Browser, real staff session, confirmation RPC denied via scoped REVOKE EXECUTE: denial and
+ subsequent blocked notices captured at 1440/1024/768/390; 390 full-page proves bottom actions.
+ DB after attempts: 6 pending bookings, 1 pre-existing confirmed, 6 split tenders — no false
+ success receipt, no confirmed booking from a denied attempt. Grant restored after capture.
+ Manual escalation only; NO automatic recovery workflow is claimed.
+
+2 COMPLETE INVARIANT RECEIPT (MEDIUM)
+ scripts/juara/w01_run_invariant_receipt.sh composes every case from the SHARED
+ w01_snapshot_helpers.sql (ordered complete-row JSONB snapshot over bookings, payments,
+ invoices, tenders) and w01_fixture_seed.sql. Each proof snapshots immediately after its own
+ fixture setup and before the resolver call, then compares full state with IS DISTINCT FROM.
+ Main proof: canonical ok=true/tender_id; keep_me retained; unrelated tender full row byte-identical;
+ non-tender tables unchanged; zero/ambiguous/wrong mappings assert ok=false AND exact reason AND
+ zero state change. psql ON_ERROR_STOP rc0 with W01_INVARIANT_ASSERTIONS_PASS.
+ Negative controls use the SAME helper and MUST fail:
+   negative_json   rc3 json_mutation_detected
+   negative_delete rc3 deletion_detected
+   negative_scalar rc3 scalar_mutation_detected
+ Receipt w01-invariant-receipt/RECEIPT.log records UTC, DB, actor, helper/seed/proof/combined
+ SHA256 and each expected/observed rc+marker; W01_INVARIANT_RECEIPT_PASS.
+ A first run failed closed (no baseline check inverted); corrected and rerun clean. Serial
+ failed-read/confirmed-booking remains an honest state-interleaving fixture, not a two-session
+ race. MIG16 race proof and the accepted resolver source are not reopened.
+
+VISUAL / PM
+ 10 changed screenshots (denial + blocked x4 widths, plus 390 full-page for each) opened
+ individually; hashes/dimensions in PNG_INDEX.json (10/10). No raw error text, no duplicate
+ notice, no clipped actionable copy. Accepted terminal paid/failed, MIG16, W02, report and
+ fallback slices untouched.
+
+OPEN
+ Provider sandbox/idempotency, exact refund eligibility/unknown reconciliation, app/schema
+ rollback and release approval remain OPEN.
