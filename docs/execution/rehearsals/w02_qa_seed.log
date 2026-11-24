@@ -1,0 +1,4 @@
+STAGING_SCHEMA_OK
+ERROR:  unterminated dollar-quoted string at or near "$$ club_members"
+LINE 1: ...(select count(*) from public.juara_club_members)||$$ club_me...
+                                                             ^

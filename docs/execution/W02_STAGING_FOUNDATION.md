@@ -17,3 +17,12 @@ Still required before visual acceptance: JUARA schema in this DB, synthetic POS 
 shift/court/slot, candidate app routed to these loopback endpoints with hard no-live fallback,
 real QA session login, authenticated page/API positive and cross-tenant negative controls, and
 provider stub. No production credentials were requested or used.
+
+## Expanded staging schema + QA seed (this milestone)
+
+`w02_app_stage` rebuilt cleanly with baseline migrations 000001–000007 plus all JUARA migrations:
+`STAGING_SCHEMA_OK`, 9 `juara_*` tables + 37 base tables. Synthetic QA seed applied using the
+real isolated-Auth user IDs: owner.qa/sd.qa linked to `venue_roles` and `juara_club_members`,
+plus QA Court/slot and an open shift (`QA_SEED_OK`). No production data touched.
+Setup/migration/seed scripts and sanitized receipt persisted under rehearsals/.
+Candidate app routing, authenticated journeys and screenshots remain pending.
