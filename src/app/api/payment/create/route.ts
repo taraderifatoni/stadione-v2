@@ -76,7 +76,7 @@ export function makeCreatePOST(deps: CreateDeps) {
     // Exclusive claim: only one caller may invoke the external provider for this intent.
     const claim = await deps.db.claimIntent(key)
     if (claim.error) return bad("Gagal mengklaim intent", 503)
-    if (claim.data?.ok === false) return bad("Intent sedang diproses permintaan lain", 409)
+    if (claim.data?.ok !== true) return bad("Gagal memperoleh klaim checkout", 409)
 
     const result = await deps.createPayment({
       amount,

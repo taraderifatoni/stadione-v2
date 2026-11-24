@@ -284,6 +284,7 @@ export default function PosPage() {
     if (be || !booking) { setMsg(be?.message || "Gagal booking"); setMsgType("error"); setLoading(false); return }
 
     let dokuUrl = ""
+    let canonicalInvoice = ""
     // Invoice identity is server-owned; POS supplies only the validated POS transaction id.
     let posTxnId = ""
 
@@ -315,6 +316,8 @@ export default function PosPage() {
         const dokuData = await dokuRes.json()
         if (!dokuRes.ok || !dokuData.payment_url) throw new Error(dokuData.error || "Payment URL tidak tersedia")
         dokuUrl = dokuData.payment_url
+        canonicalInvoice = dokuData.invoice as string
+        if (!canonicalInvoice) throw new Error("Invoice server tidak tersedia")
       } catch (e) {
         await supabase.from("pos_transactions")
           .update({ settlement_status: "failed" }).eq("reference_id", booking.id)
@@ -329,7 +332,7 @@ export default function PosPage() {
       : paymentMethod.toUpperCase()
 
     setInvoice({
-      number: `INV-${new Date().toISOString().split("T")[0].replace(/-/g, "")}-${String(Math.floor(Math.random() * 1000)).padStart(3, "0")}`,
+      number: canonicalInvoice || "",
       venue: selectedVenue.name, court: selectedCourt.name, date: bookingDate,
       time: `${selectedSlot.start_time}-${selectedSlot.end_time}`, price, method: methodLabel,
       dokuUrl,

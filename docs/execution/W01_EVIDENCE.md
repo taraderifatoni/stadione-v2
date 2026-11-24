@@ -149,3 +149,12 @@ before the provider call**. POS no longer inserts invoice mapping; it passes val
 POS settlement; replay returns the same invoice with no duplicate record; amount mismatch rejected.
 106/106 tests, full build exit 0. Provider request-ID/fencing, unknown/refund reconciliation,
 report/shift exclusion, sandbox proof and mandatory POS screenshots remain open.
+
+## 10. Audit `OWNER_REP_PREPARED_CHECKOUT_PERSISTENT_LOCK_AUDIT.md`
+
+`prepare_checkout` now requires exact POS identity (reference_type/id, booking_id, payment_method
+`doku`, state completed, settlement pending/settled, venue+amount) and rejects replay with a
+different POS id or changed intent identity. POS receipt uses canonical server invoice (no random
+number); browser mapping insertion remains removed. `claimIntent` requires explicit `ok=true`.
+106/106 tests and full build pass. This checkpoint does **not** claim the staging foundation,
+QA login or POS screenshots are complete; those remain the next milestone.

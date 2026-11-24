@@ -5,6 +5,8 @@ CREATE OR REPLACE FUNCTION public.prepare_checkout(
   p_amount NUMERIC, p_venue_id UUID, p_user_id UUID
 ) RETURNS JSONB LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE v_invoice TEXT; v_owner UUID; v_venue UUID; v_ref_amount NUMERIC;
+        v_pos_ref_type TEXT; v_pos_ref_id UUID; v_pos_booking UUID;
+        v_pos_method TEXT; v_pos_status TEXT; v_pos_settlement TEXT;
         v_pos_venue UUID; v_pos_amount NUMERIC; v_req TEXT;
 BEGIN
   IF p_ref_type = 'booking' THEN
@@ -21,10 +23,17 @@ BEGIN
   END IF;
 
   IF p_pos_id IS NOT NULL THEN
-    SELECT s.venue_id, t.amount INTO v_pos_venue, v_pos_amount
+    SELECT s.venue_id, t.amount, t.reference_type, t.reference_id, t.booking_id,
+           t.payment_method, t.status, t.settlement_status
+      INTO v_pos_venue, v_pos_amount, v_pos_ref_type, v_pos_ref_id, v_pos_booking,
+           v_pos_method, v_pos_status, v_pos_settlement
       FROM public.pos_transactions t JOIN public.shifts s ON s.id = t.shift_id
      WHERE t.id = p_pos_id FOR UPDATE;
-    IF NOT FOUND OR v_pos_venue IS DISTINCT FROM p_venue_id OR v_pos_amount IS DISTINCT FROM p_amount THEN
+    IF NOT FOUND OR v_pos_venue IS DISTINCT FROM p_venue_id OR v_pos_amount IS DISTINCT FROM p_amount
+       OR v_pos_ref_type IS DISTINCT FROM p_ref_type OR v_pos_ref_id IS DISTINCT FROM p_ref_id
+       OR v_pos_booking IS DISTINCT FROM (CASE WHEN p_ref_type='booking' THEN p_ref_id ELSE NULL END)
+       OR v_pos_method <> 'doku' OR v_pos_status <> 'completed'
+       OR v_pos_settlement NOT IN ('pending','settled') THEN
       RETURN jsonb_build_object('ok', false, 'reason', 'pos_mismatch');
     END IF;
   END IF;
@@ -32,8 +41,19 @@ BEGIN
   -- Reuse an existing intent so replays return the SAME canonical invoice.
   SELECT invoice_number, doku_request_id INTO v_invoice, v_req
     FROM public.payment_intents WHERE idempotency_key = p_key FOR UPDATE;
-  IF NOT FOUND THEN
-    v_invoice := 'INV-' || replace(gen_random_uuid()::text, '-', '') || substr(to_char(now(),'YYYYMMDDHH24MISS'),1,0);
+  IF FOUND THEN
+    IF EXISTS (SELECT 1 FROM public.payment_intents WHERE idempotency_key=p_key
+      AND (reference_type IS DISTINCT FROM p_ref_type OR reference_id IS DISTINCT FROM p_ref_id
+           OR user_id IS DISTINCT FROM p_user_id OR venue_id IS DISTINCT FROM p_venue_id
+           OR amount IS DISTINCT FROM p_amount)) THEN
+      RETURN jsonb_build_object('ok', false, 'reason', 'replay_identity_mismatch');
+    END IF;
+    IF p_pos_id IS NOT NULL AND EXISTS (SELECT 1 FROM public.invoices i
+      WHERE i.invoice_number = v_invoice AND i.pos_transaction_id IS DISTINCT FROM p_pos_id) THEN
+      RETURN jsonb_build_object('ok', false, 'reason', 'replay_pos_mismatch');
+    END IF;
+  ELSE
+    v_invoice := 'INV-' || replace(gen_random_uuid()::text, '-', '');
     v_req := 'DOI-' || md5(p_key || '-' || v_invoice);
     INSERT INTO public.payment_intents (idempotency_key, reference_type, reference_id,
       user_id, venue_id, amount, invoice_number, status, doku_request_id)
