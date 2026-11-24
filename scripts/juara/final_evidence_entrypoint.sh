@@ -3,6 +3,7 @@
 # Early cleanup trap -> isolated env0600 -> preflight -> pinned build -> HTTP -> rollback.
 # Cleanup is VERIFIED on success and on injected failure; failures propagate.
 set -euo pipefail
+umask 077
 ROOT=$(git rev-parse --show-toplevel)
 cd "$ROOT"
 
@@ -14,10 +15,18 @@ DIRTY=$(git diff --stat | tail -1 | tr -s ' ' | cut -c1-120)
 log() { printf '%s\n' "$*" | tee -a "$LOG"; }
 fail() { log "ASSERT_FAIL: $*"; exit 1; }
 
+# Credential presence only (never values) BEFORE any remote/side effect.
+: "${JUARA_OWNER_PASSWORD:?required before side effects}"
+: "${JUARA_SD_PASSWORD:?required before side effects}"
+
 APP_URL=${JUARA_APP_URL:-http://127.0.0.1:3105}
 PROXY_URL=${JUARA_PROXY_URL:-http://127.0.0.1:3104}
-DB_HOST=${JUARA_DB_HOST:-root@31.97.49.146}
+SSH_TARGET=${JUARA_SSH_TARGET:-root@31.97.49.146}
 DB_CONTAINER=${JUARA_DB_CONTAINER:-supabase-db-zurmq2lrm9hj510fmnj1seqr}
+DB_STAGE=${JUARA_DB_STAGE:-juara_evclose_stage}
+DB_ROLE=${JUARA_DB_ROLE:-pgrst_evclose}
+PGRST_CONTAINER=${JUARA_PGRST_CONTAINER:-pgrst-evclose}
+RESOURCE_OWNER=${JUARA_RESOURCE_OWNER:-w02-$(date -u +%Y%m%dT%H%M%SZ)-$$}
 for u in "$APP_URL" "$PROXY_URL"; do
   host=${u#*://}; host=${host%%:*}
   [ "$host" = "127.0.0.1" ] || [ "$host" = "localhost" ] || fail "non-local endpoint $u"
@@ -31,11 +40,16 @@ ENV_FILE="$ROOT/.env.production.local"
 BACKUP_ENV="$TMPDIR_EV/env.production.local.bak"
 CANDIDATE_ENV="$TMPDIR_EV/candidate.env"
 APP_PID=""; PROXY_PID=""; TUNNEL_PID=""
+ORIGINAL_EXISTS=0; CANDIDATE_WRITTEN=0; ORIGINAL_MODE=""; ORIGINAL_HASH=""
 export EV_LOG="$LOG" EV_TMPDIR="$TMPDIR_EV" EV_BACKUP_ENV="$BACKUP_ENV" EV_ENV_FILE="$ENV_FILE"
+export EV_SSH_TARGET="$SSH_TARGET" EV_DB_CONTAINER="$DB_CONTAINER" EV_DB_STAGE="$DB_STAGE"
+export EV_DB_ROLE="$DB_ROLE" EV_PGRST_CONTAINER="$PGRST_CONTAINER" EV_RESOURCE_OWNER="$RESOURCE_OWNER"
 
 cleanup() {
   local rc=$?
   export EV_APP_PID="$APP_PID" EV_PROXY_PID="$PROXY_PID" EV_TUNNEL_PID="$TUNNEL_PID"
+  export EV_ORIGINAL_EXISTS="$ORIGINAL_EXISTS" EV_CANDIDATE_WRITTEN="$CANDIDATE_WRITTEN"
+  export EV_ORIGINAL_MODE="$ORIGINAL_MODE" EV_ORIGINAL_HASH="$ORIGINAL_HASH"
   if bash scripts/juara/cleanup_evidence.sh; then
     [ "$rc" -eq 0 ] && log "ENTRYPOINT_PASS source_sha=$SOURCE_SHA candidate_build=${BUILD_ID:-n/a} artifact_sha=${ARTIFACT_SHA:-n/a}"
   else
@@ -50,20 +64,27 @@ log "source_sha=$SOURCE_SHA runner_sha256=$RUNNER_SHA dirty=$DIRTY"
 log "boundary: auth=production GoTrue; REST/DB=isolated staging juara_evclose_stage"
 
 # 1. Clean staging (target guard, nonempty fixture, cutover rollback proof).
-scp -o ConnectTimeout=20 database/juara/migrations/*.sql root@"$DB_HOST":/tmp/juara-mig-staging/ >/dev/null
-scp -o ConnectTimeout=20 scripts/juara/evidence_closure_rehearsal.sh root@"$DB_HOST":/tmp/evclose.sh >/dev/null
-ssh -o ConnectTimeout=20 "$DB_HOST" "docker rm -f pgrst-evclose >/dev/null 2>&1 || true
+scp -o ConnectTimeout=20 database/juara/migrations/*.sql "$SSH_TARGET":/tmp/juara-mig-staging/ >/dev/null
+scp -o ConnectTimeout=20 scripts/juara/evidence_closure_rehearsal.sh "$SSH_TARGET":/tmp/evclose.sh >/dev/null
+ssh -o ConnectTimeout=20 "$SSH_TARGET" "docker rm -f pgrst-evclose >/dev/null 2>&1 || true
   docker exec $DB_CONTAINER psql -U postgres -d postgres -q \
     -c 'DROP DATABASE IF EXISTS juara_evclose_stage_fail;' \
     -c 'DROP DATABASE IF EXISTS juara_evclose_stage;' \
     -c 'DROP ROLE IF EXISTS pgrst_evclose;'
   chmod 700 /tmp/evclose.sh && bash /tmp/evclose.sh --keep" >>"$LOG" 2>&1 || fail "staging setup"
-scp -o ConnectTimeout=20 "$DB_HOST":/tmp/juara-evclose.log docs/juara/rehearsal-logs/evidence-closure-runner.log >/dev/null
+scp -o ConnectTimeout=20 "$SSH_TARGET":/tmp/juara-evclose.log docs/juara/rehearsal-logs/evidence-closure-runner.log >/dev/null
 grep -q 'ASSERT_PASS: cutover_atomic' docs/juara/rehearsal-logs/evidence-closure-runner.log || fail "cutover assertion missing"
 
 # 2. Isolated candidate env; backup existing env before overwriting.
-[ -f "$ENV_FILE" ] && { cp "$ENV_FILE" "$BACKUP_ENV"; chmod 600 "$BACKUP_ENV"; }
-scp -o ConnectTimeout=20 "$DB_HOST":/opt/stadione/.env.production "$TMPDIR_EV/stadione-env.txt" >/dev/null || fail "cannot read staging env source"
+if [ -f "$ENV_FILE" ]; then
+  ORIGINAL_EXISTS=1
+  ORIGINAL_MODE=$(stat -c '%a' "$ENV_FILE")
+  ORIGINAL_HASH=$(sha256sum "$ENV_FILE" | cut -d' ' -f1)
+  cp "$ENV_FILE" "$BACKUP_ENV" || fail "backup env"
+  chmod 600 "$BACKUP_ENV" || fail "backup mode"
+fi
+export EV_ORIGINAL_EXISTS="$ORIGINAL_EXISTS" EV_ORIGINAL_MODE="$ORIGINAL_MODE" EV_ORIGINAL_HASH="$ORIGINAL_HASH"
+scp -o ConnectTimeout=20 "$SSH_TARGET":/opt/stadione/.env.production "$TMPDIR_EV/stadione-env.txt" >/dev/null || fail "cannot read staging env source"
 chmod 600 "$TMPDIR_EV/stadione-env.txt"
 python3 - "$TMPDIR_EV/stadione-env.txt" "$CANDIDATE_ENV" >>"$LOG" 2>&1 <<'PY' || fail "candidate env build"
 import sys
@@ -76,7 +97,9 @@ out = ['NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3104'] + keys + juara
 Path(sys.argv[2]).write_text('\n'.join(out) + '\n')
 PY
 chmod 600 "$CANDIDATE_ENV"
-cp "$CANDIDATE_ENV" "$ENV_FILE"
+cp "$CANDIDATE_ENV" "$ENV_FILE" || fail "write candidate env"
+CANDIDATE_WRITTEN=1
+export EV_CANDIDATE_WRITTEN=1
 
 # 3. Preflight guards + malformed regression, using the isolated env (not a helper substitute).
 bash scripts/juara/release_checks.sh "$CANDIDATE_ENV" >>"$LOG" 2>&1 || fail "release preflight"
@@ -84,11 +107,17 @@ bash scripts/juara/release_checks.sh "$CANDIDATE_ENV" >>"$LOG" 2>&1 || fail "rel
 # 4. Pinned build + real artifact identity (not package.json).
 PATH="/home/taradfs/.nvm/versions/node/v24.16.0/bin:$PATH" npm run build >>"$LOG" 2>&1 || fail "candidate build"
 BUILD_ID=$(cat .next/BUILD_ID)
-ARTIFACT_SHA=$(printf '%s\n' "$BUILD_ID"; find .next/server/app .next/static -type f -print0 2>/dev/null | sort -z | xargs -0 sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1) || fail "artifact pin"
+MANIFEST="$TMPDIR_EV/artifact-manifest.txt"
+{ printf 'build_id=%s\n' "$BUILD_ID"
+  find .next/server/app .next/static -type f -print0 | sort -z | xargs -0 sha256sum
+} > "$MANIFEST" || fail "artifact manifest"
+[ -s "$MANIFEST" ] || fail "empty artifact manifest"
+ARTIFACT_SHA=$(sha256sum "$MANIFEST" | cut -d' ' -f1)
+cp "$MANIFEST" docs/juara/rehearsal-logs/artifact-manifest.txt
 log "candidate_build_id=$BUILD_ID source_sha=$SOURCE_SHA artifact_sha256=$ARTIFACT_SHA"
 
 # 5. Runtime: tunnel + proxy + app, all tracked for cleanup.
-ssh -o ConnectTimeout=15 -N -L 3103:127.0.0.1:3103 "$DB_HOST" >"$TMPDIR_EV/entry-tunnel.log" 2>&1 &
+ssh -o ConnectTimeout=15 -N -L 3103:127.0.0.1:3103 "$SSH_TARGET" >"$TMPDIR_EV/entry-tunnel.log" 2>&1 &
 TUNNEL_PID=$!
 JUARA_REST_PORT=3103 JUARA_PROXY_PORT=3104 /home/taradfs/.nvm/versions/node/v24.16.0/bin/node scripts/juara/local-supabase-proxy.js >"$TMPDIR_EV/entry-proxy.log" 2>&1 &
 PROXY_PID=$!
@@ -100,7 +129,7 @@ curl -fsS -o /dev/null "$APP_URL/juara/login" || fail "app did not bind 3105"
 ANON=$(grep '^NEXT_PUBLIC_SUPABASE_ANON_KEY=' "$CANDIDATE_ENV" | cut -d= -f2-)
 [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$PROXY_URL/rest/v1/juara_clubs?select=id&limit=1" -H "apikey: $ANON")" = "200" ] || fail "staging REST proxy not ready"
 ss -ltnp 2>/dev/null | grep -q ':3105 ' || fail "port owner not verifiable"
-CLUB=$(ssh -o ConnectTimeout=20 "$DB_HOST" "docker exec $DB_CONTAINER psql -U postgres -d juara_evclose_stage -tA -q -c \"select name from juara_clubs order by name limit 1;\"")
+CLUB=$(ssh -o ConnectTimeout=20 "$SSH_TARGET" "docker exec $DB_CONTAINER psql -U postgres -d juara_evclose_stage -tA -q -c \"select name from juara_clubs order by name limit 1;\"")
 [ "$CLUB" = "Fixture Club" ] || fail "backend is not staging fixture: $CLUB"
 log "runtime_backend=$CLUB build_id=$BUILD_ID port=3105 pid=$APP_PID"
 

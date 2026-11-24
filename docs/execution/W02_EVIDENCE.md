@@ -28,16 +28,34 @@ private-env check + malformed regression eksplisit + suite penuh.
 | cleanup success case (temp env, PID kosong, port bebas) | `CLEANUP_OK`, exit 0, env pulih, temp hilang |
 | cleanup injected failure (port 45998 sengaja dibiarkan listen) | `CLEANUP_FAIL: port 45998 still bound`, `CLEANUP_ERRORS=1`, exit 1 |
 
-## 3. Blocker integrasi (jujur)
+## 3. Rework audit kedua (`OWNER_REP_W02_RUNNER_AUDIT.md`)
 
-Entry point penuh **belum bisa dijalankan** di lingkungan PM: ia mensyaratkan
-`JUARA_OWNER_PASSWORD` dan `JUARA_SD_PASSWORD` untuk GoTrue produksi; keduanya **tidak tersedia**
-di workspace ini (`grep .env*` kosong). Menjalankan dengan kredensial sintetis akan gagal auth dan
-berisiko salah interpretasi; tidak dilakukan. Status W02 = **Review / blocked on integration
-credentials**, bukan Accepted.
+- Cleanup state-aware: `EV_ORIGINAL_EXISTS`, `EV_CANDIDATE_WRITTEN`, mode + hash asli; original
+  dipulihkan byte-exact dengan mode, atau candidate dihapus bila tidak ada original. Fail sebelum
+  backup tidak menyentuh env sama sekali.
+- Remote probe ketat: exit status ssh harus sukses lalu hitungan persis `0`; DB, peran, dan
+  container dicek terpisah; SSH down / query gagal / peran masih ada → `CLEANUP_FAIL`, bukan clean.
+- Resource ownership `EV_RESOURCE_OWNER` mencegah cleanup menghapus resource yang bukan milik run.
+- `SSH_TARGET` kanonik (`root@host`) dipakai konsisten untuk ssh/scp; override host/container/stage
+  diekspor ke cleanup. Tidak ada lagi `root@root@host`.
+- Pemeriksaan presence kredensial (nama saja, tanpa nilai) **sebelum** efek remote/build.
+- `umask 077`; manifest artifact berisi `build_id` + hash file, di-hash sekali menjadi `ARTIFACT_SHA256`.
 
-Yang dibutuhkan: kredensial staging yang sah disediakan melalui kanal aman, atau otorisasi Owner
-untuk fixture auth staging khusus. Tidak ada deploy atau perubahan env produksi.
+Bukti: `bash scripts/juara/tests/cleanup_tests.sh` → **CLEANUP_TESTS pass=17 fail=0**
+(skenario: original absent/present, fail sebelum backup, SSH down, query gagal, peran masih ada,
+custom target). `bash -n` semua skrip ok; preflight `PREFLIGHT_OK`, 79/79.
+
+## 4. Blocker integrasi (jujur, konkret)
+
+Pemeriksaan presence tanpa membocorkan nilai:
+- workspace lokal: `JUARA_OWNER_PASSWORD` / `JUARA_SD_PASSWORD` **tidak ada**;
+- `/opt/stadione/.env.production` di host: kedua kunci **tidak ada** (`grep -c` = 0);
+- tidak ditemukan Auth staging terpisah; proxy memforward auth ke GoTrue produksi, jadi membuat
+  akun QA di sana akan menjadi mutasi produksi dan **tidak dilakukan**.
+
+Status W02 = **Review / blocked on authorised staging Auth**, bukan Accepted. Yang dibutuhkan:
+endpoint + kredensial QA staging yang sah (bukan reset akun produksi, bukan token palsu). Tidak ada
+deploy, perubahan env produksi, atau nilai kredensial yang dicetak. W03 berjalan independen.
 
 ## 4. Batas
 
