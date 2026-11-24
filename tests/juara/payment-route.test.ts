@@ -608,3 +608,36 @@ test("completion matrix: null/empty/malformed result never returns success", asy
     assert.equal(providerCalls, 1)
   }
 })
+
+// ---- Unknown checkout outcome: never assert "not created", never leak provider text ----
+test("create: provider accepted then transport throws -> outcome unknown, no paid claim, no raw reason", async () => {
+  const { db, calls } = fakeDb()
+  const post = makeCreatePOST({ db, sessionUserId: async () => "u1", siteUrl: "https://x",
+    createPayment: (async () => { throw new Error("SECRET_PROVIDER_INTERNAL token=abc") }) as any })
+  const res = await post(new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "b1" }) }))
+  assert.equal(res.status, 502)
+  const body = await res.json()
+  assert.equal(body.code, "PROVIDER_OUTCOME_UNKNOWN")
+  assert.match(body.error, /belum dapat dipastikan/)
+  assert.doesNotMatch(JSON.stringify(body), /SECRET_PROVIDER_INTERNAL|token=abc/)
+  assert.equal(typeof body.invoice, "string")
+  assert.equal(typeof body.request_id, "string")
+  assert.equal(calls.some((c) => c.name === "completeIntent"), false)
+  assert.equal(calls.some((c) => c.name === "insertPayment"), false)
+})
+
+test("create: no payment URL -> same unknown outcome and stable correlation, no new identity", async () => {
+  const { db, calls, state } = fakeDb()
+  const post = makeCreatePOST({ db, sessionUserId: async () => "u1", siteUrl: "https://x",
+    createPayment: (async (i: any) => ({ payment_url: "", invoice_number: i.invoiceNumber })) as any })
+  const req = () => new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "b1" }) })
+  const r1 = await post(req()); const b1 = await r1.json()
+  const r2 = await post(req()); const b2 = await r2.json()
+  assert.equal(r1.status, 502); assert.equal(r2.status, 502)
+  assert.equal(b1.code, "PROVIDER_OUTCOME_UNKNOWN"); assert.equal(b2.code, b1.code)
+  assert.equal(b1.invoice, b2.invoice)
+  assert.equal(b1.request_id, b2.request_id)
+  assert.equal(calls.filter((c) => c.name === "prepareCheckout").length, 2)
+  assert.equal(calls.some((c) => c.name === "completeIntent"), false)
+  assert.ok(state.intent)
+})

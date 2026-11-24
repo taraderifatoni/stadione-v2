@@ -5,15 +5,21 @@ const FAIL = "Refund gagal atau status tidak dapat dipastikan. Tidak ada perubah
 
 export function classifyRefundResponse(status: number, body: unknown, parseError = false): RefundUi {
   if (parseError) return { kind: "failure", message: FAIL + " Respons server tidak valid." }
-  if (status === 202 || (body as any)?.pending === true) {
+  const b = (body || {}) as Record<string, unknown>
+  // An error status is authoritative even if the body claims pending.
+  if (status >= 400 || status === 0) {
+    const detail = typeof b.error === "string" ? b.error : `HTTP ${status || "tanpa status"}`
+    return { kind: "failure", message: `${FAIL} (${detail})` }
+  }
+  if (status === 202 || b.pending === true) {
     return { kind: "pending", message: "Refund masih diproses provider. Dana belum dikurangi; status akan diverifikasi ulang server." }
   }
-  if (status >= 200 && status < 300 && (body as any)?.success === true) {
-    if ((body as any).reconciled) return { kind: "success", message: "Refund dikonfirmasi dan diselesaikan server." }
-    if ((body as any).duplicate) return { kind: "success", message: "Refund sudah tercatat server sebelumnya." }
-    return { kind: "success", message: "Refund diterima server dan sedang diproses." }
+  if (status >= 200 && status < 300 && b.success === true) {
+    if (b.reconciled) return { kind: "success", message: "Refund dikonfirmasi dan diselesaikan server." }
+    if (b.duplicate) return { kind: "success", message: "Refund sudah tercatat server sebelumnya." }
+    return { kind: "success", message: "Refund dikonfirmasi server dan selesai." }
   }
-  const detail = typeof (body as any)?.error === "string" ? (body as any).error : `HTTP ${status || "tanpa status"}`
+  const detail = typeof b.error === "string" ? b.error : `HTTP ${status || "tanpa status"}`
   return { kind: "failure", message: `${FAIL} (${detail})` }
 }
 

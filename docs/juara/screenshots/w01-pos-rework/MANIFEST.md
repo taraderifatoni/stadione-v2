@@ -26,3 +26,6 @@
 ## Notes
 - The fixture script now includes the minimal service_role DML grant required by the refund state machine; this was discovered by a real fail-closed 500 and is not a broad grant.
 - No provider sandbox, app/schema rollback or payment eligibility gate is claimed closed by this package.
+
+## OwnerRep independent review — 2026-11-25
+PARTIAL ACCEPTANCE: all16 original images opened; hashes/dimensions16/16 verified; full tests142/142 independently rerun. Browser refund fallback finding closed; demonstrated notice/mixed-report slices accepted. POS release remains CHANGES REQUIRED for Walk-in DOKU false settlement, unknown checkout wording, fixture grant/path/evidence limitations. See `/home/taradfs/stadione-v2/docs/execution/OWNER_REP_W01_POS_REWORK_AUDIT.md`. No production approval.

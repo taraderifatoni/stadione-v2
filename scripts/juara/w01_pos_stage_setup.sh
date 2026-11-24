@@ -81,7 +81,7 @@ for f in $FILES; do
   scp -o BatchMode=yes -o ConnectTimeout=15 "$LOCAL_DIR/$f" "$HOST:$REMOTE_DIR/$f" >/dev/null || { echo "UPLOAD_FAIL $f"; exit 1; }
   RH=$(sshb "sha256sum $REMOTE_DIR/$f" | cut -d' ' -f1)
   [ "$LH" = "$RH" ] || { echo "HASH_MISMATCH $f"; exit 1; }
-  sshb "docker cp $REMOTE_DIR/$f $CNAME:/tmp/_w01_pos_m.sql" >/dev/null || { echo "CONTAINER_COPY_FAIL $f"; exit 1; }
+  # SQL is executed from local stdin; no shared container path is written.
   sqlp < "$LOCAL_DIR/$f" >/dev/null || { echo "MIGRATION_FAIL $f"; exit 1; }
   log "APPLIED $f sha=$LH"
 done
@@ -114,7 +114,18 @@ SQL
 # Payment RPCs stay exactly as migrations granted them (service_role only).
 sqlp <<'SQL'
 GRANT USAGE ON SCHEMA public, auth TO anon, authenticated, service_role;
-GRANT SELECT ON ALL TABLES IN SCHEMA public, auth TO anon, authenticated, service_role;
+-- Explicit allowlist only; never SELECT ALL TABLES and never auth.* read for public roles.
+DO $$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['venues','venue_roles','courts','court_slots','pricing_rules','shifts',
+    'bookings','pos_transactions','members','membership_plans','invoices','payment_records','payment_intents']
+  LOOP
+    IF to_regclass('public.' || t) IS NOT NULL THEN
+      EXECUTE format('GRANT SELECT ON public.%I TO anon, authenticated, service_role', t);
+    END IF;
+  END LOOP;
+END $$;
 GRANT INSERT, UPDATE, SELECT ON public.bookings, public.pos_transactions, public.shifts TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.doku_refund_attempts, public.refunds, public.pos_transactions, public.bookings, public.payment_records, public.invoices, public.payment_intents TO service_role;
 SQL

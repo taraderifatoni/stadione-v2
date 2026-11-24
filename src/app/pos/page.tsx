@@ -19,7 +19,7 @@ const S = {
   btnDanger: { padding: "8px 16px", borderRadius: 8, border: "1px solid #C6282844", background: "transparent", color: "#C62828", fontSize: 13, cursor: "pointer" } as React.CSSProperties,
   label: { fontSize: 13, fontWeight: 600, color: "#B5AC8A", marginBottom: 6, display: "block" } as React.CSSProperties,
   value: { fontSize: 14, color: "#F5F0E8" } as React.CSSProperties,
-  muted: { fontSize: 12, color: "#6B6558" } as React.CSSProperties,
+  muted: { fontSize: 12, color: "#B5AC8A" } as React.CSSProperties,
   tag: (bg: string) => ({ padding: "3px 8px", borderRadius: 5, fontSize: 11, fontWeight: 700, background: bg, color: "#fff", display: "inline-block" } as React.CSSProperties),
   flexRow: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 } as React.CSSProperties,
   flexCenter: { display: "flex", alignItems: "center", gap: 8 } as React.CSSProperties,
@@ -47,7 +47,8 @@ type SlotsMap = Record<string, any[]>
 
 function emptySplit(): SplitRow[] { return [{ method: "cash", amount: "" }] }
 
-function PaymentSection({ total, paymentMethod, splitPayments, referenceNo, onChangeRef, loading, onChangeMethod, onChangeSplit, onSubmit, submitLabel }: {
+function PaymentSection({ total, paymentMethod, splitPayments, referenceNo, onChangeRef, loading, onChangeMethod, onChangeSplit, onSubmit, submitLabel, allowedMethods = PAYMENT_METHODS }: {
+  allowedMethods?: string[]
   total: number
   paymentMethod: string
   splitPayments: SplitRow[]
@@ -80,12 +81,12 @@ function PaymentSection({ total, paymentMethod, splitPayments, referenceNo, onCh
       )}
       <div style={{ ...S.flexCenter, marginBottom: 10, flexWrap: "wrap" }}>
         <span style={S.muted}>Metode:</span>
-        {PAYMENT_METHODS.map(m => (
+        {allowedMethods.map(m => (
           <button key={m} onClick={() => onChangeMethod(m)} style={S.paymentBtn(paymentMethod === m)}>{m.toUpperCase()}</button>
         ))}
       </div>
 
-      {paymentMethod === "doku" && !isSplit && (
+      {allowedMethods.includes("doku") && paymentMethod === "doku" && !isSplit && (
         <div style={{ fontSize: 12, color: "#B5AC8A", marginBottom: 8, padding: "8px 12px", background: "#1565C022", borderRadius: 8 }}>
           Payment link DOKU akan digenerate. Customer bisa bayar via QRIS, VA, atau kartu.
         </div>
@@ -365,6 +366,10 @@ export default function PosPage() {
 
   async function walkinPay() {
     if (!shift) { setMsg("Shift belum dibuka"); setMsgType("error"); return }
+    if (paymentMethod === "doku") {
+      setMsg("DOKU belum didukung untuk Walk-in. Pilih metode lain; tidak ada transaksi yang dibuat.")
+      setMsgType("error"); return
+    }
     const amount = Number(walkinAmount)
     if (!amount || amount <= 0) { setMsg("Masukkan nominal"); setMsgType("error"); return }
     if (!validateSplit(amount)) return
@@ -386,7 +391,11 @@ export default function PosPage() {
         shift_id: shift.id, reference_type: "walkin", reference_id: refId,
         amount, payment_method: paymentMethod, status: txnStatus,
         payment_details: details,
-      })
+      }).select().single()
+      if (posErr || !posTxn) {
+        setMsg("Gagal menyimpan transaksi Walk-in. Tidak ada struk pembayaran yang diterbitkan.")
+        setMsgType("error"); setLoading(false); return
+      }
     }
 
     const methodLabel = paymentMethod === "split"
@@ -498,11 +507,6 @@ export default function PosPage() {
   const dokuPending = summary.pendingCount
   const bookingCount = transactions.filter((t: any) => t.reference_type === "booking").length
   const walkinCount = transactions.filter((t: any) => t.reference_type === "walkin").length
-  const METHOD_BREAKDOWN: [string, number, string][] = [
-    ["Settled (gross)", summary.settledGross, "#B5AC8A"],
-    ["Refund dikonfirmasi", -summary.refundTotal, "#FF8A80"],
-  ].filter(([, v]) => v !== 0) as [string, number, string][]
-
   const noticeStyle = (extra: React.CSSProperties = {}) => ({
     ...(msgType === "error" ? S.error : msgType === "pending" ? S.pending : S.success), ...extra,
   } as React.CSSProperties)
@@ -620,6 +624,7 @@ export default function PosPage() {
                   <div style={S.label}>Catatan</div>
                   <input type="text" value={walkinNote} onChange={e => setWalkinNote(e.target.value)} placeholder="Tiket gym, sewa alat, dll..." style={S.input} />
                   <PaymentSection
+                    allowedMethods={["cash", "qris", "transfer", "debit", "split"]}
                     total={Number(walkinAmount) || 0}
                     paymentMethod={paymentMethod}
                     splitPayments={splitPayments}
@@ -666,13 +671,6 @@ export default function PosPage() {
                   {summary.pendingCount > 0 && <div style={{ fontSize: 12, color: "#FFC266", marginBottom: 4 }}>{summary.pendingCount} menunggu pembayaran (tidak dihitung)</div>}
                   {summary.failedCount > 0 && <div style={{ fontSize: 12, color: "#FF8A80", marginBottom: 4 }}>{summary.failedCount} gagal (tidak dihitung)</div>}
                   <hr style={S.divider} />
-                  {METHOD_BREAKDOWN.map(([label, val, color]) => (
-                    <div key={label} style={S.flexRow}>
-                      <span style={{ fontSize: 13, color }}>{label}</span>
-                      <span style={S.value}>Rp {val.toLocaleString("id-ID")}</span>
-                    </div>
-                  ))}
-                  <hr style={S.divider} />
                   <div style={{ ...S.flexRow, marginBottom: 4 }}><span style={S.muted}>Settled (gross)</span><span style={S.value}>Rp {summary.settledGross.toLocaleString("id-ID")}</span></div>
                   <div style={{ ...S.flexRow, marginBottom: 4 }}><span style={S.muted}>Refund dikonfirmasi</span><span style={S.value}>Rp {summary.refundTotal.toLocaleString("id-ID")}</span></div>
                   <div style={{ ...S.flexRow, marginBottom: 12 }}><span style={{ fontSize: 15, fontWeight: 700 }}>NET</span><span style={{ fontSize: 18, fontWeight: 700, color: "#8CE6A6" }}>Rp {summary.net.toLocaleString("id-ID")}</span></div>
@@ -708,7 +706,7 @@ export default function PosPage() {
                             </div>
                             <div style={S.flexCenter}>
                               <div style={{ ...S.tag(refunded ? "#B71C1C" : settled ? "#2E7D32" : pending ? "#E65100" : "#6A1B9A") }}>{t.payment_method.toUpperCase()}</div>
-                              {settled && t.payment_method !== "cash" && <button onClick={() => openRefundModal(t.id)} disabled={loading} style={{ ...S.btnDanger, padding: "2px 8px", fontSize: 9, background: "#C6282822" }}>VOID</button>}
+                              {settled && t.payment_method !== "cash" && <button onClick={() => openRefundModal(t.id)} disabled={loading} style={{ ...S.btnDanger, padding: "2px 8px", fontSize: 9, background: "#C6282844", color: "#FFB3B3" }}>VOID</button>}
                             </div>
                           </div>
                         </div>

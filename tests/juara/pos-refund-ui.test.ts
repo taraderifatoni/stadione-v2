@@ -12,6 +12,7 @@ test("confirmed 200 success variants are explicit", () => {
   assert.equal(classifyRefundResponse(200, { success: true, reconciled: true }).kind, "success")
   assert.equal(classifyRefundResponse(200, { success: true, duplicate: true }).kind, "success")
   assert.match(classifyRefundResponse(200, { success: true, reconciled: true }).message, /server/)
+  assert.match(classifyRefundResponse(200, { success: true, refund_id: "X" }).message, /selesai/)
 })
 
 test("502 / 4xx / malformed / empty are failures, never success", () => {
@@ -20,6 +21,7 @@ test("502 / 4xx / malformed / empty are failures, never success", () => {
   assert.equal(classifyRefundResponse(200, null, true).kind, "failure")
   assert.equal(classifyRefundResponse(200, {}).kind, "failure")
   assert.equal(classifyRefundResponse(0, null).kind, "failure")
+  assert.equal(classifyRefundResponse(502, { pending: true, error: "provider down" }).kind, "failure")
   assert.match(classifyRefundResponse(502, { error: "Refund provider gagal" }).message, /Refund provider gagal/)
 })
 

@@ -100,19 +100,21 @@ export function makeCreatePOST(deps: CreateDeps) {
         customerEmail: body.userEmail || "customer@stadione.pro",
         callbackUrl: `${deps.siteUrl}/my-bookings`,
       })
-    } catch (e) {
-      // Stable, sanitized failure. The prepared intent stays claimable for reconciliation;
-      // no receipt is invented and no record is marked paid.
-      const reason = e instanceof Error ? e.message.slice(0, 120) : "unknown"
+    } catch {
+      // Outcome is UNKNOWN: the provider may have accepted the request before a transport failure.
+      // Never assert absence and never expose raw provider text. Existing intent/invoice identity is
+      // retained so a retry or reconciliation resolves the same durable correlation.
       return Response.json({
-        error: "Penyedia pembayaran tidak dapat dihubungi. Pembayaran belum dibuat; silakan coba lagi.",
-        code: "PROVIDER_UNAVAILABLE", invoice: invoiceNumber, reason,
+        error: "Status pembayaran belum dapat dipastikan. Jangan bayar ulang; hubungi kasir untuk verifikasi.",
+        code: "PROVIDER_OUTCOME_UNKNOWN", invoice: invoiceNumber, request_id: providerRequestId,
+        retryable: true,
       }, { status: 502 })
     }
     if (!result?.payment_url) {
       return Response.json({
-        error: "Payment URL tidak tersedia dari penyedia. Pembayaran belum dibuat.",
-        code: "PROVIDER_NO_URL", invoice: invoiceNumber,
+        error: "Status pembayaran belum dapat dipastikan karena penyedia tidak mengembalikan payment URL. Jangan bayar ulang; hubungi kasir untuk verifikasi.",
+        code: "PROVIDER_OUTCOME_UNKNOWN", invoice: invoiceNumber, request_id: providerRequestId,
+        retryable: true,
       }, { status: 502 })
     }
 
