@@ -99,3 +99,15 @@ service_role in browser. Provider guard scope (checkout only) remains a separate
   payloads are treated unavailable; security card uses neutral static copy.
   `DASHBOARD_STATE_TESTS 7/7`. Historical PNG pixels keep their original capture build; newer
   builds are listed separately in the manifest (no relabelling).
+
+## Audit `OWNER_REP_STRICT_RECOVERY_ADAPTER_AUDIT.md` — local milestone
+
+- `tenant_assert.py` now parses URL authority (scheme/hostname/port, no userinfo/path/query/fragment)
+  so `http://127.0.0.1:3199@example.invalid` is refused. Memberships queried by current-user
+  `user_id`, roles and club IDs checked; cross-target 500/404 now fail. Stub tests 6/6.
+- `verify_tenant.sh` refuses unknown port occupants, uses BatchMode/ExitOnForwardFailure and
+  127.0.0.1 binds, tracks own tunnel PIDs and cleans only those.
+- Staging simulator now has server-only selector with production guard, per-invoice refund/checkout
+  identity and `stagingStatus` consumed by the refund lookup. W01 111/111.
+- Dashboard security copy neutral ("Berbasis klub"), login helper wording plain, rendered state
+  fixture captured at 1440 for loading/error/empty/data with labelled manifest; PM opened all 4.

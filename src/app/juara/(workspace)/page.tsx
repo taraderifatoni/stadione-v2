@@ -81,7 +81,7 @@ export default function JuaraDashboard() {
         </div>
         <div className="ju-card">
           <div className="ju-kpi-label">Keamanan data</div>
-          <div className="ju-kpi-value" style={{ fontSize: 20, color: clubState === "unavailable" ? "var(--ju-muted)" : "var(--ju-success)" }}>Diterapkan</div>
+          <div className="ju-kpi-value" style={{ fontSize: 20, color: clubState === "unavailable" ? "var(--ju-muted)" : "var(--ju-success)" }}>Berbasis klub</div>
           <div className="ju-kpi-foot"><ShieldCheck size={12} aria-hidden="true" /> Akses dibatasi per klub.</div>
         </div>
       </div>

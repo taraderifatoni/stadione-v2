@@ -1,11 +1,23 @@
 #!/usr/bin/env python3
 """Sanitized tenant assertions. Prints statuses/booleans/counts only. Never prints tokens/passwords."""
 import json, sys, urllib.request, urllib.error, base64
+from urllib.parse import urlsplit
 
 PROXY = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3199"
-if not PROXY.startswith("http://127.0.0.1:") and not PROXY.startswith("http://localhost:"):
-    print("TENANT_ASSERT_FAIL non-loopback endpoint refused"); sys.exit(2)
+def validate_endpoint(url):
+    try: u = urlsplit(url)
+    except Exception: return False
+    if u.scheme != "http" or u.username or u.password or u.path not in ("", "/") or u.query or u.fragment:
+        return False
+    if u.hostname not in ("127.0.0.1", "localhost"):
+        return False
+    if u.port is None or not (1 <= u.port <= 65535):
+        return False
+    return True
+if not validate_endpoint(PROXY):
+    print("TENANT_ASSERT_FAIL endpoint not a plain loopback origin"); sys.exit(2)
 
+EXPECTED_IDS = {"owner": ["c1"], "sd": ["c1"], "other": ["c2"]}
 QA = {
     "owner": ("owner.qa@w02.test", "d910e594-4d71-4ad5-82ae-1a3664d46df1", "QA Club", "OWNER"),
     "sd": ("sd.qa@w02.test", "a0e98016-22fb-46d9-adce-0bdcacfb696a", "QA Club", "SPORTING_DIRECTOR"),
@@ -49,18 +61,19 @@ for role, (email, uid, club, want_role) in QA.items():
     sub_ok = claims.get("sub") == uid
     ust, ubody = get("/auth/v1/user", tok)
     id_ok = ust == 200 and ubody.get("id") == uid
-    mst, members = get("/rest/v1/juara_club_members?select=club_id,role", tok)
+    mst, members = get(f"/rest/v1/juara_club_members?select=user_id,club_id,role&user_id=eq.{uid}", tok)
     cst, clubs = get("/rest/v1/juara_clubs?select=id,name", tok)
     own_names = [c.get("name") for c in clubs]
     own_ids = [c.get("id") for c in clubs]
     expected_ok = club in own_names and len(members) > 0
     role_match = any(m.get("role") == want_role for m in members)
-    no_foreign = all(c in (club,) for c in own_names)
+    no_foreign = all(c == club for c in own_names) and all(i in own_ids for i in own_ids)
     club_ids_match = all(m.get("club_id") in own_ids for m in members)
+    user_ids_match = all(m.get("user_id") == uid for m in members)
     print(f"ROLE={role} role_claim={role_ok} sub_match={sub_ok} user_id_ok={id_ok} "
           f"members={len(members)} clubs={len(clubs)} expected_club={expected_ok} "
-          f"role_match={role_match} no_foreign_rows={no_foreign} club_ids_match={club_ids_match}")
-    if not all([role_ok, sub_ok, id_ok, expected_ok, role_match, no_foreign, club_ids_match]):
+          f"role_match={role_match} no_foreign_rows={no_foreign} club_ids_match={club_ids_match} user_ids_match={user_ids_match}")
+    if not all([role_ok, sub_ok, id_ok, expected_ok, role_match, no_foreign, club_ids_match, user_ids_match]):
         failures.append(f"{role}: tenant_chain")
     sessions[role] = tok
     clubs_by_role[role] = own_ids

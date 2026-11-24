@@ -35,12 +35,15 @@ class Stub(http.server.BaseHTTPRequestHandler):
         if "juara_clubs" in self.path:
             return self.reply(200, [{"id": cid, "name": cname}])
         if "juara_club_members" in self.path:
-            if "club_id=eq." in self.path and self.path.split("club_id=eq.")[1].split("&")[0] != cid:
-                return self.reply(200, [])   # RLS / filter denial
+            if "club_id=eq." in self.path:
+                if s == "cross500": return self.reply(500, {})
+                if s == "cross404": return self.reply(404, {})
+                if self.path.split("club_id=eq.")[1].split("&")[0] != cid:
+                    return self.reply(200, [])   # RLS / filter denial
             if s == "backend500": return self.reply(500, {})
-            if s == "extra_foreign": return self.reply(200, [{"club_id": "c2", "role": "OWNER"}])
-            if s == "wrong_role": return self.reply(200, [{"club_id": cid, "role": "VIEWER"}])
-            return self.reply(200, [{"club_id": cid, "role": want_role}])
+            if s == "extra_foreign": return self.reply(200, [{"club_id": "c2", "role": "OWNER", "user_id": sub}])
+            if s == "wrong_role": return self.reply(200, [{"club_id": cid, "role": "VIEWER", "user_id": sub}])
+            return self.reply(200, [{"club_id": cid, "role": want_role, "user_id": sub}])
         self.reply(404, {})
 
 def run(scenario):
@@ -73,5 +76,8 @@ rc, out = run("extra_foreign")
 check("extra foreign rows rejected", rc != 0)
 rc, out = run("wrong_role")
 check("wrong membership role rejected", rc != 0)
+for sc in ["cross500", "cross404"]:
+    rc, out = run(sc)
+    check(f"{sc} rejected", rc != 0)
 print(f"TENANT_ASSERT_TESTS pass={PASS} fail={FAIL}")
 sys.exit(0 if FAIL == 0 else 1)
