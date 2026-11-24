@@ -88,15 +88,16 @@ Its operational decisions are adopted here; the draft remains the authoritative 
 | R1 settled replay with valid refund id | Report duplicate; stop | New refund, new invoice, manual status |
 | R2 stored SUCCESS not finalized | Reuse SAME request; server reconciles and finalizes once; success only with valid `finalizeAcknowledgement` | Treat stored SUCCESS as final, manual finalize SQL |
 | R3 unknown / lost response / null id / malformed lookup | Keep pending/unknown; do not resubmit; escalate with tender, `REFUND-<tender>`, ledger counts | Payment "Verifikasi Status" for refund, new refund, funds claim |
-| R4 explicit provider FAILED | Route marks attempt failed; retry only after cause fixed, same key | New attempt/invoice, manual status edit |
+| R4 explicit provider FAILED, verified | Route marks attempt failed; retry ONLY with recorded owner/manager authorization, preflight still eligible, SAME `REFUND-<tender>` key, one effective submit, success only with valid `finalizeAcknowledgement` | New attempt/invoice, treating unknown/malformed as FAILED, manual status edit |
 | R5 ineligible preflight | Stop; fix data through approved business flow; escalate if data disputed | Force refund, SQL update, use another account |
-| R6 split tender saved, booking pending | Owner/manager confirms once through `w01_confirm_split_reservation`; receipt only on exact `ok=true` | Cashier confirms, repeat confirmation, re-pay, manual booking UPDATE |
+| R6 split tender saved, booking pending | **BLOCKED — ESCALATE_TO_ENGINEERING** unless a real manager UI action exists. RPC only flips `bookings.status` and returns `{ok,reason,booking_id}`; it does NOT print a receipt. Verify booking `confirmed` (exactly one row) after any authorized action | Cashier confirms, repeat confirmation, re-pay, manual booking UPDATE |
 | R7 split denial / ambiguous transport | Do not re-pay; escalate to manager with booking reference; manual decision recorded | Manual confirmed state, ignore `not_pending`, promise automatic follow-up |
 | R8 online checkout UNCONFIRMED | Use **Verifikasi Status** with invoice/booking/request id; clear only on terminal status | Assume it resolves cash-split, re-pay |
 
-**Critical distinction retained:** a settled cash-split tender with a still-pending booking must go to
-manual manager confirmation — never to the payment verification control. No scheduler exists for
-automatic recheck; do not promise one.
+**Critical distinction retained:** a settled cash-split tender with a still-pending booking must be
+ESCALATED to authorized engineering/manager — never to the payment verification control. No
+supported manager resume UI has been demonstrated; RPC existence is not an operational action.
+No scheduler exists for automatic recheck; do not promise one.
 
 ## 8. Escalation and evidence additions from D1
 
@@ -114,4 +115,9 @@ automatic recheck; do not promise one.
 The D1 open item "exact owner/DB binding at fixture entrypoint" is resolved in this worktree:
 `scripts/juara/w01_owned_manifest.sh` now REFUSES SQL when either `W01_EXPECTED_OWNER` or
 `W01_EXPECTED_DB` is missing or mismatched; the rollback package used both on every execution.
-Other D1 open items (resume-confirmation workflow, provider contract, release acceptance) remain OPEN.
+D1 corrected its exclusive draft (203 lines) with §4A state-dependent retry: never-resubmit applies
+only to `settled`, `pending`+SUCCESS, `PROCESSING/PENDING` and all `unknown` paths; explicit verified
+`FAILED` (`reason=provider_failed`) is the sole retry exception under recorded authorization and the
+same idempotency key. §4B marks split confirmation `BLOCKED — ESCALATE_TO_ENGINEERING` because no
+manager UI/resume action exists and the RPC does not issue a receipt. Other open items (provider
+contract, named incident owner, release acceptance) remain OPEN.

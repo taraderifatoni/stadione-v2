@@ -1,0 +1,67 @@
+W01 ISOLATED EGRESS + SAFE MAINTENANCE CONTAINMENT PROOF — SANITIZED
+25 Nov 2026 (UTC+7). One owned disposable DB; no production mutation/deploy/live provider/live charge.
+
+CORRECTION OF PRIOR CLAIM
+ The earlier rollback package claimed "provider egress denied" from HTTP(S)_PROXY variables and
+ browser network logs. That claim is WITHDRAWN. OwnerRep ran the same Node24 with a closed proxy and
+ NO_PROXY empty and fetched a LOCAL canary successfully (HTTP 200 LOCAL_CANARY); proxy env is not an
+ enforced boundary and browser logs do not prove server-side egress. No live transaction was claimed
+ or observed in that reviewer test. D6 independently confirmed the gap (write-surface inventory).
+
+ENFORCED BOUNDARY (PM runtime/code lane)
+ scripts/juara/w01_egress_guard.cjs is loaded via NODE_OPTIONS --require in the SAME Node/Next
+ runtime as the pinned old app. It patches net.Socket.connect, http/https.request, global fetch and
+ dns.lookup. Allowlist: 127.0.0.1:3214 (dedicated maintenance proxy) plus Next/Turbopack ephemeral
+ loopback IPC ports 30000-65535; 3215 test canary, 3113 direct PostgREST, all public hosts and
+ non-allowlisted DNS are denied with code W01_EGRESS_DENIED. No global firewall/shared networking
+ changed. Proxy env variables remain only as belt-and-braces, not as the enforcement mechanism.
+
+CANARY (scripts/juara/w01_containment_canary.mjs, same preload, closed proxy + empty NO_PROXY)
+ Result W01_CONTAINMENT_CANARY_PASS (canary.log): positive allowed maintenance GET 200; denied local
+ canary fetch and direct socket, denied direct PostgREST, denied public fetch, denied DNS, and
+ denied REST write / REST RPC / payment callback / refund / create with HTTP 403 and exact codes.
+ No public host was contacted; negative controls fail before any network request.
+
+MAINTENANCE READ-ONLY POLICY (scripts/juara/w01_maintenance_proxy.js, :3214)
+ Only auth token/user and GET/HEAD on an allowlist of 12 read tables reach owned test services.
+ All POST/PUT/PATCH/DELETE on /rest/v1, every /rest/v1/rpc/*, and every other application route
+ (/api/payment/*, /api/callback*, /api/offline/*, /api/staff/*, /api/admin/*, /api/juara/*) are
+ denied by default at the boundary. Ledger: 41 allowed reads, 14 denied mutations; no allowance for
+ booking/shift/POS/invoice/refund writes, satisfying the D6 write-surface inventory.
+
+OWNED RUNTIME JOURNEY
+ git-archive rebuild of exact pin 1a2655c under the enforced guard produced BUILD_ID
+ BtiVSZOLZboasfU1sxRXW (distinct from historic qvS-txjemv-TSPma4ib3y and earlier unguarded rebuild
+ w9MWk4aCN4M--D8ybjz6p). Old app started at :3212 via :3213 host proxy; authenticated QA login
+ reached GoTrue only through maintenance :3214 (HTTP 200). Checkout attempts at 1440/1024/768/390
+ were denied (maintenance ledger reason MAINTENANCE_READ_ONLY for bookings insert); UI shows
+ "TypeError: Failed to fetch", not a receipt, not a payment. No legacy mutation probe was rerun
+ beyond this denied containment control.
+
+ZERO-WRITE PROOF (row CONTENT, not counts)
+ w01_row_snapshot.sql md5-hashes ordered full rows of bookings, tenders, payments, invoices, shifts,
+ attempts, refunds and intents. rows-before.log and rows-after.log are byte-identical for all eight
+ tables (diff empty). daily_counters (MIG11) is intentionally absent from the rehearsal schema, so
+ that write surface does not exist here. Authorized positive reads are recorded in the ledger.
+
+WORKER DELIVERABLES CONSUMED
+ D6 W01_CONTAINMENT_BOUNDARY_WORKER.md (112 lines): write-surface inventory included
+ /api/payment/callback, direct REST inserts/updates, next_counter RPC and still-visible checkout/
+ VOID/close-shift controls; deny-by-default design adopted above. No D6 runtime work was duplicated.
+ D1 corrected W01_MANAGER_RECOVERY_RUNBOOK_DRAFT.md (203 lines): never-resubmit applies only to
+ settled/pending/unknown; explicit verified FAILED is the sole controlled retry exception with
+ recorded authorization, eligible preflight and same REFUND-<tender> key; split confirmation is
+ BLOCKED — ESCALATE_TO_ENGINEERING because no manager UI exists and the RPC prints no receipt.
+ Integrated into W01_MANAGER_RUNBOOK.md §7-9.
+
+GATE POSITION
+ The accepted FAILED payment-rollback decision is unchanged. This package proves an enforced isolated
+ boundary and zero writes on THIS owned fixture for read-only maintenance containment; it is NOT
+ approval of a general "safe read/report rollback window", NOT a repair of legacy accounting (old
+ TOTAL is still not NET), and NOT provider/sandbox proof. Forward-fix (keep W01 candidate for all
+ mutations) remains the recommended production path. Provider sandbox/idempotency and final release
+ remain OPEN.
+
+VISUAL / PM
+ Five changed containment screenshots at 1440/1024/768/390 + 390 full-page opened individually;
+ hashes/dimensions indexed 5/5. Prior failure PNGs were not recaptured.

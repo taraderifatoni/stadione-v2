@@ -1,0 +1,78 @@
+{
+  "canary": "W01_CONTAINMENT_CANARY_PASS",
+  "results": [
+    {
+      "name": "allowed_maintenance_read",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": "[{\"id\":\"aaaaaaaa-0000-0000-0000-000000000001\"}]"
+      }
+    },
+    {
+      "name": "deny_local_canary_fetch",
+      "pass": true,
+      "detail": "W01_EGRESS_DENIED"
+    },
+    {
+      "name": "deny_direct_socket",
+      "pass": true,
+      "detail": "W01_EGRESS_DENIED"
+    },
+    {
+      "name": "deny_direct_postgrest",
+      "pass": true,
+      "detail": "W01_EGRESS_DENIED"
+    },
+    {
+      "name": "deny_public_fetch_with_closed_proxy",
+      "pass": true,
+      "detail": "W01_EGRESS_DENIED"
+    },
+    {
+      "name": "deny_dns_lookup",
+      "pass": true,
+      "detail": "W01_EGRESS_DENIED"
+    },
+    {
+      "name": "deny_rest_write",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_READ_ONLY\",\"code\":403}"
+      }
+    },
+    {
+      "name": "deny_rpc_write",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_RPC_DENIED\",\"code\":403}"
+      }
+    },
+    {
+      "name": "deny_payment_callback",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_PAYMENT_ROUTES_DISABLED\",\"code\":403}"
+      }
+    },
+    {
+      "name": "deny_payment_refund",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_PAYMENT_ROUTES_DISABLED\",\"code\":403}"
+      }
+    },
+    {
+      "name": "deny_payment_create",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"MAINTENANCE_PAYMENT_ROUTES_DISABLED\",\"code\":403}"
+      }
+    }
+  ]
+}

@@ -4,6 +4,7 @@
 # Outbound network is denied by loopback-only proxy env; no live provider credentials are present.
 set -uo pipefail
 OLD_DIR=${1:?old-dir}; PORT=${2:?port}; MODE=${3:?mode}; PIN=${4:?pin}; EXPECTED=${5:?expected-build-id}
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 cd "$OLD_DIR" || exit 2
 export PATH=/home/taradfs/.nvm/versions/node/v24.16.0/bin:/usr/local/bin:/usr/bin:/bin
 export NEXT_TELEMETRY_DISABLED=1
@@ -18,7 +19,16 @@ s=b(hmac.new(b'w02-test-only-jwt-secret-not-production',f'{h}.{p}'.encode(),hash
 print(f'{h}.{p}.{s}')
 PY
 }
-export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3209
+# ALL browser/server service traffic is forced through the dedicated read-only maintenance proxy.
+# Proxy environment variables are NOT relied on for isolation (Node fetch ignores them by default).
+export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3214
+GUARD="$SCRIPT_DIR/w01_egress_guard.cjs"
+case "${NODE_OPTIONS:-}" in
+  *w01_egress_guard.cjs*) ;;
+  *) export NODE_OPTIONS="--require $GUARD ${NODE_OPTIONS:-}" ;;
+esac
+export W01_EGRESS_ALLOW=127.0.0.1:3214
+export W01_EGRESS_GUARD_VERBOSE=1
 export NEXT_PUBLIC_SUPABASE_ANON_KEY=$(jwt anon)
 export SUPABASE_SERVICE_ROLE_KEY=$(jwt service_role)
 export NEXT_PUBLIC_SITE_URL=http://127.0.0.1:${PORT}
@@ -41,6 +51,9 @@ elif [ "$MODE" = start ]; then
   echo "OLD_START pin=$PIN build_id=$ACTUAL expected_build_id=$EXPECTED port=$PORT pid=$$"
   [ "$ACTUAL" = "$EXPECTED" ] || { echo "BUILD_ID_MISMATCH $ACTUAL"; exit 2; }
   exec ./node_modules/.bin/next start -p "$PORT" -H 127.0.0.1
+elif [ "$MODE" = canary ]; then
+  echo "OLD_CANARY pin=$PIN guard=$GUARD allow=$W01_EGRESS_ALLOW"
+  exec node "$SCRIPT_DIR/w01_containment_canary.mjs"
 else
   echo MODE_UNKNOWN; exit 2
 fi

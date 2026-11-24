@@ -1,0 +1,42 @@
+{
+  "old_pin": "1a2655c",
+  "old_guarded_build": "BtiVSZOLZboasfU1sxRXW",
+  "maintenance_policy": "read-only GET allowlist",
+  "files": [
+    {
+      "file": "maintenance-checkout-denied-1024.png",
+      "sha256": "1677e8d18de64bece80ebb022447e1c7379a6de21abd100b5b9bb41c8c7f1e03",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-24T23:12:55Z"
+    },
+    {
+      "file": "maintenance-checkout-denied-1440.png",
+      "sha256": "17e52f4193d40ad809db5b1d8f79732664ba46f8b39155bed52bec22934c25a7",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T23:12:48Z"
+    },
+    {
+      "file": "maintenance-checkout-denied-390-full.png",
+      "sha256": "f3cd5e4774dd6b57ed8ba7ca5e06dfe89f817c6aff7b729de3bdf2ad42f0b6c9",
+      "width": 390,
+      "height": 912,
+      "mtime_utc": "2026-11-24T23:13:09Z"
+    },
+    {
+      "file": "maintenance-checkout-denied-390.png",
+      "sha256": "b11259bb45c05a2bd066763f412049df76e3d83b398bb0bbb9924469ecc2311b",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T23:13:09Z"
+    },
+    {
+      "file": "maintenance-checkout-denied-768.png",
+      "sha256": "88edb2bcfa56fe0d09b03252c5dc201c3f6a34d3a91fb54d0fe45495d5e7290d",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-24T23:13:02Z"
+    }
+  ]
+}
