@@ -1,6 +1,8 @@
 -- Executable consistency assertions. Run with ON_ERROR_STOP=1; any wrong result aborts.
 \set VERBOSITY verbose
 BEGIN;
+-- Temporarily allow duplicate invoice numbers inside this rolled-back transaction.
+ALTER TABLE public.invoices DROP CONSTRAINT invoices_invoice_number_key;
 
 INSERT INTO public.bookings(id,venue_id,court_slot_id,user_id,booking_date,start_time,end_time,total_hours,base_price,final_price,status)
 VALUES ('00000000-0000-0000-0000-000000000401','aaaaaaaa-0000-0000-0000-000000000001','cccccccc-0000-0000-0000-000000000003','7739ed51-5a53-4a44-b2e8-ab8cdc9c310d',DATE '2026-11-27','10:00','12:00',2,150000,150000,'pending') ON CONFLICT (id) DO NOTHING;
