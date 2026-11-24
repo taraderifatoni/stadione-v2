@@ -14,12 +14,16 @@ Status: **STAGING ONLY**. Bukan izin deploy produksi. Reviewer gate tetap berlak
 - `trap cleanup EXIT` memanggil `scrub`, yang hanya menghapus file/symlink yang tercantum dan **rmdir kosong** — tidak ada penghapusan rekursif.
 - Verifikasi: setelah runner selesai, `ls -d /tmp/w02-release.*` harus kosong. Bukti W02: kosong.
 - `set -euo pipefail`; tidak ada `|| true` pada test/build. Kegagalan child harus menggagalkan runner (`assertExit` diuji).
-- Port staging 3101 dan DB `juara_http_stage` dibersihkan oleh `docker rm -f pgrst-stage` / `DROP DATABASE IF EXISTS` di `staging_http_rehearsal.sh`; tidak menyentuh DB produksi.
+- **Koreksi klaim lama:** `staging_http_rehearsal.sh` berakhir di `STAGING_READY` dan **tidak** membersihkan DB/port. Pembersihan nyata ada di `cleanup_evidence.sh`, dipanggil oleh trap awal `final_evidence_entrypoint.sh`, dan diverifikasi (`CLEANUP_OK`) pada success maupun failure. Tidak menyentuh DB produksi.
 
 ## 3. Pinned artifact & rollback smoke
 
-- `pinArtifact` meng-hash nama+isi file yang disebutkan; hasil W02: `5cb87f532a2f8e166300c98f172cc4a6a68b5dcab0cdc2132c7c93f21e01c495` (package.json).
-- Sebelum produksi: rekam source SHA, build ID, schema migration IDs, dan environment nickname. Production build **tidak** memakai `localhost`.
+- **Koreksi:** hash `package.json` bukan artifact identity. `final_evidence_entrypoint.sh` kini menghitung
+  `ARTIFACT_SHA256` dari `BUILD_ID` + seluruh file `.next/server/app` dan `.next/static`, bersama
+  `source_sha` dan `runner_sha256`. Pin lama `5cb87f5…` tidak dipakai lagi.
+- Entry point mem-backup `.env.production.local` ke temp 0700/0600 sebelum menimpa, lalu
+  memulihkannya; tidak ada lagi `/tmp/opencode/stadione-env.txt` atau `base-env.local` yang tertinggal.
+- Sebelum produksi: rekam source SHA, build ID, artifact SHA, schema migration IDs, dan environment nickname. Production build **tidak** memakai `localhost`.
 - Rollback artifact harus kompatibel dengan schema baru (expand–contract); migration M-14/M-16 tetap staging-only sampai gate.
 - Smoke rollback: `scripts/juara/app_rollback_rehearsal.sh` + log `docs/juara/rehearsal-logs/app-rollback.log` (accepted CAS source tetap accepted; tidak diarsipkan ulang).
 
