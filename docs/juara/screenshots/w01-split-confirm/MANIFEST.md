@@ -17,3 +17,7 @@
 
 No production migration/deploy/live charge/spend. Sandbox, exact refund eligibility and
 app/schema rollback remain OPEN.
+
+## OwnerRep independent review — 2026-11-25
+
+All five PNGs opened and hashes/dimensions verified. CHANGES REQUIRED for recovery instructions: four recovery views direct staff to unavailable Verifikasi Status for cash split; denial view exposes raw RPC diagnostics. No false success receipt observed. Prior terminal visual acceptance preserved. Audit: `/home/taradfs/stadione-v2/docs/execution/OWNER_REP_W01_SPLIT_CONFIRMATION_AUDIT.md`. No release approval.

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { useAuth } from "@/hooks/useAuth"
 import { summarizeShift, isSettled, isRefunded, isPending, walkinMethodAllowed, WALKIN_ALLOWED_METHODS } from "@/lib/pos/report"
 import { cancelReservation, confirmSplitReservation } from "@/lib/pos/reservations"
+import { confirmationDiagnosticCode, reservationConfirmationFailureMessage, reservationPrecheckMessage } from "@/lib/pos/escalation-copy"
 import { verifyUnresolved as runRecoveryVerification } from "@/lib/pos/recovery-controller"
 import { classifyRefundResponse, classifyRefundNetworkError } from "@/lib/pos/refund-ui"
 
@@ -315,11 +316,12 @@ export default function PosPage() {
       setMsgType("error"); setLoading(false); return
     }
     if (prior && prior.length > 0) {
-      const priorId = (prior[0] as any)?.id || ""
+      const priorId = String((prior[0] as any)?.id || "")
       const { data: priorTxn } = await supabase.from("pos_transactions").select("payment_details")
         .eq("reference_id", priorId).eq("settlement_status", "pending").limit(1)
-      const ref = String((priorTxn?.[0] as any)?.payment_details?.invoice || priorId || "")
-      setMsg(`Masih ada checkout belum terkonfirmasi untuk slot ini (ref ${ref}). Jangan bayar ulang; gunakan Verifikasi Status.`)
+      const priorDetails = (priorTxn?.[0] as any)?.payment_details || {}
+      const ref = String(priorDetails?.invoice || priorId || "")
+      setMsg(reservationPrecheckMessage(priorDetails, ref))
       setMsgType("pending"); setLoading(false); return
     }
     if (unresolvedCheckout) {
@@ -362,7 +364,8 @@ export default function PosPage() {
       }
       const confirmed = await confirmSplitReservation(supabase as any, booking.id)
       if (!confirmed.ok) {
-        setMsg(`Tender tersimpan tetapi reservasi gagal dikonfirmasi (${confirmed.detail || "alasan tidak tersedia"}). Hubungi kasir; jangan bayar ulang.`)
+        console.warn("split_reservation_confirmation_unresolved", confirmationDiagnosticCode(confirmed.detail))
+        setMsg(reservationConfirmationFailureMessage(booking.id))
         setMsgType("pending"); setLoading(false); return
       }
     } else {
@@ -730,7 +733,6 @@ export default function PosPage() {
                       onSubmit={bookSlot}
                       submitLabel="Bayar & Konfirmasi"
                     />}
-                    {msg && tab === "booking" && <div style={noticeStyle({ marginTop: 8 })}>{msg}</div>}
 
                   </div>
                 )}
@@ -759,7 +761,6 @@ export default function PosPage() {
                     onSubmit={walkinPay}
                     submitLabel="Bayar Walk-in"
                   />
-                  {msg && tab === "walkin" && <div style={noticeStyle({ marginTop: 8 })}>{msg}</div>}
                 </div>
 
                 <div style={S.card}>
@@ -801,7 +802,6 @@ export default function PosPage() {
                   <div style={S.label}>Saldo Akhir</div>
                   <input type="number" value={closingBalance} onChange={e => setClosingBalance(e.target.value)} placeholder="Hitung uang di laci..." style={S.input} />
                   <button onClick={closeShift} disabled={loading} style={S.btn}>{loading ? "..." : "Tutup Shift"}</button>
-                  {msg && tab === "report" && <div style={noticeStyle({ marginTop: 8 })}>{msg}</div>}
                 </div>
 
                 {transactions.length > 0 && (
