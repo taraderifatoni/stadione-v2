@@ -132,3 +132,15 @@ service_role in browser. Provider guard scope (checkout only) remains a separate
   12 representative frames opened by PM; reviewer still needs all 20 for acceptance.
 - W01 refund status fully separated from payment status (`stagingRefundStatus`); selected-route
   tests prove pending→pending no settlement, success→finalize exactly once, zero fetch.
+
+## PM independent frontend handoff review + bounded connectivity probe
+
+Independently reviewed W02 commits f3bca6c/bfc4fe2/48b5af9: shared `JuaraDashboardView` preserved,
+retry/stale-suppression/payload validation/responsive table changes read; 92/92 tests rerun by PM;
+review sheets 1440/375 and table-keyboard-375 opened (real component, no parallel mock UI).
+Manifest pins source bfc4fe2, build eKTToPan_VZNQUhyxX-wz, same-build gate 200/404, /juara 307.
+This is local fixture review, not authenticated acceptance.
+
+One bounded probe after this milestone (BatchMode/ConnectTimeout8): `timeout 20 ssh ...` returned
+**rc=124 with no output** — SSH connection still not established. Tunnel-dependent real
+Owner/SD/Other journey could not start; no Auth/RLS/password change attempted.
