@@ -386,3 +386,16 @@ test("create: browser invoice number ignored; server derives canonical invoice",
   assert.ok(!state.intent.invoice_number.includes("ATTACK"))
   assert.match(state.intent.invoice_number, /^INV-/)
 })
+
+test("create: payment record insert failure BEFORE provider means no provider call and no false 200", async () => {
+  const { db, calls } = fakeDb({ insertPayment: { data: null, error: { message: "insert failed" } } })
+  let providerCalls = 0
+  const post = makeCreatePOST({ db, sessionUserId: async () => "u1",
+    createPayment: (async () => { providerCalls++; return { payment_url: "u", invoice_number: "i" } }) as any,
+    siteUrl: "https://x" })
+  const req = new Request("http://localhost/api/payment/create", { method: "POST", body: JSON.stringify({ bookingId: "b1" }) })
+  const res = await post(req)
+  assert.equal(res.status, 503)
+  assert.equal(providerCalls, 0)
+  assert.equal(calls.some((c) => c.name === "insertPayment"), true)
+})

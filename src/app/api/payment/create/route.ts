@@ -112,6 +112,11 @@ export function makeCreatePOST(deps: CreateDeps) {
       return bad("Intent sedang diproses permintaan lain", 409)
     }
 
+    // Durable correlation BEFORE any external side effect: a callback arriving early
+    // can always resolve the invoice to an owned payment record.
+    const preflight = await ensurePaymentRecord()
+    if (preflight) return bad("Gagal menyiapkan catatan pembayaran", preflight)
+
     const result = await deps.createPayment({
       amount,
       invoiceNumber,
@@ -127,9 +132,6 @@ export function makeCreatePOST(deps: CreateDeps) {
       updated_at: new Date().toISOString(),
     })
     if (marked.error) return bad("Checkout dibuat tapi gagal dicatat; retry aman", 503)
-
-    const repair = await ensurePaymentRecord()
-    if (repair) return bad("Checkout dibuat tapi catatan gagal; retry aman", repair)
 
     return Response.json({ success: true, payment_url: result.payment_url, invoice: invoiceNumber })
   }

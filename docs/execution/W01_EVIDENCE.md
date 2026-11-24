@@ -128,3 +128,13 @@ fixtures against deployed schema, late-link recovery test, and mandatory POS UI 
   schema, venue membership, shift or deterministic provider stub wired to the running candidate;
   a fake-cookie substitute is not acceptable. No authentic POS screenshots were produced in this
   checkpoint; visual review remains pending.
+
+## 8. Audit `OWNER_REP_W01_INVOICE_W02_CLEANUP_AUDIT.md`
+
+Durable payment-record correlation is now created **before** the provider call, inside the
+authenticated route after the exclusive intent claim. Insert/read errors return 503 and the
+provider is never called. Test proves insert failure → no provider call, no false 200.
+106/106 tests and full build pass. No browser invoice accepted; POS reads the canonical invoice
+from the server response. Remaining open: server transaction that also validates POS/venue/amount
+mapping in the same RPC, callback-before-response real-DB sequence, authoritative unknown/refund
+reconciliation, report/shift exclusion, and the mandatory POS staging fixture/screenshots.
