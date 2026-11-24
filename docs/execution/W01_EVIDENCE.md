@@ -297,3 +297,16 @@ pre/post state. Integrated into `w01_mig16_assertions.sql`, which the owned runn
 cleanup (invocation count unchanged); superseded standalone files labelled. Local receipts rerun:
 filesystem model 11/11 (SQL simulated only), ownership 12/12, refusal 4/4. NO PostgreSQL execution;
 real SQL, true two-connection race and provider gates remain pending.
+
+## 25. Corrected integrated MIG16 SQL (still prepared, not executed)
+
+ROLLBACK moved out of any EXCEPTION block to a top-level BEGIN / asserted DO / ROLLBACK sequence;
+a durable TEMP baseline is captured in autocommit before it and compared afterwards with
+`IS DISTINCT FROM` across status, URL, generation, token, record and mapping counts. Both exact
+overloads now have ACL checks; SET ROLE switches are asserted outside 42501 handlers with
+service_role positive plus anon AND authenticated denial for claim and complete. Winner assertions
+are null-safe, invoice-scoped and compare exact URL/status/generation/token; `pg_sleep` removed and
+serial label made honest. The broken standalone race script is disabled/archived. Local orchestration
+suites still pass: model 11/11 (SQL simulated), ownership 12/12, refusal 4/4. NO PostgreSQL
+execution, no remote run; true two-session race, app/schema rollback compatibility, provider
+sandbox and authenticated POS/JUARA screenshots remain pending.

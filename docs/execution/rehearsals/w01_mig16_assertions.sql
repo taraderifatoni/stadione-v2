@@ -94,16 +94,15 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'invoice/POS mapping missing'; END IF;
 END $$;
 
--- Integrated remaining proofs (SET ROLE / serial takeover / rollback)
--- MIG16 remaining proofs in ONE owned disposable DB. Prepared only; SQL execution pending.
--- Scenarios: seeded SET ROLE, committed lease expiry/takeover serial race, transactional rollback.
+-- Integrated remaining proofs. SERIAL state-machine semantics only (one DO transaction);
+-- true two-connection concurrency is a separate, unimplemented gate.
 DO $$
 DECLARE
   v_venue uuid; v_user uuid; v_slot uuid; v_booking uuid; v_shift uuid; v_pos uuid;
   prep jsonb; a jsonb; b jsonb; done_b jsonb; late_a jsonb; r jsonb;
-  st text; gen int; n int; before_url text; before_status text; before_gen int; before_token text;
+  st text; st2 text; tok text; gen int; n int; sig_claim text := 'public.claim_payment_intent(TEXT,INT)';
+  sig_complete text := 'public.complete_checkout_intent(TEXT,TEXT,TEXT,TEXT)';
 BEGIN
-  -- Shared valid fixture for all scenarios.
   INSERT INTO public.venues (id,name,slug) VALUES (gen_random_uuid(),'R','m16rem') RETURNING id INTO v_venue;
   INSERT INTO auth.users (id,email) VALUES (gen_random_uuid(),'m16rem@t') RETURNING id INTO v_user;
   INSERT INTO public.courts (id,venue_id,name,court_type) VALUES (gen_random_uuid(),v_venue,'C','futsal');
@@ -114,96 +113,125 @@ BEGIN
   INSERT INTO public.pos_transactions (id,shift_id,booking_id,reference_type,reference_id,amount,payment_method,status,settlement_status)
     VALUES (gen_random_uuid(),v_shift,v_booking,'booking',v_booking,150000,'doku','completed','pending') RETURNING id INTO v_pos;
 
-  -- (1) SET ROLE exact-overload ACL + real positive/negative execution, on a SEEDED intent.
-  IF to_regprocedure('public.complete_checkout_intent(TEXT,TEXT,TEXT,TEXT)') IS NULL THEN
+  -- Both exact overloads must exist with correct public ACL.
+  IF to_regprocedure(sig_claim) IS NULL OR to_regprocedure(sig_complete) IS NULL THEN
     RAISE EXCEPTION 'exact overload missing';
   END IF;
+  FOREACH st IN ARRAY ARRAY[sig_claim, sig_complete] LOOP
+    IF NOT has_function_privilege('service_role', st, 'EXECUTE') THEN RAISE EXCEPTION 'service grant missing %',st; END IF;
+    IF has_function_privilege('anon', st, 'EXECUTE') OR has_function_privilege('authenticated', st, 'EXECUTE') THEN
+      RAISE EXCEPTION 'anon/authenticated granted %',st; END IF;
+    IF EXISTS (SELECT 1 FROM pg_proc p
+      CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) x
+      WHERE p.oid = to_regprocedure(st) AND x.grantee=0 AND x.privilege_type='EXECUTE') THEN
+      RAISE EXCEPTION 'PUBLIC EXECUTE %',st; END IF;
+  END LOOP;
+
+  -- SET ROLE: switch asserted OUTSIDE denial handlers; 42501 caught only around target calls.
   prep := public.prepare_checkout('PAY-SETROLE','booking',v_booking,v_pos,150000,v_venue,v_user);
   IF prep->>'ok' IS DISTINCT FROM 'true' OR nullif(prep->>'request_id','') IS NULL THEN RAISE EXCEPTION 'seed setrole %',prep; END IF;
-  IF has_function_privilege('service_role','public.complete_checkout_intent(TEXT,TEXT,TEXT,TEXT)','EXECUTE') IS NOT TRUE
-     OR has_function_privilege('anon','public.complete_checkout_intent(TEXT,TEXT,TEXT,TEXT)','EXECUTE')
-     OR has_function_privilege('authenticated','public.complete_checkout_intent(TEXT,TEXT,TEXT,TEXT)','EXECUTE') THEN
-    RAISE EXCEPTION 'function ACL wrong';
-  END IF;
-  IF EXISTS (SELECT 1 FROM pg_proc p
-    CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) x
-    WHERE p.oid=to_regprocedure('public.complete_checkout_intent(TEXT,TEXT,TEXT,TEXT)')
-      AND x.grantee=0 AND x.privilege_type='EXECUTE') THEN RAISE EXCEPTION 'PUBLIC EXECUTE'; END IF;
   EXECUTE 'SET LOCAL ROLE service_role';
-  IF current_user <> 'service_role' THEN RAISE EXCEPTION 'role switch failed'; END IF;
+  IF current_user IS DISTINCT FROM 'service_role' THEN RAISE EXCEPTION 'service switch'; END IF;
   a := public.claim_payment_intent('PAY-SETROLE',60);
   IF a->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'service claim %',a; END IF;
   r := public.complete_checkout_intent('PAY-SETROLE',a->>'claim_token',prep->>'invoice','https://staging/setrole');
   IF r->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'service complete %',r; END IF;
   EXECUTE 'RESET ROLE';
-  -- anon/authenticated: role switch asserted OUTSIDE the denial handler, catch only 42501 on call.
+
   EXECUTE 'SET LOCAL ROLE anon';
-  IF current_user <> 'anon' THEN RAISE EXCEPTION 'anon switch failed'; END IF;
-  BEGIN
-    PERFORM public.claim_payment_intent('PAY-SETROLE',60);
-    RAISE EXCEPTION 'anon claim unexpectedly allowed';
-  EXCEPTION WHEN SQLSTATE '42501' THEN NULL;
-  END;
-  BEGIN
-    PERFORM public.complete_checkout_intent('PAY-SETROLE','x','INV-X','https://x');
-    RAISE EXCEPTION 'anon complete unexpectedly allowed';
-  EXCEPTION WHEN SQLSTATE '42501' THEN NULL;
-  END;
-  EXECUTE 'RESET ROLE';
-  EXECUTE 'SET LOCAL ROLE authenticated';
-  IF current_user <> 'authenticated' THEN RAISE EXCEPTION 'authenticated switch failed'; END IF;
-  BEGIN
-    PERFORM public.claim_payment_intent('PAY-SETROLE',60);
-    RAISE EXCEPTION 'authenticated claim unexpectedly allowed';
-  EXCEPTION WHEN SQLSTATE '42501' THEN NULL;
-  END;
+  IF current_user IS DISTINCT FROM 'anon' THEN RAISE EXCEPTION 'anon switch'; END IF;
+  BEGIN PERFORM public.claim_payment_intent('PAY-SETROLE',60); RAISE EXCEPTION 'anon claim allowed';
+  EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END;
+  BEGIN PERFORM public.complete_checkout_intent('PAY-SETROLE','x','INV-X','https://x'); RAISE EXCEPTION 'anon complete allowed';
+  EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END;
   EXECUTE 'RESET ROLE';
 
-  -- (2) SERIAL lease-expiry takeover with COMMITTED state, explicit aliases and assertions.
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  IF current_user IS DISTINCT FROM 'authenticated' THEN RAISE EXCEPTION 'authenticated switch'; END IF;
+  BEGIN PERFORM public.claim_payment_intent('PAY-SETROLE',60); RAISE EXCEPTION 'authenticated claim allowed';
+  EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END;
+  BEGIN PERFORM public.complete_checkout_intent('PAY-SETROLE','x','INV-X','https://x'); RAISE EXCEPTION 'authenticated complete allowed';
+  EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END;
+  EXECUTE 'RESET ROLE';
+
+  -- SERIAL takeover in this single transaction; expiry is injected, no pg_sleep.
   prep := public.prepare_checkout('PAY-RACE2','booking',v_booking,v_pos,150000,v_venue,v_user);
   IF prep->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'seed race %',prep; END IF;
-  a := public.claim_payment_intent('PAY-RACE2',1);           -- A owns a 1s lease
-  IF a->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'A claim %',a; END IF;
-  b := public.claim_payment_intent('PAY-RACE2',60);          -- fresh lease must be refused
-  IF b->>'reason' IS DISTINCT FROM 'lease_held' THEN RAISE EXCEPTION 'B fresh %',b; END IF;
-  PERFORM pg_sleep(1.2);                                     -- bounded expiry wait (serial fixture)
+  a := public.claim_payment_intent('PAY-RACE2',60);
+  IF a->>'ok' IS DISTINCT FROM 'true' OR nullif(a->>'claim_token','') IS NULL THEN RAISE EXCEPTION 'A claim %',a; END IF;
+  b := public.claim_payment_intent('PAY-RACE2',60);
+  IF b->>'reason' IS DISTINCT FROM 'lease_held' THEN RAISE EXCEPTION 'fresh B %',b; END IF;
   UPDATE public.payment_intents SET updated_at = now() - interval '120 seconds'
-   WHERE idempotency_key='PAY-RACE2';                        -- deterministic expiry, not sleep alone
-  b := public.claim_payment_intent('PAY-RACE2',60);          -- B reacquires committed state
-  IF b->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'B reacquire %',b; END IF;
-  IF a->>'doku_request_id' IS DISTINCT FROM b->>'doku_request_id' THEN RAISE EXCEPTION 'provider id changed'; END IF;
-  IF a->>'claim_token' = b->>'claim_token' THEN RAISE EXCEPTION 'token not rotated'; END IF;
+   WHERE idempotency_key='PAY-RACE2';
+  b := public.claim_payment_intent('PAY-RACE2',60);
+  IF b->>'ok' IS DISTINCT FROM 'true' OR nullif(b->>'claim_token','') IS NULL THEN RAISE EXCEPTION 'B reacquire %',b; END IF;
+  IF a->>'doku_request_id' IS DISTINCT FROM b->>'doku_request_id'
+     OR b->>'doku_request_id' IS DISTINCT FROM prep->>'request_id' THEN RAISE EXCEPTION 'provider id not stable'; END IF;
+  IF a->>'claim_token' = b->>'claim_token' OR (b->>'claim_generation')::int IS DISTINCT FROM (a->>'claim_generation')::int + 1 THEN
+    RAISE EXCEPTION 'token/generation not rotated'; END IF;
   done_b := public.complete_checkout_intent('PAY-RACE2',b->>'claim_token',prep->>'invoice','https://staging/winner-B');
   IF done_b->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'B complete %',done_b; END IF;
   late_a := public.complete_checkout_intent('PAY-RACE2',a->>'claim_token',prep->>'invoice','https://staging/late-A');
   IF late_a->>'ok' IS DISTINCT FROM 'false' OR late_a->>'reason' IS DISTINCT FROM 'stale_token' THEN
     RAISE EXCEPTION 'late A not fenced %',late_a; END IF;
-  SELECT payment_url, status, claim_generation, claim_token INTO before_url, before_status, gen, before_token
-   FROM public.payment_intents WHERE idempotency_key='PAY-RACE2';
-  IF before_url <> 'https://staging/winner-B' OR before_status <> 'provider_created' THEN RAISE EXCEPTION 'winner state wrong'; END IF;
-  IF gen IS NULL OR gen < 2 OR before_token IS DISTINCT FROM b->>'claim_token' THEN RAISE EXCEPTION 'generation/token wrong'; END IF;
+  SELECT payment_url, status, claim_generation, claim_token INTO st, st2, gen, tok
+    FROM public.payment_intents WHERE idempotency_key='PAY-RACE2';
+  IF st IS DISTINCT FROM 'https://staging/winner-B' OR nullif(st,'') IS NULL
+     OR st2 IS DISTINCT FROM 'provider_created' OR gen IS DISTINCT FROM (a->>'claim_generation')::int + 1
+     OR tok IS DISTINCT FROM b->>'claim_token' THEN
+    RAISE EXCEPTION 'winner state/token wrong url=% status=% gen=% token=%',st,st2,gen,tok;
+  END IF;
+  -- invoice-scoped uniqueness, never inferred from the shared booking fixture
+  SELECT count(*) INTO n FROM public.invoices WHERE invoice_number=prep->>'invoice';
+  IF n <> 1 THEN RAISE EXCEPTION 'mapping count %',n; END IF;
+  SELECT count(*) INTO n FROM public.payment_records WHERE doku_invoice_id=prep->>'invoice';
+  IF n <> 1 THEN RAISE EXCEPTION 'payment count %',n; END IF;
 
-  -- (3) Transactional rollback with full pre/post snapshot and successful in-transaction transition.
+  -- Baseline seed for the transactional rollback proof (committed in autocommit).
   prep := public.prepare_checkout('PAY-RB2','booking',v_booking,v_pos,150000,v_venue,v_user);
   IF prep->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'seed rollback %',prep; END IF;
-  SELECT status, payment_url, claim_generation, claim_token INTO before_status, before_url, before_gen, before_token
-   FROM public.payment_intents WHERE idempotency_key='PAY-RB2';
-  BEGIN
-    a := public.claim_payment_intent('PAY-RB2',60);
-    IF a->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'rollback claim %',a; END IF;
-    r := public.complete_checkout_intent('PAY-RB2',a->>'claim_token',prep->>'invoice','https://staging/rollback');
-    IF r->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'rollback complete %',r; END IF;
-    SELECT status INTO st FROM public.payment_intents WHERE idempotency_key='PAY-RB2';
-    IF st <> 'provider_created' THEN RAISE EXCEPTION 'in-transaction mutation missing'; END IF;
-    ROLLBACK;
-  EXCEPTION WHEN OTHERS THEN
-    RAISE;
-  END;
-  SELECT status, payment_url, claim_generation, claim_token INTO st, before_url, gen, before_token
-   FROM public.payment_intents WHERE idempotency_key='PAY-RB2';
-  IF st IS DISTINCT FROM before_status OR before_url IS NOT NULL OR gen IS DISTINCT FROM before_gen THEN
+END $$;
+
+-- Durable baseline captured OUTSIDE the transaction that will be rolled back.
+CREATE TEMP TABLE m16_baseline AS
+SELECT p.idempotency_key, p.status, p.payment_url, p.claim_generation, p.claim_token,
+       (SELECT count(*) FROM public.payment_records pr WHERE pr.doku_invoice_id=p.invoice_number) AS records,
+       (SELECT count(*) FROM public.invoices i WHERE i.invoice_number=p.invoice_number) AS mappings
+FROM public.payment_intents p WHERE p.idempotency_key='PAY-RB2';
+
+BEGIN;
+DO $$
+DECLARE prep jsonb; a jsonb; r jsonb; st text;
+BEGIN
+  SELECT doku_invoice_id INTO st FROM public.payment_records
+   WHERE reference_id=(SELECT reference_id FROM public.payment_intents WHERE idempotency_key='PAY-RB2') LIMIT 1;
+  a := public.claim_payment_intent('PAY-RB2',60);
+  IF a->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'rollback claim %',a; END IF;
+  r := public.complete_checkout_intent('PAY-RB2',a->>'claim_token',st,'https://staging/rollback');
+  IF r->>'ok' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'rollback complete %',r; END IF;
+  SELECT status, payment_url, claim_generation, claim_token INTO st, st2, gen, tok
+    FROM public.payment_intents WHERE idempotency_key='PAY-RB2';
+  IF st2 IS DISTINCT FROM 'provider_created' OR nullif(st,'') IS NULL OR gen IS NULL THEN
+    RAISE EXCEPTION 'in-transaction mutation missing';
+  END IF;
+END $$;
+ROLLBACK;
+
+DO $$
+DECLARE b m16_baseline%ROWTYPE; cur record;
+BEGIN
+  SELECT * INTO b FROM m16_baseline;
+  IF NOT FOUND THEN RAISE EXCEPTION 'baseline missing'; END IF;
+  SELECT p.status, p.payment_url, p.claim_generation, p.claim_token,
+    (SELECT count(*) FROM public.payment_records pr WHERE pr.doku_invoice_id=p.invoice_number) AS records,
+    (SELECT count(*) FROM public.invoices i WHERE i.invoice_number=p.invoice_number) AS mappings
+  INTO cur FROM public.payment_intents p WHERE p.idempotency_key='PAY-RB2';
+  IF cur.status IS DISTINCT FROM b.status OR cur.payment_url IS DISTINCT FROM b.payment_url
+     OR cur.claim_generation IS DISTINCT FROM b.claim_generation
+     OR cur.claim_token IS DISTINCT FROM b.claim_token
+     OR cur.records IS DISTINCT FROM b.records OR cur.mappings IS DISTINCT FROM b.mappings THEN
     RAISE EXCEPTION 'rollback state mismatch';
   END IF;
 END $$;
-
+DROP TABLE m16_baseline;
 SELECT 'MIG16_ALL_SERIAL_PROOFS_OK' AS result;

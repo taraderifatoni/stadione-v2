@@ -11,6 +11,7 @@ The individual `setrole_assertions.sql`, `rollback_assertions.sql` and `two_conn
 
 Dependency order when connectivity returns: the owned runner creates the disposable DB, applies
 migrations and executes the integrated assertions (including SET ROLE, serial takeover and
-rollback) before its cleanup. The separate two_connection_race.sh remains a distinct prepared
-script for a true two-session race and is not part of the integrated serial fixture. Two-connection concurrency, SET ROLE and rollback are explicitly NOT proven by the existing
+rollback) before its cleanup. The old `two_connection_race.sh` is DISABLED and archived: its A transaction rolled back and its
+variable names were wrong, so it never proved a takeover. A true two-session race remains a
+separate, unimplemented gate. Do not execute the archived script. Two-connection concurrency, SET ROLE and rollback are explicitly NOT proven by the existing
 serial fixture. No production DB, role, config or provider is touched by these files.

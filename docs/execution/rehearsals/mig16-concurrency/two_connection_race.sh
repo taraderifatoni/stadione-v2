@@ -1,3 +1,5 @@
+# DISABLED — superseded by integrated serial fixture; true two-session race is unimplemented.
+# DO NOT EXECUTE.
 #!/usr/bin/env bash
 # MIG16 TWO-CONNECTION race proof. Prepared only; NOT executed (no remote run).
 # Two independent psql connections contend on the same intent with real row locks.
