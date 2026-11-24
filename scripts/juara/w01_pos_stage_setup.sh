@@ -70,7 +70,7 @@ CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
                   (current_setting('request.jwt.claims',true)::json->>'sub')::uuid) $$;
 SQL
 
-FILES="20260730000001_foundation.sql 20260730000002_booking.sql 20260730000003_booking_advanced.sql 20260730000004_platform.sql 20260730000005_pos.sql 20260730000006_membership.sql 20260730000012_payment_webhook_events.sql 20260730000013_payment_refund_finalize.sql 20260730000014_payment_settlement_and_claim.sql 20260730000015_prepare_checkout.sql 20260730000016_claim_token_fencing.sql 20260730000017_booking_reservation_invariant.sql 20260730000018_checkout_terminal_resolve.sql"
+FILES="20260730000001_foundation.sql 20260730000002_booking.sql 20260730000003_booking_advanced.sql 20260730000004_platform.sql 20260730000005_pos.sql 20260730000006_membership.sql 20260730000012_payment_webhook_events.sql 20260730000013_payment_refund_finalize.sql 20260730000014_payment_settlement_and_claim.sql 20260730000015_prepare_checkout.sql 20260730000016_claim_token_fencing.sql 20260730000017_booking_reservation_invariant.sql 20260730000018_checkout_terminal_resolve.sql 20260730000019_split_reservation_confirm.sql"
 for f in $FILES; do
   src="supabase/migrations/$f"; [ -f "$src" ] || src="docs/execution/rehearsals/$f"
   [ -f "$src" ] || { echo "MISSING_PINNED_SOURCE $f"; exit 2; }

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useAuth } from "@/hooks/useAuth"
 import { summarizeShift, isSettled, isRefunded, isPending, walkinMethodAllowed, WALKIN_ALLOWED_METHODS } from "@/lib/pos/report"
-import { cancelReservation } from "@/lib/pos/reservations"
+import { cancelReservation, confirmSplitReservation } from "@/lib/pos/reservations"
 import { verifyUnresolved as runRecoveryVerification } from "@/lib/pos/recovery-controller"
 import { classifyRefundResponse, classifyRefundNetworkError } from "@/lib/pos/refund-ui"
 
@@ -360,9 +360,9 @@ export default function PosPage() {
         }
         setLoading(false); return
       }
-      const { error: confirmErr } = await supabase.from("bookings").update({ status: "confirmed" }).eq("id", booking.id)
-      if (confirmErr) {
-        setMsg("Tender tersimpan tetapi reservasi gagal dikonfirmasi. Hubungi kasir; jangan bayar ulang.")
+      const confirmed = await confirmSplitReservation(supabase as any, booking.id)
+      if (!confirmed.ok) {
+        setMsg(`Tender tersimpan tetapi reservasi gagal dikonfirmasi (${confirmed.detail || "alasan tidak tersedia"}). Hubungi kasir; jangan bayar ulang.`)
         setMsgType("pending"); setLoading(false); return
       }
     } else {
@@ -571,11 +571,13 @@ export default function PosPage() {
   }
 
   async function verifyUnresolved() {
-    if (unresolvedCheckout) resolvedRef.current.add(`${unresolvedCheckout.bookingId}:${unresolvedCheckout.invoice}`)
     await runRecoveryVerification({
       fetch: (...args) => fetch(...args),
       setLoading, setMsg, setMsgType,
-      clearUnresolved: () => setUnresolvedCheckout(null),
+      clearUnresolved: () => {
+        if (unresolvedCheckout) resolvedRef.current.add(`${unresolvedCheckout.bookingId}:${unresolvedCheckout.invoice}`)
+        setUnresolvedCheckout(null)
+      },
       loadTransactions: async () => { await loadTransactions() },
       loadSlots: selectedCourt ? (cid, date) => loadSlots(cid, date) : undefined,
       selectedCourtId: selectedCourt?.id ?? null,
