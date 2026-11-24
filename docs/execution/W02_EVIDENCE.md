@@ -41,9 +41,14 @@ private-env check + malformed regression eksplisit + suite penuh.
 - Pemeriksaan presence kredensial (nama saja, tanpa nilai) **sebelum** efek remote/build.
 - `umask 077`; manifest artifact berisi `build_id` + hash file, di-hash sekali menjadi `ARTIFACT_SHA256`.
 
-Bukti: `bash scripts/juara/tests/cleanup_tests.sh` → **CLEANUP_TESTS pass=17 fail=0**
-(skenario: original absent/present, fail sebelum backup, SSH down, query gagal, peran masih ada,
-custom target). `bash -n` semua skrip ok; preflight `PREFLIGHT_OK`, 79/79.
+Bukti audit ketiga (`OWNER_REP_W02_STRICT_CLEANUP_AUDIT.md`):
+`bash scripts/juara/tests/cleanup_tests.sh` → **CLEANUP_TESTS pass=25 fail=0** dengan stub
+**stateful** (bukan selalu 0): resource diawali ada lalu diverifikasi benar-benar terhapus
+(container/DB/role/marker); ownership marker wajib; `docker rm` gagal + container nyata → fail;
+`docker ps -a` enumerasi semua container; `ss` gagal ≠ port bersih; port bound → fail; original
+env dipulihkan hash/mode; hash mismatch → backup **dipertahankan** dan exit 1; process group
+`setsid` dan child terverifikasi mati; custom target terpropagasi. `CANDIDATE_WRITTEN` ditandai
+**sebelum** penulisan. `bash -n` entrypoint ok; preflight `PREFLIGHT_OK`, 79/79.
 
 ## 4. Blocker integrasi (jujur, konkret)
 

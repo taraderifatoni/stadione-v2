@@ -27,6 +27,7 @@ DB_STAGE=${JUARA_DB_STAGE:-juara_evclose_stage}
 DB_ROLE=${JUARA_DB_ROLE:-pgrst_evclose}
 PGRST_CONTAINER=${JUARA_PGRST_CONTAINER:-pgrst-evclose}
 RESOURCE_OWNER=${JUARA_RESOURCE_OWNER:-w02-$(date -u +%Y%m%dT%H%M%SZ)-$$}
+OWNER_MARKER="/tmp/w02-owner-${RESOURCE_OWNER}"
 for u in "$APP_URL" "$PROXY_URL"; do
   host=${u#*://}; host=${host%%:*}
   [ "$host" = "127.0.0.1" ] || [ "$host" = "localhost" ] || fail "non-local endpoint $u"
@@ -47,7 +48,7 @@ export EV_DB_ROLE="$DB_ROLE" EV_PGRST_CONTAINER="$PGRST_CONTAINER" EV_RESOURCE_O
 
 cleanup() {
   local rc=$?
-  export EV_APP_PID="$APP_PID" EV_PROXY_PID="$PROXY_PID" EV_TUNNEL_PID="$TUNNEL_PID"
+  export EV_APP_PGID="${APP_PGID:-}" EV_PROXY_PGID="${PROXY_PGID:-}" EV_TUNNEL_PGID="${TUNNEL_PGID:-}"
   export EV_ORIGINAL_EXISTS="$ORIGINAL_EXISTS" EV_CANDIDATE_WRITTEN="$CANDIDATE_WRITTEN"
   export EV_ORIGINAL_MODE="$ORIGINAL_MODE" EV_ORIGINAL_HASH="$ORIGINAL_HASH"
   if bash scripts/juara/cleanup_evidence.sh; then
@@ -71,7 +72,7 @@ ssh -o ConnectTimeout=20 "$SSH_TARGET" "docker rm -f pgrst-evclose >/dev/null 2>
     -c 'DROP DATABASE IF EXISTS juara_evclose_stage_fail;' \
     -c 'DROP DATABASE IF EXISTS juara_evclose_stage;' \
     -c 'DROP ROLE IF EXISTS pgrst_evclose;'
-  chmod 700 /tmp/evclose.sh && bash /tmp/evclose.sh --keep" >>"$LOG" 2>&1 || fail "staging setup"
+  chmod 700 /tmp/evclose.sh && bash /tmp/evclose.sh --keep && printf '%s' "$RESOURCE_OWNER" > $OWNER_MARKER" >>"$LOG" 2>&1 || fail "staging setup"
 scp -o ConnectTimeout=20 "$SSH_TARGET":/tmp/juara-evclose.log docs/juara/rehearsal-logs/evidence-closure-runner.log >/dev/null
 grep -q 'ASSERT_PASS: cutover_atomic' docs/juara/rehearsal-logs/evidence-closure-runner.log || fail "cutover assertion missing"
 
@@ -97,9 +98,9 @@ out = ['NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3104'] + keys + juara
 Path(sys.argv[2]).write_text('\n'.join(out) + '\n')
 PY
 chmod 600 "$CANDIDATE_ENV"
-cp "$CANDIDATE_ENV" "$ENV_FILE" || fail "write candidate env"
-CANDIDATE_WRITTEN=1
+CANDIDATE_WRITTEN=1   # mark before mutation: interrupted write must still be cleaned
 export EV_CANDIDATE_WRITTEN=1
+cp "$CANDIDATE_ENV" "$ENV_FILE" || fail "write candidate env"
 
 # 3. Preflight guards + malformed regression, using the isolated env (not a helper substitute).
 bash scripts/juara/release_checks.sh "$CANDIDATE_ENV" >>"$LOG" 2>&1 || fail "release preflight"
@@ -117,12 +118,12 @@ cp "$MANIFEST" docs/juara/rehearsal-logs/artifact-manifest.txt
 log "candidate_build_id=$BUILD_ID source_sha=$SOURCE_SHA artifact_sha256=$ARTIFACT_SHA"
 
 # 5. Runtime: tunnel + proxy + app, all tracked for cleanup.
-ssh -o ConnectTimeout=15 -N -L 3103:127.0.0.1:3103 "$SSH_TARGET" >"$TMPDIR_EV/entry-tunnel.log" 2>&1 &
-TUNNEL_PID=$!
-JUARA_REST_PORT=3103 JUARA_PROXY_PORT=3104 /home/taradfs/.nvm/versions/node/v24.16.0/bin/node scripts/juara/local-supabase-proxy.js >"$TMPDIR_EV/entry-proxy.log" 2>&1 &
-PROXY_PID=$!
-PATH="/home/taradfs/.nvm/versions/node/v24.16.0/bin:$PATH" npm run start -- -p 3105 >"$TMPDIR_EV/entry-app.log" 2>&1 &
-APP_PID=$!
+setsid ssh -o ConnectTimeout=15 -N -L 3103:127.0.0.1:3103 "$SSH_TARGET" >"$TMPDIR_EV/entry-tunnel.log" 2>&1 &
+TUNNEL_PGID=$!
+setsid env JUARA_REST_PORT=3103 JUARA_PROXY_PORT=3104 /home/taradfs/.nvm/versions/node/v24.16.0/bin/node scripts/juara/local-supabase-proxy.js >"$TMPDIR_EV/entry-proxy.log" 2>&1 &
+PROXY_PGID=$!
+setsid env PATH="/home/taradfs/.nvm/versions/node/v24.16.0/bin:$PATH" npm run start -- -p 3105 >"$TMPDIR_EV/entry-app.log" 2>&1 &
+APP_PGID=$!
 
 for i in $(seq 1 30); do curl -fsS -o /dev/null "$APP_URL/juara/login" && break; sleep 1; done
 curl -fsS -o /dev/null "$APP_URL/juara/login" || fail "app did not bind 3105"
@@ -131,7 +132,7 @@ ANON=$(grep '^NEXT_PUBLIC_SUPABASE_ANON_KEY=' "$CANDIDATE_ENV" | cut -d= -f2-)
 ss -ltnp 2>/dev/null | grep -q ':3105 ' || fail "port owner not verifiable"
 CLUB=$(ssh -o ConnectTimeout=20 "$SSH_TARGET" "docker exec $DB_CONTAINER psql -U postgres -d juara_evclose_stage -tA -q -c \"select name from juara_clubs order by name limit 1;\"")
 [ "$CLUB" = "Fixture Club" ] || fail "backend is not staging fixture: $CLUB"
-log "runtime_backend=$CLUB build_id=$BUILD_ID port=3105 pid=$APP_PID"
+log "runtime_backend=$CLUB build_id=$BUILD_ID port=3105 pgid=$APP_PGID"
 
 JUARA_APP_URL="$APP_URL" JUARA_PROXY_URL="$PROXY_URL" python3 scripts/juara/http_assertions.py >>"$LOG" 2>&1 || fail "HTTP assertions"
 grep -q 'ASSERTIONS_PASS' docs/juara/rehearsal-logs/http-assertions.log || fail "assertion marker missing"
