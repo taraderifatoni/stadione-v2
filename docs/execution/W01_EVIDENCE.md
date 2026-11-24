@@ -179,3 +179,11 @@ shared fetchWithRetry (check status/poll), refund.create and refund.status. Unde
 `PAYMENT_PROVIDER_STUB=1` all entrypoints throw before network. Zero-fetch spy test proves 0 outbound
 calls. 108/108 tests, full build exit 0. This is call blocking, not a deterministic stub adapter;
 provider sandbox/idempotency remains a separate release gate.
+
+## 14. Staging adapter wiring (audit `OWNER_REP_LOCAL_ADAPTER_RECOVERY_AUDIT.md`)
+
+Server-only selectors now route checkout/refund/refund-status through the deterministic staging
+adapter when `PAYMENT_PROVIDER_STUB=1`; live functions remain guarded and are otherwise unchanged.
+The W02 loopback proxy serves `/stub/*` so the returned checkout URL no longer 404s. 109/109 tests
+with zero-network adapter/guard coverage. This is UI/integration simulation only; provider sandbox,
+fencing and report gates stay open.

@@ -1,4 +1,5 @@
 import { createDokuRefund, type DokuRefundResult } from "@/lib/doku/refund"
+import { stagingRefund } from "@/lib/doku/staging-adapter"
 import { supabasePaymentDb, type PaymentDb } from "@/lib/payment/adapter"
 import { classifyRefundResult } from "@/lib/payment/decisions"
 
@@ -158,8 +159,10 @@ export async function POST(request: Request) {
       const { getUserVenueRole } = await import("@/lib/auth")
       return getUserVenueRole(userId, venueId)
     },
-    providerRefund: createDokuRefund,
+    providerRefund: process.env.PAYMENT_PROVIDER_STUB === "1"
+      ? (stagingRefund as unknown as typeof createDokuRefund) : createDokuRefund,
     lookupRefund: async (refundId, invoice) => {
+      if (process.env.PAYMENT_PROVIDER_STUB === "1") return stagingRefund()
       const { checkDokuRefundStatus } = await import("@/lib/doku/refund")
       return checkDokuRefundStatus(refundId, invoice)
     },
