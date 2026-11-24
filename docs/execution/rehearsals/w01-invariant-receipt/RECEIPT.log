@@ -1,5 +1,5 @@
 W01 COMPLETE-STATE INVARIANT RECEIPT
-utc=2026-11-24T21:47:57Z db=w01_pos_stage_20261124214714_268919 actor=owned-qa no_live_provider=yes
+utc=2026-11-24T22:11:44Z db=w01_pos_stage_20261124221114_277548 actor=owned-qa no_live_provider=yes
 helper_sha256=1c6ab89963d2d052abe5f255391f402a56e558d424559cac853f9f40eb244fcb
 seed_sha256=1b37ddc4703239c8e32db39cc75f6694e9872ba3f6dec62c33ed000a5f84ba79
 case=assertions rc=0 expected_rc=0 marker=W01_INVARIANT_ASSERTIONS_PASS marker_ok=0 proof_sha256=9f8878f180a748eef59e225b190e9bd35adc97c8ed36b557e833355442386b46 combined_sha256=5e0ea7bc785f6bbb2f1021479b941e9418e6270249d34fe3071780cfbc718580

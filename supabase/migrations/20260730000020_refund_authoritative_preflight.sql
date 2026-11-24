@@ -55,8 +55,8 @@ BEGIN
       'venue_id', v_venue::text, 'tender_id', v_txn.id::text, 'amount', v_txn.amount,
       'payment_method', v_txn.payment_method, 'booking_id',
       coalesce(v_txn.booking_id::text,''), 'invoice', NULL, 'online', false,
-      'reference_type', coalesce(v_txn.reference_type,''),
-      'reference_id', coalesce(v_txn.reference_id,''));
+      'reference_type', coalesce(v_txn.reference_type::text,''),
+      'reference_id', coalesce(v_txn.reference_id::text,''));
   END IF;
 
   IF v_txn.payment_method NOT IN ('doku','qris','transfer','debit') THEN
@@ -123,8 +123,8 @@ BEGIN
     'payment_method', v_txn.payment_method, 'booking_id',
     coalesce(v_txn.booking_id::text,''), 'invoice', v_payment.doku_invoice_id,
     'invoice_id', v_invoice.id::text, 'payment_id', v_payment.id::text,
-    'online', true, 'reference_type', coalesce(v_txn.reference_type,''),
-    'reference_id', coalesce(v_txn.reference_id,''));
+    'online', true, 'reference_type', coalesce(v_txn.reference_type::text,''),
+    'reference_id', coalesce(v_txn.reference_id::text,''));
 END; $$;
 
 REVOKE ALL ON FUNCTION public.w01_refund_preflight(uuid, uuid, text, text) FROM PUBLIC, anon, authenticated;
