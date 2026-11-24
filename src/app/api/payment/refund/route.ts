@@ -33,6 +33,9 @@ const REFUND_REASON: Record<string, string> = {
   invoice_mapping_missing: "Pemetaan invoice ke tender tidak ditemukan",
   invoice_mapping_ambiguous: "Pemetaan invoice ke tender ambigu",
   amount_mismatch: "Nominal invoice tidak cocok dengan tender",
+  foreign_venue: "Pembayaran asal bukan untuk venue ini",
+  correlation_mismatch: "Data pembayaran asal tidak konsisten",
+  attempt_invoice_conflict: "Identitas refund tidak cocok dengan invoice asal",
 }
 function ineligible(reason: string) {
   return Response.json({

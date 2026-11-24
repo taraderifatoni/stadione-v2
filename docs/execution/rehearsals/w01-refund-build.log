@@ -1,4 +1,4 @@
-BUILD source=518a2f5724e1320fb9efa43917c75678c5fb5209 PORT=3210 SCENARIO=pending
+BUILD source=554b74306a419836b753209204ea3a0ff9bb0b20 PORT=3210 SCENARIO=pending
 ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
  We detected multiple lockfiles and selected the directory of /home/taradfs/package-lock.json as the root directory.
  To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
@@ -11,15 +11,15 @@ BUILD source=518a2f5724e1320fb9efa43917c75678c5fb5209 PORT=3210 SCENARIO=pending
 
 ⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
   Creating an optimized production build ...
-✓ Compiled successfully in 5.2s
+✓ Compiled successfully in 6.2s
   Running TypeScript ...
-  Finished TypeScript in 7.3s ...
+  Finished TypeScript in 7.7s ...
   Collecting page data using 15 workers ...
   Generating static pages using 15 workers (0/55) ...
   Generating static pages using 15 workers (13/55) 
   Generating static pages using 15 workers (27/55) 
   Generating static pages using 15 workers (41/55) 
-✓ Generating static pages using 15 workers (55/55) in 441ms
+✓ Generating static pages using 15 workers (55/55) in 438ms
   Finalizing page optimization ...
 
 Route (app)

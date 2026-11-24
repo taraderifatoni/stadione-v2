@@ -63,6 +63,14 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'reason', 'unsupported_method');
   END IF;
 
+  -- A paid payment for the same reference at another venue is an explicit foreign-venue reject.
+  SELECT count(*) INTO v_pay_count FROM public.payment_records
+   WHERE reference_id=v_txn.reference_id AND reference_type=v_txn.reference_type
+     AND status='paid' AND venue_id IS DISTINCT FROM v_venue;
+  IF v_pay_count > 0 THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'foreign_venue', 'payment_count', v_pay_count);
+  END IF;
+
   -- Exactly one paid payment record with the same venue, reference and amount.
   SELECT count(*) INTO v_pay_count FROM public.payment_records
    WHERE reference_id=v_txn.reference_id AND reference_type=v_txn.reference_type
@@ -82,6 +90,15 @@ BEGIN
   IF p_expected_invoice IS NOT NULL
      AND p_expected_invoice IS DISTINCT FROM v_payment.doku_invoice_id THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'invoice_mismatch');
+  END IF;
+  SELECT count(*) INTO v_existing FROM public.payment_records
+   WHERE doku_invoice_id=v_payment.doku_invoice_id
+     AND (reference_id IS DISTINCT FROM v_txn.reference_id
+          OR reference_type IS DISTINCT FROM v_txn.reference_type
+          OR venue_id IS DISTINCT FROM v_venue
+          OR amount IS DISTINCT FROM v_txn.amount);
+  IF v_existing > 0 THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'correlation_mismatch');
   END IF;
 
   -- Exactly one invoice mapping to this tender, same invoice number and venue.

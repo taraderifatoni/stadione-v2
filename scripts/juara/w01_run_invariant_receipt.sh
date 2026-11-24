@@ -7,8 +7,13 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 HOST=root@31.97.49.146
 CNAME=supabase-db-zurmq2lrm9hj510fmnj1seqr
-DB="${1:?usage: w01_run_invariant_receipt.sh <owned-db>}"
-[[ "$DB" =~ ^w01_pos_stage_[0-9]{14}_[0-9]+$ ]] || { echo UNSAFE_DB_NAME; exit 2; }
+source scripts/juara/w01_owned_manifest.sh
+if [ "${W01_OWNED_MANIFEST:-0}" = "1" ]; then
+  DB=$(w01_owned_db) || { echo NO_ACTIVE_OWNER_MANIFEST; exit 2; }
+else
+  DB="${1:?usage: w01_run_invariant_receipt.sh <owned-db>}"
+  [[ "$DB" =~ ^w01_pos_stage_[0-9]{14}_[0-9]+$ ]] || { echo UNSAFE_DB_NAME; exit 2; }
+fi
 OUT=docs/execution/rehearsals/w01-invariant-receipt
 mkdir -p "$OUT"
 sha(){ sha256sum "$1" | awk '{print $1}'; }
