@@ -434,3 +434,16 @@ closed) replacing the per-chunk truncation claim; phase2 now compares exact clai
 asserts canonical record+mapping (exactly one intent row with winning token/generation, no B dup).
 Runner persists driver hash and the bounded race stream log locally before remote dir cleanup.
 All simulation only; ONE owned disposable concurrent rehearsal follows as a separate evidence step.
+
+## 37. ACTUAL two-session concurrent runtime — PASS (owned disposable DB)
+
+One source-pinned runner execution at source 22afa76 (driver 5a9b72…, runner 2e3c7fe…,
+SQL 2cc6a0e…), PostgreSQL 15.8, UTC 16:12:55Z→16:14:16Z, rc0, elapsed81s. Distinct real backends
+control=466664 A=466671 B=466678; `RACE_PHASE2 one_success_one_leaseheld` after observing B blocked
+by A via pg_blocking_pids before A COMMIT, with exact generation + canonical record/mapping checks.
+Phase1 committed takeover/stale-A verified. Driver `MIG16_TWO_SESSION_PROOF_OK` + `MIG16_CLEANUP_OK`;
+runner `MIG16_TWO_SESSION_PHASE_OK` + final `MIG16_CLEANUP_OK` (DROP + count=0). Independent read-only
+VPS check: DB_EXISTS=0, OWNED_BACKENDS=0, host/container run dirs absent. Receipt:
+mig16_concurrent_runtime_receipt.json; identity/run logs + per-run .sha and .race-stream persisted.
+This is REAL concurrent SQL proof on a disposable DB only — NOT production, NOT release approval;
+authenticated POS/JUARA screenshots, provider sandbox, app/schema rollback and W02 journeys pending.
