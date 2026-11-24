@@ -1,0 +1,56 @@
+{
+  "app_source": "48e5e81d78aa0dd164e7a757ea4830fefe215890",
+  "build_id": "RWxNB68encV5OhPAhWoDH",
+  "fixture_db": "w01_pos_stage_20261124193437_234041",
+  "files": [
+    {
+      "file": "checkout-unknown-full-1024.png",
+      "sha256": "486ee58f657ae589a2b521ee34c5852f3f4fad69c07596014c37de622cbfa721",
+      "width": 1024,
+      "height": 941,
+      "mtime_utc": "2026-11-24T19:42:44Z"
+    },
+    {
+      "file": "checkout-unknown-full-390.png",
+      "sha256": "7b2f4144a149492e07b79ed09376abaecc90082d8be2f860bd83d74e012a7cf1",
+      "width": 390,
+      "height": 961,
+      "mtime_utc": "2026-11-24T19:42:48Z"
+    },
+    {
+      "file": "checkout-unknown-notice-1024.png",
+      "sha256": "e33df7f2dda59ab499de45d00f598526aec3d1073ca96ed715c4ea349adf4b5b",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-24T19:42:44Z"
+    },
+    {
+      "file": "checkout-unknown-notice-390.png",
+      "sha256": "18011b921a8280187c2077ce55e052bf722353769f44b0e849102021d8df5a87",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T19:42:48Z"
+    },
+    {
+      "file": "refund-immediate-success-1440.png",
+      "sha256": "58d2c855b1a28fb94021cc5de10f724ed749cd7d8abcbc593400bd66ad49b072",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-24T19:42:07Z"
+    },
+    {
+      "file": "refund-immediate-success-390.png",
+      "sha256": "6eb15841252f3c1731a392776176a0d69aab0ee40d0a1485296e295767bf6a01",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-24T19:42:07Z"
+    },
+    {
+      "file": "split-insert-failure-1440.png",
+      "sha256": "f953a4bfefaa4225e6e885b81af9b3ad2d993d2b6f9cb78d913ef633b38c93bf",
+      "width": 1280,
+      "height": 577,
+      "mtime_utc": "2026-11-24T19:40:59Z"
+    }
+  ]
+}
