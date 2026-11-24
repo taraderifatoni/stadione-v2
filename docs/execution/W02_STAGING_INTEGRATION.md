@@ -18,3 +18,19 @@ The same credentials succeed via direct GoTrue REST through the proxy (200). Nex
 the test anon JWT claims used by `supabase-js` with isolated GoTrue/PostgREST and re-run the login;
 no fake-cookie substitution is being used. Provider stub and screenshot package are therefore not
 produced in this checkpoint.
+
+## Corrected candidate routing + first authenticated evidence
+
+Root cause was proxy path prefix, not JWT claims. `isolated_proxy.js` now maps `/auth/v1/*` to
+standalone GoTrue paths, keeps `/rest/v1/*` stripping, refuses unknown paths and sets timeouts.
+Exact W02 candidate launched on owned loopback 3201 (PID 90360, cwd = W02 worktree,
+BUILD_ID `3mPmiFbpRTc7e8lSHuXBd`, 7 client-bundle references to `127.0.0.1:3199`), not the
+pre-existing W03 server on 3109. Real browser login with owner.qa succeeded: URL `/juara/login`
+→ `/juara`, cookie **name** `sb-127-auth-token` (value never read), email visible in shell.
+`PAYMENT_PROVIDER_STUB=1` now has a code consumer in `src/lib/doku/client.ts`: live provider calls
+throw before fetch.
+
+First screenshot `docs/juara/screenshots/w02-staging-login/01-owner-juara-1440.png` opened by PM:
+real authenticated shell/palette, but club context shows **"Data belum bisa dimuat. Muat ulang
+halaman."** and "Belum ada klub" although DB has 3 memberships. Tenant-context resolution needs
+investigation before acceptance; no visual acceptance claimed. Proxy identity receipt persisted.

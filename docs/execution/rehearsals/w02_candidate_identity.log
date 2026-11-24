@@ -1,0 +1,9 @@
+candidate_worktree=/home/taradfs/.local/share/opencode/worktree/bcc306/w02-release-hygiene
+build_id=3mPmiFbpRTc7e8lSHuXBd
+PID=90360
+cwd=/home/taradfs/.local/share/opencode/worktree/bcc306/w02-release-hygiene
+bind=127.0.0.1:3201
+baked_public_url=127.0.0.1:3199 occurrences=7
+proxy_paths: /auth/v1/token=405 /auth/v1/user=401 /rest/v1/venues=200 /evil=404
+provider_guard_present=1 (PAYMENT_PROVIDER_STUB=1 blocks live calls)
+proxy_auth_tunnel=13999 proxy_rest_tunnel=13103
