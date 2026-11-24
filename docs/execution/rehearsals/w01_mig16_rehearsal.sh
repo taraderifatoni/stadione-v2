@@ -107,6 +107,7 @@ say MIG16_ALL_ASSERTIONS_OK
 # Two-session race phase (source-pinned, owned children reaped by the script itself).
 RACE=docs/execution/rehearsals/mig16-concurrency/two_session_race.py
 RSHA=$(sha256sum "$RACE" | cut -d' ' -f1)
+printf '%s  %s\n' "$RSHA" "$RACE" >> "$LOG.sha"
 scp -o BatchMode=yes -o ConnectTimeout=15 "$RACE" "$HOST:$REMOTE_DIR/two_session_race.py" >/dev/null || die "race upload"
 RRSHA=$(sshb "sha256sum $REMOTE_DIR/two_session_race.py" | cut -d' ' -f1) || die "race hash"
 [ "$RRSHA" = "$RSHA" ] || die "race hash mismatch"
@@ -118,5 +119,9 @@ for v in "$R_USER" "$R_BOOKING" "$R_POS" "$R_VENUE"; do
   [[ "$v" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]] || die "race fixture malformed UUID"
 done
 [[ "$R_AMOUNT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || die "race fixture malformed amount"
-sshb "python3 $REMOTE_DIR/two_session_race.py --db $DB --run-id $RUN --venue $R_VENUE --user $R_USER --booking $R_BOOKING --pos $R_POS --amount $R_AMOUNT --log $REMOTE_DIR/race-session.log" || die "two-session race"
-say "MIG16_TWO_SESSION_PHASE_OK race_sha=$RSHA"
+RACE_RC=0
+sshb "python3 $REMOTE_DIR/two_session_race.py --db $DB --run-id $RUN --venue $R_VENUE --user $R_USER --booking $R_BOOKING --pos $R_POS --amount $R_AMOUNT --log $REMOTE_DIR/race-session.log" || RACE_RC=$?
+# Persist the driver's bounded stream log locally BEFORE remote dir cleanup (sanitized evidence).
+scp -o BatchMode=yes -o ConnectTimeout=15 "$HOST:$REMOTE_DIR/race-session.log" "$LOG.race-stream" >/dev/null 2>&1 || say "MIG16_RACE_STREAM_UNAVAILABLE"
+[ "$RACE_RC" -eq 0 ] || die "two-session race rc=$RACE_RC"
+say "MIG16_TWO_SESSION_PHASE_OK race_sha=$RSHA rc=$RACE_RC"

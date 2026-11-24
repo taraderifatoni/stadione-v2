@@ -421,3 +421,16 @@ stateful fake: module-global `psql_once` (and `Session`) are resolved at call ti
 monkeypatched. Local sanity unchanged: transport 6/6, input 4/4 (unique known-absent manifest).
 LIFECYCLE GATE still HOLD pending the direct-help handback. NO remote concurrent execution.
 Accepted serial SQL 7208a46 and app/UI/W02 preserved. No production mutation/deploy/live charge.
+
+## 36. Two-session finishing edits + stateful lifecycle peer review
+
+Peer-reviewed direct-help 2cc68b4: replaced invalid hex-id/generic harness with a stateful fake that
+runs the ACTUAL main() (per-intent invoice/provider/token/generation, fresh lease refusal,
+deterministic expiry, held transaction until COMMIT, event-blocked B, unknown SQL fails closed).
+Reran against pinned source: lifecycle 4/4 (success/closefail/observerfail/expiredwork), transport
+7/7 (new run-wide output-cap fail-closed test), input 4/4, ownership 12/12, refusal 4/4, filesystem
+model 12/12 SQL_SIMULATED_ONLY. Driver finishing edits: FINITE run-wide IO budget (charge_io, fails
+closed) replacing the per-chunk truncation claim; phase2 now compares exact claim_generation and
+asserts canonical record+mapping (exactly one intent row with winning token/generation, no B dup).
+Runner persists driver hash and the bounded race stream log locally before remote dir cleanup.
+All simulation only; ONE owned disposable concurrent rehearsal follows as a separate evidence step.

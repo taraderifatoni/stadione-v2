@@ -5,6 +5,13 @@ import argparse, json, math, os, re, selectors, subprocess, sys, threading, time
 CONTAINER = "supabase-db-zurmq2lrm9hj510fmnj1seqr"
 UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 RUN_RE = re.compile(r"^[0-9]{8}t[0-9]{6}z-[0-9]+$")
+IO_BUDGET = 1 << 20          # hard total stdout/stderr budget for the whole run
+IO_TOTAL = {"n": 0}
+
+def charge_io(n):
+    IO_TOTAL["n"] += n
+    if IO_TOTAL["n"] > IO_BUDGET:
+        raise RuntimeError("total output cap exceeded")
 
 class Session:
     """Binary unbuffered psql session with explicit newline framing and bounded deadlines."""
@@ -36,7 +43,6 @@ class Session:
         self.proc.stdin.write((statement.rstrip().rstrip(";") + f";\n\\echo {marker}\n").encode())
         self.proc.stdin.flush()
         out, err = [], []
-        io_used = {"n": 0}
         buf = {"out": "", "err": ""}
         call_deadline = min(time.monotonic() + self.timeout, self.deadline)
         sel = selectors.DefaultSelector()
@@ -49,8 +55,7 @@ class Session:
                 for key, _ in sel.select(min(remaining, 0.5)):
                     chunk = os.read(key.fileobj.fileno(), 4096)
                     if not chunk: raise RuntimeError("session EOF")
-                    io_used["n"] += len(chunk)
-                    if io_used["n"] > 65536: raise RuntimeError("stream output cap exceeded")
+                    charge_io(len(chunk))
                     with open(self.log, "ab") as fh:
                         fh.write(b"STREAM " + chunk[:256] + b"\n")
                     buf[key.data] += chunk.decode("utf-8", "replace")
@@ -179,9 +184,18 @@ def work(a, sessions, deadline):
     if tb.is_alive(): raise RuntimeError("B worker still alive")
     hb = holder.get("B", {})
     if hb.get("ok") is not False or hb.get("reason") != "lease_held": raise RuntimeError(f"B contention {hb}")
+    win_token, win_gen = holder["A"]["claim_token"], holder["A"]["claim_generation"]
     final = ctl.sql(f"select status||'|'||claim_token||'|'||claim_generation::text from public.payment_intents where idempotency_key='{k2}'")[0].split("|")
-    if final[0] != "claiming" or final[1] != holder["A"]["claim_token"]:
+    if final[0] != "claiming" or final[1] != win_token or final[2] != str(win_gen):
         raise RuntimeError(f"phase2 winner {final}")
+    # Canonical record + mapping: exactly one intent row carries the winning token/generation
+    # and B's lease-held claim created no second intent.
+    canonical = ctl.sql(
+        f"select count(*)::text from public.payment_intents where idempotency_key='{k2}' "
+        f"and claim_token='{win_token}' and claim_generation={win_gen}")[0]
+    total = ctl.sql(f"select count(*)::text from public.payment_intents where idempotency_key='{k2}'")[0]
+    if canonical != "1" or total != "1":
+        raise RuntimeError(f"phase2 mapping canonical={canonical} total={total}")
     print("RACE_PHASE2 one_success_one_leaseheld pidA=%d pidB=%d" % (A.pid, B.pid))
 
 
@@ -261,6 +275,7 @@ def main():
     except OSError: print("RACE_FAIL active owner manifest missing"); return 2
     if len(lines) != 2 or lines[0] != f"w01-mig16-{a.run_id}" or lines[1] != a.db:
         print("RACE_FAIL owner manifest mismatch"); return 2
+    IO_TOTAL["n"] = 0
     sessions = []
     result = 1
     try:

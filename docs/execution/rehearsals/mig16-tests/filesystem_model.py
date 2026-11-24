@@ -114,7 +114,7 @@ def tests():
             if mode=='success':
                 assert 'MIG16_TWO_SESSION_PHASE_OK' in out
                 assert 'PGCRON_TRANSFORM' in out and 'MIG16_ALL_ASSERTIONS_OK' in out
-                assert calls.count('scp ')==13 and sum(line.startswith('container psql ') and ' -f ' in line for line in calls.splitlines())==11
+                assert calls.count('scp ')==14 and sum(line.startswith('container psql ') and ' -f ' in line for line in calls.splitlines())==11
             for suffix in ('.log','.log.sha'): (runner.parent/f'w01_mig16_{runid}{suffix}').unlink(missing_ok=True)
             print('PASS',mode,'rc='+str(proc.returncode))
     print(f'MIG16_FILESYSTEM_MODEL_TESTS {len(modes)}/{len(modes)} SQL_SIMULATED_ONLY')

@@ -9,9 +9,14 @@ mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
 class Model:
     def __init__(self,mode):
         self.mode=mode;self.sessions=[];self.intents={};self.held=False
-        self.blocked=threading.Event();self.release=threading.Event();self.actions=[]
+        self.blocked=threading.Event();self.release=threading.Event();self.actions=[];self.mapping_checked=False
     def session(self,db,timeout,log,deadline,tag=''):
         return Fake(self,db,timeout,deadline,tag)
+    def psql_once(self,db,statement,timeout=5):
+        obs=Fake(self,db,timeout,time.monotonic()+timeout,'observer-%d'%len(self.sessions))
+        try: return obs.sql(statement)
+        finally:
+            self.sessions.remove(obs);obs.closed=True;obs.alive=False
 
 class Fake:
     def __init__(self,m,db,timeout,deadline,tag):
@@ -44,6 +49,14 @@ class Fake:
                 if 'pg_terminate_backend' in q: target.alive=False
                 return ['t']
             return [str(pid)] if target.alive else []
+        if 'count(*)' in q and 'from public.payment_intents' in q:
+            key=re.search("idempotency_key='([^']+)'",q)[1];row=m.intents[key]
+            if 'claim_token=' in q:
+                tok=re.search("claim_token='([^']+)'",q)[1]
+                gen=int(re.search(r'claim_generation=(\d+)',q)[1])
+                m.mapping_checked=True
+                return ['1'] if row['token']==tok and row['gen']==gen else ['0']
+            return ['1']
         if 'from public.payment_records' in q and 'count(*)' in q: return ['1|1']
         if 'from public.payment_intents where' in q:
             row=m.intents[re.search("idempotency_key='([^']+)'",q)[1]]
@@ -77,12 +90,12 @@ def exercise(mode,index):
     run=f'20990101t000000z-{os.getpid()}{index}'
     lock=pathlib.Path('/tmp')/f'w01-mig16-{run}.lock'
     lock.mkdir()  # exclusive; collision must never be adopted or removed
-    old_session=mod.Session;old_argv=sys.argv
+    old_session=mod.Session;old_psql=mod.psql_once;old_argv=sys.argv
     try:
         db='w01_mig16_'+run.replace('-','')
         (lock/'manifest').write_text(f'w01-mig16-{run}\n{db}\n')
         with tempfile.TemporaryDirectory(prefix='lifecycle-logs-') as tmp:
-            model=Model(mode);mod.Session=model.session
+            model=Model(mode);mod.Session=model.session;mod.psql_once=model.psql_once
             sys.argv=['driver','--db',db,'--run-id',run,'--amount','150000','--timeout','2','--log',tmp+'/log']
             for i,key in enumerate(('venue','user','booking','pos'),1):sys.argv+=['--'+key,f'00000000-0000-0000-0000-{i:012d}']
             output=io.StringIO()
@@ -93,14 +106,16 @@ def exercise(mode,index):
             assert all(s.closed and not s.alive for s in model.sessions),out
             assert not mod.WORKERS,'worker registry not drained'
             assert model.actions,'cleanup mutations never exercised'
-            if mode=='success':assert 'RACE_PHASE2' in out and 'MIG16_CLEANUP_OK' in out,out
+            if mode=='success':
+                assert 'RACE_PHASE2' in out and 'MIG16_CLEANUP_OK' in out,out
+                assert getattr(model,'mapping_checked',False), 'phase2 generation/mapping check missing' 
             if mode=='close_failure':assert 'RACE_CLEANUP_FAIL' in out,out
             if mode in ('observation_failure','expired_work'):
                 assert model.release.is_set(),'blocked worker never cancelled'
                 assert 'MIG16_CLEANUP_OK' in out,out
             print('PASS',mode,'rc='+str(rc),'all_sessions_closed=True','identity_predicates_checked=True')
     finally:
-        mod.Session=old_session;sys.argv=old_argv
+        mod.Session=old_session;mod.psql_once=old_psql;sys.argv=old_argv
         (lock/'manifest').unlink(missing_ok=True);lock.rmdir()
     assert not lock.exists()
 

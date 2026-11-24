@@ -53,5 +53,24 @@ for mode in ('combined','partial','silence','eof','stderr','per_call_deadline'):
     except Exception as e: ok,detail=False,repr(e)
     print(('PASS ' if ok else 'FAIL ')+mode+' '+detail)
     failed+=not ok
-print(f'TWO_SESSION_TRANSPORT_TESTS pass={6-failed} fail={failed}; fake child only, no DB/network')
+
+# Total (run-wide, not per-chunk) output budget fails closed.
+def total_cap_fails_closed():
+    old_budget, old_total = mod.IO_BUDGET, mod.IO_TOTAL['n']
+    try:
+        mod.IO_BUDGET = 100
+        mod.IO_TOTAL['n'] = 0
+        mod.charge_io(60)
+        try:
+            mod.charge_io(60)          # would push total to 120 > 100
+            return False
+        except RuntimeError as e:
+            return 'cap' in str(e)
+    finally:
+        mod.IO_BUDGET, mod.IO_TOTAL['n'] = old_budget, old_total
+
+cap_ok = total_cap_fails_closed()
+print(('PASS ' if cap_ok else 'FAIL ')+'total_output_cap')
+failed += not cap_ok
+print(f'TWO_SESSION_TRANSPORT_TESTS pass={7-failed} fail={failed}; fake child only, no DB/network')
 sys.exit(bool(failed))
