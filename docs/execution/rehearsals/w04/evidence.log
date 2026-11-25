@@ -189,3 +189,63 @@ history, and NOT a claim that a saved version can be mutated. DRAFT vs SAVED_SNA
 input-based preview/export remains separately labelled elsewhere. SQL row-by-ID remains
 ROW_PERSISTENCE_ONLY. Application reopen is now delivered for this bounded slice; provider sandbox,
 named human incident owner, production verification/release and reviewer acceptance stay OPEN.
+
+W04 STORED/CURRENT CONTRACT + DTO/FAILURE-STATE CORRECTIONS (bounded, after OwnerRep audit)
+Renewed pin: app commit 7dac5b68504e34e58f96beafdd545b3e2484a078, tree
+5638c15130c12b50e7fea5249cdd9bb2c79ed755, build ReTTSpS6yeZSL5cJuyvGr, canonical digest
+b02dfabc7e422c7f3b24686e4789e31d8bd38f3656ecebe60c79d84fb1a94b26 over 1105 declared files;
+manifest/generator/files verify PASS before/after runtime. Prior pins (e6b031e5/5abefd22,
+10a3c83, 6453eda) retained as history; not production approval. Suite 237/237, 0 fail/skip.
+
+DTO / SNAPSHOT CORRECTIONS
+- New saved-schema.ts: zod .strict() row + tacticalProfile + phaseModel schemas; explicit enum/number
+  validation, philosophy sum 100, SCR 58-100, positive equity, UUID row id. Arrays, extra keys,
+  malformed enums/numbers and bad decoded blobs fail closed in mapDecodedSavedRow (the REAL production
+  mapping shared by reader and tests). Expected club id is enforced in the mapping in addition to the
+  SQL .eq('club_id', clubId) filter; AAD remains clubId|table|column|rowId|keyId.
+- detailForRole no longer passes tacticalProfile verbatim: projectTacticalProfile copies only the
+  15 allowlisted fields; reviewer repro with nested equity=16000000000 + unexpectedSecret yields neither
+  field in the detail response. No ciphertext key is emitted. SD sees no equity.
+- leagueTier removed from SavedSnapshot and from the SAVED_SNAPSHOT card. productionSavedReader returns
+  {snapshot, currentClub} where currentClub is labelled CURRENT_CLUB_CONTEXT (live juara_clubs row,
+  explicitly "bukan data historis"). No legacy/historic tier invented. summaryFromSaved accepts the
+  live tier only to satisfy generator schema shape; generatePlaybookSummary does not consume it and a
+  test proves changing LIGA_2 -> LIGA_3 leaves the saved-field summary identical.
+- Visual regression found in first correction build: createdAt missing from detail DTO ("Invalid Date").
+  Restored and asserted by test; final pin above includes the fix.
+
+ARCHIVE FAILURE STATES
+- archive-loader.ts: single load flow with explicit states for 401, clubs/me 500, playbooks 500,
+  malformed payload, no-club, true-empty and success. HTTP500/malformed -> unavailable + error, never
+  the "Belum ada playbook" false empty. UI renders error alert + retry; stale membership/list cleared
+  before each load. Test file w04-archive-failure.test.ts covers 500/malformed/empty/no-club/401/retry.
+- latest-request.ts guard + AbortController in openSaved so an older response cannot overwrite a newer
+  selection; out-of-order token behaviour is unit-tested.
+
+UI / ACCESSIBILITY
+- Mobile table region is role="region", tabIndex=0, aria-label "Tabel arsip playbook — gulir horizontal
+  untuk melihat aksi"; focus ring captured. The Aksi cell repeats the first-column name so context is
+  visible when scrolled to actions (captured).
+- Save confirmation toast now has a direct "Buka arsip" link to /juara/playbooks?id=<savedID>; archive
+  auto-opens that saved detail. Captured at 1440.
+- 1024/768/390/1440 regression captures taken for Owner and SD; all detail states opened by PM.
+
+RUNTIME (owned fixture, exact bindings)
+ DB w01_pos_stage_20261125045750_111467, stage owner w01-pos-stage-20261125T045928Z_111467,
+ tunnel owner w01-pos-20261125T045928Z-111979, PostgREST w01-pos-rest-w04e. Migrations/grants applied
+ with exact owner/DB proof; synthetic @juara.test users, least-privilege SELECT grants.
+ Owner saved ID 0e557ff4-2115-4971-a28a-fc58f4051759; detail shows persisted equity 16000000000/SCR 64,
+ CURRENT_CLUB_CONTEXT LIGA_2 separate. SD reopen shows no equity at 1440/1024/768/390. Changing the
+ live club tier to LIGA_3 changed only the CURRENT_CLUB_CONTEXT line; saved fields stayed 64/16b; tier
+ restored to LIGA_2. Negative control: REVOKE SELECT on juara_playbooks made the archive show
+ "Arsip tidak dapat dimuat" + retry (not false empty); grant restored and retry returned the list.
+ Saved-ID SD PDF sha 3a2fce85… with footer "RAHASIA — sd.qa@juara.test | SPORTING_DIRECTOR"; extracted
+ text has no owner email and no 16000000000; full-page render opened by PM.
+
+EVIDENCE: 19 fix-*.png hashed/dimensioned in PNG_INDEX_CONTRACT_FIX.json; prior accepted PNGs untouched;
+all 19 opened by PM. Verified cleanup receipt in fix-cleanup-receipt.log.
+
+LABELS: stored snapshot vs current club context vs current session kept distinct; regenerate remains
+deterministic-from-stored, NOT immutable versioning/edit history. Payment/static/legacy slices untouched.
+Provider sandbox/idempotency, named human incident owner, production verification/release and reviewer
+acceptance remain OPEN.
