@@ -42,6 +42,11 @@ export interface ValidationIssue { code: string; path: string; message: string }
 const CASH = new Set<CashClass>(["OPERATING", "INVESTING", "FINANCING"])
 const FLOW = new Set<FlowKind>(["CASH_IN", "CASH_OUT", "NON_CASH"])
 const SOURCE = new Set<SourceKind>(["TEMPLATE_PRD", "INPUT_MANUAL_KLUB", "DERIVED_ONLY"])
+const EVENT_KEYS = new Set([
+  "eventId", "sourceKind", "sourceLabel", "sourceRef", "clubId", "seasonId", "effectiveDate",
+  "cashClass", "flowKind", "amount", "revenue", "scrNumerator", "scrDenominator", "assumptions", "supersedes",
+])
+const ASSUMPTION_KEYS = new Set(["id", "version", "value", "sourceLabel", "decisionRef"])
 
 export function validateCount(value: unknown): value is CountDTO {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false
@@ -56,14 +61,43 @@ export function validatePercent(value: unknown): value is PercentDTO {
     && Number.isInteger(v.basisPoints) && v.basisPoints >= 0 && v.basisPoints <= 10000
 }
 
+function nonEmpty(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0
+}
+
+function validateAssumption(value: unknown, path: string, issues: ValidationIssue[]): PolicyAssumption | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    issues.push({ code: "INVALID_ASSUMPTIONS", path, message: "Asumsi harus objek." })
+    return null
+  }
+  const a = value as Record<string, unknown>
+  if (Object.keys(a).some((k) => !ASSUMPTION_KEYS.has(k))) {
+    issues.push({ code: "INVALID_ASSUMPTIONS", path, message: "Field asumsi tidak dikenal." })
+  }
+  for (const key of ["id", "version", "sourceLabel", "decisionRef"]) {
+    if (!nonEmpty(a[key])) issues.push({ code: "INVALID_ASSUMPTIONS", path: `${path}.${key}`, message: `${key} wajib non-kosong.` })
+  }
+  if (typeof a.value !== "string" && typeof a.value !== "boolean"
+    && !(typeof a.value === "number" && Number.isFinite(a.value))) {
+    issues.push({ code: "INVALID_ASSUMPTIONS", path: `${path}.value`, message: "Nilai asumsi harus primitive finite." })
+  }
+  if (issues.some((i) => i.path.startsWith(path))) return null
+  return {
+    id: (a.id as string).trim(), version: (a.version as string).trim(), value: a.value as string | number | boolean,
+    sourceLabel: (a.sourceLabel as string).trim(), decisionRef: (a.decisionRef as string).trim(),
+  }
+}
+
+/** Strict event schema. Returns a fresh normalized DTO; unknown keys never enter identity/serialization. */
 export function validateContractEvent(value: unknown): { ok: true; event: ContractEvent } | { ok: false; issues: ValidationIssue[] } {
   const issues: ValidationIssue[] = []
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return { ok: false, issues: [{ code: "INVALID_EVENT", path: "$", message: "Event harus objek." }] }
   }
   const v = value as Record<string, unknown>
+  if (Object.keys(v).some((k) => !EVENT_KEYS.has(k))) issues.push({ code: "UNKNOWN_FIELD", path: "$", message: "Field event tidak dikenal." })
   for (const key of ["eventId", "sourceLabel", "sourceRef", "clubId", "seasonId", "effectiveDate"]) {
-    if (typeof v[key] !== "string" || !(v[key] as string).trim()) issues.push({ code: "REQUIRED_STRING", path: key, message: `${key} wajib string non-kosong.` })
+    if (!nonEmpty(v[key])) issues.push({ code: "REQUIRED_STRING", path: key, message: `${key} wajib string non-kosong.` })
   }
   if (typeof v.sourceKind !== "string" || !SOURCE.has(v.sourceKind as SourceKind)) issues.push({ code: "INVALID_SOURCE_KIND", path: "sourceKind", message: "Sumber tidak dikenal." })
   if (typeof v.cashClass !== "string" || !CASH.has(v.cashClass as CashClass)) issues.push({ code: "INVALID_CASH_CLASS", path: "cashClass", message: "Klasifikasi kas tidak dikenal." })
@@ -71,33 +105,65 @@ export function validateContractEvent(value: unknown): { ok: true; event: Contra
   for (const key of ["revenue", "scrNumerator", "scrDenominator"]) {
     if (typeof v[key] !== "boolean") issues.push({ code: "INVALID_BOOLEAN", path: key, message: `${key} wajib boolean.` })
   }
+  let amount: MoneyDTO | null = null
+  try { amount = parseMoney(v.amount) } catch { issues.push({ code: "INVALID_MONEY", path: "amount", message: "MoneyDTO tidak valid." }) }
+  if (amount && v.flowKind !== "NON_CASH" && BigInt(amount.amountMinor) % BigInt(100) !== BigInt(0)) {
+    issues.push({ code: "CASH_FRACTION_REJECTED", path: "amount", message: "Kas wajib rupiah bulat pada policy w07-money-calendar-v1." })
+  }
   if (v.cashClass === "FINANCING" && (v.revenue === true || v.scrDenominator === true)) {
     issues.push({ code: "FINANCING_NOT_REVENUE", path: "cashClass", message: "Pendanaan/equity bukan revenue atau denominator SCR." })
   }
-  if (v.supersedes !== undefined && (typeof v.supersedes !== "string" || !v.supersedes.trim())) {
-    issues.push({ code: "INVALID_SUPERSEDES", path: "supersedes", message: "supersedes wajib identitas non-kosong." })
-  }
-  try { parseMoney(v.amount) } catch { issues.push({ code: "INVALID_MONEY", path: "amount", message: "MoneyDTO tidak valid." }) }
   try { parseLocalDate(String(v.effectiveDate)) } catch { issues.push({ code: "INVALID_DATE", path: "effectiveDate", message: "Tanggal efektif tidak valid." }) }
-  if (!Array.isArray(v.assumptions) || !v.assumptions.every((a) => a && typeof a === "object"
-    && typeof (a as any).id === "string" && typeof (a as any).version === "string"
-    && typeof (a as any).sourceLabel === "string" && typeof (a as any).decisionRef === "string")) {
-    issues.push({ code: "INVALID_ASSUMPTIONS", path: "assumptions", message: "Asumsi kebijakan wajib bertag sumber/keputusan." })
+  if (v.supersedes !== undefined && !nonEmpty(v.supersedes)) issues.push({ code: "INVALID_SUPERSEDES", path: "supersedes", message: "supersedes wajib identitas non-kosong." })
+  const assumptions: PolicyAssumption[] = []
+  if (!Array.isArray(v.assumptions)) {
+    issues.push({ code: "INVALID_ASSUMPTIONS", path: "assumptions", message: "Asumsi wajib array." })
+  } else {
+    v.assumptions.forEach((a, i) => {
+      const parsed = validateAssumption(a, `assumptions[${i}]`, issues)
+      if (parsed) assumptions.push(parsed)
+    })
   }
-  if (issues.length) return { ok: false, issues }
-  return { ok: true, event: v as unknown as ContractEvent }
+  if (issues.length || !amount) return { ok: false, issues }
+  return {
+    ok: true,
+    event: {
+      eventId: (v.eventId as string).trim(), sourceKind: v.sourceKind as SourceKind,
+      sourceLabel: (v.sourceLabel as string).trim(), sourceRef: (v.sourceRef as string).trim(), clubId: (v.clubId as string).trim(),
+      seasonId: (v.seasonId as string).trim(), effectiveDate: v.effectiveDate as string,
+      cashClass: v.cashClass as CashClass, flowKind: v.flowKind as FlowKind,
+      amount, revenue: v.revenue as boolean, scrNumerator: v.scrNumerator as boolean,
+      scrDenominator: v.scrDenominator as boolean, assumptions,
+      ...(v.supersedes === undefined ? {} : { supersedes: (v.supersedes as string).trim() }),
+    },
+  }
 }
 
-/** Canonical bytes used for replay identity; object keys and array order are deterministic. */
-export function canonicalEventBytes(event: ContractEvent): Uint8Array {
-  return new TextEncoder().encode(JSON.stringify(event))
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize)
+  if (value && typeof value === "object") {
+    const source = value as Record<string, unknown>
+    return Object.keys(source).sort().reduce<Record<string, unknown>>((out, key) => {
+      out[key] = canonicalize(source[key])
+      return out
+    }, {})
+  }
+  return value
 }
 
-export function eventFingerprint(event: ContractEvent): string {
-  return createHash("sha256").update(canonicalEventBytes(event)).digest("hex")
+/** Validated canonical bytes: recursive key order; assumptions sorted by id; other arrays preserve order. */
+export function canonicalEventBytes(input: unknown): Uint8Array {
+  const raw = input && typeof input === "object" && !Array.isArray(input) ? input as Record<string, unknown> : {}
+  const candidate = Object.fromEntries([...EVENT_KEYS].filter((k) => raw[k] !== undefined).map((k) => [k, raw[k]]))
+  const validated = validateContractEvent(candidate)
+  if (!validated.ok) throw new Error(`INVALID_EVENT:${validated.issues.map((i) => i.code).join(",")}`)
+  return new TextEncoder().encode(JSON.stringify(canonicalize(validated.event)))
 }
 
-/** Duplicate identity is rejected even when payload matches; conflicting replay is a distinct error. */
+export function eventFingerprint(input: unknown): string {
+  return createHash("sha256").update(canonicalEventBytes(input)).digest("hex")
+}
+
 export function validateInstallmentIdentity(events: ContractEvent[]): ValidationIssue[] {
   const byId = new Map<string, ContractEvent>()
   const issues: ValidationIssue[] = []
@@ -126,7 +192,6 @@ export interface CashSummary {
   scrDenominator: MoneyDTO
 }
 
-/** Cash conservation is separate from revenue and SCR classification. */
 export function aggregateCash(events: ContractEvent[], openingInput: MoneyDTO): CashSummary {
   const opening = parseMoney(openingInput)
   let operating = ZERO, investing = ZERO, financing = ZERO, outflow = ZERO
@@ -149,17 +214,37 @@ export function aggregateCash(events: ContractEvent[], openingInput: MoneyDTO): 
 }
 
 export type W07Role = "OWN" | "CEO" | "FIN" | "SPO" | "COA" | "SEC"
+const ROLES = new Set<W07Role>(["OWN", "CEO", "FIN", "SPO", "COA", "SEC"])
 
-/** Explicit DTO allowlist. Forbidden/unknown keys are absent, never null. */
-export function serializeForRole(event: ContractEvent, role: W07Role): Record<string, unknown> {
-  const allowed: Array<keyof ContractEvent> = [
-    "eventId", "sourceKind", "sourceLabel", "sourceRef", "clubId", "seasonId",
-    "effectiveDate", "cashClass", "flowKind", "revenue", "scrNumerator",
-    "scrDenominator", "assumptions", "supersedes",
-  ]
-  if (role === "OWN" || role === "CEO" || role === "FIN") allowed.push("amount")
-  const source = event as unknown as Record<string, unknown>
+/** Fresh explicit nested projection. Restricted roles never receive amount or policy values. */
+export function serializeForRole(input: unknown, role: W07Role): Record<string, unknown> {
+  if (!ROLES.has(role)) {
+    const error = new Error("Role tidak didukung") as Error & { code: string }
+    error.code = "UNSUPPORTED_ROLE"
+    throw error
+  }
+  const raw = input && typeof input === "object" && !Array.isArray(input) ? input as Record<string, unknown> : {}
   const out: Record<string, unknown> = {}
-  for (const key of allowed) if (source[key] !== undefined) out[key] = source[key]
+  for (const key of ["eventId", "sourceKind", "sourceLabel", "sourceRef", "clubId", "seasonId",
+    "effectiveDate", "cashClass", "flowKind", "revenue", "scrNumerator", "scrDenominator", "supersedes"] as const) {
+    if (raw[key] !== undefined) out[key] = raw[key]
+  }
+  if (role === "OWN" || role === "CEO" || role === "FIN") {
+    try { out.amount = parseMoney(raw.amount) } catch { /* amount stays absent */ }
+  }
+  if (Array.isArray(raw.assumptions)) {
+    out.assumptions = raw.assumptions.map((value) => {
+      const a = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {}
+      const projected: Record<string, unknown> = {}
+      for (const key of ["id", "version", "sourceLabel", "decisionRef"] as const) {
+        if (typeof a[key] === "string") projected[key] = a[key]
+      }
+      if (role === "OWN" || role === "CEO" || role === "FIN") {
+        if (typeof a.value === "string" || typeof a.value === "boolean"
+          || (typeof a.value === "number" && Number.isFinite(a.value))) projected.value = a.value
+      }
+      return projected
+    })
+  }
   return out
 }

@@ -8,8 +8,8 @@
   },
   "exitCode": 0,
   "summary": {
-    "total": 18,
-    "passed": 16,
+    "total": 26,
+    "passed": 24,
     "failedAsExpected": 2,
     "unexpectedFailures": 0
   },
@@ -161,18 +161,86 @@
       "status": "PASSED"
     },
     {
+      "id": "BD-ASS-01",
+      "expected": "INVALID_ASSUMPTIONS",
+      "observed": "INVALID_ASSUMPTIONS",
+      "status": "PASSED"
+    },
+    {
+      "id": "BD-RED-01",
+      "expected": {
+        "sensitiveKeys": 0,
+        "mirroredAmount": false
+      },
+      "observed": {
+        "sensitiveKeys": 0,
+        "mirroredAmount": false
+      },
+      "status": "PASSED"
+    },
+    {
+      "id": "BD-CAN-01",
+      "expected": true,
+      "observed": true,
+      "status": "PASSED"
+    },
+    {
+      "id": "BD-ALL-01",
+      "expected": "UNSUPPORTED_CURRENCY",
+      "observed": "UNSUPPORTED_CURRENCY",
+      "status": "PASSED"
+    },
+    {
+      "id": "BD-ALL-03",
+      "expected": [
+        "0",
+        "1",
+        "0"
+      ],
+      "observed": [
+        "0",
+        "1",
+        "0"
+      ],
+      "status": "PASSED"
+    },
+    {
+      "id": "BD-CAS-01",
+      "expected": "CASH_FRACTION_REJECTED",
+      "observed": "CASH_FRACTION_REJECTED",
+      "status": "PASSED"
+    },
+    {
+      "id": "BD-CAL-01",
+      "expected": [
+        1795582800001,
+        1795582800999
+      ],
+      "observed": [
+        1795582800001,
+        1795582800999
+      ],
+      "status": "PASSED"
+    },
+    {
+      "id": "BD-CAL-04",
+      "expected": "INVALID_SEASON_CONTEXT",
+      "observed": "INVALID_SEASON_CONTEXT",
+      "status": "PASSED"
+    },
+    {
       "id": "NEG-UNIT-01",
       "expected": "4",
       "observed": "400",
       "status": "FAILED",
-      "note": "intentionally wrong unit must FAIL"
+      "note": "harness mismatch only; not a production validator rejection"
     },
     {
       "id": "NEG-ROUND-01",
       "expected": "-100001",
       "observed": "-100000",
       "status": "FAILED",
-      "note": "intentionally wrong rounding must FAIL"
+      "note": "harness mismatch only; not a production validator rejection"
     },
     {
       "id": "NEG-CLASS-01",

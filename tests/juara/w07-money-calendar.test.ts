@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import {
   addMoney,
   allocateMoney,
+  allocateResidual,
   assertMoney,
   isCanonicalIntegerString,
   moneyFromDecimal,
@@ -21,8 +22,10 @@ import {
   fiscalYearLabel,
   isLeapYear,
   makePeriod,
+  parseInstant,
   parseJakartaInstant,
   parseLocalDate,
+  resolvePeriod,
   CalendarError,
   type ResolvedFiscalContext,
 } from "../../src/lib/juara/w07/calendar.ts"
@@ -165,4 +168,67 @@ test("fiscal label uses explicit July context; season authority never inferred",
   assert.equal(inferred.seasonLabel, null)
   assert.equal(inferred.seasonAuthority, "NONE")
   calendarError("UNSUPPORTED_FISCAL_START", () => fiscalYearLabel("2026-11-25", { fiscalYearStartMonth: 1 }))
+})
+
+test("both allocators validate total DTO strictly: no USD/scale9/implicit conversion", () => {
+  const badTotals: Array<[unknown, string]> = [
+    [{ amountMinor: "100", currency: "USD", scale: 2 }, "UNSUPPORTED_CURRENCY"],
+    [{ amountMinor: "100", currency: "IDR", scale: 9 }, "UNSUPPORTED_SCALE"],
+    [1, "INVALID_MONEY_TYPE"],
+    [{ amountMinor: "1.0", currency: "IDR", scale: 2 }, "INVALID_MINOR_UNIT"],
+  ]
+  for (const [total, code] of badTotals) {
+    moneyError(code, () => allocateMoney(total as never, [1, 1]))
+    moneyError(code, () => allocateResidual(total as never, [1, 1]))
+  }
+})
+
+test("residual goes to deterministic LAST POSITIVE recipient, never a zero weight", () => {
+  const bps = allocateMoney(moneyFromMinor("1"), [5000, 5000, 0])
+  assert.deepEqual(bps.map((p) => p.amountMinor), ["0", "1", "0"])
+  assert.equal(bps.reduce((s, p) => s + BigInt(p.amountMinor), BigInt(0)), BigInt(1))
+
+  const interior = allocateResidual(moneyFromMinor("1"), [1, 0, 1, 0])
+  assert.deepEqual(interior.map((p) => p.amountMinor), ["0", "0", "1", "0"])
+
+  const signed = allocateResidual(moneyFromMinor("-100"), [1, 1, 0])
+  assert.deepEqual(signed.map((p) => p.amountMinor), ["-50", "-50", "0"])
+  assert.equal(signed.reduce((s, p) => s + BigInt(p.amountMinor), BigInt(0)), -BigInt(100))
+
+  moneyError("INVALID_WEIGHT_SUM", () => allocateResidual(moneyFromMinor("1"), [0, 0]))
+  moneyError("INVALID_WEIGHT_SUM", () => allocateMoney(moneyFromMinor("1"), [0, 0, 0]))
+})
+
+test("millisecond precision is preserved exactly or explicitly rejected", () => {
+  const base = Date.UTC(2026, 10, 25, 5, 0, 0, 0)
+  const one = parseInstant("2026-11-25T12:00:00.001+07:00")
+  const late = parseJakartaInstant("2026-11-25T12:00:00.999+07:00")
+  assert.equal(one.millisecond, 1)
+  assert.equal(late.millisecond, 999)
+  assert.equal(one.epochMs, base + 1)
+  assert.equal(late.epochMs, base + 999)
+  assert.notEqual(one.epochMs, late.epochMs)
+  assert.equal(parseJakartaInstant("2026-11-25T12:00:00+07:00").epochMs, base)
+  calendarError("UNSUPPORTED_INSTANT_PRECISION", () => parseInstant("2026-11-25T12:00:00.0001+07:00"))
+})
+
+test("resolvePeriod validates explicit season context; no object pass-through or authority claim", () => {
+  const none = resolvePeriod("2026-11-25T12:00:00+07:00", ctx)
+  assert.equal(none.seasonId, null)
+  assert.equal(none.seasonAuthority, "NONE")
+
+  const authorized = resolvePeriod("2026-11-25T12:00:00+07:00", {
+    fiscalYearStartMonth: 7,
+    resolvedSeasonId: "SEASON-42",
+    resolvedSeasonLabel: "2026/2027",
+  })
+  assert.equal(authorized.seasonId, "SEASON-42")
+  assert.equal(authorized.seasonAuthority, "RESOLVED_CONTEXT")
+
+  calendarError("INVALID_SEASON_CONTEXT", () =>
+    resolvePeriod("2026-11-25T12:00:00+07:00", { fiscalYearStartMonth: 7, resolvedSeasonId: { arbitrary: "object" } }))
+  calendarError("INVALID_SEASON_CONTEXT", () =>
+    resolvePeriod("2026-11-25T12:00:00+07:00", { fiscalYearStartMonth: 7, resolvedSeasonId: "  " }))
+  calendarError("INVALID_SEASON_CONTEXT", () =>
+    resolvePeriod("2026-11-25T12:00:00+07:00", { fiscalYearStartMonth: 7, resolvedSeasonLabel: { arbitrary: "object" } }))
 })

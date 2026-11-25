@@ -64,6 +64,7 @@ const baseEvent = (overrides: AnyRec = {}): AnyRec => ({
   assumptions: [{
     id: "FX-ASSUMP-01",
     version: "w07-money-calendar-v1",
+    value: true,
     sourceLabel: "TEMPLATE_PRD",
     decisionRef: "FX-DEC-01",
   }],
@@ -352,6 +353,7 @@ test("FX-PROV-02 provenance: assumptions must carry sourceLabel and decisionRef"
     assumptions: [{
       id: "FX-A",
       version: "w07-money-calendar-v1",
+      value: true,
       sourceLabel: "TEMPLATE_PRD",
       decisionRef: "FX-DEC-01",
     }],

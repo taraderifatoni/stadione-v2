@@ -4,7 +4,7 @@ import { moneyFromMinor, moneyFromDecimal, subtractMoney, allocateResidual, pars
 import { parseLocalDate, parseInstant, resolvePeriod } from "../../src/lib/juara/w07/calendar.ts"
 import {
   aggregateCash, validateContractEvent, validateInstallmentIdentity,
-  validateCount, validatePercent, serializeForRole, W07_POLICY_VERSION,
+  validateCount, validatePercent, serializeForRole, eventFingerprint, W07_POLICY_VERSION,
 } from "../../src/lib/juara/w07/contracts.ts"
 
 const money = (n: string) => moneyFromMinor(n)
@@ -13,7 +13,7 @@ const event = (overrides: Record<string, unknown> = {}) => {
     eventId: "FX-RUN-1", sourceKind: "TEMPLATE_PRD", sourceLabel: "TEMPLATE_PRD", sourceRef: "RUN-1",
     clubId: "CLUB", seasonId: "SEASON", effectiveDate: "2026-07-01", cashClass: "OPERATING",
     flowKind: "CASH_IN", amount: money("1000"), revenue: true, scrNumerator: false,
-    scrDenominator: true, assumptions: [{ id: "A", version: W07_POLICY_VERSION, sourceLabel: "RULEBOOK", decisionRef: "D1" }],
+    scrDenominator: true, assumptions: [{ id: "A", version: W07_POLICY_VERSION, value: true, sourceLabel: "RULEBOOK", decisionRef: "D1" }],
     ...overrides,
   })
   if (!r.ok) throw new Error(JSON.stringify(r.issues))
@@ -75,9 +75,39 @@ check("FX-MON-06", { count: true, percent: true }, () => ({ count: validateCount
 rejects("FX-MON-07", () => parseMoney({ kind: "PERCENT", basisPoints: 5980 }))
 const redacted = serializeForRole({ ...event(), transfer_fee_capitalized_enc: "SECRET" } as any, "SPO")
 check("FX-PROV-03", { hasAmount: false, hasEnc: false }, () => ({ hasAmount: "amount" in redacted, hasEnc: Object.keys(redacted).some((k) => k.includes("enc")) }))
+
+// Boundary regressions from OwnerRep W07 contract audit.
+const assumption = { id: "A", version: W07_POLICY_VERSION, value: "SAFE", sourceLabel: "RULEBOOK", decisionRef: "D1" }
+check("BD-ASS-01", "INVALID_ASSUMPTIONS", () => (validateContractEvent({
+  ...event({ eventId: "BD-ASS" }), assumptions: [{ id: "A", version: W07_POLICY_VERSION, sourceLabel: "RULEBOOK", decisionRef: "D1" }],
+}) as any)?.issues?.[0]?.code)
+const canary = { ...event({ eventId: "BD-RED" }), assumptions: [{ ...assumption, value: { amountMinor: "123456700", salary_enc: "SECRET" }, salary_enc: "SECRET" }], _enc: "SECRET" }
+const boundaryRedacted = serializeForRole(canary as any, "SPO") as any
+check("BD-RED-01", { sensitiveKeys: 0, mirroredAmount: false }, () => ({
+  sensitiveKeys: Object.keys(boundaryRedacted).filter((k) => /enc|salary|token/i.test(k)).length,
+  mirroredAmount: JSON.stringify(boundaryRedacted).includes("123456700"),
+}))
+const original = event({ eventId: "BD-CAN" })
+const reordered = Object.fromEntries(Object.entries(original).reverse())
+check("BD-CAN-01", true, () => eventFingerprint(original) === eventFingerprint(reordered))
+const usd = { amountMinor: "100", currency: "USD", scale: 2 }
+check("BD-ALL-01", "UNSUPPORTED_CURRENCY", () => { try { allocateResidual(usd as any, [1, 1]); return "NO_ERROR" } catch (e: any) { return e.code } })
+check("BD-ALL-03", ["0", "1", "0"], () => allocateResidual("1", [5000, 5000, 0]).map((m) => m.amountMinor))
+check("BD-CAS-01", "CASH_FRACTION_REJECTED", () => (validateContractEvent({
+  ...event({ eventId: "BD-CASH" }), amount: money("1"),
+}) as any)?.issues?.[0]?.code)
+check("BD-CAL-01", [1795582800001, 1795582800999], () => [
+  parseInstant("2026-11-25T12:00:00.001+07:00").epochMs,
+  parseInstant("2026-11-25T12:00:00.999+07:00").epochMs,
+])
+check("BD-CAL-04", "INVALID_SEASON_CONTEXT", () => {
+  try { resolvePeriod("2026-11-25T12:00:00+07:00", { fiscalYearStartMonth: 7, resolvedSeasonId: { bad: true } }); return "NO_ERROR" }
+  catch (e: any) { return e.code }
+})
+
 // Deliberately wrong controls: the runner must detect, not hide, these mismatches.
-check("NEG-UNIT-01", "4", () => "400", "intentionally wrong unit must FAIL")
-check("NEG-ROUND-01", "-100001", () => moneyFromDecimal("-1000.004").amountMinor, "intentionally wrong rounding must FAIL")
+check("NEG-UNIT-01", "4", () => "400", "harness mismatch only; not a production validator rejection")
+check("NEG-ROUND-01", "-100001", () => moneyFromDecimal("-1000.004").amountMinor, "harness mismatch only; not a production validator rejection")
 rejects("NEG-CLASS-01", () => validateContractEvent({ ...event({ eventId: "NEG", cashClass: "FINANCING", revenue: false, scrDenominator: false }), revenue: true }), "intentionally wrong classification must be REJECTED")
 
 const expectedFailures = new Set(["NEG-UNIT-01", "NEG-ROUND-01"])

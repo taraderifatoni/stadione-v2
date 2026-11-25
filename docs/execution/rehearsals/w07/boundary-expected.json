@@ -1,0 +1,710 @@
+{
+  "schemaVersion": "w07-boundary-expected-v1",
+  "policyVersion": "w07-money-calendar-v1",
+  "fixtureNamespace": "BD-",
+  "fixtureDate": "2026-11-26",
+  "lane": "OwnerRep worker D6 W07 boundary adversarial fixtures",
+  "owner": "Owner Representative",
+  "model": "opencode-go/hy4-flash-free",
+  "independence": "Every value under 'expected' is a hardcoded literal derived from the canonical reconciliation, the audit and the D6 boundary plan. No expected value is computed with the helper under test. Rejections assert a specific documented code, never an arbitrary exception.",
+  "scope": {
+    "directive": "docs/execution/OWNER_REP_W07_CONTRACT_AUDIT.md:13-30",
+    "reproduction": "docs/execution/OWNER_REP_W07_REPRO.log:1-17",
+    "testFile": "tests/juara/w07-boundary-adversarial.test.ts",
+    "writesLimitedTo": [
+      "tests/juara/w07-boundary-adversarial.test.ts",
+      "docs/execution/rehearsals/w07/boundary-expected.json"
+    ],
+    "outOfScope": "No source/helper edit, UI, DB, runtime, deploy, provider, payment, paid spend, ACK, real secret or real club data. No visual acceptance trigger (no UI)."
+  },
+  "sourcePin": {
+    "worktree": "/home/taradfs/.local/share/opencode/worktree/bcc306/w07-boundary-adversarial",
+    "head": "61da95c4461828f71278a2f4224131fa1edb77b5",
+    "node": "v24.16.0",
+    "policy": "w07-money-calendar-v1",
+    "readSources": [
+      "src/lib/juara/w07/contracts.ts",
+      "src/lib/juara/w07/money.ts",
+      "src/lib/juara/w07/calendar.ts",
+      "docs/execution/W07_CANONICAL_RECONCILIATION.md",
+      "docs/execution/OWNER_REP_W07_CONTRACT_AUDIT.md",
+      "docs/execution/OWNER_REP_W07_REPRO.log",
+      "docs/execution/W07_FIXTURE_BOUNDARY_WORKER.md"
+    ]
+  },
+  "documentedPolicies": {
+    "assumptionSchema": "An assumption is exactly {id, version, value, sourceLabel, decisionRef}: all five required, provenance strings non-empty after trim, value a finite primitive (string/number/boolean). Missing, null, NaN, Infinity, object, array and unknown nested keys are rejected with INVALID_ASSUMPTIONS.",
+    "roleProjection": "serializeForRole uses a fresh explicit nested allowlist. Forbidden keys are absent, not null; no nested canary or sensitive value survives for OWN/CEO/FIN/SPO/COA/SEC. Unknown runtime roles are denied explicitly with code UNSUPPORTED_ROLE (thrown error code or returned denial code/reason). Hiding the top-level amount must not leave the same amount in policy values for SPO/COA/SEC.",
+    "canonicalIdentity": "Identity uses a validated DTO with deterministic recursive object-key ordering. Object key order is never identity-relevant (top level and nested). Arrays are ordered sequences: swapping assumptions is a payload change and conflicts. The installment collection itself is a set keyed by eventId, so event order is irrelevant. Unsupported extra top-level keys are ignored by canonicalization but rejected by strict validation with UNKNOWN_FIELD; transport property order never affects identity. Real amount/date changes yield CONFLICTING_REPLAY; byte-identical validated payload yields DUPLICATE_EVENT_IDENTITY.",
+    "allocators": "MoneyDTO is IDR, scale 2, canonical integer string. Both allocators validate the total before arithmetic; USD -> UNSUPPORTED_CURRENCY, scale 9 -> UNSUPPORTED_SCALE, no implicit FX or scale coercion. Residual is assigned to the last positive-weight recipient, so a zero-weight recipient always gets exactly '0' (trailing, interior and signed totals). All-zero weights -> INVALID_WEIGHT_SUM.",
+    "cashPolicy": "Versioned event policy: CASH_IN and CASH_OUT amounts must satisfy amountMinor % 100 === 0; violation -> CASH_FRACTION_REJECTED. NON_CASH events and DERIVED_ONLY exact amounts may carry fractional minor units. Generic money arithmetic (e.g. moneyFromMinor('1')) is not subject to this event-level restriction.",
+    "calendar": "parseInstant accepts explicit +07:00 instants with 1-3 fractional digits; supported precision is milliseconds and is preserved exactly. >3 fractional digits are rejected with UNSUPPORTED_INSTANT_PRECISION rather than silently truncated. resolvePeriod/fiscalPeriod require a single explicit context schema: nonempty string resolvedSeasonId/resolvedSeasonLabel or absence; object/blank season id -> INVALID_SEASON_CONTEXT; missing authority is explicit seasonId null / seasonLabel null / seasonAuthority 'NONE'. Authority is never inferred from a pure parser."
+  },
+  "statusLegend": {
+    "PASSED": "Executed assertion matched the independent hardcoded expected value/code.",
+    "DEFERRED": "Not executed or not implemented; never counted as passed."
+  },
+  "execution": {
+    "attempted": true,
+    "command": "TZ=Asia/Jakarta node --import ./tests/alias-register.mjs --test tests/juara/w07-boundary-adversarial.test.ts",
+    "importBlocked": false,
+    "exitCode": 0,
+    "observedAgainstFinal": {
+      "tests": 25,
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0
+    },
+    "note": "Executed after PM/D1 boundary integration. All 25 independent hardcoded boundary cases pass."
+  },
+  "fixtures": [
+    {
+      "id": "BD-ASS-01",
+      "group": "assumption_schema",
+      "status": "PASSED",
+      "input": {
+        "assumptions": [
+          {
+            "id": "BD-ASS-01",
+            "version": "w07-money-calendar-v1",
+            "sourceLabel": "TEMPLATE_PRD",
+            "decisionRef": "BD-DEC-01"
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "code": "INVALID_ASSUMPTIONS"
+      },
+      "assertion": "missing assumption value is rejected",
+      "baselineObserved": "ok:true (missing value accepted)",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-ASS-02",
+      "group": "assumption_schema",
+      "status": "PASSED",
+      "input": {
+        "fields": [
+          "id",
+          "version",
+          "sourceLabel",
+          "decisionRef"
+        ],
+        "empties": [
+          "",
+          "   "
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "code": "INVALID_ASSUMPTIONS"
+      },
+      "assertion": "empty/whitespace provenance is rejected for every provenance field",
+      "baselineObserved": "ok:true for empty strings",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-ASS-03",
+      "group": "assumption_schema",
+      "status": "PASSED",
+      "input": {
+        "rejectedValues": [
+          {
+            "amountMinor": "1000",
+            "salary_enc": "BD-CIPHER"
+          },
+          [
+            "1000",
+            "BD-CIPHER"
+          ],
+          {
+            "_enc": "BD-CIPHER"
+          },
+          null,
+          "NaN",
+          "Infinity"
+        ],
+        "acceptedValues": [
+          "BAND_58_04",
+          5980,
+          true
+        ]
+      },
+      "expected": {
+        "rejectedCode": "INVALID_ASSUMPTIONS",
+        "acceptedOk": true
+      },
+      "assertion": "object/array/nested canary/null/non-finite values rejected; finite primitives accepted",
+      "baselineObserved": "all rejected values accepted",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-ASS-04",
+      "group": "assumption_schema",
+      "status": "PASSED",
+      "input": {
+        "unknownNestedKeys": [
+          {
+            "salary_enc": "BD-NESTED-SECRET"
+          },
+          {
+            "_enc": "BD-NESTED-SECRET"
+          },
+          {
+            "salary": 200000000
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "code": "INVALID_ASSUMPTIONS"
+      },
+      "assertion": "unknown nested assumption keys are rejected by strict schema",
+      "baselineObserved": "ok:true; unknown nested keys accepted",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-RED-01",
+      "group": "redaction_role",
+      "status": "PASSED",
+      "input": {
+        "roles": [
+          "OWN",
+          "CEO",
+          "FIN",
+          "SPO",
+          "COA",
+          "SEC"
+        ],
+        "injected": {
+          "assumptions[0].salary_enc": "BD-NESTED-SECRET",
+          "assumptions[0].value": {
+            "amountMinor": "BD-SECRET-VALUE",
+            "salary_enc": "BD-NESTED-SECRET"
+          },
+          "_enc": "BD-TOP-SECRET",
+          "value": {
+            "salary_enc": "BD-CIPHERTEXT"
+          }
+        }
+      },
+      "expected": {
+        "forbiddenKeyPresent": false,
+        "forbiddenValues": [
+          "BD-SECRET-VALUE",
+          "BD-NESTED-SECRET",
+          "BD-CIPHERTEXT",
+          "BD-TOP-SECRET"
+        ],
+        "freshNestedProjection": true
+      },
+      "assertion": "no sensitive key/value survives for any role; serialized assumptions are not aliased to source",
+      "baselineObserved": "SPO payload leaks nested salary_enc and object-valued assumption; shallow copy aliases assumptions",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-RED-02",
+      "group": "redaction_role",
+      "status": "PASSED",
+      "input": {
+        "role": "UNKNOWN_ROLE"
+      },
+      "expected": {
+        "code": "UNSUPPORTED_ROLE",
+        "denied": true
+      },
+      "assertion": "unknown runtime role is denied with an explicit code, not a full projection",
+      "baselineObserved": "unknown role returns the full allowlist projection",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-RED-03",
+      "group": "redaction_role",
+      "status": "PASSED",
+      "input": {
+        "amountMinor": "123456700",
+        "assumptions[0].value": "123456700",
+        "roles": [
+          "OWN",
+          "SPO",
+          "COA",
+          "SEC"
+        ]
+      },
+      "expected": {
+        "OWN": {
+          "amountPresent": true
+        },
+        "SPO": {
+          "amountPresent": false,
+          "mirroredAmountPresent": false
+        },
+        "COA": {
+          "amountPresent": false,
+          "mirroredAmountPresent": false
+        },
+        "SEC": {
+          "amountPresent": false,
+          "mirroredAmountPresent": false
+        }
+      },
+      "assertion": "denied roles see neither the amount field nor the same amount mirrored into policy values",
+      "baselineObserved": "SPO/COA/SEC lack amount but still receive the mirrored assumption value",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-CAN-01",
+      "group": "canonical_identity",
+      "status": "PASSED",
+      "input": {
+        "eventId": "BD-EVT-000",
+        "reorder": "top-level keys reversed"
+      },
+      "expected": {
+        "fingerprintsEqual": true,
+        "canonicalBytesEqual": true,
+        "issueCount": 1,
+        "code": "DUPLICATE_EVENT_IDENTITY",
+        "path": "eventId:BD-EVT-000"
+      },
+      "assertion": "top-level key reorder does not change identity or canonical bytes",
+      "baselineObserved": "CONFLICTING_REPLAY; JSON.stringify preserves insertion order",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-CAN-02",
+      "group": "canonical_identity",
+      "status": "PASSED",
+      "input": {
+        "eventId": "BD-EVT-000",
+        "reorder": "amount DTO and assumption object keys reversed"
+      },
+      "expected": {
+        "fingerprintsEqual": true,
+        "canonicalBytesEqual": true,
+        "code": "DUPLICATE_EVENT_IDENTITY"
+      },
+      "assertion": "nested object key reorder does not change identity",
+      "baselineObserved": "CONFLICTING_REPLAY",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-CAN-03",
+      "group": "canonical_identity",
+      "status": "PASSED",
+      "input": {
+        "originalAmountMinor": "123456700",
+        "changedAmountMinor": "200000000",
+        "changedDate": "2026-08-01"
+      },
+      "expected": {
+        "issueCount": 1,
+        "code": "CONFLICTING_REPLAY",
+        "path": "eventId:BD-EVT-000"
+      },
+      "assertion": "real amount and effectiveDate changes conflict for the same eventId",
+      "baselineObserved": "CONFLICTING_REPLAY as expected",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-CAN-04",
+      "group": "canonical_identity",
+      "status": "PASSED",
+      "input": {
+        "extraTopLevelKey": {
+          "__transport_hint": "BD-IGNORED"
+        }
+      },
+      "expected": {
+        "fingerprintUnchanged": true,
+        "validation": {
+          "ok": false,
+          "code": "UNKNOWN_FIELD"
+        }
+      },
+      "assertion": "unsupported extra keys are ignored by canonicalization and rejected by strict validation",
+      "baselineObserved": "fingerprint changes with extra key; validation accepts it",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-CAN-05",
+      "group": "canonical_identity",
+      "status": "PASSED",
+      "input": {
+        "assumptionIds": [
+          "BD-A",
+          "BD-B"
+        ],
+        "reversed": [
+          "BD-B",
+          "BD-A"
+        ],
+        "eventIds": [
+          "BD-EVT-ORD-A",
+          "BD-EVT-ORD-B"
+        ]
+      },
+      "expected": {
+        "fingerprintsDifferForAssumptionSwap": true,
+        "code": "CONFLICTING_REPLAY",
+        "distinctEventIssues": []
+      },
+      "assertion": "arrays are ordered sequences; installments are a set keyed by eventId",
+      "baselineObserved": "both expectations hold",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-ALL-01",
+      "group": "allocator",
+      "status": "PASSED",
+      "input": {
+        "total": {
+          "amountMinor": "100",
+          "currency": "USD",
+          "scale": 2
+        },
+        "weights": [
+          1,
+          1
+        ]
+      },
+      "expected": {
+        "allocators": [
+          "allocateResidual",
+          "allocateMoney"
+        ],
+        "code": "UNSUPPORTED_CURRENCY"
+      },
+      "assertion": "USD total is rejected by both allocators with an explicit code",
+      "baselineObserved": "allocateResidual silently returns two IDR/scale2 amounts '50'",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-ALL-02",
+      "group": "allocator",
+      "status": "PASSED",
+      "input": {
+        "total": {
+          "amountMinor": "100",
+          "currency": "IDR",
+          "scale": 9
+        },
+        "weights": [
+          1,
+          1
+        ]
+      },
+      "expected": {
+        "allocators": [
+          "allocateResidual",
+          "allocateMoney"
+        ],
+        "code": "UNSUPPORTED_SCALE"
+      },
+      "assertion": "scale 9 total is rejected by both allocators with an explicit code",
+      "baselineObserved": "allocateResidual silently returns scale-2 amounts",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-ALL-03",
+      "group": "allocator",
+      "status": "PASSED",
+      "input": {
+        "cases": [
+          {
+            "total": "100",
+            "weights": [
+              5000,
+              5000,
+              0
+            ]
+          },
+          {
+            "total": "1",
+            "weights": [
+              5000,
+              5000,
+              0
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "allocateResidual": [
+          [
+            "50",
+            "50",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ]
+        ],
+        "allocateMoney": [
+          [
+            "50",
+            "50",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ]
+        ],
+        "zeroWeightRecipient": "0"
+      },
+      "assertion": "trailing zero-weight recipient never receives the residual; residual goes to last positive recipient",
+      "baselineObserved": "allocateResidual returns ['0','0','100'] and ['0','0','1']",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-ALL-04",
+      "group": "allocator",
+      "status": "PASSED",
+      "input": {
+        "total": "100",
+        "weights": [
+          5000,
+          0,
+          5000
+        ]
+      },
+      "expected": {
+        "parts": [
+          "50",
+          "0",
+          "50"
+        ]
+      },
+      "assertion": "interior zero-weight recipient stays exactly zero",
+      "baselineObserved": "both allocators return ['50','0','50']",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-ALL-05",
+      "group": "allocator",
+      "status": "PASSED",
+      "input": {
+        "total": "-100",
+        "weights": [
+          5000,
+          5000,
+          0
+        ]
+      },
+      "expected": {
+        "parts": [
+          "-50",
+          "-50",
+          "0"
+        ],
+        "sum": "-100"
+      },
+      "assertion": "signed totals conserve sign and skip zero-weight recipients",
+      "baselineObserved": "both allocators return ['-50','-50','0']",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-ALL-06",
+      "group": "allocator",
+      "status": "PASSED",
+      "input": {
+        "total": "100",
+        "weights": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "code": "INVALID_WEIGHT_SUM"
+      },
+      "assertion": "all-zero weights are rejected with an explicit code by both allocators",
+      "baselineObserved": "INVALID_WEIGHT_SUM as expected",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-CAS-01",
+      "group": "cash_policy",
+      "status": "PASSED",
+      "input": {
+        "flowKinds": [
+          "CASH_IN",
+          "CASH_OUT"
+        ],
+        "amountMinor": "1",
+        "controlAmountMinor": "100"
+      },
+      "expected": {
+        "rejectedCode": "CASH_FRACTION_REJECTED",
+        "controlOk": true
+      },
+      "assertion": "whole-rupiah cash policy rejects minor 1 for cash events and accepts minor 100",
+      "baselineObserved": "both fractional cash events accepted with ok:true",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-CAS-02",
+      "group": "cash_policy",
+      "status": "PASSED",
+      "input": {
+        "nonCashAmountMinor": "4583333333",
+        "derivedAmountMinor": "1",
+        "cashInDerivedMinor": "4583333333",
+        "genericMinor": "1"
+      },
+      "expected": {
+        "nonCashOk": true,
+        "derivedNonCashOk": true,
+        "genericMoneyMinor": "1",
+        "cashInDerivedCode": "CASH_FRACTION_REJECTED"
+      },
+      "assertion": "NON_CASH/DERIVED_ONLY exact amounts and generic money arithmetic are allowed; cash flowKind still requires whole rupiah",
+      "baselineObserved": "NON_CASH controls pass; DERIVED_ONLY + CASH_IN fractional amount wrongly accepted",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-CAL-01",
+      "group": "calendar",
+      "status": "PASSED",
+      "input": {
+        "instants": [
+          "2026-11-25T12:00:00+07:00",
+          "2026-11-25T12:00:00.001+07:00",
+          "2026-11-25T12:00:00.999+07:00",
+          "2026-11-25T12:00:01+07:00"
+        ]
+      },
+      "expected": {
+        "epochMs": {
+          "whole": 1795582800000,
+          "001": 1795582800001,
+          "999": 1795582800999,
+          "nextWhole": 1795582801000
+        },
+        "gap999minus001": 998
+      },
+      "assertion": "accepted fractional precision is preserved exactly; .999+1ms equals the next whole second",
+      "baselineObserved": ".001 and .999 both return 1795582800000 (fraction discarded)",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-CAL-02",
+      "group": "calendar",
+      "status": "PASSED",
+      "input": {
+        "instants": [
+          "2026-11-25T00:00:00+07:00",
+          "2026-11-26T00:00:00.001+07:00"
+        ]
+      },
+      "expected": {
+        "epochMs": {
+          "midnight": 1795539600000,
+          "nextMidnightPlus1Ms": 1795626000001
+        },
+        "difference": 86400001
+      },
+      "assertion": "millisecond fraction survives a midnight rollover (24h + 1ms, not 24h)",
+      "baselineObserved": "1795626000000 (fraction discarded)",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-CAL-03",
+      "group": "calendar",
+      "status": "PASSED",
+      "input": {
+        "instant": "2026-11-25T12:00:00.1234+07:00"
+      },
+      "expected": {
+        "code": "UNSUPPORTED_INSTANT_PRECISION"
+      },
+      "assertion": "unsupported sub-millisecond precision is explicitly rejected, not silently truncated",
+      "baselineObserved": "accepted with fraction discarded",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-CAL-04",
+      "group": "calendar",
+      "status": "PASSED",
+      "input": {
+        "contexts": [
+          {
+            "fiscalYearStartMonth": 7,
+            "resolvedSeasonId": {
+              "arbitrary": "object"
+            }
+          },
+          {
+            "fiscalYearStartMonth": 7,
+            "resolvedSeasonId": "   "
+          }
+        ]
+      },
+      "expected": {
+        "code": "INVALID_SEASON_CONTEXT"
+      },
+      "assertion": "object or blank resolved season id in context is rejected",
+      "baselineObserved": "object season id echoed into seasonId; blank id accepted",
+      "implemented": true,
+      "finalObserved": "PASS"
+    },
+    {
+      "id": "BD-CAL-05",
+      "group": "calendar",
+      "status": "PASSED",
+      "input": {
+        "context": {
+          "fiscalYearStartMonth": 7
+        },
+        "resolvedContext": {
+          "fiscalYearStartMonth": 7,
+          "resolvedSeasonId": "BD-SEASON-RESOLVED"
+        }
+      },
+      "expected": {
+        "seasonId": null,
+        "seasonLabel": null,
+        "seasonAuthority": "NONE",
+        "resolvedSeasonId": "BD-SEASON-RESOLVED"
+      },
+      "assertion": "missing authority is explicit null/NONE; explicit context is echoed, never inferred",
+      "baselineObserved": "all expectations hold",
+      "implemented": true,
+      "finalObserved": "PASS"
+    }
+  ],
+  "summary": {
+    "fixtures": 25,
+    "passed": 25,
+    "failed": 0,
+    "deferred": 0
+  }
+}

@@ -25,3 +25,13 @@ Policy version: `w07-money-calendar-v1`.
 - Exact business meaning of each SCR numerator/denominator category remains a tagged assumption until W08.
 - Season authority requires later DB integration; pure validators require an explicit resolved season id.
 - Redaction/role visibility is a DTO allowlist contract here, not a security proof for a future endpoint.
+
+## Boundary hardening (26 Nov 2026 audit)
+
+- Event and assumption schemas are strict. Assumptions are exactly `{id, version, value, sourceLabel, decisionRef}` with nonempty provenance and finite primitive value; violation code `INVALID_ASSUMPTIONS`. Unknown event fields are `UNKNOWN_FIELD`.
+- `serializeForRole` is a fresh explicit nested projection: unknown transport keys and nested canaries are dropped; restricted roles SPO/COA/SEC receive neither `amount` nor assumption `value`; unknown role throws coded `UNSUPPORTED_ROLE`.
+- Canonical identity ignores top-level transport key order/extra keys, recursively sorts object keys, and preserves array order (assumptions are ordered sequences). Real amount/date changes conflict.
+- Cash events require whole rupiah (`CASH_FRACTION_REJECTED`); NON_CASH/DERIVED_ONLY may retain fractional minor units. Generic money arithmetic is unchanged.
+- Both allocators validate IDR/scale2 and assign residual to the last positive-weight recipient; zero-weight recipients stay zero.
+- Instants preserve milliseconds exactly; sub-millisecond precision is `UNSUPPORTED_INSTANT_PRECISION`. Season context requires a nonempty string ID when present; object/blank ID is `INVALID_SEASON_CONTEXT`; missing authority is explicit null/NONE.
+- Runner wrong-unit/wrong-rounding controls are harness mismatch checks, not production-validator rejection proofs. Boundary fixtures assert exact error codes.
