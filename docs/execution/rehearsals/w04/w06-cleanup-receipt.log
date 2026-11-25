@@ -1,0 +1,5 @@
+W06 READ-ONLY + W05 PENDING EXTRA — OWNED RESOURCE CLEANUP (verified)
+Stopped recorded candidate/POS proxy/JUARA host proxy/tunnel holder and owned ssh children; residual
+owned ports removed. Remote: container w01-pos-rest-w06b removed, DB w01_pos_stage_20261125074911_194315
+dropped, w01_pos_stage count 0, lock released, no 3113 listener, synthetic GoTrue roles reverted.
+No production mutation/deploy/live import/provider/spend.

@@ -639,3 +639,27 @@ PNG_INDEX_W05_LIFECYCLE.json opened by PM at 1440/mobile. Verified cleanup lifec
 D1 W06_READONLY_ROSTER_CONTRACT_WORKER.md received (free opencode-go/hy4-flash-free) for the next
 read-only W06 slice. No production migration/deploy/live import/provider/spend; W01-W04/accepted W05,
 Academy boundary and 86 baseline preserved. External gates remain OPEN.
+
+W06 READ-ONLY SQUAD/DEPTH + W05 FOCUSED PROOF — FINAL EVIDENCE PACKAGE
+W05 pending lifecycle scoped acceptance (OWNER_REP_W05_PENDING_LIFECYCLE_AUDIT.md) preserved.
+Final W06 pin: app f7c1333b8bbab6dcced96025b9acd519a0e9b0a1, build EiR1pyNe6Dx__k2B4v3V7,
+canonical digest 68c73578417bc0d78909e65fd5a6be81fe21b8f4df77210d12215f06fb522c2f over 1183
+files; verify PASS before/after runtime. Earlier W06 pins retained as bounded history in pin.json
+(the old recursively nested multi-GB predecessor chain was replaced with a bounded valid history).
+Suite 273/273. D1 W06 domain review and D6 W06 final source review consumed (free
+opencode-go/hy4-flash-free): precision fixes applied (season verified=false, depth heuristic, 30-33
+label, secondary-role fallback, imported_at visible, selection persisted, truncation flag, playbook
+read fail-closed). D6 exact-success proof review consumed: exact returned-ID/club/run linkage,
+nullable/default fields, timestamp validity and expected canonical ledger hash are asserted. Focused
+wrong-linkage and wrong-hash negative controls both fail with RC=3; logs negctrl-exact-linkage.log and
+negctrl-exact-hash.log. The accepted unrelated-row EXCEPT and missing-exception controls stay closed.
+
+OWNED RUNTIME (DB w01_pos_stage_20261125074911_194315): W06 roster contains 29 committed rows
+(27 synthetic W06 + 2 exact-proof rows + 1 other-tenant sentinel counted in headcount? API returns
+club-scoped 29 including 2 proof rows; unique count uses player id). READ_ONLY API returns
+coverageSlots=33, targetSource=SAVED_PLAYBOOK, season.verified=false, no salary/enc fields. 8 final
+W06 PNGs opened by PM at 1440/1024/768/390 + mobile full, filter/selection, keyboard and error.
+W05 pending extra frames opened by PM at 390 viewport/full, 768 and 1024; lifecycle MANIFEST.md
+records route/role/browser/zoom/reviewer scope. Cleanup receipt w06-cleanup-receipt.log verifies
+all owned resources removed. No production migration/deploy/live import/provider/spend; W01-W04,
+accepted W05, Academy boundary and baseline 86 preserved. External gates remain OPEN.

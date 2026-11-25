@@ -1,0 +1,36 @@
+{
+  "note": "focused final-build evidence only; prior accepted history preserved",
+  "source_commit": "f7c1333b8bbab6dcced96025b9acd519a0e9b0a1",
+  "build_id": "EiR1pyNe6Dx__k2B4v3V7",
+  "canonical_digest": "68c73578417bc0d78909e65fd5a6be81fe21b8f4df77210d12215f06fb522c2f",
+  "files": [
+    {
+      "file": "pending-1024.png",
+      "sha256": "f237b2461b4c9b385fcda017563f607564f96393ed1ac0bfcb9a0cf690f9d8e8",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-25T15:28:48Z"
+    },
+    {
+      "file": "pending-390-full.png",
+      "sha256": "4781b9305f1e012bb95fcadfd3ec339656e28192028ab4ef5f7799f8e28e1c45",
+      "width": 501,
+      "height": 3062,
+      "mtime_utc": "2026-11-25T15:28:44Z"
+    },
+    {
+      "file": "pending-390.png",
+      "sha256": "929f2ab6e2cbe21998713ee74118e1ba253734dc5575ea035db50301bd4b592d",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T15:28:43Z"
+    },
+    {
+      "file": "pending-768.png",
+      "sha256": "8665fcdddde4b6d6c3b43a5edd514df7310f96812cadbfc6e6a07c84dd449afd",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-25T15:28:46Z"
+    }
+  ]
+}

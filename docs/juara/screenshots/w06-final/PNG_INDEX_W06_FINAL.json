@@ -1,0 +1,64 @@
+{
+  "note": "focused final-build evidence only; prior accepted history preserved",
+  "source_commit": "f7c1333b8bbab6dcced96025b9acd519a0e9b0a1",
+  "build_id": "EiR1pyNe6Dx__k2B4v3V7",
+  "canonical_digest": "68c73578417bc0d78909e65fd5a6be81fe21b8f4df77210d12215f06fb522c2f",
+  "files": [
+    {
+      "file": "squad-error-1440.png",
+      "sha256": "f5a55715680fbde7ec79177a8299bdc04281c55ff420483ff7fd739bc9a335ed",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T15:30:27Z"
+    },
+    {
+      "file": "squad-filter-selected-1440.png",
+      "sha256": "a912014c029fec28b0047b145cd74377bf89dce48b99ccf5740b7d16d725d75f",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T15:28:00Z"
+    },
+    {
+      "file": "squad-keyboard-1440.png",
+      "sha256": "80a0a56d81dd061f9c8f961d549157a22608e34a0348c610f9ad70c7864bb806",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T15:27:07Z"
+    },
+    {
+      "file": "squad-loaded-1024.png",
+      "sha256": "397d7aa715418f100d3524c0d4a38951e647255b9575710e1e82ba3f01e81d7a",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-25T15:27:01Z"
+    },
+    {
+      "file": "squad-loaded-1440.png",
+      "sha256": "091973868bbc951bb35927a3bb05d4bce5aab82e73fa19e131ae834355829c8e",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T15:27:00Z"
+    },
+    {
+      "file": "squad-loaded-390-full.png",
+      "sha256": "192017397d0c37e34d0144ef448727cf70bbb3012fe06856599e08b10b9a505a",
+      "width": 390,
+      "height": 12490,
+      "mtime_utc": "2026-11-25T15:27:03Z"
+    },
+    {
+      "file": "squad-loaded-390.png",
+      "sha256": "35ca215cd767db1cbe00ad78120f4934f57317e58cfe02983c9c4be9f9537e92",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T15:27:03Z"
+    },
+    {
+      "file": "squad-loaded-768.png",
+      "sha256": "b499a81392f073e9eba3c37d090141418ec9ffe92a64099fa9bc210b656b74c6",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-25T15:27:02Z"
+    }
+  ]
+}
