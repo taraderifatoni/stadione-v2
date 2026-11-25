@@ -1,0 +1,35 @@
+{
+  "note": "closure-only added states; original 10 accepted PNGs preserved",
+  "source_commit": "ea7363c8",
+  "build_id": "u1-zA_kHUVFLMfWRU1K9L",
+  "files": [
+    {
+      "file": "owner-pdf-page1.png",
+      "sha256": "4e8be2912b51845b8b04f19b02d4466ed3d05660978f0c40a78d1896f77024fe",
+      "width": 1280,
+      "height": 577,
+      "mtime_utc": "2026-11-25T03:50:23Z"
+    },
+    {
+      "file": "owner-saved-1440.png",
+      "sha256": "15758d7801ebae67418619c7d8123860bf651c37153353576c0b45b095585a06",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T03:46:12Z"
+    },
+    {
+      "file": "sd-pdf-page1.png",
+      "sha256": "aa37351c54dbdf2010fb29be3b712807967c41600d776e3cee31c683497cb424",
+      "width": 1280,
+      "height": 577,
+      "mtime_utc": "2026-11-25T03:50:33Z"
+    },
+    {
+      "file": "sd-saved-1440.png",
+      "sha256": "ff24eabab33da7054e7106595fb5ef0416ea2a1b8de5246456bed388fe2f45b4",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T03:46:48Z"
+    }
+  ]
+}
