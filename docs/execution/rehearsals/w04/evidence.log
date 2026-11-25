@@ -452,3 +452,50 @@ final-sample-inflight-stale-1440.png are byte-identical (sha d48de6c61c…), one
 two observation points, not two separate outcomes; unique_visual_states=4 of 5 files. Prior accepted
 tablet/keyboard/loading/invalid frames remain historical, not relabelled final frames. Scope accepted
 does NOT include permanent import, authoritative roster/season, production or entire W05 group.
+
+W05 ATOMIC IMPORT — OWNED DISPOSABLE STAGING SLICE (no production/live import)
+OwnerRep OWNER_REP_W05_PREVIEW_ACCEPTANCE.md consumed: PREVIEW_ONLY scope ACCEPTED; test-only duplex
+fix (256/257 -> 257/257) committed with tests, no app rebuild/recapture; two byte-identical sample
+frames recorded as one unique visual state in PNG_INDEX_W05_FINAL.json; both test logs preserved.
+Renewed pin: app f2e57bd4878cf407a8206bdc52d00b2483088432, build r0qmlk5_c42R5jvI9rcMN, canonical
+digest 4cdcfbb141b9b613316460a0233db12dec7ddfd719af2ea75f8e44f747f9e87a over 1148 files; verify
+PASS before/after runtime. Two earlier failed-build pin attempts (5ee7bffe, d91cb0d2; no BUILD_ID)
+void and excluded. Suite 263/263, 0 fail/skip.
+
+IMPLEMENTATION
+- additive migration database/juara/migrations/20261125000001_w05_import_ledger.sql: is_active on
+  membership, seasons table with RLS policy scoped by juara_current_club_id, import_runs ledger with
+  UNIQUE(club,season,idempotency_key) + status CHECK, provenance columns on juara_players, and
+  SECURITY DEFINER RPC juara_commit_player_import. No production migration.
+- RPC: re-authorizes squad.edit from membership (is_active, no client club id), server-computes payload
+  hash from p_rows (client hash ignored), club+key advisory locks, authoritative season ownership,
+  ALL-OR-NOTHING server-side validation, in-file + existing-roster identity conflict checks, inserts
+  players and ledger in ONE transaction, backfills import_run_id, returns saved IDs only after commit.
+- POST /api/juara/v1/clubs/player-import/commit: all-or-nothing envelope, stable idempotency key,
+  payloadSha256 computed from canonical order-independent rows, injectable writer for tests, reports
+  attemptedRpc separately from committedWrites; failures never claim COMMIT_EXECUTED.
+- UI: authenticated preview -> season selection from authoritative club seasons -> confirm button only
+  enabled when zero rejected/quarantined -> COMMIT_EXECUTED with saved count/IDs, or explicit failure.
+
+D6 W05_ATOMIC_ACL_REVIEW_WORKER.md pre-implementation gaps addressed: seasons RLS, is_active, server
+validation/hash, club+key locks, idempotency bounds, status CHECK, import_run_id backfill, source_label
+constraint. D1 W05_ALL_OR_NOTHING_CONTRACT_WORKER.md consumed: stable payload-bound replay identity,
+durable replay before duplicate reclassification, re-auth every retry, RPC-attempt vs committed-write
+wording. Both free opencode-go/hy4-flash-free.
+
+OWNED DB REHEARSAL (DB w01_pos_stage_20261125063244_164636, exact owner/DB manifest)
+atomic-db-rehearsal.log: before 0/0 -> positive commit 2 players + 1 ledger; same key/payload replay
+returned prior IDs with zero new writes; same key/different payload REPLAY_PAYLOAD_CONFLICT; no-member
+FORBIDDEN; other-tenant season SEASON_NOT_FOUND; invalid middle row ALL_OR_NOTHING_INVALID_ROW with
+zero writes; overlapping identity IDENTITY_CONFLICT; injected missing-ledger fault produced 42P01 and
+rolled back the row insert (fault_rows=0); final 2 players/1 ledger. RLS probe: other-tenant club
+seasons visible=0 (own season remains visible, correct). Concurrency logs conc-identical-a/b: one
+committed + one replay; conc-overlap-a/b: one committed + one IDENTITY_CONFLICT. Counts after UI
+commit 9 players/7 ledger rows. Grants file atomic-grants.sql used for app read access; no auth grants.
+
+UI EVIDENCE: 8 PNGs in PNG_INDEX_W05_ATOMIC.json opened by PM at 1440/1024/768/390 + mobile full —
+valid preview, real COMMIT_EXECUTED with saved IDs and attemptedRpc=1/committedWrites=2, all-or-nothing
+blocked state, keyboard focus. Verified cleanup receipt atomic-cleanup-receipt.log: all owned
+PIDs/ports/DB/container/lock/GoTrue roles reverted. No production/deploy/live provider/spend, no
+payment/static/legacy rerun. W01-W04 accepts, Academy boundary and baseline 86 preserved. Reviewer
+acceptance, provider sandbox/idempotency, named incident owner and production/release remain OPEN.
