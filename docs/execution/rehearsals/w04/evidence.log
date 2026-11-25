@@ -130,7 +130,7 @@ W04 PDF IDENTITY + TEST FIDELITY CLOSURE AFTER OWNER_REP_W04_PERSISTENCE_OUTPUT_
  ID captured at 1440 and 390/full after scrolling to the control area: Owner 3ab5c60b / 78fbc414,
  SD fab766f7 / 7e6800b4. Earlier saved1440 frames showing only top summary are not used as proof.
 
- D1 W04_OUTPUT_CRITERIA_LABELS_WORKER.md consumed (PDF-1..PDF-7 readable identity criteria, accurate ROW_PERSISTENCE_ONLY / DETERMINISTIC_REGENERATION / OPEN reopen labels, SC-1..SC-4 visible save confirmation, 86 baseline preserved). D6 writer/error-path review in progress.
+ D1 W04_OUTPUT_CRITERIA_LABELS_WORKER.md consumed (PDF-1..PDF-7 readable identity criteria, accurate ROW_PERSISTENCE_ONLY / DETERMINISTIC_REGENERATION / OPEN reopen labels, SC-1..SC-4 visible save confirmation, 86 baseline preserved). D6 W04_WRITER_ERROR_REVIEW_WORKER.md consumed: early-201 removed, one control flow, injected writer/keyring test-only, production uses getActiveKey + productionWriter RPC/fallback, all five failure-path cases covered. Injection seam remains test-only by policy; two capabilities open (application reopen, saved-snapshot export).
 
  CAPABILITY LABELS: SQL row-by-ID remains ROW_PERSISTENCE_ONLY; application snapshot reopen and
  saved-snapshot export remain OPEN; PDFs here are REQUEST_INPUT_EXPORT, not saved-version export.
