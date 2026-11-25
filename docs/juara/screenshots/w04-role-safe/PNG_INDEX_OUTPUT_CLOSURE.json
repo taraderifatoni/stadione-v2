@@ -1,0 +1,63 @@
+{
+  "note": "closure-only added states; prior 14 accepted PNGs preserved",
+  "source_commit": "6453eda7",
+  "build_id": "hvSRHnFwLtd18xyh0IlkA",
+  "files": [
+    {
+      "file": "owner-pdf-full.png",
+      "sha256": "4158d98d031d32067c26354cd1e676c30453b69f020ab94b5cbd69f01aa42d03",
+      "width": 1200,
+      "height": 1700,
+      "mtime_utc": "2026-11-25T04:14:14Z"
+    },
+    {
+      "file": "owner-save-confirm-1440.png",
+      "sha256": "6b34c36ad2a8d6b58b0e2a007bf8080fc18854856ac15fdd1f0ecab35e78ccba",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T04:05:11Z"
+    },
+    {
+      "file": "owner-save-confirm-390-full.png",
+      "sha256": "ec42fb76d5708d0dec32bd88ad7469dff0d9911d07499ec7b692b428414f2e29",
+      "width": 390,
+      "height": 2588,
+      "mtime_utc": "2026-11-25T04:05:41Z"
+    },
+    {
+      "file": "owner-save-confirm-390.png",
+      "sha256": "7a41958195199183ee9829365d9234ad50c3eba2e77adb0070aceb4d66919c1a",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T04:05:41Z"
+    },
+    {
+      "file": "sd-pdf-full.png",
+      "sha256": "ace4e077a8564cea99a00d790130fd6e5b74c8391c4f10b85db3af22ac4eccaf",
+      "width": 1200,
+      "height": 1700,
+      "mtime_utc": "2026-11-25T04:14:18Z"
+    },
+    {
+      "file": "sd-save-confirm-1440.png",
+      "sha256": "d109cde588fc481ba439568181bd906a82ae4383c8621910c09ca6d3fdde06c6",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T04:13:04Z"
+    },
+    {
+      "file": "sd-save-confirm-390-full.png",
+      "sha256": "1d6bfd61d6af2e894b1ead06aaa08701728764eec582735a8a6a9d247c79aeab",
+      "width": 390,
+      "height": 2533,
+      "mtime_utc": "2026-11-25T04:13:16Z"
+    },
+    {
+      "file": "sd-save-confirm-390.png",
+      "sha256": "5762002515b56b59e0c71b53f84848327eb29202d1be028e96917367cd47e965",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T04:13:15Z"
+    }
+  ]
+}
