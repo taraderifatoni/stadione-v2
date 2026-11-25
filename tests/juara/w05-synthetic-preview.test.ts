@@ -195,8 +195,8 @@ test("audit: oversized stream is cancelled early without calling preview", async
     },
     cancel() { cancelled = true },
   })
-  const req = new Request("http://x", { method: "POST", body: stream,
-    headers: { "Content-Type": "application/json" } } as RequestInit)
+  const req = new Request("http://x", { method: "POST", body: stream, duplex: "half",
+    headers: { "Content-Type": "application/json" } } as RequestInit & { duplex: "half" })
   let called = 0
   const auth = async () => ({ ok: true as const, userId: "u", clubId: CLUB, role: "OWNER" })
   const res = await makePreviewPOST({ authorize: auth,

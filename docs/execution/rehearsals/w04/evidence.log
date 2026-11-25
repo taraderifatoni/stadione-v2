@@ -432,6 +432,7 @@ Final affected proof: PNG_INDEX_W05_FINAL.json (5 PNGs opened by PM) — linked-
 zero A result), loading cleared after A resolves, and new preview succeeds. Client latency 1200 ms
 patch used only to expose the async state; no data mock/provider timing claim. Cleanup receipt
 final-cleanup-receipt.log: PIDs/ports/DB/container/lock/GoTrue roles reverted.
+D6 tiny final confirmation (free opencode-go/hy4-flash-free, 2026-11-25T06:22:06Z) appended to W05_CLOSURE_NEGATIVE_WORKER.md: sample-button gap CLOSED at source (onClick invalidate, invalidate clears loading), HEAD 072a901; no other lanes repeated, no acceptance/release claim.
 D1 W05_ATOMIC_DESIGN_FINAL_WORKER.md (free opencode-go/hy4-flash-free) consumed: transaction design
 only, no implementation/writes. Still PREVIEW_ONLY, writes:0, no writer/RPC/insert, no live import;
 COMMIT_EXECUTED atomicity remains a separate OPEN gate. W01-W04 accepts, Academy boundary and
