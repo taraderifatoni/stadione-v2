@@ -1,0 +1,8 @@
+W04 ROLE-SAFE PLAYBOOK — OWNED RESOURCE CLEANUP (verified)
+Stopped: 64234 candidate :3210, 43997 proxy :3209, 43998 POS host proxy :3211,
+43999 JUARA host proxy :3217, 44000 tunnel holder and ssh tunnel PIDs from owned manifest.
+Verified all PIDs absent, ports 3209/3210/3211/3217/13999/13113 absent, tunnel manifest removed.
+Remote: container w01-pos-rest-w04 removed; DB w01_pos_stage_20261125031430_42307 dropped;
+w01_pos_stage count 0; stage lock removed; no w01-pos-rest container, no 3113 listener.
+Temporary GoTrue role='authenticated' for synthetic @juara.test QA users in owned w02_auth_stage was
+reverted. No broad kill, production mutation/deploy, live provider call or paid spend.
