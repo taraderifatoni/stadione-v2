@@ -27,6 +27,8 @@ function fail(code: string, message: string): never {
 
 const CANONICAL_INTEGER = /^-?[1-9]\d*$|^0$/
 const CANONICAL_DECIMAL = /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/
+/** Exact MoneyDTO schema: no extra/encrypted/nested keys may enter identity or serialization. */
+const MONEY_KEYS = new Set(["amountMinor", "currency", "scale"])
 
 export function isCanonicalIntegerString(value: unknown): value is string {
   return typeof value === "string" && CANONICAL_INTEGER.test(value)
@@ -44,6 +46,10 @@ export function assertMoney(value: unknown): asserts value is MoneyDTO {
     fail("INVALID_MONEY_TYPE", "Money harus objek")
   }
   const m = value as Record<string, unknown>
+  const unknown = Object.keys(m).filter((key) => !MONEY_KEYS.has(key))
+  if (unknown.length > 0) {
+    fail("UNKNOWN_MONEY_FIELD", `Field MoneyDTO tidak dikenal: ${unknown.join(", ")}`)
+  }
   if (m.currency !== "IDR") fail("UNSUPPORTED_CURRENCY", "Hanya IDR yang didukung")
   if (m.scale !== 2) fail("UNSUPPORTED_SCALE", "Skala moneter W07 harus 2")
   assertCanonicalIntegerString(m.amountMinor)
@@ -158,10 +164,11 @@ export function allocateMoney(total: MoneyDTO | string, weightsBps: readonly Wei
 }
 
 
-/** Canonical parser used by DTO validators and fixture contracts. */
+/** Canonical parser used by DTO validators and fixture contracts. Always returns a fresh projection. */
 export function parseMoney(value: unknown): MoneyDTO {
   assertMoney(value)
-  return value
+  // Never alias caller input: mutate the source afterwards and this DTO/serialization stays stable.
+  return moneyFromMinor(value.amountMinor)
 }
 
 /** Relative-weight allocation for fixtures/contracts that do not use basis points. */
