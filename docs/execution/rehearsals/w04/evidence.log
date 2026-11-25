@@ -417,3 +417,22 @@ state visibility; no data mock, no provider/backend timing claim.
 Still PREVIEW_ONLY, writes:0, no writer/RPC/insert, no live import, no production migration/deploy/
 provider/spend. COMMIT_EXECUTED atomicity remains a separate OPEN gate; W01-W04 accepts, Academy
 boundary and baseline 86 preserved; no payment/static/legacy rerun. External gates OPEN.
+
+W05 FINAL LAYER — SAMPLE ACTION + LOADING RESET (closes D6 FINAL's last source gap)
+D6 FINAL W05_CLOSURE_NEGATIVE_WORKER.md re-review disposition: audit items 1-3 CLOSED at source;
+one additional gap remained — "Muat contoh sintetis" changed CSV without invalidate(). PM fixed:
+sample onClick now calls setCsv(SAMPLE) + invalidate(), and invalidate() also clears loading so a
+stale pending request cannot leave the Preview button disabled. Suite remains 257/257.
+Final pin: app 534d00f552cd09564936c8a70504d8d5d659354d, tree from pin.json, build
+dLzS5BnKbmkaH0B9j3DZ9, canonical digest a4d4afbd6ad4ddb90baa940a7dffedcde49f115db6c70d19850f3879ce26741b
+over 1134 files; verify PASS. Earlier closure pin (4b89a4bf / rm0MGm1Phwy4NhAQ8tcwS / 3d1469fd…)
+and its PNG_INDEX_W05_CLOSURE.json frames are honest predecessor evidence, not current-build proof.
+Final affected proof: PNG_INDEX_W05_FINAL.json (5 PNGs opened by PM) — linked-conflict result
+(3 quarantined SOURCE_ID_CONFLICT, clean row accepted), sample-click during in-flight A (stale notice,
+zero A result), loading cleared after A resolves, and new preview succeeds. Client latency 1200 ms
+patch used only to expose the async state; no data mock/provider timing claim. Cleanup receipt
+final-cleanup-receipt.log: PIDs/ports/DB/container/lock/GoTrue roles reverted.
+D1 W05_ATOMIC_DESIGN_FINAL_WORKER.md (free opencode-go/hy4-flash-free) consumed: transaction design
+only, no implementation/writes. Still PREVIEW_ONLY, writes:0, no writer/RPC/insert, no live import;
+COMMIT_EXECUTED atomicity remains a separate OPEN gate. W01-W04 accepts, Academy boundary and
+86-group baseline preserved; no payment/static/legacy rerun, production deploy, provider or spend.
