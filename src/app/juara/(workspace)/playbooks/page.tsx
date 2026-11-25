@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Download, FileText, Plus } from "lucide-react"
-import { loadArchive, type ArchiveMembership, type ArchivePlaybook } from "@/lib/juara/archive-loader"
+import { loadArchive, type ArchiveMembership, type ArchivePlaybook, type ArchiveStatus } from "@/lib/juara/archive-loader"
 import { createLatestGuard } from "@/lib/juara/latest-request"
 
 type SavedDetail = {
@@ -27,6 +27,7 @@ export default function PlaybookListPage() {
   const [playbooks, setPlaybooks] = useState<ArchivePlaybook[]>([])
   const [error, setError] = useState<string | null>(null)
   const [unavailable, setUnavailable] = useState(false)
+  const [status, setStatus] = useState<ArchiveStatus | "loading">("loading")
   const [detail, setDetail] = useState<SavedDetail | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailError, setDetailError] = useState<string | null>(null)
@@ -39,6 +40,7 @@ export default function PlaybookListPage() {
     setLoading(true)
     setError(null)
     setUnavailable(false)
+    setStatus("loading")
     // Reset stale membership/list before a fresh load so an error cannot leave an old archive visible.
     setMembership(null)
     setPlaybooks([])
@@ -47,6 +49,7 @@ export default function PlaybookListPage() {
     setPlaybooks(state.playbooks)
     setError(state.error)
     setUnavailable(state.unavailable)
+    setStatus(state.status)
     setLoading(false)
   }, [])
 
@@ -135,15 +138,25 @@ export default function PlaybookListPage() {
       )}
 
       <div className="ju-card">
-        {loading ? (
+        {status === "loading" ? (
           <div className="ju-empty" role="status">Memuat arsip...</div>
-        ) : unavailable ? (
+        ) : status === "unauthorized" ? (
+          <div className="ju-empty" role="alert">
+            <FileText size={28} aria-hidden="true" />
+            <p>Silakan masuk terlebih dahulu. Arsip tidak ditampilkan.</p>
+          </div>
+        ) : status === "no_club" ? (
+          <div className="ju-empty" role="status">
+            <FileText size={28} aria-hidden="true" />
+            <p>Akun belum terhubung ke klub. Ini berbeda dari arsip kosong.</p>
+          </div>
+        ) : status === "unavailable" ? (
           <div className="ju-empty">
             <FileText size={28} aria-hidden="true" />
             <p>Arsip tidak dapat dimuat. Status ini berbeda dari arsip kosong.</p>
             <button type="button" className="ju-btn ju-btn-primary" onClick={() => void load()}>Coba lagi</button>
           </div>
-        ) : playbooks.length === 0 ? (
+        ) : status === "empty" ? (
           <div className="ju-empty">
             <FileText size={28} aria-hidden="true" />
             <p>Belum ada playbook tersimpan.</p>
