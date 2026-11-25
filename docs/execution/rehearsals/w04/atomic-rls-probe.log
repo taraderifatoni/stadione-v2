@@ -1,0 +1,12 @@
+Focused tenant RLS probe — owned disposable DB w01_pos_stage_20261125063244_164636
+Role authenticated, JWT sub=de01d90b-e428-412c-abac-2a58b99c19a9 (member of bbbb club, NOT aaaa).
+Query: SELECT count(*) FROM juara_seasons WHERE club_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+Observed output:
+ other_club_seasons_visible
+----------------------------
+                          0
+(1 row)
+
+The earlier in-script probe counted ALL seasons visible to that user (its own bbbb season = 1),
+which is correct RLS behavior, not a cross-tenant leak. This focused probe is the target-club control.
+No production data involved.
