@@ -1,0 +1,8 @@
+W04 PERSISTENCE/OUTPUT CLOSURE — OWNED RESOURCE CLEANUP (verified)
+Stopped: 77949 candidate :3210, 78160 proxy :3209, 78161 POS host proxy :3211,
+78162 JUARA host proxy :3217, 78163 tunnel holder and ssh tunnel PIDs from owned manifest.
+Verified all PIDs absent, ports 3209/3210/3211/3217/13999/13113 absent, tunnel manifest removed.
+Remote: container w01-pos-rest-w04b removed; DB w01_pos_stage_20261125034238_78266 dropped;
+w01_pos_stage count 0; stage lock removed; no w01-pos-rest container, no 3113 listener.
+Temporary GoTrue role='authenticated' for synthetic @juara.test users reverted. No broad kill,
+production mutation/deploy, live provider call or paid spend.
