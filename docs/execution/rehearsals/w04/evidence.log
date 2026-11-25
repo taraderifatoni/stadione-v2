@@ -177,6 +177,8 @@ FOCUSED RESULTS
   email, no OWNER role and no 16000000000. Full-page Chromium renders opened by PM show identity
   inside A4 bounds. Diagonal watermark remains decorative; readable footer resolves readability.
 
+D1 W04_SAVED_REOPEN_CONTRACT_WORKER.md consumed: SR-1..SR-6 examples map to delivered detail-by-ID, persisted-fields-only DTO, SD role allowlist, own/foreign/no-member denial, saved-ID export with current downloader identity, and draft-edit independence; Academy AC01..AC07 remain separate/OPEN, baseline 86 preserved, no weighted percent, immutable versioning explicitly NOT IMPLEMENTED.
+
 EVIDENCE: 10 new saved-*.png hashed/dimensioned in PNG_INDEX_SAVED_REOPEN.json; all previously
 accepted 22 indexed PNGs left untouched. 10 new PNGs opened by PM (Owner/SD archive detail at 1440
 and 390/full, owner draft-edit independence, owner save toast, both saved PDF full pages).
