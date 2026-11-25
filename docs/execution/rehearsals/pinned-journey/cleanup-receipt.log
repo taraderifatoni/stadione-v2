@@ -1,0 +1,9 @@
+W01 PINNED INTEGRATED JOURNEY — OWNED RESOURCE CLEANUP (verified)
+Stopped: 349472 candidate :3210 (committed source 638b05f), 337170 proxy :3209,
+337171 POS host proxy :3211, 337172 JUARA host proxy :3217, 337173 tunnel holder and ssh tunnel
+PIDs from the owned manifest. Verified all PIDs absent, ports 3209/3210/3211/3217/13999/13113 absent,
+tunnel manifest removed. Remote: container w01-pos-rest-int removed; DB
+w01_pos_stage_20261124235107_334965 dropped; w01_pos_stage count 0; stage lock removed;
+no w01-pos-rest container, no 3113 listener. The temporary GoTrue role='authenticated' correction
+for the three synthetic @juara.test QA users in the owned w02_auth_stage fixture was reverted to its
+prior empty role. No broad kill, no production mutation/deploy/live provider call/paid spend.
