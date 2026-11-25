@@ -48,7 +48,7 @@ export function makeGeneratePOST(deps: GenerateDeps) {
   }
 }
 
-async function resolveSavedEquity(clubId: string): Promise<number | null> {
+export async function resolveSavedEquity(clubId: string): Promise<number | null> {
   const { createClient } = await import("../../../../../../lib/supabase/server.ts")
   const { getActiveKey } = await import("../../../../../../lib/juara/keyring.ts")
   const { decryptField } = await import("../../../../../../lib/juara/field-crypto.ts")

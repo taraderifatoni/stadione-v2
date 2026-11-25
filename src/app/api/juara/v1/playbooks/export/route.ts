@@ -4,7 +4,7 @@ import { buildBoardroomPdf } from "../../../../../../lib/juara/pdf.ts"
 import { assertNoEquity, exportHeaders, exportMetadata, type ExportMeta } from "../../../../../../lib/juara/export-meta.ts"
 import { can } from "../../../../../../lib/juara/capabilities.ts"
 import { authzResponse, requireCapability } from "../../../../../../lib/juara/server/authz.ts"
-import { equityInput } from "../generate/route.ts"
+import { equityInput, resolveSavedEquity } from "../generate/route.ts"
 
 type AuthorizeResult =
   | { ok: true; userId: string; clubId: string; role: string; email?: string | null }
@@ -60,5 +60,6 @@ export async function POST(request: Request) {
       return { ok: true, userId: auth.userId, clubId: auth.clubId, role: auth.role,
         email: data.user?.email ?? null }
     },
+    resolveSavedEquity,
   })(request)
 }
