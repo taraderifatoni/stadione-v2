@@ -9,12 +9,39 @@ import { authzResponse, requireCapability } from "../../../../../lib/juara/serve
 type AuthorizeResult =
   | { ok: true; userId: string; clubId: string; role: string }
   | { ok: false; status: 401 | 403 | 500; error: string; code: string }
+type WriteResult = { error?: { message?: string; code?: string } | null } | void
 
 export interface SaveDeps {
   authorize: () => Promise<AuthorizeResult>
   resolveSavedEquity?: (clubId: string) => Promise<number | null>
-  buildRow?: (input: any, clubId: string, rowId: string, keyring: any) => PlaybookInsertRow
+  /** Injected only for tests; same write/error path as production, no early success return. */
+  writer?: (row: PlaybookInsertRow) => Promise<WriteResult>
+  /** Injected only for tests; production always uses the active keyring. */
+  keyring?: Parameters<typeof buildPlaybookInsertRow>[3] | null
   newId?: () => string
+}
+
+async function productionWriter(row: PlaybookInsertRow): Promise<WriteResult> {
+  const { createClient } = await import("../../../../../lib/supabase/server.ts")
+  const supabase = await createClient()
+  const rpc = await supabase.rpc("juara_insert_playbook", {
+    p_id: row.id, p_club_id: row.club_id, p_version_name: row.version_name,
+    p_horizon_years: row.horizon_years, p_target_sporting_outcome: row.target_sporting_outcome,
+    p_tactical_dna_type: row.tactical_dna_type, p_base_formation: row.base_formation,
+    p_philosophy_star_pct: row.philosophy_star_pct, p_philosophy_prime_pct: row.philosophy_prime_pct,
+    p_philosophy_academy_pct: row.philosophy_academy_pct,
+    p_owner_equity_injection_enc: row.owner_equity_injection_enc,
+    p_tactical_profile_enc: row.tactical_profile_enc,
+    p_scr_max_threshold_pct: row.scr_max_threshold_pct,
+  })
+  if (rpc.error && rpc.error.code !== "PGRST202" && !/could not find the function/i.test(rpc.error.message ?? "")) {
+    return { error: rpc.error }
+  }
+  if (rpc.error) {
+    const { error } = await supabase.from("juara_playbooks").insert(row).select("id").single()
+    return error ? { error } : undefined
+  }
+  return undefined
 }
 
 export function makePlaybookPOST(deps: SaveDeps) {
@@ -37,36 +64,15 @@ export function makePlaybookPOST(deps: SaveDeps) {
     }
     const authoritativeInput = { ...parsed.data, guardrails: { ...parsed.data.guardrails, equity } }
 
-    const injected = typeof deps.buildRow === "function"
-    const keyring: any = injected ? {} : getActiveKey()
+    const keyring = deps.keyring !== undefined ? deps.keyring : getActiveKey()
     if (!keyring) {
       return Response.json({ error: "Kunci enkripsi belum terpasang", code: "NO_ENCRYPTION_KEY" }, { status: 503 })
     }
     const id = deps.newId ? deps.newId() : crypto.randomUUID()
-    const row = deps.buildRow
-      ? deps.buildRow(authoritativeInput, auth.clubId, id, keyring)
-      : buildPlaybookInsertRow(authoritativeInput, auth.clubId, id, keyring)
+    const row = buildPlaybookInsertRow(authoritativeInput, auth.clubId, id, keyring)
 
-    if (injected) return Response.json({ ok: true, id, saved_equity: equity }, { status: 201 })
-    const { createClient } = await import("../../../../../lib/supabase/server.ts")
-    const supabase = await createClient()
-    const rpc = await supabase.rpc("juara_insert_playbook", {
-      p_id: row.id, p_club_id: row.club_id, p_version_name: row.version_name,
-      p_horizon_years: row.horizon_years, p_target_sporting_outcome: row.target_sporting_outcome,
-      p_tactical_dna_type: row.tactical_dna_type, p_base_formation: row.base_formation,
-      p_philosophy_star_pct: row.philosophy_star_pct, p_philosophy_prime_pct: row.philosophy_prime_pct,
-      p_philosophy_academy_pct: row.philosophy_academy_pct,
-      p_owner_equity_injection_enc: row.owner_equity_injection_enc,
-      p_tactical_profile_enc: row.tactical_profile_enc,
-      p_scr_max_threshold_pct: row.scr_max_threshold_pct,
-    })
-    if (rpc.error && rpc.error.code !== "PGRST202" && !/could not find the function/i.test(rpc.error.message ?? "")) {
-      return Response.json({ error: "Gagal menyimpan Playbook" }, { status: 500 })
-    }
-    if (rpc.error) {
-      const { error } = await supabase.from("juara_playbooks").insert(row).select("id").single()
-      if (error) return Response.json({ error: "Gagal menyimpan Playbook" }, { status: 500 })
-    }
+    const written = deps.writer ? await deps.writer(row) : await productionWriter(row)
+    if (written?.error) return Response.json({ error: "Gagal menyimpan Playbook" }, { status: 500 })
     return Response.json({ ok: true, id }, { status: 201 })
   }
 }
@@ -93,8 +99,7 @@ export async function POST(request: Request) {
   return makePlaybookPOST({
     authorize: async () => {
       const { createClient } = await import("../../../../../lib/supabase/server.ts")
-      const supabase = await createClient()
-      const auth = await requireCapability(supabase, "playbook.create")
+      const auth = await requireCapability(await createClient(), "playbook.create")
       if (!auth.ok) return auth
       return { ok: true, userId: auth.userId, clubId: auth.clubId, role: auth.role }
     },

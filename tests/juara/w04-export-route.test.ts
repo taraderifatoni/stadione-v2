@@ -4,6 +4,7 @@ import { makeGeneratePOST } from "../../src/app/api/juara/v1/playbooks/generate/
 import { makeExportPOST } from "../../src/app/api/juara/v1/playbooks/export/route.ts"
 import { can } from "../../src/lib/juara/capabilities.ts"
 import { assertNoEquity, exportHeaders, exportMetadata } from "../../src/lib/juara/export-meta.ts"
+import { identityFooterLines } from "../../src/lib/juara/pdf.ts"
 import { generatePlaybookSummary } from "../../src/lib/juara/playbook.ts"
 import { playbookGenerateSchema } from "../../src/lib/juara/validation.ts"
 
@@ -128,3 +129,15 @@ test("invalid JSON/payload is rejected before any export", async () => {
 })
 
 function generatePlaybookSchemaSafe(input: unknown) { return playbookGenerateSchema.parse(input) }
+
+test("PDF footer keeps full identity/role/time visible within bounded lines", () => {
+  const meta = { downloader: "sd.qa@juara.test", role: "SPORTING_DIRECTOR", timestamp: "25/11/2026, 10.48.37" }
+  const lines = identityFooterLines(meta)
+  const joined = lines.join(" ")
+  assert.ok(joined.includes("RAHASIA"))
+  assert.ok(joined.includes(meta.downloader))
+  assert.ok(joined.includes(meta.role))
+  assert.ok(joined.includes(meta.timestamp))
+  assert.ok(lines.every((l) => l.length <= 92))
+  assert.ok(lines.length >= 1 && lines.length <= 3)
+})

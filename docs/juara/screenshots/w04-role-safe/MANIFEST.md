@@ -19,3 +19,6 @@ Provider sandbox, named incident owner, production verification and release rema
 
 ## OwnerRep review — 2026-11-25
 Opened10/10 summaryPNG and verified hashes. Summary layout and role-specific equity visibility scoped PASS. W04 closure CHANGES REQUIRED: enabled SD Simpan Playbook silently fails schema validation; saved snapshot/reload and rendered PDF evidence missing. Summary PNGs are not PDF visual acceptance. See main docs/execution/OWNER_REP_W04_ROLE_SAFE_AUDIT.md. No release approval.
+
+## OwnerRep persistence/output review — 2026-11-25
+Opened4newPNG, hashes4/4; saved screenshots show top-summary, not below-fold successID. Independently rendered both actualPDF full pages: watermark identity/time clipped off page, PDF visual CHANGES REQUIRED. SD authoritative persistence source scoped accepted; test-only success branch must be removed. See main docs/execution/OWNER_REP_W04_PERSISTENCE_OUTPUT_AUDIT.md and w04-pdf-review full renders. No release approval.
