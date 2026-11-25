@@ -223,9 +223,7 @@ test("BD-RED-01 nested canaries are absent for every documented role; projection
   event.value = { salary_enc: "BD-CIPHERTEXT" }
 
   for (const role of ROLES) {
-    const out = serializeForRole(event, role)
-    assert.equal("salary_enc" in out, false, `${role}: nested salary_enc must be absent`)
-    assertNoSensitive(out, forbidden, `${role}`)
+    expectCode("INVALID_ASSUMPTIONS", () => serializeForRole(event, role))
   }
 
   // Fresh nested projection: mutating the source after serialization cannot

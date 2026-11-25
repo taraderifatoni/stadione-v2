@@ -8,8 +8,8 @@
   },
   "exitCode": 0,
   "summary": {
-    "total": 26,
-    "passed": 24,
+    "total": 30,
+    "passed": 28,
     "failedAsExpected": 2,
     "unexpectedFailures": 0
   },
@@ -168,14 +168,8 @@
     },
     {
       "id": "BD-RED-01",
-      "expected": {
-        "sensitiveKeys": 0,
-        "mirroredAmount": false
-      },
-      "observed": {
-        "sensitiveKeys": 0,
-        "mirroredAmount": false
-      },
+      "expected": "INVALID_ASSUMPTIONS",
+      "observed": "INVALID_ASSUMPTIONS",
       "status": "PASSED"
     },
     {
@@ -226,6 +220,30 @@
       "id": "BD-CAL-04",
       "expected": "INVALID_SEASON_CONTEXT",
       "observed": "INVALID_SEASON_CONTEXT",
+      "status": "PASSED"
+    },
+    {
+      "id": "DT-MON-01",
+      "expected": "UNKNOWN_MONEY_FIELD",
+      "observed": "UNKNOWN_MONEY_FIELD",
+      "status": "PASSED"
+    },
+    {
+      "id": "DT-MON-06",
+      "expected": true,
+      "observed": true,
+      "status": "PASSED"
+    },
+    {
+      "id": "DT-ID-01",
+      "expected": "DUPLICATE_EVENT_IDENTITY",
+      "observed": "DUPLICATE_EVENT_IDENTITY",
+      "status": "PASSED"
+    },
+    {
+      "id": "DT-SER-01",
+      "expected": "REQUIRED_STRING",
+      "observed": "REQUIRED_STRING",
       "status": "PASSED"
     },
     {

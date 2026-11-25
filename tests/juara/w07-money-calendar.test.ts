@@ -8,11 +8,13 @@ import {
   isCanonicalIntegerString,
   moneyFromDecimal,
   moneyFromMinor,
+  parseMoney,
   roundHalfUpDecimal,
   subtractMoney,
   toDecimalString,
   MoneyError,
 } from "../../src/lib/juara/w07/money.ts"
+import { serializeForRole, validateContractEvent } from "../../src/lib/juara/w07/contracts.ts"
 import {
   addMonths,
   containsDate,
@@ -231,4 +233,67 @@ test("resolvePeriod validates explicit season context; no object pass-through or
     resolvePeriod("2026-11-25T12:00:00+07:00", { fiscalYearStartMonth: 7, resolvedSeasonId: "  " }))
   calendarError("INVALID_SEASON_CONTEXT", () =>
     resolvePeriod("2026-11-25T12:00:00+07:00", { fiscalYearStartMonth: 7, resolvedSeasonLabel: { arbitrary: "object" } }))
+})
+
+test("MoneyDTO rejects unknown/nested/ciphertext keys with UNKNOWN_MONEY_FIELD", () => {
+  for (const canary of ["salary_enc", "_enc", "ciphertext", "extra", "amount"]) {
+    moneyError("UNKNOWN_MONEY_FIELD", () => parseMoney({
+      amountMinor: "100", currency: "IDR", scale: 2,
+      [canary]: { salary_enc: "CANARY" },
+    }))
+  }
+  // Existing precise codes are preserved when the key set is exact.
+  moneyError("UNSUPPORTED_CURRENCY", () => parseMoney({ amountMinor: "100", currency: "USD", scale: 2 }))
+  moneyError("UNSUPPORTED_SCALE", () => parseMoney({ amountMinor: "100", currency: "IDR", scale: 9 }))
+  moneyError("INVALID_MINOR_UNIT", () => parseMoney({ amountMinor: "1.00", currency: "IDR", scale: 2 }))
+})
+
+test("parseMoney returns a fresh normalized object; reordering stays equivalent", () => {
+  const reordered = { scale: 2 as const, currency: "IDR" as const, amountMinor: "100" }
+  const parsed = parseMoney(reordered)
+  assert.notStrictEqual(parsed, reordered)
+  assert.deepEqual(Object.keys(parsed), ["amountMinor", "currency", "scale"])
+  assert.equal(JSON.stringify(parsed), '{"amountMinor":"100","currency":"IDR","scale":2}')
+
+  reordered.amountMinor = "999"
+  assert.equal(parsed.amountMinor, "100")
+  assert.equal(JSON.stringify(parsed), JSON.stringify(parseMoney({ amountMinor: "100", currency: "IDR", scale: 2 })))
+  assert.ok(!JSON.stringify(parsed).includes("CANARY"))
+})
+
+test("caller mutation after validation cannot change normalized event or serialized output", () => {
+  const rawEvent: Record<string, unknown> = {
+    eventId: "DTO-E1",
+    sourceKind: "TEMPLATE_PRD",
+    sourceLabel: "QA",
+    sourceRef: "QA-1",
+    clubId: "C1",
+    seasonId: "S1",
+    effectiveDate: "2026-07-01",
+    cashClass: "OPERATING",
+    flowKind: "CASH_IN",
+    amount: { scale: 2 as const, currency: "IDR" as const, amountMinor: "1000" },
+    revenue: false,
+    scrNumerator: false,
+    scrDenominator: false,
+    assumptions: [{
+      id: "A", version: "v1", value: 1, sourceLabel: "QA", decisionRef: "D1",
+    }],
+  }
+  const validated = validateContractEvent(rawEvent)
+  assert.equal(validated.ok, true)
+  if (!validated.ok) assert.fail("base event must validate")
+  const event = validated.event
+  const before = serializeForRole(event, "OWN")
+
+  ;(rawEvent.amount as Record<string, unknown>).amountMinor = "999999"
+  const after = serializeForRole(event, "OWN")
+  assert.deepEqual(after, before)
+  assert.equal(event.amount.amountMinor, "1000")
+  assert.ok(!JSON.stringify(before).includes("999999"))
+
+  const canaryEvent = { ...rawEvent, amount: {
+    amountMinor: "1000", currency: "IDR", scale: 2, salary_enc: "CANARY",
+  } }
+  assert.equal(validateContractEvent(canaryEvent).ok, false)
 })

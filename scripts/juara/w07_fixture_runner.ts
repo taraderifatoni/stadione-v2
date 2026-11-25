@@ -82,11 +82,10 @@ check("BD-ASS-01", "INVALID_ASSUMPTIONS", () => (validateContractEvent({
   ...event({ eventId: "BD-ASS" }), assumptions: [{ id: "A", version: W07_POLICY_VERSION, sourceLabel: "RULEBOOK", decisionRef: "D1" }],
 }) as any)?.issues?.[0]?.code)
 const canary = { ...event({ eventId: "BD-RED" }), assumptions: [{ ...assumption, value: { amountMinor: "123456700", salary_enc: "SECRET" }, salary_enc: "SECRET" }], _enc: "SECRET" }
-const boundaryRedacted = serializeForRole(canary as any, "SPO") as any
-check("BD-RED-01", { sensitiveKeys: 0, mirroredAmount: false }, () => ({
-  sensitiveKeys: Object.keys(boundaryRedacted).filter((k) => /enc|salary|token/i.test(k)).length,
-  mirroredAmount: JSON.stringify(boundaryRedacted).includes("123456700"),
-}))
+check("BD-RED-01", "INVALID_ASSUMPTIONS", () => {
+  try { serializeForRole(canary as any, "SPO"); return "NO_ERROR" }
+  catch (e: any) { return e.code }
+})
 const original = event({ eventId: "BD-CAN" })
 const reordered = Object.fromEntries(Object.entries(original).reverse())
 check("BD-CAN-01", true, () => eventFingerprint(original) === eventFingerprint(reordered))
@@ -102,6 +101,23 @@ check("BD-CAL-01", [1795582800001, 1795582800999], () => [
 ])
 check("BD-CAL-04", "INVALID_SEASON_CONTEXT", () => {
   try { resolvePeriod("2026-11-25T12:00:00+07:00", { fiscalYearStartMonth: 7, resolvedSeasonId: { bad: true } }); return "NO_ERROR" }
+  catch (e: any) { return e.code }
+})
+
+
+// DTO/identity closure regressions.
+check("DT-MON-01", "UNKNOWN_MONEY_FIELD", () => { try { parseMoney({ amountMinor: "100", currency: "IDR", scale: 2, salary_enc: "SECRET" } as any); return "NO_ERROR" } catch (e: any) { return e.code } })
+check("DT-MON-06", true, () => {
+  const input: any = { amountMinor: "100", currency: "IDR", scale: 2 }
+  const parsed: any = parseMoney(input)
+  input.amountMinor = "999"
+  return parsed.amountMinor === "100" && Object.keys(parsed).length === 3
+})
+const idA = event({ eventId: "E1" })
+const idB = event({ eventId: " E1 " })
+check("DT-ID-01", "DUPLICATE_EVENT_IDENTITY", () => validateInstallmentIdentity([idA, idB])[0]?.code)
+check("DT-SER-01", "REQUIRED_STRING", () => {
+  try { serializeForRole({ ...event({ eventId: "DT-SER" }), sourceRef: { salary_enc: "SECRET" } }, "SPO"); return "NO_ERROR" }
   catch (e: any) { return e.code }
 })
 

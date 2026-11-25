@@ -1,0 +1,58 @@
+{
+  "schema": "w07-dto-execution-receipt-v1",
+  "date": "2026-11-26",
+  "worktree": "/home/taradfs/.local/share/opencode/worktree/bcc306/w07-dto-pm",
+  "head": "ccc671580c76cc50e74c39292b7707a0952a267d",
+  "runtime": {
+    "node": "v24.16.0",
+    "bun": "1.4.0",
+    "tz": "Asia/Jakarta"
+  },
+  "commands": {
+    "fullSuite": "TZ=Asia/Jakarta node --import ./tests/alias-register.mjs --test tests/juara/*.test.ts",
+    "dtoMatrix": "TZ=Asia/Jakarta node --import ./tests/alias-register.mjs --test tests/juara/w07-dto-adversarial.test.ts",
+    "fixtureRunner": "TZ=Asia/Jakarta node --import ./tests/alias-register.mjs scripts/juara/w07_fixture_runner.ts",
+    "reproAfter": "TZ=Asia/Jakarta node --import ./tests/alias-register.mjs scripts/juara/w07_dto_repro_after.ts",
+    "typecheck": "./node_modules/.bin/tsc --noEmit --incremental false"
+  },
+  "results": {
+    "fullSuite": {
+      "exitCode": 0,
+      "tests": 605,
+      "passed": 605,
+      "failed": 0,
+      "skipped": 0
+    },
+    "dtoMatrix": {
+      "exitCode": 0,
+      "tests": 245,
+      "passed": 245,
+      "failed": 0,
+      "skipped": 0
+    },
+    "fixtureRunner": {
+      "exitCode": 0,
+      "total": 30,
+      "passed": 28,
+      "failedAsExpected": 2,
+      "unexpectedFailures": 0
+    },
+    "reproAfter": {
+      "exitCode": 0,
+      "receipt": "dto-repro-after.log"
+    },
+    "typecheck": {
+      "exitCode": 2,
+      "totalErrors": 30,
+      "w07Errors": 0,
+      "note": "Existing draft-dto/draft-recovery test typing errors outside W07; no W07/repro errors."
+    }
+  },
+  "mutationCheck": {
+    "conditionInverted": "MoneyDTO unknown-key rejection",
+    "expected": "4 targeted DTO cases fail",
+    "observed": "4 failed",
+    "restoredByteIdentical": true,
+    "restoredRun": "4 passed"
+  }
+}

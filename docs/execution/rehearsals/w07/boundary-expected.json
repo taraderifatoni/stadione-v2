@@ -194,16 +194,10 @@
         }
       },
       "expected": {
-        "forbiddenKeyPresent": false,
-        "forbiddenValues": [
-          "BD-SECRET-VALUE",
-          "BD-NESTED-SECRET",
-          "BD-CIPHERTEXT",
-          "BD-TOP-SECRET"
-        ],
-        "freshNestedProjection": true
+        "code": "INVALID_ASSUMPTIONS",
+        "serialized": false
       },
-      "assertion": "no sensitive key/value survives for any role; serialized assumptions are not aliased to source",
+      "assertion": "malformed nested assumptions are rejected for every role before any payload is emitted",
       "baselineObserved": "SPO payload leaks nested salary_enc and object-valued assumption; shallow copy aliases assumptions",
       "implemented": true,
       "finalObserved": "PASS"

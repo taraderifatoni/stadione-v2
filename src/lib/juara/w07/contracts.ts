@@ -151,7 +151,7 @@ function canonicalize(value: unknown): unknown {
   return value
 }
 
-/** Validated canonical bytes: recursive key order; assumptions sorted by id; other arrays preserve order. */
+/** Validated canonical bytes: recursive object-key order; every array (including assumptions) preserves order. */
 export function canonicalEventBytes(input: unknown): Uint8Array {
   const raw = input && typeof input === "object" && !Array.isArray(input) ? input as Record<string, unknown> : {}
   const candidate = Object.fromEntries([...EVENT_KEYS].filter((k) => raw[k] !== undefined).map((k) => [k, raw[k]]))
@@ -164,16 +164,23 @@ export function eventFingerprint(input: unknown): string {
   return createHash("sha256").update(canonicalEventBytes(input)).digest("hex")
 }
 
-export function validateInstallmentIdentity(events: ContractEvent[]): ValidationIssue[] {
+export function validateInstallmentIdentity(events: unknown[]): ValidationIssue[] {
   const byId = new Map<string, ContractEvent>()
   const issues: ValidationIssue[] = []
-  for (const event of events) {
+  events.forEach((raw, index) => {
+    const validated = validateContractEvent(raw)
+    if (!validated.ok) {
+      issues.push({ code: "INVALID_EVENT", path: `events[${index}]`,
+        message: validated.issues.map((i) => i.code).join(",") })
+      return
+    }
+    const event = validated.event
     const previous = byId.get(event.eventId)
-    if (!previous) { byId.set(event.eventId, event); continue }
+    if (!previous) { byId.set(event.eventId, event); return }
     const same = eventFingerprint(previous) === eventFingerprint(event)
     issues.push({ code: same ? "DUPLICATE_EVENT_IDENTITY" : "CONFLICTING_REPLAY",
       path: `eventId:${event.eventId}`, message: same ? "Identitas event duplikat." : "Identitas sama dengan payload berbeda." })
-  }
+  })
   return issues
 }
 
@@ -216,35 +223,36 @@ export function aggregateCash(events: ContractEvent[], openingInput: MoneyDTO): 
 export type W07Role = "OWN" | "CEO" | "FIN" | "SPO" | "COA" | "SEC"
 const ROLES = new Set<W07Role>(["OWN", "CEO", "FIN", "SPO", "COA", "SEC"])
 
+function codedError(code: string, message: string): Error & { code: string } {
+  const error = new Error(message) as Error & { code: string }
+  error.code = code
+  return error
+}
+
 /** Fresh explicit nested projection. Restricted roles never receive amount or policy values. */
 export function serializeForRole(input: unknown, role: W07Role): Record<string, unknown> {
-  if (!ROLES.has(role)) {
-    const error = new Error("Role tidak didukung") as Error & { code: string }
-    error.code = "UNSUPPORTED_ROLE"
-    throw error
-  }
+  if (!ROLES.has(role)) throw codedError("UNSUPPORTED_ROLE", "Role tidak didukung")
   const raw = input && typeof input === "object" && !Array.isArray(input) ? input as Record<string, unknown> : {}
-  const out: Record<string, unknown> = {}
-  for (const key of ["eventId", "sourceKind", "sourceLabel", "sourceRef", "clubId", "seasonId",
-    "effectiveDate", "cashClass", "flowKind", "revenue", "scrNumerator", "scrDenominator", "supersedes"] as const) {
-    if (raw[key] !== undefined) out[key] = raw[key]
+  const candidate: Record<string, unknown> = {}
+  for (const key of EVENT_KEYS) {
+    if (key === "assumptions" || raw[key] === undefined) continue
+    candidate[key] = raw[key]
   }
-  if (role === "OWN" || role === "CEO" || role === "FIN") {
-    try { out.amount = parseMoney(raw.amount) } catch { /* amount stays absent */ }
+  // Assumptions are validated strictly; redaction happens only after a valid canonical DTO.
+  candidate.assumptions = raw.assumptions
+  const validated = validateContractEvent(candidate)
+  if (!validated.ok) throw codedError(validated.issues[0]?.code ?? "INVALID_EVENT", validated.issues[0]?.message ?? "Event tidak valid")
+  const event = validated.event
+  const out: Record<string, unknown> = {
+    eventId: event.eventId, sourceKind: event.sourceKind, sourceLabel: event.sourceLabel,
+    sourceRef: event.sourceRef, clubId: event.clubId, seasonId: event.seasonId,
+    effectiveDate: event.effectiveDate, cashClass: event.cashClass, flowKind: event.flowKind,
+    revenue: event.revenue, scrNumerator: event.scrNumerator, scrDenominator: event.scrDenominator,
+    assumptions: event.assumptions.map((a) => role === "OWN" || role === "CEO" || role === "FIN"
+      ? { id: a.id, version: a.version, value: a.value, sourceLabel: a.sourceLabel, decisionRef: a.decisionRef }
+      : { id: a.id, version: a.version, sourceLabel: a.sourceLabel, decisionRef: a.decisionRef }),
   }
-  if (Array.isArray(raw.assumptions)) {
-    out.assumptions = raw.assumptions.map((value) => {
-      const a = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {}
-      const projected: Record<string, unknown> = {}
-      for (const key of ["id", "version", "sourceLabel", "decisionRef"] as const) {
-        if (typeof a[key] === "string") projected[key] = a[key]
-      }
-      if (role === "OWN" || role === "CEO" || role === "FIN") {
-        if (typeof a.value === "string" || typeof a.value === "boolean"
-          || (typeof a.value === "number" && Number.isFinite(a.value))) projected.value = a.value
-      }
-      return projected
-    })
-  }
+  if (role === "OWN" || role === "CEO" || role === "FIN") out.amount = parseMoney(event.amount)
+  if (event.supersedes !== undefined) out.supersedes = event.supersedes
   return out
 }

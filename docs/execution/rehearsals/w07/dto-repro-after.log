@@ -1,0 +1,19 @@
+{
+  "schema": "w07-dto-repro-after-v1",
+  "moneyUnknownAccepted": false,
+  "moneyExtraCode": "UNKNOWN_MONEY_FIELD",
+  "authorizedMoneyLeak": false,
+  "parseMoneyAliasesInput": false,
+  "extraMoneyChangesFingerprint": false,
+  "objectSourceRefAcceptedBySPO": false,
+  "objectSourceRefCode": "REQUIRED_STRING",
+  "normalizedDuplicateCode": "DUPLICATE_EVENT_IDENTITY",
+  "normalizedConflictCode": "CONFLICTING_REPLAY",
+  "malformedIdentityCode": "INVALID_EVENT",
+  "normalizedOutputStableAfterCallerMutation": true,
+  "mutatedRawInputCode": "INVALID_MONEY"
+}
+(node:115621) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w07-dto-pm/scripts/juara/w07_dto_repro_after.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w07-dto-pm/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

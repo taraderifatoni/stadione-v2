@@ -35,3 +35,10 @@ Policy version: `w07-money-calendar-v1`.
 - Both allocators validate IDR/scale2 and assign residual to the last positive-weight recipient; zero-weight recipients stay zero.
 - Instants preserve milliseconds exactly; sub-millisecond precision is `UNSUPPORTED_INSTANT_PRECISION`. Season context requires a nonempty string ID when present; object/blank ID is `INVALID_SEASON_CONTEXT`; missing authority is explicit null/NONE.
 - Runner wrong-unit/wrong-rounding controls are harness mismatch checks, not production-validator rejection proofs. Boundary fixtures assert exact error codes.
+
+## DTO/identity closure (26 Nov 2026 follow-up)
+
+- MoneyDTO is exact-key `{amountMinor,currency,scale}`; unknown keys are `UNKNOWN_MONEY_FIELD`; `parseMoney` returns a fresh normalized DTO and never aliases caller input.
+- `serializeForRole` validates the complete projected canonical event (after stripping unknown top-level transport keys) and throws the first explicit validation code for malformed allowed scalar/amount/assumption fields. Redaction occurs only after validation; outputs are fresh nested objects.
+- `validateInstallmentIdentity` validates and normalizes every event before indexing by trimmed `eventId`; `E1` and ` E1 ` collide as `DUPLICATE_EVENT_IDENTITY` (or `CONFLICTING_REPLAY` when payload differs). Malformed input returns controlled `INVALID_EVENT` issues.
+- Canonicalization preserves assumption array order; it does not sort assumptions by id.
