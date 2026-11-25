@@ -1,20 +1,20 @@
 ASSERT_PUBLIC_ACL_ACLEXPLODE
 ASSERT_JSONB_TYPE_CONTROLS
-NOTICE:  ASSERT_OK PUBLIC has no EXECUTE via aclexplode
-NOTICE:  ASSERT_OK all 6 wrong-JSON-type cases rejected
  assert_unchanged 
 ------------------
  
 (1 row)
 
 ASSERT_DENIAL_SNAPSHOTS
-NOTICE:  ASSERT_OK complete-row snapshot unchanged: json_type_controls
  assert_unchanged 
 ------------------
  
 (1 row)
 
 ASSERT_AFTER_WRITE_ROLLBACK_FULL_SNAPSHOT
+NOTICE:  ASSERT_OK PUBLIC has no EXECUTE via aclexplode
+NOTICE:  ASSERT_OK all 6 wrong-JSON-type cases rejected
+NOTICE:  ASSERT_OK complete-row snapshot unchanged: json_type_controls
 NOTICE:  ASSERT_OK complete-row snapshot unchanged: denied_role
  assert_unchanged 
 ------------------

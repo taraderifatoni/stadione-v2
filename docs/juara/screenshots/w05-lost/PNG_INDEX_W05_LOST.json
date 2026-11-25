@@ -1,0 +1,29 @@
+{
+  "note": "lost-response UNKNOWN and same-request replay proof on final build",
+  "source_commit": "d0f79ac587d5e7d89e78964fa8dfde6f66bab577",
+  "build_id": "_BcFu4HMj_JBCmJoGQg_u",
+  "canonical_digest": "4b79fc1566f10ed6872fc105075a7927144a5eea2be8c2b1a554d5f44c02e913",
+  "files": [
+    {
+      "file": "lost-replay-1440.png",
+      "sha256": "a9a58e3008b00152f7825961fc8d66305199500629cf5959a0073af7f815166a",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T07:23:09Z"
+    },
+    {
+      "file": "lost-replay-390-full.png",
+      "sha256": "b66e7ae39cd5503f66ad80da7f47e11ea711cc8e55898f0fa7492f0ca40e5d38",
+      "width": 390,
+      "height": 1993,
+      "mtime_utc": "2026-11-25T07:23:10Z"
+    },
+    {
+      "file": "lost-unknown-1440.png",
+      "sha256": "2206ba65c0270b72ebbff9c1b0676417d777f76d4991e2acbf6345d146e75aa7",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T07:23:01Z"
+    }
+  ]
+}

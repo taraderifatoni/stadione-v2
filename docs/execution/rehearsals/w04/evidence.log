@@ -574,3 +574,43 @@ blocked control). Prior w05-correct PNG index belongs to predecessor pin, not re
 Cleanup verified in final-cleanup-receipt.log (including residual :3210 next-server PID). No production
 migration/deploy/live import/provider/spend; W01-W04 and preview accepts, Academy boundary and baseline
 86 preserved. External gates remain OPEN.
+
+W05 FINAL ACK/TYPE/SNAPSHOT PROOF — BOUNDED AUDIT CORRECTIONS (owned staging only)
+OwnerRep OWNER_REP_W05_ATOMIC_CORRECT_AUDIT.md consumed. Renewed pin: app
+d0f79ac587d5e7d89e78964fa8dfde6f66bab577, build _BcFu4HMj_JBCmJoGQg_u, canonical digest
+4b79fc1566f10ed6872fc105075a7927144a5eea2be8c2b1a554d5f44c02e913 over 1155 files; verify PASS
+before/after runtime. Prior correctness pin d57c582e retained as history. Stream fixture now has
+duplex:'half' + explicit type intersection; Node v24.16 suite 269/269 (corrected from reviewer's
+267/268). Prior PNG_INDEX_W05_FINAL2.json corrected per image: 5 preview-era frames retain historical
+pin app534d00f/build dLzS5... and are excluded from fresh count (11 files = 6 current + 5 historical).
+
+CORRECTIONS
+1. ACK XOR: parseAck requires committed !== replay; (T,F)->COMMIT_EXECUTED, (F,T)->REPLAY_EXECUTED,
+   (T,T) and (F,F)->502 COMMIT_UNKNOWN. Full truth-table test uses the complete valid envelope for all
+   four combinations, so no case passes merely because another field is missing. Unknown retains
+   retryKey; transport loss is UNKNOWN, not a zero-write claim.
+2. JSONB types: SQL uses jsonb_typeof for every required scalar and optional field (with explicit
+   nullable optionals) before value checks; six+ direct-RPC controls (valid:"yes", full_name object,
+   is_foreign_quota:"true", source_row string, ARI/market-value strings, source_player_id object,
+   is_homegrown_epa number) all return exact INVALID_JSONB_FIELD_TYPE with zero writes.
+3. Complete-row proof: final-proof-harness.sql snapshots to_jsonb of ALL player and ledger columns,
+   uses two-way EXCEPT around each denial/fault, asserts exact success delta with full columns, and
+   checks PUBLIC EXECUTE via aclexplode grantee=0 (not ordinary role name). Seed now includes a
+   non-empty other-tenant player AND ledger sentinel and uses explicit least-privilege table grants.
+   Three negative controls deliberately mutate an omitted scalar, delete a row and alter a ledger
+   hash; all three make the SAME comparison fail with RC=3 and ASSERT_FAIL snapshot_changed_*.
+   final-proof-harness.log RC=0 with all ASSERT_OK (the earlier failed connection log is superseded).
+
+D6 W05_FINAL_PROOF_WORKER.md consumed (free opencode-go/hy4-flash-free): truth table and JSONB verdicts
+confirmed; its SNAP-1/2/3 and EVID-2 gaps were closed in the final harness/seed. D1
+W05_UNRESOLVED_RETRY_WORKER.md consumed (free opencode-go/hy4-flash-free): UNKNOWN retains original
+request fingerprint/key/season, same-request retry only, per-image provenance reconciliation.
+
+BROWSER LOST-RESPONSE JOURNEY: client wrapper performed the real commit then dropped the response;
+DB went 2 players/2 ledger -> 4/3 (server committed), UI showed UNKNOWN TRANSPORT_UNKNOWN with the
+original key a3478be4... and a "Ulangi permintaan yang sama" button. Retrying that SAME request
+produced REPLAY_EXECUTED with committedWrites=0 and DB unchanged at 4/3. Three PNGs in
+PNG_INDEX_W05_LOST.json opened by PM at 1440 and mobile full. Verified cleanup receipt
+proof-cleanup-receipt.log (all ports/PID/DB/container/lock/roles reverted). No production
+migration/deploy/live import/provider/spend; W01-W04/preview accepts, Academy boundary and baseline
+86 preserved. External gates remain OPEN.
