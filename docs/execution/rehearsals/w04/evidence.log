@@ -244,6 +244,8 @@ RUNTIME (owned fixture, exact bindings)
  Saved-ID SD PDF sha 3a2fce85… with footer "RAHASIA — sd.qa@juara.test | SPORTING_DIRECTOR"; extracted
  text has no owner email and no 16000000000; full-page render opened by PM.
 
+D6 W04_DTO_NEGATIVE_REVIEW_WORKER.md final re-review consumed: prior gaps closed. Precise semantics: projectTacticalProfile strips unknown keys while strict rejection of extra keys/arrays happens in mapDecodedSavedRow via strict profile schema; cross-tenant expectedClubId + row-id AAD preserved; archive 500/malformed/no-club/401/retry and latest-request out-of-order guard covered; createdAt restored; leagueTier only in CURRENT_CLUB_CONTEXT; no immutable versioning claim. Source/test diff clean at pin.
+
 EVIDENCE: 19 fix-*.png hashed/dimensioned in PNG_INDEX_CONTRACT_FIX.json; prior accepted PNGs untouched;
 all 19 opened by PM. Verified cleanup receipt in fix-cleanup-receipt.log.
 
