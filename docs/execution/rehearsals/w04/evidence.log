@@ -334,3 +334,49 @@ no provider/spend. COMMIT_EXECUTED atomicity (one transaction, rollback injectio
 writer count, replay idempotency) remains a SEPARATE OPEN GATE. Academy AC01..AC07 and W14 remain OPEN;
 baseline 86 unchanged; provider sandbox/idempotency, named human incident owner, production verification/
 release and reviewer acceptance OPEN. Accepted W01-W04 slices preserved; no payment/static/legacy rerun.
+
+W05 PREVIEW CORRECTNESS — BOUNDED AUDIT CORRECTIONS (no commit, no live import)
+OwnerRep OWNER_REP_W05_PREVIEW_AUDIT.md consumed: CHANGES REQUIRED on preview correctness; no-write
+boundary and responsive shell accepted; W04 no-club/login-redirect carryover CLOSED.
+Renewed pin: app b7a2f8c42f0790dc0c5fd9f3f75f78100f201b38, tree 5b964fcb59aad1ff14cc7d2a44d7c0230febcf97,
+build zuCAGdZmLiCzJblmBGB3b, canonical digest b5605ef2e339ba40e01071bdcae62f39e6850b01b2ba72724ffa47395c94fde5
+over 1134 files; verify PASS before/after runtime. An earlier failed-build pin attempt (810c7086,
+no BUILD_ID) is VOID and excluded from the retained chain. Suite 252/252, 0 fail/skip.
+
+CORRECTIONS (audit :9-15)
+1. Identity: groups are resolved BEFORE any ACCEPTED status via two keys — normalized name+DOB and
+   source_player_id — so source-id collision Alice/S1 + Bob/S1 (and reversed order), same-ID for
+   different people, and no-ID same-name+DOB all quarantine the WHOLE conflict group with
+   SOURCE_ID_CONFLICT / AMBIGUOUS_NAME_DOB. No first-row-wins. Only truly identical rows use the
+   explicit DUPLICATE_IN_FILE first-row policy. Tests cover both orders and all three cases.
+2. Parser: real field-state parser rejects stray quotes (Jo"hn -> STRAY_QUOTE), characters after a
+   closing quote, and preserves quoted commas/escaped quotes/quoted newlines. Market value requires
+   strict base-10 integer (0x10 -> INVALID_MARKET_VALUE). EMPTY_FILE / UNTERMINATED_QUOTE categories
+   are preserved through buildResult before header checks. Typo Tanggal lahar -> Tanggal lahir.
+3. Truthful results: one buildResult builder unifies counts/rows/diagnostics; empty and early errors
+   have rejected=rows=diagnostics; all logical data records including structurally invalid ones count
+   toward 2000; diagnostics first 100 + DIAGNOSTICS_TRUNCATED and the UI renders at most 100 rows with
+   a matching label. Envelope validation rejects null/array/scalar, missing csv, unknown sourceLabel,
+   malformed existingNaturalKeys, >10000 keys and >768 KiB request body with controlled 400 codes
+   (INVALID_ENVELOPE / REQUEST_TOO_LARGE / TOO_MANY_EXISTING_KEYS); no raw throw.
+4. Contract fidelity: seasonLabel and client-supplied existing keys are explicitly labelled
+   SYNTHETIC_UNVERIFIED / CLIENT_SUPPLIED_UNVERIFIED with verified:false; importId is a
+   PREVIEW_FINGERPRINT, not a secure commit token. No claim of real roster/season validation.
+
+UI: visible input borders, loading status, invalid-result diagnostics, stale-input invalidation,
+keyboard-focusable labelled table with visible focus outline. D1 W05_CONFLICT_COMMIT_CONTRACT_WORKER.md
+and D6 W05_CORRECTNESS_REPRO_WORKER.md consumed (both free opencode-go/hy4-flash-free): D6 confirmed
+all four audit reproductions fixed; its three minor test gaps (REQUEST_TOO_LARGE fixture, forbidden
+value echo, 15-column cap) were added and pass. D1 final permutation-invariant conflict policy,
+synthetic wording and future atomic commit design (C-1..C-10, DESIGN ONLY, no implementation).
+
+RUNTIME: owned DB w01_pos_stage_20261125055457_139695, exact owner/DB manifest, PostgREST
+w01-pos-rest-w05f; migrations/grants and synthetic GoTrue users as before; cleanup receipt
+fix2-cleanup-receipt.log. 11 new PNGs in PNG_INDEX_W05_FIX.json opened by PM: 1440/1024/768/390 +
+mobile full, invalid STRAY_QUOTE, loading, stale-input and keyboard focus. Loading frame used a
+disclosed 900 ms client-side latency patch on the authenticated session (no data mock).
+
+LABELS/GATES: still PREVIEW_ONLY, writes:0, no writer/RPC/insert, no live import, no production
+migration/deploy/provider/spend. COMMIT_EXECUTED atomicity remains a SEPARATE OPEN GATE requiring
+executable proof (D1 design only). Accepted W01-W04 slices, Academy boundary and baseline 86
+(55/3/6/22; 34/45/7) preserved; no payment/static/legacy rerun. External gates OPEN.
