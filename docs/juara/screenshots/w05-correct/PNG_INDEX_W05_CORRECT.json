@@ -1,0 +1,78 @@
+{
+  "note": "affected atomic-correctness states only; accepted preview/history preserved",
+  "source_commit": "e7409381f1ab2ee2f9bfa8a62d463c1fe3b04c46",
+  "build_id": "yKsDDUMJksv7jmQgJIsHW",
+  "canonical_digest": "8bdf039b716aa668bf3fa6bb3af916b7884c2c74cbc5dcd9fa01aa94bdf9bbcd",
+  "files": [
+    {
+      "file": "correct-blocked-1440.png",
+      "sha256": "3e0fd514b974dd8774802574f247e1d0adf7b3341c106f0e964ec78797d1566e",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T07:00:08Z"
+    },
+    {
+      "file": "correct-blocked-keyboard-390.png",
+      "sha256": "2b5e0a9820707c8cd07a6a6343c720240b4e0796e838c0076b3e46da63551621",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T06:59:30Z"
+    },
+    {
+      "file": "correct-initial-1440.png",
+      "sha256": "288cf18669fb13adf220affa60b919c11b09269946301f2fa570717f8d5c9d1c",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T06:57:52Z"
+    },
+    {
+      "file": "correct-preview-manual-1440.png",
+      "sha256": "acf547e9272c443f2ccad2e37d0c3478ecb10f58b45c1c867250996a39787943",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T06:57:57Z"
+    },
+    {
+      "file": "correct-season-error-1440.png",
+      "sha256": "47eba1bd0d0c5fe658596ddcc35219d535ff5e17ef6e8c3300c8a3066f6be1c4",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T06:58:49Z"
+    },
+    {
+      "file": "correct-success-1024.png",
+      "sha256": "cd8423ff6fcd4e6471cfdc9c3a9491a8f2da44f3a3d476408146128609fb8140",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-25T06:58:03Z"
+    },
+    {
+      "file": "correct-success-1440.png",
+      "sha256": "59b223341bfc93f28fba4bf96ce6300c5148a5162490c22d9848ba5afb67b02f",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T06:58:01Z"
+    },
+    {
+      "file": "correct-success-390-full.png",
+      "sha256": "0e99b976945e2c292609e784582f9737e02e0286fde14a2f99fe98db41273eed",
+      "width": 390,
+      "height": 1973,
+      "mtime_utc": "2026-11-25T06:58:05Z"
+    },
+    {
+      "file": "correct-success-390.png",
+      "sha256": "dd0db8bd22e91ccfc17639add09421377d5fefd375b979643f77deb4971886fb",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T06:58:05Z"
+    },
+    {
+      "file": "correct-success-768.png",
+      "sha256": "3d07eb5bf5f41c756abd8c9fcddaf43e4854ebc845ec8908f7a6719e513b548a",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-25T06:58:04Z"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+W05 ATOMIC CORRECTNESS — OWNED RESOURCE CLEANUP (verified)
+Stopped recorded candidate PID, POS proxy 172003, JUARA host proxy 172004, tunnel holder 171970
+and owned ssh children 171979/171983 from manifest /tmp/w01-pos-20261125T065529Z-171970.tunnels.
+All PIDs absent, ports 3209/3210/3211/3217/13999/13113 absent, tunnel manifest removed.
+Remote: container w01-pos-rest-w05j removed, DB w01_pos_stage_20261125065426_171517 dropped,
+w01_pos_stage count 0, lock released, no w01-pos-rest container, no 3113 listener, GoTrue
+synthetic role reverted. No production mutation/deploy/live import/provider/spend.

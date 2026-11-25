@@ -1,0 +1,20 @@
+ASSERT_ACL
+ASSERT_POSITIVE_AND_DERIVED_QUARTER
+NOTICE:  ASSERT_OK ACL
+NOTICE:  ASSERT_OK positive
+ASSERT_REPLAY_REVERSED_ROWS
+NOTICE:  ASSERT_OK derived Q2 for 2001-05-01
+ASSERT_EXACT_ERRORS
+NOTICE:  ASSERT_OK canonical replay reversed order
+NOTICE:  ASSERT_OK payload conflict
+ASSERT_DENIED_AND_TENANT
+NOTICE:  ASSERT_OK equal-row duplicate blocked
+NOTICE:  ASSERT_OK strict row validation
+NOTICE:  ASSERT_OK no-member denied
+NOTICE:  ASSERT_OK foreign season denied
+NOTICE:  ASSERT_OK inactive member denied
+ASSERT_AFTER_WRITE_ROLLBACK
+NOTICE:  ASSERT_OK after-write fault raised at player insert
+ASSERT_SNAPSHOTS
+NOTICE:  ASSERT_OK after-write rollback of ledger and player
+NOTICE:  ASSERT_OK snapshots: only 2 intended players + 1 ledger, other tenant untouched

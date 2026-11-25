@@ -1,0 +1,2 @@
+ERROR:  ASSERT_FAIL negative_control_intentionally_wrong
+CONTEXT:  PL/pgSQL function inline_code_block line 3 at RAISE
