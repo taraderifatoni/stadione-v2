@@ -76,7 +76,7 @@ export default function SquadImportPage() {
         </select>
         <label htmlFor="w05-csv" style={{ display: "block", fontSize: 13 }}>CSV pemain (sintetis)</label>
         <textarea id="w05-csv" value={csv} onChange={(e) => setCsv(e.target.value)} rows={8}
-          aria-describedby="w05-hint" style={{ width: "100%", padding: 10, fontFamily: "monospace" }} />
+          aria-describedby="w05-hint" style={{ width: "100%", boxSizing: "border-box", padding: 10, fontFamily: "monospace" }} />
         <p id="w05-hint" style={{ fontSize: 12, opacity: 0.75 }}>
           Maksimal 262.144 byte, 2.000 baris, 14 kolom. Kolom finansial/gaji ditolak.
         </p>
@@ -98,7 +98,7 @@ export default function SquadImportPage() {
             Diterima <strong>{preview.counts.accepted}</strong> · Ditolak <strong>{preview.counts.rejected}</strong> ·
             Karantina <strong>{preview.counts.quarantined}</strong> · Duplikat dalam berkas <strong>{preview.counts.duplicateInFile}</strong>
           </p>
-          <p style={{ fontSize: 12, opacity: 0.75 }}>import_id: {preview.importId}</p>
+          <p style={{ fontSize: 12, opacity: 0.75, wordBreak: "break-all", maxWidth: "100%" }}>import_id: {preview.importId}</p>
           <div role="region" aria-label="Baris pratinjau CSV" tabIndex={0} style={{ overflowX: "auto" }}>
             <table className="ju-table" style={{ minWidth: 620 }}>
               <thead><tr><th>Baris</th><th>Status</th><th>Nama</th><th>Tanggal lahir</th><th>Kode</th><th>Catatan</th></tr></thead>
