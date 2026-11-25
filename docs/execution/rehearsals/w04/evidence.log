@@ -319,7 +319,7 @@ SOURCE SLICE
   separate; baseline 86 preserved. D6 W05_PARSER_NOWRITE_REVIEW_WORKER.md consumed (free
   opencode-go/hy4-flash-free): parser/tenant/no-write PASS, found 3 gaps (EMPTY_HEADER regression,
   importId missing season/source/existing keys, diagnostics truncation untested) — ALL CLOSED in final pin.
-  Actual lane model recorded as free opencode-go/hy4-flash-free for both workers; PM model hy4-flash-free.
+  Actual lane model recorded as free opencode-go/hy4-flash-free for both workers; PM model hy4-flash-free. D6 FINAL W05_PARSER_NOWRITE_REVIEW_WORKER.md consumed at 2026-11-25T05:41:48Z: all three earlier gaps closed at source/test (EMPTY_HEADER regression, importId sensitivity to season/source/existing keys, diagnostics first-100 + DIAGNOSTICS_TRUNCATED); ALSO confirmed source_label no longer FILE_ROW, 14-column limit, SOURCE_ID_CONFLICT/AMBIGUOUS_NAME_DOB quarantine, no writer/RPC/insert, client club id ignored, forbidden values not echoed, commit endpoint absent. D6 honest caveat recorded: provenance metadata (source_player_id/source_label/source_row/imported_at/season_label/import_id) is in-memory PREVIEW_ONLY metadata, NOT persisted schema; M-03 remains RENCANA and was never applied. No new source change required from D6 FINAL. Transient loading button state not captured as a separate screenshot; selection, validation, no-member error and keyboard states were captured from running candidate.
 
 RUNTIME: owned DB w01_pos_stage_20261125052936_121499, exact owner/DB manifest, PostgREST w01-pos-rest-w05;
 migrations/grants/least privilege and synthetic GoTrue users as before. Verified cleanup receipt
