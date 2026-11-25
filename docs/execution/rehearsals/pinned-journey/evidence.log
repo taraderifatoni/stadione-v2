@@ -54,3 +54,61 @@ GATE POSITION
  production acceptance. Provider sandbox/idempotency contract, named human incident owner,
  verifiable W02 release artifact pin, reviewer acceptance of this package, production verification
  and final release remain OPEN. Old payment rollback stays FAILED/RETIRED.
+
+BOUNDED CLOSURE AFTER OWNER_REP_PINNED_INTEGRATED_JOURNEY_AUDIT
+1) FIXTURE GRANTS / AUTH FIDELITY
+ grants.sql revised to explicit public-schema reads only (venues, venue_roles, courts, court_slots,
+ pricing_rules, shifts, bookings, pos_transactions, invoices, payment_records, payment_intents,
+ juara_clubs, juara_club_members) with NO grant/auth-table read for anon or authenticated. An
+ unnecessary UPDATE grant was added then revoked after source review: JUARA M-14 intentionally makes
+ juara_* SELECT-only in PostgREST; writes go through authorized SECURITY DEFINER RPCs. Same-interface
+ positive/negative control uses juara_can_edit RPC: owner -> true, foreign user claiming QA club ->
+ false. Direct PostgREST auth.users reads returned 404 for BOTH anon and authenticated tokens;
+ real QA login for owner.qa@juara.test succeeded with role='authenticated' in the owned GoTrue fixture.
+ Role correction was applied only to three synthetic @juara.test users in owned w02_auth_stage and is
+ reverted during cleanup. Evidence: auth-users-denied.txt, tenant-write-control.txt, auth-users-denied
+ status lines. This is an isolated-fixture correction, not a production exposure claim.
+
+2) UI CONFLICT -> LOCAL RESTORE -> EXPLICIT SAVE/RELOAD (not just API PUT)
+ Two real browser sessions for the same OWNER role on pinned candidate. Session A saved rev1
+ (15b/65). Session B locally edited TWO fields (16b/64). Session A saved rev2 (17b/66). Session B
+ clicked Simpan draf -> 409 UI conflict "Draf di server sudah berubah" with "Muat versi terbaru".
+ Session B clicked Muat versi terbaru -> server values (17b/66) plus "Pulihkan edit lokal". Clicked
+ Pulihkan edit lokal -> form restored to local two-field edit (16b/64). Clicked Simpan draf -> Draf
+ tersimpan; page reload -> 16b/64 persisted. Repeated at 390 viewport/full-page with a new divergence
+ cycle (server 20b/69, local ~18b/66). NOTE: the restored equity displayed 17999998976/16000000000
+ exactly as the app serializes encrypted numeric draft values; do not report an exact 18000000000
+ integer where the UI did not show one. This is browser interaction evidence, not the earlier API PUT.
+
+3) UNKNOWN RESPONSE / RELOAD / VERIFY SMOKE (state fixtures, not provider facts)
+ Owned state fixtures represented accepted provider outcomes whose UI confirmation was lost:
+ INV-UNKNOWN-LOST-RESPONSE (desktop) and INV-UNKNOWN-MOBILE (mobile), each with tender
+ settlement_status='pending' and payment_details.doku_status='UNCONFIRMED' while the authoritative
+ payment record was paid. POS showed "Checkout belum terkonfirmasi ... Jangan bayar ulang" and the
+ Verifikasi Status control; clicking it produced "Pembayaran terverifikasi lunas (ref ...)" and the
+ panel cleared; reload at 390 confirmed the panel stayed cleared with no false pending state. These
+ are owned STATE FIXTURES, not proof that a provider issued a response.
+
+4) REPRODUCIBLE PIN / DIGEST
+ scripts/juara/w01_integrated_artifact_digest.py v1 + artifact_manifest.json + digest.json persisted.
+ Canonical digest a411b5e067a83c4c4408682a5c059f88c6601365ae98b4fb2a65a07648f1f1fa over 1091
+ declared files; generator sha256 a7134394c577aeddf... (previous generator 30cd660a... retained).
+ verify now checks stored manifest bytes, generator hash and file hashes; PASS before runtime and
+ PASS after runtime with the same BUILD_ID Vyl6RRktS2oUzaAamB-I6. Old ad-hoc digest 40423924... is
+ retained as history, not silently replaced; serialization was previously unspecified. Mutable
+ .next/cache, BUILD_ID and runtime logs are outside declared paths. D6 file-based review consumed
+ (W01_DIGEST_GRANT_CLOSURE_WORKER.md); it required the verify hardening now implemented.
+
+5) VISUAL / LEDGER DISCIPLINE
+ 16 previously accepted PNGs were NOT recaptured; 19 NEW closure PNGs at 1440/1024/768/390 + 390
+ full where relevant were opened by PM with hashes/dims in PNG_INDEX_CLOSURE.json. The SQL log's
+ ledger_submits=0/lookups=0 is a DB-side counter; the EXTERNAL no-live stub ledger from the earlier
+ pinned-journey run had 1 refund_submit and 2 refund_lookup events. The closure run's own stub ledger
+ was empty because no refund was replayed in this bounded closure. These are distinct measurements.
+ D1 W01_JUARA_API_UI_CRITERIA_WORKER.md consumed: API receipts separated from UI clicks; first JUARA
+ feature slice scope prepared; 86 baseline and Academy decisions preserved, no weighted percent.
+
+GATE POSITION UNCHANGED
+ Integrated closure is scoped evidence on owned disposable resources, not release acceptance.
+ Provider sandbox/idempotency, named human incident owner, verifiable W02 release artifact pin,
+ reviewer acceptance, production verification and final release remain OPEN.

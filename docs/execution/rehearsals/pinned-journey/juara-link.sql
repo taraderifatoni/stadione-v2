@@ -1,0 +1,5 @@
+BEGIN;
+INSERT INTO auth.users(id,email,role) VALUES ('046e8725-1519-4df5-813d-0b7853f4e6e9','owner.qa@juara.test','authenticated'),('ad8f36de-c73c-4e38-bded-6198b4c3e9db','sd.qa@juara.test','authenticated'),('de01d90b-e428-412c-abac-2a58b99c19a9','other.qa@juara.test','authenticated') ON CONFLICT (id) DO NOTHING;
+DELETE FROM public.juara_club_members WHERE user_id IN ('11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333');
+INSERT INTO public.juara_club_members(user_id,club_id,role) VALUES ('046e8725-1519-4df5-813d-0b7853f4e6e9','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','OWNER'),('ad8f36de-c73c-4e38-bded-6198b4c3e9db','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','SPORTING_DIRECTOR'),('de01d90b-e428-412c-abac-2a58b99c19a9','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','OWNER') ON CONFLICT (user_id,club_id) DO NOTHING;
+COMMIT;

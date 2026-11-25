@@ -1,0 +1,141 @@
+{
+  "note": "closure-only added states; original 16 accepted images preserved in PNG_INDEX.json",
+  "source_commit": "638b05f",
+  "build_id": "Vyl6RRktS2oUzaAamB-I6",
+  "canonical_digest": "a411b5e067a83c4c4408682a5c059f88c6601365ae98b4fb2a65a07648f1f1fa",
+  "files": [
+    {
+      "file": "juara-conflict-1440.png",
+      "sha256": "b8bfb20234ff73dfa4dafde9d91ad1507d77c9f8e95cdbd011099a4c557b94d1",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T02:49:54Z"
+    },
+    {
+      "file": "juara-conflict-390-full.png",
+      "sha256": "4f15cc8cd35ae1b59541d61abbb1d5e09c70d7a1728c45d743073795634d48b6",
+      "width": 390,
+      "height": 1257,
+      "mtime_utc": "2026-11-25T02:51:05Z"
+    },
+    {
+      "file": "juara-conflict-390.png",
+      "sha256": "386726042b34b1147c82f27cdecc61dd638e827773ebebf07f144938ae547788",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T02:51:05Z"
+    },
+    {
+      "file": "juara-local-restored-1440.png",
+      "sha256": "02d1a2f0e59ea1871f96c1c32480df693fb930924efdd61dccde4eee12b413d7",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T02:50:16Z"
+    },
+    {
+      "file": "juara-local-restored-390-full.png",
+      "sha256": "034f1c3e6789660d98ed7ca13d87053240627e1b55ed205116719123c2e6091c",
+      "width": 390,
+      "height": 1287,
+      "mtime_utc": "2026-11-25T02:51:26Z"
+    },
+    {
+      "file": "juara-local-restored-390.png",
+      "sha256": "6968fb611fd53cb3856fe094557bbab43b40ec1b99ba2e3e1ba0945c79cc39d3",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T02:51:26Z"
+    },
+    {
+      "file": "juara-saved-reloaded-1440.png",
+      "sha256": "193accff68a66f2325140b13928e6a727ad984ba1218c4d618025695666169dd",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T02:50:26Z"
+    },
+    {
+      "file": "juara-saved-reloaded-390-full.png",
+      "sha256": "de26f00f280514595f960cdd905840f41bd76aefb37c677f284b39d0a86f2ec9",
+      "width": 390,
+      "height": 1096,
+      "mtime_utc": "2026-11-25T02:51:37Z"
+    },
+    {
+      "file": "juara-saved-reloaded-390.png",
+      "sha256": "bef97c264ba6508f4e447e2e66e488c07800c1720e71060d9b08f6b439ab67c5",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T02:51:37Z"
+    },
+    {
+      "file": "juara-server-loaded-1440.png",
+      "sha256": "3e4d03b241d59d102290924186989e03820453d294da310ed9928e0a4dba95cc",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T02:50:13Z"
+    },
+    {
+      "file": "juara-server-loaded-390-full.png",
+      "sha256": "0a5369b3b41f3349b52806efeb1f8fdcc02a8cc2f425e57f3a47cd88c204cd34",
+      "width": 390,
+      "height": 1269,
+      "mtime_utc": "2026-11-25T02:51:24Z"
+    },
+    {
+      "file": "juara-server-loaded-390.png",
+      "sha256": "0aa50b372b3c0dec52a5d533d73708df8070dc5d874a836f374be1fcb84dcc88",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T02:51:24Z"
+    },
+    {
+      "file": "unknown-panel-1440.png",
+      "sha256": "00aff11e29898262d99c6d8a579a512835e76d23db613f1a50cb54c5ebc7c9a4",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T02:52:05Z"
+    },
+    {
+      "file": "unknown-panel-390-full.png",
+      "sha256": "3545166d9b061d7ea06fd8d1fffedec7d8b50181372e8877236a8e7f334ddcc2",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T02:53:29Z"
+    },
+    {
+      "file": "unknown-panel-390.png",
+      "sha256": "9581f984f0df0a8bb6febf853809e6e486bea7e9ca42738ba2c8fab56007fb8a",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T02:53:29Z"
+    },
+    {
+      "file": "unknown-reload-390.png",
+      "sha256": "a2cfef7e97832a6cc996c44c0e901c6997b0a01f0265b2cb6c96b6537812ee64",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T02:53:35Z"
+    },
+    {
+      "file": "unknown-verified-1440.png",
+      "sha256": "740f50fbd4aac13466df1663ddb701214707ef65016adcb8bf4c939f2adb9941",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T02:52:08Z"
+    },
+    {
+      "file": "unknown-verified-390-full.png",
+      "sha256": "2b9b7e740170ec0a0cc0499e815cbc25a7e146eba8a23292971c88230a68d22b",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T02:53:33Z"
+    },
+    {
+      "file": "unknown-verified-390.png",
+      "sha256": "b90db1bcd7981a3467acbc83cd8f239ef04b9b649b0ac8ad638a2cb093fa05cd",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T02:53:33Z"
+    }
+  ]
+}

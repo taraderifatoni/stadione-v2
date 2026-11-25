@@ -1,0 +1,2 @@
+anon auth.users read: 404 {}
+authenticated auth.users read: 404 {}

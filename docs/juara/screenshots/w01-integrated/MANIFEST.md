@@ -18,3 +18,6 @@
 | pos-report-1440/1024/768/390.png + 390-full | settled gross/refund/NET and REFUND label | four widths + full |
 
 Provider sandbox/idempotency, named incident owner, verifiable W02 pin, production verification and release remain OPEN.
+
+## OwnerRep review — 2026-11-25
+All16 actual PNGs opened and hashes verified16/16. Scoped layout/state PASS for Owner equity, SD exclusion, POS pending/report. Integrated closure CHANGES REQUIRED: least-privilege fixture, actual conflict/local-restore and unknown-response UI journeys, reproducible artifact manifest. Existing API PUT is not UI restore evidence. See main docs/execution/OWNER_REP_PINNED_INTEGRATED_JOURNEY_AUDIT.md. No release approval.

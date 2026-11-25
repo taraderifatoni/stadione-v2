@@ -1,0 +1,5 @@
+anon_auth_users_read=404
+authenticated_auth_users_read=404
+owner_juara_can_edit=true
+foreign_juara_can_edit=false
+juara_tables_select_only_postgrest_writes_via_rpc_M14
