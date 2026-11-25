@@ -1,0 +1,81 @@
+{
+  "source_commit": "4eb9e4fe7aa5cad5ed9ffca3464ea0784e61ae7e",
+  "build_id": "OQsE5Yw3asdiw5fVoMrvp",
+  "canonical_digest": "38e26df26e88aeeebe7384f5c5a457fe0bcd5edd3a9daf868fac38aa1c64bfb3",
+  "roles": [
+    "OWNER",
+    "SPORTING_DIRECTOR"
+  ],
+  "files": [
+    {
+      "file": "owner-summary-1024.png",
+      "sha256": "f36ad2b775ad15af389300f3c44666a50109de4fa881d69d72662d7a41337f58",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-25T03:29:03Z"
+    },
+    {
+      "file": "owner-summary-1440.png",
+      "sha256": "15758d7801ebae67418619c7d8123860bf651c37153353576c0b45b095585a06",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T03:28:53Z"
+    },
+    {
+      "file": "owner-summary-390-full.png",
+      "sha256": "b6e1f3e1814f94200b557bd643bc0e5eea7437811049fac5ee604e55374f483c",
+      "width": 390,
+      "height": 2522,
+      "mtime_utc": "2026-11-25T03:29:23Z"
+    },
+    {
+      "file": "owner-summary-390.png",
+      "sha256": "026c0d34588f2342c5fbb43f7ed7bdd128807ecf9975d3fa985eca582bdd5480",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T03:29:22Z"
+    },
+    {
+      "file": "owner-summary-768.png",
+      "sha256": "9a31ca54523d0c55d757b403384dcf4fd0cd708e3ae1e18a3285e01a2d5e0f7a",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-25T03:29:13Z"
+    },
+    {
+      "file": "sd-summary-1024.png",
+      "sha256": "7ab1fd0ba7e7c0efbef7ee780c75dfff2b03ed7954996411c6ced0a7ab5d3b3d",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-25T03:29:44Z"
+    },
+    {
+      "file": "sd-summary-1440.png",
+      "sha256": "ff24eabab33da7054e7106595fb5ef0416ea2a1b8de5246456bed388fe2f45b4",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T03:29:33Z"
+    },
+    {
+      "file": "sd-summary-390-full.png",
+      "sha256": "2a4ab61e5d9d93f515d94e5af4f323cf24ac9ea5f18e36dcf7d5425b127711d0",
+      "width": 390,
+      "height": 2467,
+      "mtime_utc": "2026-11-25T03:30:04Z"
+    },
+    {
+      "file": "sd-summary-390.png",
+      "sha256": "e666ef68dfb27bf35d22ea1c49d5cb740207b251d14615c64e81ad2ff0f5f983",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T03:30:04Z"
+    },
+    {
+      "file": "sd-summary-768.png",
+      "sha256": "50e631081b4402a251d845ccca045940ceefc30cb788c765e3d4257d556768a2",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-25T03:29:54Z"
+    }
+  ]
+}

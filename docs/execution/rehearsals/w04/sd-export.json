@@ -1,1 +1,1 @@
-"{\"status\":422,\"content_type\":\"application/json\",\"disposition\":null,\"magic\":\"{\\\"err\",\"bytes\":82}"
+"{\"status\":200,\"content_type\":\"application/pdf\",\"disposition\":\"attachment; filename=\\\"juara-playbook.pdf\\\"\",\"magic\":\"%PDF-\",\"bytes\":10257}"

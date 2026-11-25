@@ -1,8 +1,8 @@
-START source=a15c9a7e13cad3420a3b54844fc4fc6965c1fe4a build=Z5F8hkEQRM8UVC55jYPEL PORT=3210 SCENARIO=pending PID=60000
+START source=6b9fae256e6f573436acce910ea749ee6b4813fe build=OQsE5Yw3asdiw5fVoMrvp PORT=3210 SCENARIO=pending PID=64234
 ▲ Next.js 16.2.12
 - Local:         http://127.0.0.1:3210
 - Network:       http://127.0.0.1:3210
-✓ Ready in 209ms
+✓ Ready in 168ms
 ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
  We detected multiple lockfiles and selected the directory of /home/taradfs/package-lock.json as the root directory.
  To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
@@ -10,5 +10,3 @@ START source=a15c9a7e13cad3420a3b54844fc4fc6965c1fe4a build=Z5F8hkEQRM8UVC55jYPE
  Detected additional lockfiles: 
    * /home/taradfs/.local/share/opencode/worktree/bcc306/w04-role-safe-playbook/package-lock.json
 
-W04_DEBUG keyring true club aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
-W04_DEBUG row true blobtype string len 110

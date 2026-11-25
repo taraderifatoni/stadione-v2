@@ -1,0 +1,56 @@
+W04 ROLE-SAFE PLAYBOOK GENERATE/EXPORT — SANITIZED EVIDENCE
+25 Nov 2026 (UTC+7). Isolated successor worktree of accepted integrated pin. No production deploy,
+live provider, paid spend, legacy rollback rerun or static fallback expansion.
+
+SOURCE/BUILD PIN (app changes => NEW pin; predecessor retained)
+ successor commit 4eb9e4fe7aa5cad5ed9ffca3464ea0784e61ae7e; tree f85fdd1d194d55e19e4362a1857bf5722cd76661
+ runner sha256 8c71519a322bf0497eba4a51cdff5816382d13936f46344babb8e9cc3a96db12
+ BUILD_ID OQsE5Yw3asdiw5fVoMrvp; canonical digest 38e26df26e88aeeebe7384f5c5a457fe0bcd5edd3a9daf868fac38aa1c64bfb3
+ over 1091 declared files; manifest+generator verify PASS before and after runtime. Accepted integrated
+ pin 638b05f / Vyl6RRkt... / a411b5e... remains accepted history, not silently replaced; historical W02
+ pin 5cb87f5 remains invalid. Focused suite 214/214 (207 prior + 7 W04 route/role tests).
+
+SOURCE SLICE
+ generate/export routes became injectable factories with real default authorization via
+ requireCapability: generate playbook.create (OWNER/CEO/SD), export export.standard (OWNER/CEO/SD/FIN).
+ SD route path ignores client equity and resolves it from the club's encrypted saved finance blob;
+ no default equity reconstruction, and assertNoEquity blocks any summary carrying an equity field.
+ Export metadata is session-identity-derived (email + membership role + Asia/Jakarta timestamp), with
+ Content-Type application/pdf, Content-Disposition attachment, nosniff and no-store headers. UI now
+ distinguishes canGenerate/canExport by capability; SD sees no equity field and can still generate/export.
+
+FIXTURE PRIVILEGE PROOF (replaces 404{} evidence)
+ owned DB w01_pos_stage_20261125031430_42307, exact owner/DB bindings for every SQL execution.
+ has_table_privilege('anon','auth.users','SELECT')=false and authenticated=false; SET LOCAL ROLE anon
+ and authenticated SELECT on auth.users each produced exact SQLSTATE 42501; RESET ROLE returned
+ current_user=supabase_admin; admin positive control count>0. Evidence: migrations-grants.log,
+ privilege-proof.sql. No auth grant or secret in logs.
+ Tenant-write boundary used the intended mutation interface, not an invented direct PATCH:
+ juara_insert_playbook RPC via authenticated role with JWT claim. OWNER insert succeeded (owner_row_count=1);
+ foreign tenant with claimed QA club was rejected P0001 "Tidak berhak menulis playbook klub ini"
+ and foreign_row_count=0; role restored. Evidence: tenant-mutation.sql/log. Predicate-only juara_can_edit
+ claim from earlier remains scoped as such.
+
+GENUINE ROLE JOURNEY
+ OWNER (owner.qa@juara.test): saved draft equity 16b/64, generate result shows total slot 27, formations,
+ grade quota and SCR threshold, export 200 application/pdf with magic %PDF- and 10248 bytes.
+ SD (sd.qa@juara.test): no equity field, explicit role note, generate result identical to Owner summary
+ via server-saved equity, export 200 application/pdf with magic %PDF- and 10257 bytes; client equity 999
+ is ignored for SD and missing server equity returns 422 EQUITY_UNAVAILABLE (tested).
+ No-membership user (nomem.qa@juara.test): generate and export both 403 NO_CLUB.
+ Snapshot/reload: owner generate response before reload == after reload; SD server-equity response ==
+ owner response; no 'equity' string in any response JSON. Evidence: owner-export.json, sd-export.json,
+ no-membership.json, snapshot-reload.json.
+
+VISUAL / PM
+ 10 affected-state PNGs (owner and SD summary at 1440/1024/768/390 + 390 full) opened by PM, hashes and
+ dimensions in PNG_INDEX.json with source/build/digest metadata. SD frames contain no Owner equity.
+ The rulebook amortization illustration is explicitly marked "bukan hasil klub Anda" and is not Owner equity.
+
+WORKER OUTPUTS CONSUMED
+ D1 W04_ROLE_POLICY_ACCEPTANCE_WORKER.md (A1-A6 examples, role policy, 86 baseline/Academy preserved).
+ D6 W04_PRIVILEGE_PROVENANCE_WORKER.md (42501 protocol, new-pin rule, migration/least-privilege caveats).
+
+GATE POSITION
+ Scoped W04 source/test/runtime evidence only. Provider sandbox/idempotency, named human incident owner,
+ production verification/release and reviewer acceptance remain OPEN. Old payment rollback FAILED/RETIRED.
