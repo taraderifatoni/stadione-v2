@@ -117,6 +117,7 @@ export function makeCommitPOST(deps: CommitDeps) {
       replay: ack.replay, savedIds: ack.savedIds, count: ack.count,
       attemptedRpc,
       committedWrites: ack.committed ? ack.count : 0,
+      idempotencyKey: input.idempotencyKey, seasonId: input.seasonId,
       retryKey: input.idempotencyKey,
     })
   }

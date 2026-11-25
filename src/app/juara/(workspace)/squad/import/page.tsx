@@ -144,7 +144,8 @@ export default function SquadImportPage() {
       }
       if (!res.ok) { setCommitError(body?.error ?? "Impor atomik gagal."); return }
       // Clear ONLY the pending request that this response belongs to.
-      if (pending && body.idempotency_key === pending.idempotencyKey && body.season_id === pending.seasonId) {
+      if (pending && ((body.idempotencyKey ?? body.idempotency_key) === pending.idempotencyKey &&
+          (body.seasonId ?? body.season_id) === pending.seasonId)) {
         setPending(null)
       }
       setCommitResult(body as CommitResult)

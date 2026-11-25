@@ -57,14 +57,15 @@ END $$;
 SELECT assert_unchanged('json_type_controls');
 
 \echo ASSERT_DENIAL_SNAPSHOTS
-DO $$ BEGIN
+DO $$ DECLARE got_exc BOOLEAN := false; BEGIN
   BEGIN
     SET LOCAL ROLE authenticated; SET LOCAL request.jwt.claims='{"sub":"1f760b63-7917-498a-967e-fa433ed4aa3f","role":"authenticated"}';
     PERFORM juara_commit_player_import('imp-deny-snap','aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee','x','[{"valid":true,"full_name":"N","date_of_birth":"1990-01-01","phv_maturity_stage":"ADULT","is_foreign_quota":false,"is_homegrown_epa":false,"source_label":"TEMPLATE_PRD","source_row":2}]'::jsonb);
   EXCEPTION WHEN OTHERS THEN
     IF SQLERRM NOT LIKE 'FORBIDDEN%' THEN RAISE EXCEPTION 'ASSERT_FAIL deny_wrong_error %', SQLERRM; END IF;
+    got_exc := true;
   END;
-  RAISE EXCEPTION 'ASSERT_FAIL expected_denial_exception_missing';
+  IF NOT got_exc THEN RAISE EXCEPTION 'ASSERT_FAIL expected_denial_exception_missing'; END IF;
 END $$;
 SELECT assert_unchanged('denied_role');
 
@@ -72,14 +73,15 @@ SELECT assert_unchanged('denied_role');
 CREATE OR REPLACE FUNCTION juara_inject_player_fault() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
   IF NEW.full_name='FAULT_ROW' THEN RAISE EXCEPTION 'INJECTED_PLAYER_FAULT'; END IF; RETURN NEW; END $$;
 CREATE TRIGGER juara_inject_player_fault_trg BEFORE INSERT ON juara_players FOR EACH ROW EXECUTE FUNCTION juara_inject_player_fault();
-DO $$ BEGIN
+DO $$ DECLARE got_exc BOOLEAN := false; BEGIN
   BEGIN
     SET LOCAL ROLE authenticated; SET LOCAL request.jwt.claims='{"sub":"046e8725-1519-4df5-813d-0b7853f4e6e9","role":"authenticated"}';
     PERFORM juara_commit_player_import('imp-full-fault','aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee','x','[{"valid":true,"full_name":"FAULT_ROW","date_of_birth":"1990-01-01","phv_maturity_stage":"ADULT","is_foreign_quota":false,"is_homegrown_epa":false,"source_player_id":"FAULT","source_label":"TEMPLATE_PRD","source_row":2}]'::jsonb);
   EXCEPTION WHEN OTHERS THEN
     IF SQLERRM NOT LIKE 'INJECTED_PLAYER_FAULT%' THEN RAISE EXCEPTION 'ASSERT_FAIL fault_wrong_error %', SQLERRM; END IF;
+    got_exc := true;
   END;
-  RAISE EXCEPTION 'ASSERT_FAIL expected_fault_exception_missing';
+  IF NOT got_exc THEN RAISE EXCEPTION 'ASSERT_FAIL expected_fault_exception_missing'; END IF;
 END $$;
 SELECT assert_unchanged('after_write_fault');
 DROP TRIGGER juara_inject_player_fault_trg ON juara_players;
@@ -102,9 +104,9 @@ BEGIN
 
   -- Remaining players (excluding exactly the returned IDs) must equal the pre-success baseline.
   SELECT coalesce(string_agg(j,'|'),'') INTO bad FROM (
-    (SELECT j FROM pre_players EXCEPT SELECT to_jsonb(p)::text FROM juara_players p WHERE NOT (p.id = ANY(ids)))
+    (SELECT j::text FROM pre_players EXCEPT SELECT to_jsonb(p)::text FROM juara_players p WHERE NOT (p.id = ANY(ids)))
     UNION ALL
-    (SELECT to_jsonb(p)::text FROM juara_players p WHERE NOT (p.id = ANY(ids)) EXCEPT SELECT j FROM pre_players)
+    (SELECT to_jsonb(p)::text FROM juara_players p WHERE NOT (p.id = ANY(ids)) EXCEPT SELECT j::text FROM pre_players)
   ) d;
   IF bad IS NOT NULL AND bad <> '' THEN RAISE EXCEPTION 'ASSERT_FAIL unrelated_players_changed %', bad; END IF;
 
@@ -133,9 +135,9 @@ BEGIN
     RAISE EXCEPTION 'ASSERT_FAIL ledger_exact_fields';
   END IF;
   SELECT coalesce(string_agg(j,'|'),'') INTO bad FROM (
-    (SELECT j FROM pre_ledger EXCEPT SELECT to_jsonb(r)::text FROM juara_import_runs r WHERE id <> v_run)
+    (SELECT j::text FROM pre_ledger EXCEPT SELECT to_jsonb(r)::text FROM juara_import_runs r WHERE id <> v_run)
     UNION ALL
-    (SELECT to_jsonb(r)::text FROM juara_import_runs r WHERE id <> v_run EXCEPT SELECT j FROM pre_ledger)
+    (SELECT to_jsonb(r)::text FROM juara_import_runs r WHERE id <> v_run EXCEPT SELECT j::text FROM pre_ledger)
   ) d;
   IF bad IS NOT NULL AND bad <> '' THEN RAISE EXCEPTION 'ASSERT_FAIL unrelated_ledger_changed %', bad; END IF;
   RAISE NOTICE 'ASSERT_OK exact success: full rows, exact ledger, untouched unrelated state';
