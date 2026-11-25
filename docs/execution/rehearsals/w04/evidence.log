@@ -197,6 +197,8 @@ b02dfabc7e422c7f3b24686e4789e31d8bd38f3656ecebe60c79d84fb1a94b26 over 1105 decla
 manifest/generator/files verify PASS before/after runtime. Prior pins (e6b031e5/5abefd22,
 10a3c83, 6453eda) retained as history; not production approval. Suite 237/237, 0 fail/skip.
 
+D1 W04_STORED_CURRENT_CONTRACT_WORKER.md consumed: STORED_SNAPSHOT / CURRENT_CLUB_CONTEXT / CURRENT_SESSION / GENERATED_INPUT field contract, AL-1..AL-7 archive states, honest labels (no immutable versioning), baseline 86 preserved, external gates OPEN.
+
 DTO / SNAPSHOT CORRECTIONS
 - New saved-schema.ts: zod .strict() row + tacticalProfile + phaseModel schemas; explicit enum/number
   validation, philosophy sum 100, SCR 58-100, positive equity, UUID row id. Arrays, extra keys,
