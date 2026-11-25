@@ -2,3 +2,5 @@ owner=w01-pos-20261125T075142Z-195040 manifest=/tmp/w01-pos-20261125T075142Z-195
 HEALTH AUTH=200
 HEALTH REST=200
 W01_TUNNELS_READY owner=w01-pos-20261125T075142Z-195040
+Terminated                 sleep 10
+WRAPPER_OK original=0 cleanup=0
