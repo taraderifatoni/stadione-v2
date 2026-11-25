@@ -92,6 +92,15 @@ test("audit repro 3b: all logical records counted; diagnostics capped honestly",
   assert.equal(capped.rows[0].code, "TOO_MANY_ROWS")
 })
 
+test("preview: forbidden values never echoed and 14-column cap", () => {
+  const r = previewImport(opts(`${HEADER},base_salary_monthly_enc\nJane,2010-01-01,ADULT,false,false,0,SECRETVALUE`))
+  assert.equal(r.rows[0].code, "FORBIDDEN_COLUMN")
+  assert.equal(JSON.stringify(r).includes("SECRETVALUE"), false)
+  const wideHeader = "full_name,date_of_birth,source_player_id,birth_quarter,phv_maturity_stage,nationality,is_foreign_quota,primary_role,secondary_role,current_ability_grade,potential_ceiling_grade,academy_readiness_index,is_homegrown_epa,estimated_market_value,extra_col"
+  const wide = previewImport(opts(`${wideHeader}\nJane,2010-01-01,S1,Q1,ADULT,ID,false,,,,,,false,0,x`))
+  assert.equal(wide.rows[0].code, "TOO_MANY_COLUMNS")
+})
+
 test("preview: deterministic replay and explicitly synthetic context", () => {
   const csv = `${HEADER}\nJane,2010-01-01,ADULT,false,false,0\n`
   assert.equal(previewImport(opts(csv)).importId, previewImport(opts(csv)).importId)
@@ -129,6 +138,11 @@ test("audit repro 4: malformed envelopes return controlled 400, never throw", as
   const huge = await post({ csv: "", seasonLabel: "2026/2027", sourceLabel: "TEMPLATE_PRD",
     existingNaturalKeys: Array(20000).fill("x") }, auth)
   assert.equal(huge.status, 400)
+  assert.equal((await huge.json()).code, "TOO_MANY_EXISTING_KEYS")
+  const padded = await post({ csv: "", seasonLabel: "2026/2027", sourceLabel: "TEMPLATE_PRD",
+    padding: "x".repeat(800 * 1024) }, auth)
+  assert.equal(padded.status, 400)
+  assert.equal((await padded.json()).code, "REQUEST_TOO_LARGE")
 })
 
 test("API: unauthorized/no-member do not run preview", async () => {
