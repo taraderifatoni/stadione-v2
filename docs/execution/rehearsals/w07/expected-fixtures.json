@@ -1,0 +1,374 @@
+{
+  "schemaVersion": "w07-expected-fixtures-v1",
+  "policyVersion": "w07-money-calendar-v1",
+  "fixtureNamespace": "FX-",
+  "fixtureDate": "2026-11-25",
+  "ownerRepLane": "D6 W07 independent adversarial fixtures",
+  "model": "opencode-go/hy4-flash-free",
+  "independence": "Every value under 'expected' is a hardcoded literal decided from the canonical reconciliation and the D1/D6 drafts. No expected value is computed with the helper under test. Observed fields are null until an executed run fills them.",
+  "sourcePin": {
+    "directive": "docs/execution/OWNER_REP_W06_FINAL_ACCEPTANCE_W07_DIRECTIVE.md:25-41",
+    "canonical": "PM worktree bcc306/w07-pm docs/execution/W07_CANONICAL_RECONCILIATION.md and src/lib/juara/w07/contracts.ts",
+    "drafts": [
+      "docs/execution/W07_MONEY_CALENDAR_CONTRACT_WORKER.md",
+      "docs/execution/W07_FIXTURE_BOUNDARY_WORKER.md"
+    ]
+  },
+  "units": {
+    "moneyDTO": "{ amountMinor: string (integer minor units), currency: 'IDR', scale: 2 }",
+    "minorUnit": "1 IDR = 100 minor units; Rp0.04 = amountMinor '4'; Rp4 = amountMinor '400'",
+    "countDTO": "{ kind: 'COUNT', value: number (non-negative safe integer) }",
+    "percentDTO": "{ kind: 'PERCENT', basisPoints: number (0..10000, 5980 = 59.80%) }",
+    "date": "YYYY-MM-DD calendar day, no zone",
+    "instant": "ISO-8601 with explicit +07:00 offset; Z and naive strings rejected",
+    "period": "half-open [startDate, endDateExclusive) in +07:00; fiscalYear = July-start year",
+    "rounding": "exact decimal/rational intermediates; ROUND_HALF_UP only at named boundary; negative ties away from zero",
+    "policyNote": "scale2 and whole-rupiah cash are versioned application policy (w07-money-calendar-v1), not universal currency law; no implicit FX"
+  },
+  "apiAssumptions": {
+    "contracts.ts": {
+      "confirmed": ["validateContractEvent", "aggregateCash", "validateInstallmentIdentity", "validateCount", "validatePercent", "W07_POLICY_VERSION"],
+      "deferred": ["serializeForRole | redactForRole | serializeDtoForRole"]
+    },
+    "money.ts": {
+      "confirmedFromPmImports": ["parseMoney", "addMoney", "subtractMoney"],
+      "assumedForBoundaryTests": ["roundToMinor | roundMoney | roundHalfUp | moneyFromDecimal", "allocateResidual | allocateByWeights | allocateMoney"]
+    },
+    "calendar.ts": {
+      "confirmedFromPmImports": ["parseLocalDate"],
+      "assumedForBoundaryTests": ["resolvePeriod | resolveInstant | periodForInstant", "parseInstant | parseInstantStrict"]
+    },
+    "note": "Alternative names are resolved lazily inside the specific test; a missing helper fails only that test, not the whole file. Module absence still blocks import."
+  },
+  "execution": {
+    "attempted": true,
+    "command": "TZ=Asia/Jakarta node --import ./tests/alias-register.mjs --test tests/juara/w07-adversarial.test.ts",
+    "blocked": true,
+    "reason": "src/lib/juara/w07/money.ts and calendar.ts are absent in the D6 worktree (PM/D1 parallel lanes have not integrated them); static module import fails before any assertion runs.",
+    "status": "BLOCKED_IMPORT",
+    "observedResults": null
+  },
+  "statusLegend": {
+    "IMPLEMENTED": "expressible with confirmed canonical PM API; expected values hardcoded; awaits module integration to execute",
+    "DEFERRED": "requires a helper or semantic guard not yet in the canonical API; adversarial expectation recorded, not represented as passed"
+  },
+  "fixtures": [
+    {
+      "id": "FX-MON-01",
+      "group": "money",
+      "status": "IMPLEMENTED",
+      "input": { "a": { "amountMinor": "55000000000", "currency": "IDR", "scale": 2 }, "b": { "amountMinor": "54999999996", "currency": "IDR", "scale": 2 }, "op": "subtractMoney" },
+      "expected": { "amountMinor": "4", "currency": "IDR", "scale": 2, "rupiahDisplay": "0.04", "mustNotEqual": "400" },
+      "assertion": "out.amountMinor === '4' and out.amountMinor !== '400'",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-MON-02",
+      "group": "money",
+      "status": "IMPLEMENTED",
+      "input": { "decimal": "-1000.005", "scale": 2, "op": "roundToMinor" },
+      "expected": { "amountMinor": "-100001", "rupiahDisplay": "-1000.01", "mustNotEqual": "-100000" },
+      "assertion": "negative half tie rounds away from zero, never toward zero or half-even",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-MON-03",
+      "group": "money",
+      "status": "IMPLEMENTED",
+      "input": { "cases": ["1000.004", "1000.005", "1000.006"], "scale": 2, "op": "roundToMinor" },
+      "expected": { "amountMinor": ["100000", "100001", "100001"] },
+      "assertion": "per-case 100000 / 100001 / 100001",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-MON-04",
+      "group": "money",
+      "status": "IMPLEMENTED",
+      "input": { "totalMinor": "10000", "weights": [1, 1, 1], "rule": "RESIDUAL_TO_LAST", "op": "allocateResidual" },
+      "expected": { "parts": ["3333", "3333", "3334"], "sum": 10000, "mustNotEqual": ["3333", "3333", "3333"] },
+      "assertion": "deterministic allocation conserves total exactly; residual assigned to last part",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-MON-05",
+      "group": "money",
+      "status": "IMPLEMENTED",
+      "input": { "a": "10000", "b": "4000", "op": "addMoney" },
+      "expected": { "amountMinor": "14000" },
+      "assertion": "exact scale-2 addition",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-MON-06",
+      "group": "money",
+      "status": "IMPLEMENTED",
+      "input": { "countDTO": { "kind": "COUNT", "value": 12000 }, "asMoneyDTO": { "amountMinor": "12000", "currency": "IDR", "scale": 2 } },
+      "expected": { "validateCount_count": true, "validateCount_money": false, "validateEventCode": "INVALID_MONEY" },
+      "assertion": "break_even_attendance is a count; a MoneyDTO is not a CountDTO and vice versa",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-MON-07",
+      "group": "money",
+      "status": "IMPLEMENTED",
+      "input": { "percentDTO": { "kind": "PERCENT", "basisPoints": 5980 }, "moneyDTO": { "amountMinor": "5980", "currency": "IDR", "scale": 2 } },
+      "expected": { "validatePercent_percent": true, "validatePercent_money": false, "validateCount_percent": false, "validateEventCode": "INVALID_MONEY" },
+      "assertion": "percent is basis points, never MoneyDTO or CountDTO",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-MON-08",
+      "group": "money",
+      "status": "IMPLEMENTED",
+      "input": { "rejected": ["USD currency", "number minor", "'59.80' minor", "'1e3' minor"] },
+      "expected": { "throws": true },
+      "assertion": "unsupported currency and malformed minor units throw; no implicit FX",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-CAS-01",
+      "group": "classification_cash",
+      "status": "IMPLEMENTED",
+      "input": {
+        "openingMinor": "10000",
+        "events": [
+          { "eventId": "FX-EVT-OP-REV", "cashClass": "OPERATING", "flowKind": "CASH_IN", "amountMinor": "1000", "revenue": true, "scrDenominator": false },
+          { "eventId": "FX-EVT-FIN", "cashClass": "FINANCING", "flowKind": "CASH_IN", "amountMinor": "5000", "revenue": false, "scrDenominator": false },
+          { "eventId": "FX-EVT-OUT", "cashClass": "OPERATING", "flowKind": "CASH_OUT", "amountMinor": "2000", "revenue": false }
+        ]
+      },
+      "expected": {
+        "opening": "10000",
+        "operatingInflow": "1000",
+        "investingInflow": "0",
+        "financingInflow": "5000",
+        "totalInflow": "6000",
+        "outflow": "2000",
+        "closing": "14000",
+        "revenue": "1000",
+        "scrNumerator": "0",
+        "scrDenominator": "0",
+        "rupiah": { "opening": 100, "closing": 140, "revenue": 10 }
+      },
+      "assertion": "opening100 + operating10 + financing50 - outflow20 = closing140; revenue remains 10",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-CAS-02",
+      "group": "classification_cash",
+      "status": "IMPLEMENTED",
+      "input": { "financingEvent": { "cashClass": "FINANCING", "flowKind": "CASH_IN", "amountMinor": "5000", "revenue": false, "scrDenominator": false } },
+      "expected": { "financingInflow": "5000", "revenue": "1000", "scrDenominator": "0" },
+      "assertion": "owner funding increases cash via financing inflow but never revenue or SCR denominator",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-CAS-02-NEG",
+      "group": "classification_cash",
+      "status": "IMPLEMENTED",
+      "input": { "badCashClass": "EQUITY", "badFlowKind": "IN_SPECIE", "badBoolean": "yes" },
+      "expected": { "validateEventOk": false, "codes": ["INVALID_CASH_CLASS", "INVALID_FLOW_KIND", "INVALID_BOOLEAN"] },
+      "assertion": "wrong classification and wrong boolean types are rejected",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-CAS-02-DEFERRED",
+      "group": "classification_cash",
+      "status": "DEFERRED",
+      "input": { "event": { "cashClass": "FINANCING", "flowKind": "CASH_IN", "amountMinor": "5000", "revenue": true, "scrDenominator": true } },
+      "expected": { "validateEventOk": false, "code": "EQUITY_AS_REVENUE" },
+      "assertion": "equity-as-revenue / equity-as-SCR-denominator semantic guard (not enforced by canonical type validator yet)",
+      "note": "Recorded adversarial expectation; expected to remain red until PM adds the semantic guard. Not represented as passed.",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-CAS-03",
+      "group": "classification_cash",
+      "status": "IMPLEMENTED",
+      "input": { "events": [{ "eventId": "FX-INST-01", "effectiveDate": "2027-01-01", "amountMinor": "3000" }, { "eventId": "FX-INST-02", "effectiveDate": "2027-01-01", "amountMinor": "2000" }] },
+      "expected": { "issues": [], "outflowMinor": "5000" },
+      "assertion": "two distinct event identities in the same month coexist and aggregate; same-month alone is never a rejection reason",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-CAS-04",
+      "group": "classification_cash",
+      "status": "IMPLEMENTED",
+      "input": { "events": ["FX-INST-DUP", "FX-INST-DUP (identical payload)"] },
+      "expected": { "issueCount": 1, "code": "DUPLICATE_EVENT_IDENTITY", "path": "eventId:FX-INST-DUP" },
+      "assertion": "duplicate event identity is rejected even when payload matches",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-CAS-05",
+      "group": "classification_cash",
+      "status": "IMPLEMENTED",
+      "input": { "events": ["FX-INST-CONF amount 3000", "FX-INST-CONF amount 2000"] },
+      "expected": { "issueCount": 1, "code": "CONFLICTING_REPLAY" },
+      "assertion": "same identity with a different payload is a conflicting replay",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-CAS-06",
+      "group": "classification_cash",
+      "status": "IMPLEMENTED",
+      "input": { "original": "FX-INST-BASE amount 3000", "correction": "FX-INST-BASE-REV1 amount 2500 supersedes FX-INST-BASE" },
+      "expected": { "issues": [], "originalUnchanged": true, "supersedes": "FX-INST-BASE" },
+      "assertion": "append-only: a correction is a new event with supersedes; the historical event is not mutated",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-CAS-07",
+      "group": "classification_cash",
+      "status": "IMPLEMENTED",
+      "input": { "events": [{ "eventId": "FX-TPL-01", "date": "2026-07-01", "month": 1, "amountMinor": "5000" }, { "eventId": "FX-TPL-07", "date": "2027-01-01", "month": 7, "amountMinor": "3000" }, { "eventId": "FX-TPL-10", "date": "2027-04-01", "month": 10, "amountMinor": "2000" }] },
+      "expected": { "issues": [], "outflowMinor": "10000", "sharePct": [50, 30, 20] },
+      "assertion": "50/30/20 at fiscal months 1/7/10 is a valid example template summing to 100%, not a universal legal schedule",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-CAL-01",
+      "group": "calendar",
+      "status": "IMPLEMENTED",
+      "input": { "valid": ["2026-07-01", "2029-06-30", "2028-02-29"], "invalid": ["2027-02-29", "2029-02-29", "2028-02-30", "2029-07-32"] },
+      "expected": { "validThrows": false, "invalidThrows": true },
+      "assertion": "parseLocalDate accepts FY boundaries and the 2028 leap day; rejects non-leap Feb 29 and impossible dates",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-CAL-02",
+      "group": "calendar",
+      "status": "IMPLEMENTED",
+      "input": { "effectiveDate": "2028-02-29T00:00:00Z" },
+      "expected": { "validateEventOk": false, "code": "INVALID_DATE" },
+      "assertion": "calendar dates are YYYY-MM-DD; a Z-offset instant is not a valid calendar date",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-CAL-03",
+      "group": "calendar",
+      "status": "DEFERRED",
+      "input": {
+        "context": { "fiscalYearStartMonth": 7, "timeZoneOffset": "+07:00", "asOf": "2026-11-25T00:00:00+07:00", "resolvedSeasonId": "FX-SEASON-RESOLVED" },
+        "instants": ["2028-02-29T12:00:00+07:00", "2028-03-01T12:00:00+07:00", "2027-02-28T12:00:00+07:00", "2029-02-28T12:00:00+07:00"]
+      },
+      "expected": {
+        "2028-02-29T12:00:00+07:00": { "fiscalYear": 2027, "fiscalMonth": 8, "dayOfMonth": 29, "daysInMonth": 29 },
+        "2028-03-01T12:00:00+07:00": { "fiscalMonth": 9 },
+        "2027-02-28T12:00:00+07:00": { "fiscalMonth": 8, "dayOfMonth": 28, "daysInMonth": 28 },
+        "2029-02-28T12:00:00+07:00": { "fiscalMonth": 8, "dayOfMonth": 28, "daysInMonth": 28 }
+      },
+      "assertion": "leap day stays in FY2027-28 fiscal month 8; non-leap controls are day 28 of 28; no FY label is inferred from the input string",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-CAL-04",
+      "group": "calendar",
+      "status": "DEFERRED",
+      "input": { "instants": ["2029-06-30T23:59:59+07:00", "2029-07-01T00:00:00+07:00"], "context": "resolved, +07:00, FY starts July" },
+      "expected": {
+        "2029-06-30T23:59:59+07:00": { "fiscalMonth": 12, "endDateExclusive": "2029-07-01T00:00:00+07:00" },
+        "2029-07-01T00:00:00+07:00": { "fiscalMonth": 1, "startDate": "2029-07-01T00:00:00+07:00", "endDateExclusive": "2029-08-01T00:00:00+07:00" }
+      },
+      "assertion": "end-of-month/year rollover is half-open with no gap and no 23:59:59 double-count",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-CAL-05",
+      "group": "calendar",
+      "status": "DEFERRED",
+      "input": { "instants": ["2028-07-01T00:00:00+07:00", "2028-07-01T00:00:00Z", "2028-07-01T00:00:00"] },
+      "expected": { "accepted": "2028-07-01T00:00:00+07:00", "rejected": ["2028-07-01T00:00:00Z", "2028-07-01T00:00:00"] },
+      "assertion": "instants require an explicit +07:00 offset; Z and naive strings rejected",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-PROV-01",
+      "group": "provenance_redaction",
+      "status": "IMPLEMENTED",
+      "input": { "sourceKinds": ["FILE_ROW", "UNKNOWN_LABEL", "TEMPLATE_PRD", "INPUT_MANUAL_KLUB", "DERIVED_ONLY"] },
+      "expected": {
+        "FILE_ROW": { "ok": false, "code": "INVALID_SOURCE_KIND" },
+        "UNKNOWN_LABEL": { "ok": false },
+        "TEMPLATE_PRD": { "ok": true },
+        "INPUT_MANUAL_KLUB": { "ok": true },
+        "DERIVED_ONLY": { "ok": true }
+      },
+      "assertion": "only canonical source labels accepted; DERIVED_ONLY is a canonical SourceKind in PM's reconciliation (D6 draft 'DERIVED' label withdrawn)",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-PROV-02",
+      "group": "provenance_redaction",
+      "status": "IMPLEMENTED",
+      "input": { "badAssumption": { "id": "FX-A", "version": "w07-money-calendar-v1" }, "goodAssumption": { "id": "FX-A", "version": "w07-money-calendar-v1", "sourceLabel": "TEMPLATE_PRD", "decisionRef": "FX-DEC-01" } },
+      "expected": { "bad": { "ok": false, "code": "INVALID_ASSUMPTIONS" }, "good": { "ok": true } },
+      "assertion": "regulatory/accounting assumptions carry sourceLabel and decisionRef tags; no claim of current legal compliance",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-PROV-03",
+      "group": "provenance_redaction",
+      "status": "DEFERRED",
+      "input": { "injectedKeys": ["transfer_fee_capitalized_enc", "base_salary_monthly_enc"], "roles": ["OWN", "CEO", "FIN", "SPO", "COA", "SEC"] },
+      "expected": { "forbiddenKeyPresent": false, "forbiddenValueNull": false, "regexDenied": "/(_enc|salary|pph|pnl|equity|sponsorcontractvalue|token|connectionstring|ciphertext)/i" },
+      "assertion": "forbidden fields are ABSENT, not null; an injected _enc key is stripped for every role",
+      "note": "Requires PM role-DTO serializer allowlist; docs alone are not a security proof.",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-PROV-04",
+      "group": "provenance_redaction",
+      "status": "DEFERRED",
+      "input": { "roles": ["OWN", "SPO", "COA", "SEC"], "field": "amount" },
+      "expected": { "OWN": { "amountPresent": true }, "SPO": { "amountPresent": false }, "COA": { "amountPresent": false }, "SEC": { "amountPresent": false } },
+      "assertion": "explicit per-role allowlist; denied roles do not receive the money field at all",
+      "observed": null,
+      "passed": null
+    },
+    {
+      "id": "FX-PROV-05",
+      "group": "provenance_redaction",
+      "status": "IMPLEMENTED",
+      "input": {},
+      "expected": { "W07_POLICY_VERSION": "w07-money-calendar-v1" },
+      "assertion": "policy version is pinned; scale/enum/rounding changes must bump the version",
+      "observed": null,
+      "passed": null
+    }
+  ],
+  "summary": {
+    "fixtureCount": 27,
+    "implemented": 20,
+    "deferred": 7,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "note": "No fixture is represented as passed until executed. Import is currently blocked because PM/D1 money.ts and calendar.ts are absent in this worktree."
+  }
+}
