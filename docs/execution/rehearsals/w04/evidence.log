@@ -500,3 +500,52 @@ blocked state, keyboard focus. Verified cleanup receipt atomic-cleanup-receipt.l
 PIDs/ports/DB/container/lock/GoTrue roles reverted. No production/deploy/live provider/spend, no
 payment/static/legacy rerun. W01-W04 accepts, Academy boundary and baseline 86 preserved. Reviewer
 acceptance, provider sandbox/idempotency, named incident owner and production/release remain OPEN.
+
+W05 ATOMIC IMPORT CORRECTNESS — BOUNDED AUDIT CORRECTIONS (still owned staging only)
+OwnerRep OWNER_REP_W05_ATOMIC_AUDIT.md consumed: CHANGES REQUIRED on false ACK, server validation,
+after-write rollback evidence, ACL and UI/provenance.
+Renewed pin: app e7409381f1ab2ee2f9bfa8a62d463c1fe3b04c46, build yKsDDUMJksv7jmQgJIsHW, canonical
+digest 8bdf039b716aa668bf3fa6bb3af916b7884c2c74cbc5dcd9fa01aa94bdf9bbcd over 1155 files; verify
+PASS before/after runtime. Suite 265/265, 0 fail/skip.
+
+CORRECTIONS
+1. Strict ACK: makeCommitPOST validates exact committed/replay booleans (mutually exclusive), unique
+   UUID saved_ids, integer count equal to cardinality and bound request identity. undefined/null/{},
+   {false,false}, bad UUID, mismatched count and duplicate IDs all return HTTP502 COMMIT_UNKNOWN with
+   committedWrites:null and the same retryKey — never COMMIT_EXECUTED. Thrown/RPC-error results are
+   UNKNOWN, not a zero-write claim. Exact valid ack returns COMMIT_EXECUTED or REPLAY_EXECUTED.
+2. Server-side validation: SQL now enforces allowed fields only, trimmed names/source ids, strict ISO
+   DOB with server-derived birth quarter (mismatch rejected), enums, boolean text, ARI 0..100, strict
+   decimal market value, source_label enum not null, primary/secondary role consistency, 2000-row and
+   1 MiB bounds. In-file duplicate check uses ordinality so byte-identical rows cannot bypass it.
+   Canonical replay hash is computed server-side as schema|season|jsonb-text rows sorted ORDER BY,
+   matching the JS helper's order-independent semantics; reversed-row replay through the real RPC
+   returned the same IDs with zero new writes.
+3. Rollback evidence: correct-db-harness.sql uses fatal ON_ERROR_STOP and exact ASSERT_* DO blocks.
+   Trigger fault INJECTED_PLAYER_FAULT fires at PLAYER INSERT (ledger row already written inside the
+   transaction), proving after-write rollback of both ledger and player; complete ordered before/after
+   snapshots show only the 2 intended players + 1 ledger, and the other tenant's row unchanged.
+   Negative control correct-negative-control.sql deliberately asserts a wrong count and exits 3 with
+   ASSERT_FAIL — the harness is demonstrably capable of failing.
+4. ACL: migration wrapped in BEGIN/COMMIT with explicit REVOKE ALL FROM PUBLIC, anon and GRANT to
+   authenticated; harness asserts has_function_privilege for authenticated=true, anon/public=false,
+   direct ledger INSERT=false, no-member/inactive-member FORBIDDEN and foreign-season denial.
+5. UI/provenance: source_label taken from validated preview (INPUT_MANUAL_KLUB captured), stale
+   commitResult/error cleared on edit/repreview, inputs disabled during commit, season loader
+   distinguishes 401/403/500/malformed from true empty with retry, preview vs write language separated,
+   and persisted roster re-read via authenticated GET after success (UI shows INPUT_MANUAL_KLUB rows).
+
+D1 W05_ACK_UNKNOWN_PROVENANCE_CONTRACT_WORKER.md consumed (free opencode-go/hy4-flash-free): strict
+ACK taxonomy, UNKNOWN handling, provenance and product wording. D6 W05_ADVERSARIAL_RPC_WORKER.md lane
+dispatched in parallel; consumption recorded below when delivered. Actual model for both workers:
+free opencode-go/hy4-flash-free, cost 0.
+
+OWNED DB REHEARSAL (DB w01_pos_stage_20261125065426_171517): correct-db-harness.log HARNESS_RC=0 with
+ASSERT_OK for ACL, positive, derived Q2 (2001-05-01), reversed canonical replay, payload conflict,
+equal-row duplicate, strict row validation, no-member, tenant, inactive member, after-write fault and
+snapshots. Correct UI commit produced DB counts 5 players/2 ledger; success receipt shows saved IDs,
+RPC dicoba 1, baris terkomit 2, and persisted roster with provenance. 10 PNGs in PNG_INDEX_W05_CORRECT.json
+opened by PM at 1440/1024/768/390 + mobile full, blocked control, season-unavailable retry and keyboard.
+Verified cleanup receipt correct-cleanup-receipt.log. No production migration/deploy/live import/provider/
+spend, no payment/static/legacy rerun. W01-W04, accepted preview and Academy boundary preserved;
+baseline 86 unchanged. External gates remain OPEN.
