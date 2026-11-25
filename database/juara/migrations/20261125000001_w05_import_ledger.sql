@@ -128,6 +128,28 @@ BEGIN
     IF v_row->>'birth_quarter' IS NOT NULL AND v_row->>'birth_quarter' <> v_quarter THEN
       RAISE EXCEPTION 'BIRTH_QUARTER_MISMATCH';
     END IF;
+    -- Strict JSONB types: no string/object coercion for scalars. Explicit nullable optionals only.
+    IF jsonb_typeof(v_row->'valid') IS DISTINCT FROM 'boolean'
+       OR jsonb_typeof(v_row->'full_name') IS DISTINCT FROM 'string'
+       OR jsonb_typeof(v_row->'date_of_birth') IS DISTINCT FROM 'string'
+       OR jsonb_typeof(v_row->'source_label') IS DISTINCT FROM 'string'
+       OR jsonb_typeof(v_row->'phv_maturity_stage') IS DISTINCT FROM 'string'
+       OR jsonb_typeof(v_row->'is_foreign_quota') IS DISTINCT FROM 'boolean'
+       OR jsonb_typeof(v_row->'is_homegrown_epa') IS DISTINCT FROM 'boolean'
+       OR jsonb_typeof(v_row->'source_row') IS DISTINCT FROM 'number'
+       OR (v_row ? 'birth_quarter' AND jsonb_typeof(v_row->'birth_quarter') NOT IN ('string','null'))
+       OR (v_row ? 'nationality' AND jsonb_typeof(v_row->'nationality') NOT IN ('string','null'))
+       OR (v_row ? 'source_player_id' AND jsonb_typeof(v_row->'source_player_id') NOT IN ('string','null'))
+       OR (v_row ? 'primary_role' AND jsonb_typeof(v_row->'primary_role') NOT IN ('string','null'))
+       OR (v_row ? 'secondary_role' AND jsonb_typeof(v_row->'secondary_role') NOT IN ('string','null'))
+       OR (v_row ? 'current_ability_grade' AND jsonb_typeof(v_row->'current_ability_grade') NOT IN ('string','null'))
+       OR (v_row ? 'potential_ceiling_grade' AND jsonb_typeof(v_row->'potential_ceiling_grade') NOT IN ('string','null'))
+       OR (v_row ? 'academy_readiness_index' AND jsonb_typeof(v_row->'academy_readiness_index') NOT IN ('number','null'))
+       OR (v_row ? 'estimated_market_value' AND jsonb_typeof(v_row->'estimated_market_value') NOT IN ('number','null'))
+    THEN
+      RAISE EXCEPTION 'INVALID_JSONB_FIELD_TYPE';
+    END IF;
+    -- Values must still match the strict preview-equivalent rules below.
     IF v_row->>'valid' IS NULL OR (v_row->>'valid')::boolean IS DISTINCT FROM true
        OR v_row->>'full_name' IS NULL OR length(btrim(v_row->>'full_name')) = 0
        OR length(btrim(v_row->>'full_name')) > 150

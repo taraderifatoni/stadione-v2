@@ -23,7 +23,8 @@ function parseAck(data: unknown, expectedKey: string, expectedSeason: string): {
   if (!data || typeof data !== "object" || Array.isArray(data)) return null
   const d = data as Record<string, unknown>
   if (typeof d.committed !== "boolean" || typeof d.replay !== "boolean") return null
-  if (d.committed && d.replay) return null
+  // Exactly one must be true: success XOR replay. false/false and true/true are both invalid.
+  if (d.committed === d.replay) return null
   if (d.idempotency_key !== expectedKey || d.season_id !== expectedSeason) return null
   const ids = d.saved_ids
   if (!Array.isArray(ids) || ids.length === 0) return null

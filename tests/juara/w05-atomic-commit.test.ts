@@ -155,8 +155,8 @@ test("commit route: oversized streamed body is cancelled early with no writer ca
     pull(c) { reads++; if (reads > 8) { c.close(); return } c.enqueue(new Uint8Array(262144)) },
     cancel() { cancelled = true },
   })
-  const req = new Request("http://x", { method: "POST", body: stream,
-    headers: { "Content-Type": "application/json" } } as RequestInit)
+  const req = new Request("http://x", { method: "POST", body: stream, duplex: "half",
+    headers: { "Content-Type": "application/json" } } as RequestInit & { duplex: "half" })
   const res = await makeCommitPOST({ authorize: auth,
     writer: async () => { called++; return { data: {} } } })(req)
   assert.equal(res.status, 400)
@@ -164,4 +164,25 @@ test("commit route: oversized streamed body is cancelled early with no writer ca
   assert.equal(called, 0)
   assert.ok(reads < 9)
   assert.equal(cancelled, true)
+})
+
+test("full ACK truth table with complete valid envelope", async () => {
+  const envelope = (committed: boolean, replay: boolean) => ({
+    committed, replay, idempotency_key: "imp-truth-001", season_id: SEASON,
+    saved_ids: [UUID_OK], count: 1,
+  })
+  const good = await post(ackBody.replace("imp-ack-001", "imp-truth-001"), auth,
+    async () => ({ data: envelope(true, false) }))
+  assert.equal(good.status, 200)
+  assert.equal((await good.json()).label, "COMMIT_EXECUTED")
+  const replay = await post(ackBody.replace("imp-ack-001", "imp-truth-001"), auth,
+    async () => ({ data: envelope(false, true) }))
+  assert.equal(replay.status, 200)
+  assert.equal((await replay.json()).label, "REPLAY_EXECUTED")
+  for (const [c, r] of [[true, true], [false, false]] as const) {
+    const bad = await post(ackBody.replace("imp-ack-001", "imp-truth-001"), auth,
+      async () => ({ data: envelope(c, r) }))
+    assert.equal(bad.status, 502, `combination ${c}/${r} must be UNKNOWN`)
+    assert.equal((await bad.json()).code, "COMMIT_UNKNOWN")
+  }
 })

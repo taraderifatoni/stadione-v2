@@ -1,5 +1,5 @@
 {
-  "note": "final adversarial-gap closure affected states; earlier w05-correct index belongs to predecessor pin",
+  "note": "11 files = 6 current affected frames + 5 historical preview-era frames; historical pins per image.",
   "source_commit": "d57c582eefc05a3138ae71dd7380a2d773d114b8",
   "build_id": "hxYPX_FQr-29y8c-NYHPK",
   "canonical_digest": "f8667ef9b4304c0b83f76979fc942f41a8fd6df4f6dc59771ec003a5a99f32d2",
@@ -81,5 +81,7 @@
       "height": 1024,
       "mtime_utc": "2026-11-25T07:08:37Z"
     }
-  ]
+  ],
+  "fresh_frame_count": 6,
+  "historical_frame_count": 5
 }

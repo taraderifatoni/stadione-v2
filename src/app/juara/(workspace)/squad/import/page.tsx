@@ -5,6 +5,7 @@ import { FileSpreadsheet, ShieldCheck } from "lucide-react"
 import { createRevisionGuard } from "@/lib/juara/w05/request-revision"
 
 type Season = { id: string; label: string }
+type Pending = { idempotencyKey: string; seasonId: string; seasonLabel: string; rows: unknown[]; outcome: string; code: string }
 type Player = { id: string; full_name: string; date_of_birth: string; source_label: string | null; source_row: number | null; imported_at: string | null }
 type CommitResult = { label: string; outcome: string; replay: boolean; savedIds: string[]; count: number; attemptedRpc: number; committedWrites: number }
 
@@ -57,6 +58,7 @@ export default function SquadImportPage() {
   const [seasonLoading, setSeasonLoading] = useState(true)
   const [roster, setRoster] = useState<Player[]>([])
   const [rosterError, setRosterError] = useState<string | null>(null)
+  const [pending, setPending] = useState<Pending | null>(null)
   const revisionRef = useRef(createRevisionGuard())
 
   const loadSeasons = useCallback(async () => {
@@ -117,24 +119,36 @@ export default function SquadImportPage() {
     if (!preview || !seasonId) return
     const valid = preview.counts.rejected === 0 && preview.counts.quarantined === 0 && preview.rows.length > 0
     if (!valid) return
+    const rows = preview.rows.map((r) => ({
+      ...(r.data ?? {}), valid: true,
+      source_label: preview.season.source_label, source_row: r.source_row,
+      birth_quarter: r.derived?.birth_quarter ?? null,
+    }))
+    await sendCommit({ idempotencyKey: preview.importId, seasonId,
+      seasonLabel: season, rows })
+  }, [preview, seasonId, season])
+
+  const sendCommit = useCallback(async (req: { idempotencyKey: string; seasonId: string; seasonLabel: string; rows: unknown[] }) => {
     setCommitting(true); setCommitError(null); setCommitResult(null)
     try {
-      const rows = preview.rows.map((r) => ({
-        ...(r.data ?? {}), valid: true,
-        source_label: preview.season.source_label, source_row: r.source_row,
-        birth_quarter: r.derived?.birth_quarter ?? null,
-      }))
       const res = await fetch("/api/juara/v1/clubs/player-import/commit", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idempotencyKey: preview.importId, seasonId, rows }),
+        body: JSON.stringify({ idempotencyKey: req.idempotencyKey, seasonId: req.seasonId, rows: req.rows }),
       })
       const body = await res.json()
+      if (body?.outcome === "UNKNOWN" || body?.code === "COMMIT_UNKNOWN") {
+        setPending({ ...req, outcome: "UNKNOWN", code: body.code ?? "COMMIT_UNKNOWN" })
+        return
+      }
       if (!res.ok) { setCommitError(body?.error ?? "Impor atomik gagal."); return }
+      setPending(null)
       setCommitResult(body as CommitResult)
       if (body.outcome === "COMMITTED" || body.outcome === "REPLAY") void loadRoster()
-    } catch { setCommitError("Impor atomik gagal. Coba lagi.") }
+    } catch {
+      setPending({ ...req, outcome: "UNKNOWN", code: "TRANSPORT_UNKNOWN" })
+    }
     finally { setCommitting(false) }
-  }, [preview, seasonId, loadRoster])
+  }, [loadRoster])
 
   return (
     <>
@@ -232,6 +246,20 @@ export default function SquadImportPage() {
             </span>
           </div>
           {commitError && <div className="ju-error" role="alert">{commitError}</div>}
+          {pending && (
+            <div className="ju-error" role="alert" style={{ marginTop: 12 }}>
+              <strong>UNKNOWN — {pending.code}</strong>
+              <p style={{ fontSize: 12, margin: "6px 0" }}>
+                Hasil impor tidak dapat dipastikan. Permintaan asli dipertahankan:
+                kunci {pending.idempotencyKey} · musim {pending.seasonId} ({pending.seasonLabel}) ·
+                {pending.rows.length} baris. Edit berikutnya TIDAK menyelesaikan permintaan ini.
+              </p>
+              <button type="button" className="ju-btn ju-btn-primary" disabled={committing}
+                onClick={() => void sendCommit(pending)}>
+                {committing ? "Mencoba ulang..." : "Ulangi permintaan yang sama"}
+              </button>
+            </div>
+          )}
           {commitResult && (
             <div className="ju-notice" role="status" style={{ marginTop: 12 }}>
               <strong>{commitResult.label}</strong> — {commitResult.outcome === "UNKNOWN" ? "hasil tidak diketahui; gunakan retryKey yang sama" : commitResult.replay ? "replay, tanpa tulisan baru" : "baru"} ·
