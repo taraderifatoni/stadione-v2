@@ -150,11 +150,11 @@ BEGIN
       source_player_id, source_label, source_row, import_run_id, imported_at
     )
     SELECT
-      v_club, r->>'full_name', (r->>'date_of_birth')::date, r->>'birth_quarter',
-      r->>'phv_maturity_stage', NULLIF(r->>'nationality',''),
+      v_club, r->>'full_name', (r->>'date_of_birth')::date, (r->>'birth_quarter')::juara_birth_quarter,
+      (r->>'phv_maturity_stage')::juara_maturity_stage, NULLIF(r->>'nationality',''),
       (r->>'is_foreign_quota')::boolean, NULLIF(r->>'primary_role',''),
-      NULLIF(r->>'secondary_role',''), NULLIF(r->>'current_ability_grade',''),
-      NULLIF(r->>'potential_ceiling_grade',''),
+      NULLIF(r->>'secondary_role',''), NULLIF(r->>'current_ability_grade','')::juara_ability_grade,
+      NULLIF(r->>'potential_ceiling_grade','')::juara_potential_grade,
       NULLIF(r->>'academy_readiness_index','')::numeric,
       (r->>'is_homegrown_epa')::boolean,
       NULLIF(r->>'estimated_market_value','')::bigint,

@@ -1,0 +1,58 @@
+=== BEFORE ===
+ players | runs 
+---------+------
+       0 |    0
+(1 row)
+
+=== POSITIVE COMMIT ===
+                                                                     result                                                                      
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ {"count": 2, "replay": false, "committed": true, "saved_ids": ["65561574-ea74-4e59-95f4-7b8062767560", "558f9767-f421-41a9-ac88-0fb2912e6303"]}
+(1 row)
+
+ players_after | runs_after 
+---------------+------------
+             2 |          1
+(1 row)
+
+=== SEQUENTIAL REPLAY SAME KEY/PAYLOAD ===
+                                                                  replay_result                                                                  
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ {"count": 2, "replay": true, "committed": false, "saved_ids": ["65561574-ea74-4e59-95f4-7b8062767560", "558f9767-f421-41a9-ac88-0fb2912e6303"]}
+(1 row)
+
+ players_after_replay | runs_after_replay 
+----------------------+-------------------
+                    2 |                 1
+(1 row)
+
+=== SAME KEY DIFFERENT PAYLOAD (expect conflict) ===
+=== DENIED NO-MEMBER (expect forbidden, zero writes) ===
+NOTICE:  CONFLICT_ERROR sqlstate=P0001 message=REPLAY_PAYLOAD_CONFLICT
+=== OTHER TENANT SEASON (expect season not found) ===
+NOTICE:  DENIED_ERROR sqlstate=P0001 message=FORBIDDEN
+=== INVALID MIDDLE ROW (expect all-or-nothing) ===
+NOTICE:  TENANT_ERROR sqlstate=P0001 message=SEASON_NOT_FOUND
+=== OVERLAPPING IDENTITY DIFFERENT KEY (expect conflict) ===
+NOTICE:  ALLORNONE_ERROR sqlstate=P0001 message=ALL_OR_NOTHING_INVALID_ROW
+=== INJECTED LEDGER FAILURE AFTER ROW INSERT (expect rollback) ===
+NOTICE:  OVERLAP_ERROR sqlstate=P0001 message=IDENTITY_CONFLICT
+NOTICE:  ROLLBACK_ERROR sqlstate=42P01 message=relation "juara_import_runs" does not exist
+=== AFTER ALL NEGATIVES ===
+ players_final | runs_final | fault_rows 
+---------------+------------+------------
+             2 |          1 |          0
+(1 row)
+
+=== LEDGER ===
+ idempotency_key |  status   | saved_count 
+-----------------+-----------+-------------
+ imp-pos-001     | COMMITTED |           2
+(1 row)
+
+=== SEASON RLS PROBE (authenticated other-tenant must see 0) ===
+ other_tenant_seasons_visible 
+------------------------------
+                            1
+(1 row)
+

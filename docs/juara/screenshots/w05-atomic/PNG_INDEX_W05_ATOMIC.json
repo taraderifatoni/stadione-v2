@@ -1,0 +1,64 @@
+{
+  "note": "affected atomic import states only; accepted preview history preserved",
+  "source_commit": "f2e57bd4878cf407a8206bdc52d00b2483088432",
+  "build_id": "r0qmlk5_c42R5jvI9rcMN",
+  "canonical_digest": "4cdcfbb141b9b613316460a0233db12dec7ddfd719af2ea75f8e44f747f9e87a",
+  "files": [
+    {
+      "file": "atomic-blocked-allornone-1440.png",
+      "sha256": "f10ca2336d7fb6493bfe9b62f7a191813b0d0690f4838a49db8d4b2b3f9d4d24",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T06:38:34Z"
+    },
+    {
+      "file": "atomic-blocked-keyboard-390.png",
+      "sha256": "d7f737b184fffd809b36e09733a90f7743dd760e3f4b7276eeb6bdfd5b62c600",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T06:38:35Z"
+    },
+    {
+      "file": "atomic-preview-valid-1440.png",
+      "sha256": "b613282d24298fcc3021eff8a958b34cae6b8f3d956f3b44f93a6c67aec4bed1",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T06:38:07Z"
+    },
+    {
+      "file": "atomic-success-1024.png",
+      "sha256": "3a36552efe7cf19f285bda84108ad79fdfffd36bb68ecd584c3aa1058aece22c",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-25T06:39:42Z"
+    },
+    {
+      "file": "atomic-success-1440.png",
+      "sha256": "1f5ab0fa60800cdbfda901557dc7e1f82862943b56318babff3761f5f3ae93c6",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T06:39:41Z"
+    },
+    {
+      "file": "atomic-success-390-full.png",
+      "sha256": "4fcc2d74534fc44ee303861643c8badcc527f40195b48092350691ea36ce3a61",
+      "width": 390,
+      "height": 1703,
+      "mtime_utc": "2026-11-25T06:39:44Z"
+    },
+    {
+      "file": "atomic-success-390.png",
+      "sha256": "d7ad48bd16acf71b7dfadba57d4084fba9042ac26bc128a5e453a98efe197223",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T06:39:44Z"
+    },
+    {
+      "file": "atomic-success-768.png",
+      "sha256": "06384e28b85f9fabeebeca67956f07ccb787a4d5aa5e5c29853c708bcced7f13",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-25T06:39:43Z"
+    }
+  ]
+}
