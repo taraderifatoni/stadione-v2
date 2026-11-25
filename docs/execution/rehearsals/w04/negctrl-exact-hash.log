@@ -1,0 +1,2 @@
+ERROR:  ASSERT_FAIL wrong_hash_detected
+CONTEXT:  PL/pgSQL function inline_code_block line 3 at RAISE

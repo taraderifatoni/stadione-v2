@@ -58,8 +58,11 @@ export function buildSquadView(
   const all = [...unique.values()]
   const byRole = new Map<string, SquadPlayer[]>()
   for (const p of all) {
-    const role = (p.primary_role ?? "").trim().toUpperCase()
-    if (!COVERAGE_ROLES.includes(role as never)) continue
+    const primary = (p.primary_role ?? "").trim().toUpperCase()
+    const secondary = (p.secondary_role ?? "").trim().toUpperCase()
+    const role = COVERAGE_ROLES.includes(primary as never) ? primary
+      : COVERAGE_ROLES.includes(secondary as never) ? secondary : "" 
+    if (!role) continue
     const list = byRole.get(role) ?? []
     list.push(p); byRole.set(role, list)
   }
@@ -91,7 +94,7 @@ export function buildSquadView(
       playerId: p.id,
       role: a?.role ?? "UNGROUPED",
       depth: a?.depth ?? null,
-      explanation: `Peran utama ${p.primary_role ?? "—"}${p.secondary_role ? ` / sekunder ${p.secondary_role}` : ""}; `
+      explanation: `Peran ${a?.role ?? "tidak diketahui"} dari ${p.primary_role ?? "—"}${p.secondary_role ? ` / sekunder ${p.secondary_role}` : ""} (hanya bila cocok dengan 11 peran); `
         + `usia ${age} (${bracketOf(age)}), grade ${p.current_ability_grade ?? "—"}, ARI ${p.academy_readiness_index ?? "—"}.`,
     }
   })

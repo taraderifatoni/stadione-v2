@@ -3,7 +3,7 @@ import { buildSquadView, type SquadPlayer } from "../../../../../../lib/juara/w0
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
-function validPlayer(value: unknown): value is SquadPlayer {
+export function validPlayer(value: unknown): value is SquadPlayer {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false
   const p = value as Record<string, unknown>
   return typeof p.id === "string" && UUID.test(p.id)
@@ -39,14 +39,19 @@ export async function GET(request: Request) {
   if (!data.every(validPlayer)) {
     return Response.json({ error: "Data skuad tidak valid", code: "SQUAD_INVALID" }, { status: 500 })
   }
-  const { data: pb } = await supabase.from("juara_playbooks")
+  const { data: pb, error: pbError } = await supabase.from("juara_playbooks")
     .select("target_sporting_outcome,horizon_years").eq("club_id", auth.clubId)
     .order("created_at", { ascending: false }).limit(1).maybeSingle()
+  if (pbError) {
+    return Response.json({ error: "Target tersimpan tidak dapat dibaca", code: "SQUAD_UNAVAILABLE" }, { status: 500 })
+  }
   const horizonYears = pb?.horizon_years === 3 ? 3 : 1
   const target = horizonYears === 1 && pb?.target_sporting_outcome === "CHAMPION" ? "CHAMPION_1Y" : "SUSTAINABLE_3Y"
   const view = buildSquadView(data, { horizonYears, target,
     filters: { role: filters.role, depth: filters.depth, source: filters.source } })
   return Response.json({ ok: true, ...view,
+    truncated: data.length === 2000,
+    targetSource: pb ? "SAVED_PLAYBOOK" : "DEFAULT_ASSUMPTION",
     season: { source: "W05_COMMITTED_IMPORT", verified: true, clubId: auth.clubId },
     sourceNote: "Hanya baris dengan imported_at (hasil commit) yang ditampilkan; preview tidak masuk roster." })
 }

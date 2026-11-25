@@ -91,7 +91,9 @@ DROP FUNCTION juara_inject_player_fault();
 CREATE TEMP TABLE pre_players AS SELECT to_jsonb(p) AS j FROM juara_players p ORDER BY p.id::text;
 CREATE TEMP TABLE pre_ledger AS SELECT to_jsonb(r) AS j FROM juara_import_runs r ORDER BY r.id::text;
 DO $$
-DECLARE v JSONB; ids UUID[]; v_run UUID; v_hash TEXT; bad TEXT; n INT;
+DECLARE v JSONB; ids UUID[]; v_run UUID; v_hash TEXT; expected_hash TEXT; bad TEXT; n INT;
+  rows_json JSONB := '[{"valid":true,"full_name":"Full Row A","date_of_birth":"2000-02-02","phv_maturity_stage":"POST_PHV","nationality":"ID","is_foreign_quota":false,"is_homegrown_epa":true,"academy_readiness_index":72.5,"estimated_market_value":1500000000,"source_player_id":"FRA","source_label":"TEMPLATE_PRD","source_row":2},
+     {"valid":true,"full_name":"Full Row B","date_of_birth":"2001-03-03","phv_maturity_stage":"ADULT","nationality":"ID","is_foreign_quota":false,"is_homegrown_epa":false,"academy_readiness_index":68,"estimated_market_value":900000000,"source_player_id":"FRB","source_label":"TEMPLATE_PRD","source_row":3}]'::jsonb;
 BEGIN
   SET LOCAL ROLE authenticated; SET LOCAL request.jwt.claims='{"sub":"046e8725-1519-4df5-813d-0b7853f4e6e9","role":"authenticated"}';
   v := juara_commit_player_import('imp-full-ok','aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee','client-hash-ignored',
@@ -111,24 +113,36 @@ BEGIN
   IF bad IS NOT NULL AND bad <> '' THEN RAISE EXCEPTION 'ASSERT_FAIL unrelated_players_changed %', bad; END IF;
 
   -- Every inserted column must match the submitted values exactly, keyed by source_player_id.
-  IF (SELECT count(*) FROM juara_players WHERE id = ANY(ids)) <> 2 THEN RAISE EXCEPTION 'ASSERT_FAIL inserted_count'; END IF;
-  IF (SELECT count(*) FROM juara_players WHERE source_player_id='FRA' AND full_name='Full Row A'
+  IF (SELECT count(*) FROM juara_players WHERE id = ANY(ids) AND club_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND import_run_id IS NOT NULL) <> 2 THEN RAISE EXCEPTION 'ASSERT_FAIL inserted_id_club_linkage'; END IF;
+  SELECT encode(digest('w05-import-v1|aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee|' ||
+    coalesce(string_agg(r::text,'|' ORDER BY r::text),''),'sha256'),'hex') INTO expected_hash
+    FROM jsonb_array_elements(rows_json) AS r;
+  SELECT id INTO v_run FROM juara_import_runs WHERE idempotency_key='imp-full-ok';
+  IF (SELECT count(*) FROM juara_players WHERE id = ANY(ids) AND import_run_id = v_run
+      AND source_player_id='FRA' AND club_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' AND full_name='Full Row A'
       AND date_of_birth='2000-02-02'::date AND birth_quarter='Q1' AND phv_maturity_stage='POST_PHV'
       AND nationality='ID' AND is_foreign_quota=false AND is_homegrown_epa=true
       AND academy_readiness_index=72.5 AND estimated_market_value=1500000000
-      AND source_label='TEMPLATE_PRD' AND source_row=2 AND imported_at IS NOT NULL) <> 1 THEN
+      AND primary_role IS NULL AND secondary_role IS NULL AND current_ability_grade IS NULL
+      AND potential_ceiling_grade IS NULL AND source_label='TEMPLATE_PRD' AND source_row=2
+      AND imported_at >= now() - interval '1 hour' AND imported_at <= now()) <> 1 THEN
     RAISE EXCEPTION 'ASSERT_FAIL inserted_fra_fields';
   END IF;
-  IF (SELECT count(*) FROM juara_players WHERE source_player_id='FRB' AND full_name='Full Row B'
+  IF (SELECT count(*) FROM juara_players WHERE id = ANY(ids) AND import_run_id = v_run
+      AND source_player_id='FRB' AND club_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' AND full_name='Full Row B'
       AND date_of_birth='2001-03-03'::date AND birth_quarter='Q1' AND phv_maturity_stage='ADULT'
       AND nationality='ID' AND is_foreign_quota=false AND is_homegrown_epa=false
       AND academy_readiness_index=68 AND estimated_market_value=900000000
-      AND source_label='TEMPLATE_PRD' AND source_row=3 AND import_run_id IS NOT NULL) <> 1 THEN
+      AND primary_role IS NULL AND secondary_role IS NULL AND current_ability_grade IS NULL
+      AND potential_ceiling_grade IS NULL AND source_label='TEMPLATE_PRD' AND source_row=3
+      AND imported_at >= now() - interval '1 hour' AND imported_at <= now()) <> 1 THEN
     RAISE EXCEPTION 'ASSERT_FAIL inserted_frb_fields';
   END IF;
 
   SELECT id, payload_sha256 INTO v_run, v_hash FROM juara_import_runs WHERE idempotency_key='imp-full-ok';
-  IF v_run IS NULL OR v_hash !~ '^[0-9a-f]{64}$' THEN RAISE EXCEPTION 'ASSERT_FAIL ledger_hash %', v_hash; END IF;
+  IF v_run IS NULL OR v_hash IS DISTINCT FROM expected_hash THEN
+    RAISE EXCEPTION 'ASSERT_FAIL ledger_hash_expected % != %', v_hash, expected_hash; END IF;
   IF (SELECT count(*) FROM juara_import_runs WHERE id=v_run AND club_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
       AND season_id='aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee' AND actor_id='046e8725-1519-4df5-813d-0b7853f4e6e9'
       AND actor_role='OWNER' AND status='COMMITTED' AND saved_ids=ids) <> 1 THEN
