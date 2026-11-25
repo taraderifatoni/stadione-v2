@@ -437,3 +437,18 @@ D1 W05_ATOMIC_DESIGN_FINAL_WORKER.md (free opencode-go/hy4-flash-free) consumed:
 only, no implementation/writes. Still PREVIEW_ONLY, writes:0, no writer/RPC/insert, no live import;
 COMMIT_EXECUTED atomicity remains a separate OPEN gate. W01-W04 accepts, Academy boundary and
 86-group baseline preserved; no payment/static/legacy rerun, production deploy, provider or spend.
+
+OWNERREP TEST-ONLY EDIT CONSUMED (W05 PREVIEW ACCEPTANCE)
+OwnerRep independently ran the suite under Node v24.16.0 and initially got 256 passed/1 failed because
+the stream-Request fixture omitted duplex:'half'; they corrected ONLY tests/juara/w05-synthetic-preview.test.ts
+(duplex:'half' + explicit type intersection). That edit is present in this worktree and is committed in
+HEAD 14e8033 (no app rebuild/recapture; generated app files unchanged). Corrected receipt: 257/257 pass,
+zero failed/skipped. Both OWNER_REP_W05_CLOSURE_TESTS.log (initial) and
+OWNER_REP_W05_CLOSURE_TESTS_AFTER.log (corrected) are preserved in the main repo. Earlier claim of an
+unqualified 257/257 under the unmodified fixture was imprecise; this note is the corrected record.
+OWNER_REP_W05_PREVIEW_ACCEPTANCE.md ACCEPTED the scoped PREVIEW_ONLY preview and the three corrections.
+Its visual note is recorded in PNG_INDEX_W05_FINAL.json: final-sample-inflight-1440.png and
+final-sample-inflight-stale-1440.png are byte-identical (sha d48de6c61c…), one unique visual state at
+two observation points, not two separate outcomes; unique_visual_states=4 of 5 files. Prior accepted
+tablet/keyboard/loading/invalid frames remain historical, not relabelled final frames. Scope accepted
+does NOT include permanent import, authoritative roster/season, production or entire W05 group.

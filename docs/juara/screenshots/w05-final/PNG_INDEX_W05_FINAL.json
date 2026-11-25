@@ -30,14 +30,20 @@
       "sha256": "d48de6c61c73b7c2179f995626615fc350f0c5b266f4d932c773b067bf50ac51",
       "width": 1440,
       "height": 900,
-      "mtime_utc": "2026-11-25T06:19:52Z"
+      "mtime_utc": "2026-11-25T06:19:52Z",
+      "visual_state": "SAMPLE_INFLIGHT_STALE_ONE_STATE",
+      "note": "Byte-identical to the other sample-inflight frame (sha d48de6c61c\u2026); one unique visual state observed at two claimed points, not two outcomes."
     },
     {
       "file": "final-sample-inflight-stale-1440.png",
       "sha256": "d48de6c61c73b7c2179f995626615fc350f0c5b266f4d932c773b067bf50ac51",
       "width": 1440,
       "height": 900,
-      "mtime_utc": "2026-11-25T06:19:55Z"
+      "mtime_utc": "2026-11-25T06:19:55Z",
+      "visual_state": "SAMPLE_INFLIGHT_STALE_ONE_STATE",
+      "note": "Byte-identical to the other sample-inflight frame (sha d48de6c61c\u2026); one unique visual state observed at two claimed points, not two outcomes."
     }
-  ]
+  ],
+  "unique_visual_states": 4,
+  "duplicate_frame_note": "final-sample-inflight-1440.png and final-sample-inflight-stale-1440.png are byte-identical; counted once."
 }
