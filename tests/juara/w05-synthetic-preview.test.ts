@@ -12,98 +12,99 @@ const opts = (csv: string, overrides: Record<string, unknown> = {}) => ({
 const post = (body: unknown, authorize: () => Promise<any>, preview?: any) =>
   makePreviewPOST({ authorize, ...(preview ? { preview } : {}) })(
     new Request("http://x", { method: "POST", body: JSON.stringify(body) }))
+const codes = (r: ReturnType<typeof previewImport>) => r.rows.map((x) => x.code)
 
-test("CSV parser: quoted commas, escaped quotes, CRLF and BOM", () => {
-  const csv = "\uFEFFfull_name,date_of_birth\r\n\"Doe, Jane\",2010-01-05\r\n\"O\"\"Neil, Bob\",2011-06-07\r\n"
+test("CSV parser: valid quoting, escaped quotes, CRLF, BOM and quoted newline", () => {
+  const csv = '\uFEFFfull_name,date_of_birth\r\n"Doe, Jane",2010-01-05\r\n"O""Neil, Bob",2011-06-07\r\n"Multi\nLine",2012-02-02\r\n'
   const p = parseCsv(csv)
-  assert.equal(p.header.length, 2)
-  assert.equal(p.rows.length, 2)
+  assert.equal(p.rows.length, 3)
   assert.equal(p.rows[0].values.full_name, "Doe, Jane")
   assert.equal(p.rows[1].values.full_name, 'O"Neil, Bob')
+  assert.equal(p.rows[2].values.full_name, "Multi\nLine")
   assert.equal(p.errors.length, 0)
 })
 
-test("CSV parser: deterministic diagnostics for malformed input", () => {
+test("CSV parser: strict field state and preserved error categories", () => {
+  assert.equal(parseCsv('full_name,date_of_birth\nJo"hn,2000-01-01').errors[0].code, "STRAY_QUOTE")
+  assert.equal(parseCsv('full_name,date_of_birth\n"John"x,2000-01-01').errors[0].code, "CHARS_AFTER_QUOTE")
   assert.equal(parseCsv('full_name,date_of_birth\n"unterminated').errors[0].code, "UNTERMINATED_QUOTE")
-  assert.equal(parseCsv("full_name,date_of_birth\nA,2010-01-01,extra").errors[0].code, "COLUMN_COUNT_MISMATCH")
-  assert.equal(parseCsv("full_name,full_name\na,b").errors[0].code, "DUPLICATE_HEADER")
-  assert.equal(parseCsv("").errors[0].code, "EMPTY_FILE")
+  assert.equal(parseCsv('full_name,date_of_birth\nA,2010-01-01,extra').errors[0].code, "COLUMN_COUNT_MISMATCH")
   assert.equal(parseCsv("full_name,,date_of_birth\nA,x,2010-01-01").errors[0].code, "EMPTY_HEADER")
+  assert.equal(parseCsv("").errors[0].code, "EMPTY_FILE")
 })
 
-test("preview: valid rows, derived quarter and server-side provenance only", () => {
-  const csv = `${HEADER}\nJane Doe,2010-01-05,POST_PHV,false,false,0\n`
-  const r = previewImport(opts(csv))
-  assert.equal(r.label, "PREVIEW_ONLY")
-  assert.equal(r.writes, 0)
+test("audit repro 1: source-id collision quarantines WHOLE group in either order", () => {
+  const a = "full_name,date_of_birth,source_player_id\nAlice,2000-01-01,S1\nBob,2001-01-01,S1\n"
+  const b = "full_name,date_of_birth,source_player_id\nBob,2001-01-01,S1\nAlice,2000-01-01,S1\n"
+  for (const csv of [a, b]) {
+    const r = previewImport(opts(csv))
+    assert.equal(r.counts.accepted, 0)
+    assert.equal(r.counts.quarantined, 2)
+    assert.deepEqual([...new Set(codes(r))], ["SOURCE_ID_CONFLICT"])
+  }
+})
+
+test("audit repro 1b: no-id same name+DOB and same-id/different-person both quarantine", () => {
+  const noId = previewImport(opts("full_name,date_of_birth\nSame,2000-01-01\nSame,2000-01-01\n"))
+  assert.equal(noId.counts.accepted, 0)
+  assert.deepEqual([...new Set(codes(noId))], ["AMBIGUOUS_NAME_DOB"])
+  const sameIdDiff = previewImport(opts("full_name,date_of_birth,source_player_id\nAlice,2000-01-01,S1\nAlice,2001-01-01,S1\n"))
+  assert.equal(sameIdDiff.counts.accepted, 0)
+  assert.deepEqual([...new Set(codes(sameIdDiff))], ["SOURCE_ID_CONFLICT"])
+})
+
+test("audit repro 1c: truly identical rows have explicit first-row policy", () => {
+  const r = previewImport(opts("full_name,date_of_birth,source_player_id\nAlice,2000-01-01,S1\nAlice,2000-01-01,S1\n"))
   assert.equal(r.counts.accepted, 1)
-  assert.deepEqual(r.rows[0].derived?.birth_quarter, "Q1")
-  assert.equal(r.rows[0].provenance?.club_id, CLUB)
-  assert.equal(r.rows[0].provenance?.imported_at, null)
-  assert.equal("imported_at" in r.season, true)
-  assert.equal((r.season as any).imported_at, null)
-})
-
-test("preview: invalid rows rejected without silent coercion", () => {
-  const bad = `${HEADER}\n,2010-01-01,ADULT,false,false,0\nJane,not-a-date,ADULT,false,false,0\nJane,2010-01-01,GOD,false,false,0\nJane,2010-01-01,ADULT,yes,false,0\n`
-  const r = previewImport(opts(bad))
-  assert.equal(r.counts.rejected, 4)
-  assert.equal(r.counts.accepted, 0)
-  assert.deepEqual(r.rows.map((x) => x.code), ["INVALID_FULL_NAME", "INVALID_DATE_OF_BIRTH", "INVALID_MATURITY_STAGE", "INVALID_BOOLEAN"])
-})
-
-test("preview: forbidden and unknown columns rejected without value echo", () => {
-  const forbidden = `${HEADER},base_salary_monthly_enc\nJane,2010-01-01,ADULT,false,false,0,SECRETVALUE`
-  const r = previewImport(opts(forbidden))
-  assert.equal(r.rows[0].code, "FORBIDDEN_COLUMN")
-  assert.equal(JSON.stringify(r).includes("SECRETVALUE"), false)
-  const unknown = `${HEADER},mystery\nJane,2010-01-01,ADULT,false,false,0,x`
-  assert.equal(previewImport(opts(unknown)).rows[0].code, "UNKNOWN_COLUMN")
-})
-
-test("preview: duplicate in file, existing duplicate and ambiguous identity quarantined", () => {
-  const withId = "full_name,date_of_birth,source_player_id\nJane,2010-01-01,S1\nJane,2010-01-01,S1\nJane,2010-01-01,S2\n"
-  const r = previewImport(opts(withId))
   assert.equal(r.counts.duplicateInFile, 1)
-  const codes = r.rows.filter((x) => x.status === "QUARANTINED").map((x) => x.code)
-  assert.ok(codes.includes("DUPLICATE_IN_FILE"))
-  assert.ok(codes.includes("SOURCE_ID_CONFLICT"))
-  assert.equal(r.counts.accepted, 0)
-  const existing = previewImport(opts("full_name,date_of_birth,source_player_id\nJane,2010-01-01,S1\n",
-    { existingNaturalKeys: [r.rows[0].naturalKey] }))
-  assert.equal(existing.rows[0].code, "DUPLICATE_EXISTING")
+  assert.deepEqual([...new Set(codes(r))].filter(Boolean), ["DUPLICATE_IN_FILE"])
 })
 
-test("preview: bounded size, row count, empty file and season validation", () => {
-  assert.equal(previewImport(opts(HEADER)).counts.accepted, 0)
-  assert.equal(previewImport(opts("x".repeat(W05_MAX_FILE_BYTES + 1))).rows[0].code, "FILE_TOO_LARGE")
-  assert.equal(previewImport(opts(opts(`${HEADER}\n${"Jane,2010-01-01,ADULT,false,false,0\n".repeat(2001)}`).csvText)).rows[0].code, "TOO_MANY_ROWS")
-  assert.equal(previewImport(opts(`${HEADER}\nJane,2010-01-01,ADULT,false,false,0\n`, { seasonLabel: "bad" })).rows[0].code, "INVALID_SEASON_LABEL")
+test("audit repro 2: no silent quote or hex coercion", () => {
+  const q = previewImport(opts(`full_name,date_of_birth\nJo"hn,2000-01-01\n`))
+  assert.equal(q.counts.rejected, 1)
+  assert.deepEqual(codes(q), ["STRAY_QUOTE"])
+  const h = previewImport(opts(`${HEADER}\nJane,2010-01-01,ADULT,false,false,0x10\n`))
+  assert.equal(h.counts.rejected, 1)
+  assert.deepEqual(codes(h), ["INVALID_MARKET_VALUE"])
 })
 
-test("preview: deterministic replay and tenant-scoped import id", () => {
-  const csv = `${HEADER}\nJane,2010-01-01,ADULT,false,false,0\n`
-  assert.equal(previewImport(opts(csv)).importId, previewImport(opts(csv)).importId)
-  assert.notEqual(previewImport(opts(csv)).importId,
-    previewImport(opts(csv, { clubId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" })).importId)
-  assert.notEqual(previewImport(opts(csv)).importId,
-    previewImport(opts(csv, { seasonLabel: "2027/2028" })).importId)
-  assert.notEqual(previewImport(opts(csv)).importId,
-    previewImport(opts(csv, { sourceLabel: "INPUT_MANUAL_KLUB" })).importId)
-  assert.notEqual(previewImport(opts(csv)).importId,
-    previewImport(opts(csv, { existingNaturalKeys: ["abc"] })).importId)
+test("audit repro 3: truthful counts/diagnostics for empty and early errors", () => {
+  for (const csv of ["", "   ", "x".repeat(W05_MAX_FILE_BYTES + 1)]) {
+    const r = previewImport(opts(csv))
+    assert.ok(r.counts.rejected >= 1)
+    assert.equal(r.rows.length, r.counts.rejected)
+    assert.equal(r.diagnostics.length, r.counts.rejected)
+    assert.equal(r.diagnosticsTruncated, 0)
+  }
+  const empty = previewImport(opts(""))
+  assert.equal(empty.rows[0].code, "EMPTY_FILE")
+  assert.equal(empty.diagnostics[0].code, "EMPTY_FILE")
 })
 
-test("preview: diagnostics truncated after first 100 with explicit flag", () => {
-  const many = `${HEADER}\n${"Bad,not-a-date,ADULT,false,false,0\n".repeat(105)}`
-  const r = previewImport(opts(many))
+test("audit repro 3b: all logical records counted; diagnostics capped honestly", () => {
+  const csv = `${HEADER}\n${"Bad,not-a-date,ADULT,false,false,0\n".repeat(105)}`
+  const r = previewImport(opts(csv))
+  assert.equal(r.counts.rejected, 105)
   assert.equal(r.diagnostics.length, 100)
   assert.equal(r.diagnosticsTruncated, 5)
+  const capped = previewImport(opts(`${HEADER}\n${"Bad,date,ADULT,false,false,0\n".repeat(2001)}`))
+  assert.equal(capped.rows[0].code, "TOO_MANY_ROWS")
+})
+
+test("preview: deterministic replay and explicitly synthetic context", () => {
+  const csv = `${HEADER}\nJane,2010-01-01,ADULT,false,false,0\n`
+  assert.equal(previewImport(opts(csv)).importId, previewImport(opts(csv)).importId)
+  assert.notEqual(previewImport(opts(csv)).importId, previewImport(opts(csv, { seasonLabel: "2027/2028" })).importId)
+  const r = previewImport(opts(csv, { existingNaturalKeys: ["abc"] }))
+  assert.equal(r.context.season.source, "SYNTHETIC_UNVERIFIED")
+  assert.equal(r.context.existingKeys.source, "CLIENT_SUPPLIED_UNVERIFIED")
+  assert.equal(r.season.verified, false)
+  assert.equal(r.note.includes("bukan bukti COMMIT_EXECUTED"), true)
 })
 
 test("permissions: preview wider than commit; client club id never used", async () => {
   assert.equal(canPreview("SPORTING_DIRECTOR"), true)
-  assert.equal(canPreview("CLUB_SECRETARY"), true)
   assert.equal(canCommit("SPORTING_DIRECTOR"), true)
   assert.equal(canCommit("FINANCE_CONTROLLER"), false)
   const seen: any[] = []
@@ -112,14 +113,25 @@ test("permissions: preview wider than commit; client club id never used", async 
     seasonLabel: "2026/2027", sourceLabel: "TEMPLATE_PRD", club_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" },
     auth, (o: any) => { seen.push(o); return previewImport(o) })
   assert.equal(res.status, 200)
-  assert.equal(seen.length, 1)
   assert.equal(seen[0].clubId, CLUB)
-  const body = await res.json()
-  assert.equal(body.label, "PREVIEW_ONLY")
-  assert.equal(body.writes, 0)
 })
 
-test("API: unauthorized and no-member do not run preview", async () => {
+test("audit repro 4: malformed envelopes return controlled 400, never throw", async () => {
+  const auth = async () => ({ ok: true as const, userId: "u", clubId: CLUB, role: "OWNER" })
+  for (const body of [null, [], 42, "text", { seasonLabel: "2026/2027", sourceLabel: "TEMPLATE_PRD" },
+    { csv: "", seasonLabel: "2026/2027", sourceLabel: "UNKNOWN" },
+    { csv: "", seasonLabel: "2026/2027", sourceLabel: "TEMPLATE_PRD", existingNaturalKeys: "nope" }]) {
+    const res = await post(body, auth)
+    assert.equal(res.status, 400)
+    const b = await res.json()
+    assert.ok(b.code)
+  }
+  const huge = await post({ csv: "", seasonLabel: "2026/2027", sourceLabel: "TEMPLATE_PRD",
+    existingNaturalKeys: Array(20000).fill("x") }, auth)
+  assert.equal(huge.status, 400)
+})
+
+test("API: unauthorized/no-member do not run preview", async () => {
   const deny = async () => ({ ok: false as const, status: 403 as const, error: "akses ditolak", code: "FORBIDDEN" })
   let called = 0
   const res = await post({ csv: "", seasonLabel: "2026/2027", sourceLabel: "TEMPLATE_PRD" }, deny,

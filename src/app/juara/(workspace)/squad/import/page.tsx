@@ -16,7 +16,11 @@ type Preview = {
   note: string
   writes: number
   importId: string
-  season: { season_label: string; source_label: string }
+  season: { season_label: string; source_label: string; verified?: boolean }
+  context: {
+    season: { source: string; verified: boolean; note: string }
+    existingKeys: { source: string; verified: boolean; note: string }
+  }
   counts: { accepted: number; rejected: number; quarantined: number; duplicateInFile: number }
   rows: PreviewRow[]
   diagnostics: PreviewRow[]
@@ -37,9 +41,15 @@ export default function SquadImportPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [preview, setPreview] = useState<Preview | null>(null)
+  const [stale, setStale] = useState(false)
+  const [regionFocus, setRegionFocus] = useState(false)
+
+  const invalidate = useCallback(() => {
+    setPreview(null); setError(null); setStale(true)
+  }, [])
 
   const run = useCallback(async () => {
-    setLoading(true); setError(null); setPreview(null)
+    setLoading(true); setError(null); setPreview(null); setStale(false)
     try {
       const res = await fetch("/api/juara/v1/clubs/players/preview", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -62,21 +72,24 @@ export default function SquadImportPage() {
         <span className="ju-badge"><ShieldCheck size={14} aria-hidden="true" /> PREVIEW_ONLY</span>
       </div>
 
+      {stale && <div className="ju-notice" role="status">Input berubah — pratinjau sebelumnya dibatalkan. Jalankan pratinjau lagi.</div>}
+      {loading && <div className="ju-notice" role="status">Memvalidasi berkas sintetis...</div>}
       {error && <div className="ju-error" role="alert">{error}</div>}
 
       <div className="ju-card">
         <label htmlFor="w05-season" style={{ display: "block", fontSize: 13 }}>Label musim</label>
-        <input id="w05-season" value={season} onChange={(e) => setSeason(e.target.value)}
-          style={{ width: "100%", maxWidth: 220, padding: 8, marginBottom: 12 }} />
+        <input id="w05-season" value={season} onChange={(e) => { setSeason(e.target.value); invalidate() }}
+          style={{ width: "100%", maxWidth: 220, padding: 8, marginBottom: 12, border: "1px solid #94a3b8", borderRadius: 6 }} />
         <label htmlFor="w05-source" style={{ display: "block", fontSize: 13 }}>Sumber</label>
-        <select id="w05-source" value={source} onChange={(e) => setSource(e.target.value)}
-          style={{ padding: 8, marginBottom: 12 }}>
+        <select id="w05-source" value={source} onChange={(e) => { setSource(e.target.value); invalidate() }}
+          style={{ padding: 8, marginBottom: 12, border: "1px solid #94a3b8", borderRadius: 6 }}>
           <option value="TEMPLATE_PRD">TEMPLATE_PRD</option>
           <option value="INPUT_MANUAL_KLUB">INPUT_MANUAL_KLUB</option>
         </select>
         <label htmlFor="w05-csv" style={{ display: "block", fontSize: 13 }}>CSV pemain (sintetis)</label>
-        <textarea id="w05-csv" value={csv} onChange={(e) => setCsv(e.target.value)} rows={8}
-          aria-describedby="w05-hint" style={{ width: "100%", boxSizing: "border-box", padding: 10, fontFamily: "monospace" }} />
+        <textarea id="w05-csv" value={csv} onChange={(e) => { setCsv(e.target.value); invalidate() }} rows={8}
+          aria-describedby="w05-hint" style={{ width: "100%", boxSizing: "border-box", padding: 10,
+            fontFamily: "monospace", border: "1px solid #94a3b8", borderRadius: 6 }} />
         <p id="w05-hint" style={{ fontSize: 12, opacity: 0.75 }}>
           Maksimal 262.144 byte, 2.000 baris, 14 kolom. Kolom finansial/gaji ditolak.
         </p>
@@ -99,11 +112,14 @@ export default function SquadImportPage() {
             Karantina <strong>{preview.counts.quarantined}</strong> · Duplikat dalam berkas <strong>{preview.counts.duplicateInFile}</strong>
           </p>
           <p style={{ fontSize: 12, opacity: 0.75, wordBreak: "break-all", maxWidth: "100%" }}>import_id: {preview.importId}</p>
-          <div role="region" aria-label="Baris pratinjau CSV" tabIndex={0} style={{ overflowX: "auto" }}>
+          <p style={{ fontSize: 12 }}>Baris pratinjau ditampilkan maksimal 100; sisanya hanya tercatat sebagai counts/diagnostics.</p>
+          <div role="region" aria-label="Tabel baris pratinjau CSV — gulir horizontal" tabIndex={0}
+            onFocus={() => setRegionFocus(true)} onBlur={() => setRegionFocus(false)}
+            style={{ overflowX: "auto", outline: regionFocus ? "3px solid #2563eb" : "none", outlineOffset: 2 }}>
             <table className="ju-table" style={{ minWidth: 620 }}>
               <thead><tr><th>Baris</th><th>Status</th><th>Nama</th><th>Tanggal lahir</th><th>Kode</th><th>Catatan</th></tr></thead>
               <tbody>
-                {preview.rows.map((r, i) => (
+                {preview.rows.slice(0, 100).map((r, i) => (
                   <tr key={`${r.source_row}-${i}`}>
                     <td>{r.source_row}</td><td>{r.status}</td>
                     <td>{r.data?.full_name ?? "—"}</td><td>{r.data?.date_of_birth ?? "—"}</td>
@@ -116,6 +132,7 @@ export default function SquadImportPage() {
           {preview.diagnosticsTruncated > 0 && (
             <p style={{ fontSize: 12 }}>DIAGNOSTICS_TRUNCATED: {preview.diagnosticsTruncated} diagnostik tidak ditampilkan.</p>
           )}
+          <p style={{ fontSize: 12, opacity: 0.75 }}>Konteks: {preview.context.season.source} (musim tidak diverifikasi); {preview.context.existingKeys.source} (roster existing tidak diverifikasi). import_id adalah PREVIEW_FINGERPRINT, bukan token commit.</p>
         </div>
       )}
     </>

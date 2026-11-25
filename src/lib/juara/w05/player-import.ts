@@ -8,6 +8,7 @@ export const W05_MAX_FILE_BYTES = 256 * 1024
 export const W05_MAX_ROWS = 2000
 export const W05_MAX_COLUMNS = 14
 export const W05_MAX_DIAGNOSTICS = 100
+export const W05_MAX_EXISTING_KEYS = 10000
 export const W05_CAPABILITIES = { preview: "squad.read", commit: "squad.edit" } as const
 export const canPreview = (role: JuaraRole) => can("squad.read", role)
 export const canCommit = (role: JuaraRole) => can("squad.edit", role)
@@ -39,7 +40,7 @@ export interface PreviewRow {
   message?: string
   naturalKey?: string
   identityGroup?: string
-  ambiguousCode?: string
+  sourceGroup?: string
   data?: Record<string, unknown>
   provenance?: { club_id: string; source_label: string; source_row: number; imported_at: null }
   derived?: Record<string, unknown>
@@ -52,7 +53,11 @@ export interface PreviewResult {
   importId: string
   schemaVersion: string
   clubId: string
-  season: { season_label: string; club_id: string; source_label: string; imported_at: null }
+  season: { season_label: string; source_label: string; imported_at: null; source: "SYNTHETIC_UNVERIFIED"; verified: false }
+  context: {
+    season: { source: "SYNTHETIC_UNVERIFIED"; verified: false; note: string }
+    existingKeys: { source: "CLIENT_SUPPLIED_UNVERIFIED"; count: number; verified: false; note: string }
+  }
   counts: { accepted: number; rejected: number; quarantined: number; duplicateInFile: number }
   rows: PreviewRow[]
   diagnostics: PreviewRow[]
@@ -68,7 +73,7 @@ function naturalKey(clubId: string, fullName: string, dob: string, sourceId: str
   return createHash("sha256").update(`${clubId}|${identity}`).digest("hex")
 }
 
-function quarterOf(dob: string): string {
+function quarterOf(dob: string) {
   const month = Number(dob.slice(5, 7))
   return QUARTERS[Math.floor((month - 1) / 3)]
 }
@@ -94,7 +99,7 @@ function validateRow(values: Record<string, string>, sourceRow: number, clubId: 
     return { source_row: sourceRow, status: "REJECTED", code: "INVALID_FULL_NAME", message: "Nama pemain wajib 1–150 karakter." }
   }
   if (!validIsoDate(dob)) {
-    return { source_row: sourceRow, status: "REJECTED", code: "INVALID_DATE_OF_BIRTH", message: "Tanggal lahar harus ISO YYYY-MM-DD yang valid." }
+    return { source_row: sourceRow, status: "REJECTED", code: "INVALID_DATE_OF_BIRTH", message: "Tanggal lahir harus ISO YYYY-MM-DD yang valid." }
   }
   const maturity = (values.phv_maturity_stage || "ADULT").trim()
   if (!MATURITY.has(maturity)) {
@@ -129,9 +134,13 @@ function validateRow(values: Record<string, string>, sourceRow: number, clubId: 
   const valueText = (values.estimated_market_value ?? "").trim()
   let marketValue: number | null = null
   if (valueText) {
+    // Strict base-10 integer: no hex, exponent, leading plus or leading zero coercion.
+    if (!/^(0|[1-9]\d*)$/.test(valueText)) {
+      return { source_row: sourceRow, status: "REJECTED", code: "INVALID_MARKET_VALUE", message: "Nilai pasar harus bilangan bulat desimal non-negatif." }
+    }
     marketValue = Number(valueText)
-    if (!Number.isSafeInteger(marketValue) || marketValue < 0) {
-      return { source_row: sourceRow, status: "REJECTED", code: "INVALID_MARKET_VALUE", message: "Nilai pasar harus bilangan bulat non-negatif." }
+    if (!Number.isSafeInteger(marketValue)) {
+      return { source_row: sourceRow, status: "REJECTED", code: "INVALID_MARKET_VALUE", message: "Nilai pasar terlalu besar." }
     }
   }
   const nationality = (values.nationality ?? "").trim()
@@ -143,6 +152,8 @@ function validateRow(values: Record<string, string>, sourceRow: number, clubId: 
     source_row: sourceRow,
     status: "ACCEPTED",
     naturalKey: naturalKey(clubId, fullName, dob, sourceId),
+    identityGroup: `${normalizeName(fullName)}|${dob}`,
+    sourceGroup: sourceId ? `ID:${sourceId}` : undefined,
     data: {
       full_name: fullName, date_of_birth: dob,
       source_player_id: sourceId || null,
@@ -152,12 +163,28 @@ function validateRow(values: Record<string, string>, sourceRow: number, clubId: 
       academy_readiness_index: ari, is_homegrown_epa: homegrown, estimated_market_value: marketValue,
     },
     provenance: { club_id: clubId, source_label: sourceLabel, source_row: sourceRow, imported_at: null },
-    // birth_quarter is derived server-side; a mismatching CSV value is never trusted.
     derived: { birth_quarter: quarterOf(dob), csv_birth_quarter_ignored: Boolean(values.birth_quarter && values.birth_quarter.trim() !== quarterOf(dob)) },
   }
 }
 
-/** PREVIEW_ONLY: parse, validate, dedup and provenance. Never writes to any table. */
+/** One result builder so summary, visible rows and diagnostics can never disagree. */
+function buildResult(base: Omit<PreviewResult, "counts" | "rows" | "diagnostics" | "diagnosticsTruncated">, rows: PreviewRow[]): PreviewResult {
+  const diagnostics = rows.filter((r) => r.status !== "ACCEPTED")
+  return {
+    ...base,
+    counts: {
+      accepted: rows.filter((r) => r.status === "ACCEPTED").length,
+      rejected: rows.filter((r) => r.status === "REJECTED").length,
+      quarantined: rows.filter((r) => r.status === "QUARANTINED").length,
+      duplicateInFile: rows.filter((r) => r.code === "DUPLICATE_IN_FILE").length,
+    },
+    rows,
+    diagnostics: diagnostics.slice(0, W05_MAX_DIAGNOSTICS),
+    diagnosticsTruncated: Math.max(0, diagnostics.length - W05_MAX_DIAGNOSTICS),
+  }
+}
+
+/** PREVIEW_ONLY: parse, validate and quarantine conflicts. Never writes to any table. */
 export function previewImport(options: PreviewOptions): PreviewResult {
   const normalized = options.csvText.trim().replace(/\r\n/g, "\n")
   const keys = [...(options.existingNaturalKeys ?? [])].sort().join(",")
@@ -170,109 +197,96 @@ export function previewImport(options: PreviewOptions): PreviewResult {
     writes: 0 as const,
     importId, schemaVersion: W05_SCHEMA_VERSION, clubId: options.clubId,
     season: {
-      season_label: options.seasonLabel, club_id: options.clubId,
-      source_label: options.sourceLabel, imported_at: null,
+      season_label: options.seasonLabel, source_label: options.sourceLabel, imported_at: null,
+      source: "SYNTHETIC_UNVERIFIED" as const, verified: false as const,
+    },
+    context: {
+      season: { source: "SYNTHETIC_UNVERIFIED" as const, verified: false as const,
+        note: "Label musim dari input sintetis; bukan musim terverifikasi dari klub." },
+      existingKeys: { source: "CLIENT_SUPPLIED_UNVERIFIED" as const, verified: false as const,
+        count: (options.existingNaturalKeys ?? []).length,
+        note: "Kunci pemain existing berasal dari pemanggil; bukan rekonsiliasi roster klub yang otoritatif." },
     },
   }
+  const fail = (code: string, message: string, sourceRow = 1) => buildResult(base, [
+    { source_row: sourceRow, status: "REJECTED", code, message },
+  ])
+
   if (Buffer.byteLength(options.csvText, "utf8") > W05_MAX_FILE_BYTES) {
-    return { ...base, counts: { accepted: 0, rejected: 0, quarantined: 0, duplicateInFile: 0 }, diagnostics: [], diagnosticsTruncated: 0, rows: [
-      { source_row: 1, status: "REJECTED", code: "FILE_TOO_LARGE", message: `Berkas melebihi ${W05_MAX_FILE_BYTES} byte.` },
-    ] }
+    return fail("FILE_TOO_LARGE", `Berkas melebihi ${W05_MAX_FILE_BYTES} byte.`)
   }
-  if (!/^\d{4}\/\d{4}$/.test(options.seasonLabel)) {
-    return { ...base, counts: { accepted: 0, rejected: 0, quarantined: 0, duplicateInFile: 0 }, diagnostics: [], diagnosticsTruncated: 0, rows: [
-      { source_row: 1, status: "REJECTED", code: "INVALID_SEASON_LABEL", message: "Label musim harus YYYY/YYYY." },
-    ] }
+  if ((options.existingNaturalKeys ?? []).length > W05_MAX_EXISTING_KEYS) {
+    return fail("TOO_MANY_EXISTING_KEYS", `Kunci existing melebihi ${W05_MAX_EXISTING_KEYS}.`)
   }
-  if (!["TEMPLATE_PRD", "INPUT_MANUAL_KLUB"].includes(options.sourceLabel)) {
-    return { ...base, counts: { accepted: 0, rejected: 0, quarantined: 0, duplicateInFile: 0 }, diagnostics: [], diagnosticsTruncated: 0, rows: [
-      { source_row: 1, status: "REJECTED", code: "INVALID_SOURCE_LABEL", message: "Sumber tidak dikenal." },
-    ] }
-  }
+  if (!/^\d{4}\/\d{4}$/.test(options.seasonLabel)) return fail("INVALID_SEASON_LABEL", "Label musim harus YYYY/YYYY.")
+  if (!["TEMPLATE_PRD", "INPUT_MANUAL_KLUB"].includes(options.sourceLabel)) return fail("INVALID_SOURCE_LABEL", "Sumber tidak dikenal.")
+
   const parsed = parseCsv(options.csvText)
-  if (parsed.header.length > W05_MAX_COLUMNS) {
-    return { ...base, counts: { accepted: 0, rejected: 0, quarantined: 0, duplicateInFile: 0 }, diagnostics: [], diagnosticsTruncated: 0, rows: [
-      { source_row: 1, status: "REJECTED", code: "TOO_MANY_COLUMNS", message: `Jumlah kolom melebihi ${W05_MAX_COLUMNS}.` },
-    ] }
+  // All logical data records, including structurally invalid ones, count toward the row cap.
+  const logicalRecords = parsed.rows.length + parsed.errors.length
+  if (logicalRecords > W05_MAX_ROWS) return fail("TOO_MANY_ROWS", `Jumlah baris melebihi ${W05_MAX_ROWS}.`)
+  if (parsed.errors.length > 0) {
+    // Preserve the parser's original error category (EMPTY_FILE / UNTERMINATED_QUOTE / etc.).
+    return buildResult(base, parsed.errors.map((e) => ({
+      source_row: e.source_row, status: "REJECTED" as const, code: e.code, message: e.message,
+    })))
   }
-  if (parsed.rows.length > W05_MAX_ROWS) {
-    return { ...base, counts: { accepted: 0, rejected: 0, quarantined: 0, duplicateInFile: 0 }, diagnostics: [], diagnosticsTruncated: 0, rows: [
-      { source_row: 1, status: "REJECTED", code: "TOO_MANY_ROWS", message: `Jumlah baris melebihi ${W05_MAX_ROWS}.` },
-    ] }
-  }
+  if (parsed.header.length > W05_MAX_COLUMNS) return fail("TOO_MANY_COLUMNS", `Jumlah kolom melebihi ${W05_MAX_COLUMNS}.`)
   const forbidden = parsed.header.filter((h) => FORBIDDEN.test(h))
-  if (forbidden.length > 0) {
-    return { ...base, counts: { accepted: 0, rejected: 0, quarantined: 0, duplicateInFile: 0 }, diagnostics: [], diagnosticsTruncated: 0, rows: [
-      { source_row: 1, status: "REJECTED", code: "FORBIDDEN_COLUMN", message: `Kolom finansial/rahasia dilarang: ${forbidden.join(", ")}` },
-    ] }
-  }
+  if (forbidden.length > 0) return fail("FORBIDDEN_COLUMN", `Kolom finansial/rahasia dilarang: ${forbidden.join(", ")}`)
   const unknown = parsed.header.filter((h) => !ALLOWED_COLUMNS.has(h))
-  if (unknown.length > 0) {
-    return { ...base, counts: { accepted: 0, rejected: 0, quarantined: 0, duplicateInFile: 0 }, diagnostics: [], diagnosticsTruncated: 0, rows: [
-      { source_row: 1, status: "REJECTED", code: "UNKNOWN_COLUMN", message: `Kolom tidak dikenal: ${unknown.join(", ")}` },
-    ] }
-  }
+  if (unknown.length > 0) return fail("UNKNOWN_COLUMN", `Kolom tidak dikenal: ${unknown.join(", ")}`)
   const missing = REQUIRED_COLUMNS.filter((c) => !parsed.header.includes(c))
-  if (missing.length > 0) {
-    return { ...base, counts: { accepted: 0, rejected: 0, quarantined: 0, duplicateInFile: 0 }, diagnostics: [], diagnosticsTruncated: 0, rows: [
-      { source_row: 1, status: "REJECTED", code: "MISSING_REQUIRED_COLUMN", message: `Kolom wajib hilang: ${missing.join(", ")}` },
-    ] }
-  }
+  if (missing.length > 0) return fail("MISSING_REQUIRED_COLUMN", `Kolom wajib hilang: ${missing.join(", ")}`)
+
   const existing = new Set(options.existingNaturalKeys ?? [])
-  const seen = new Set<string>()
-  const rows: PreviewRow[] = parsed.errors.map((e) => ({
-    source_row: e.source_row, status: "REJECTED" as const, code: e.code, message: e.message,
-  }))
-  let duplicateInFile = 0
-  for (const parsedRow of parsed.rows) {
-    const row = validateRow(parsedRow.values, parsedRow.source_row, options.clubId, options.sourceLabel)
-    if (row.status !== "ACCEPTED" || !row.naturalKey) { rows.push(row); continue }
-    const sourceId = String(row.data?.source_player_id ?? "")
-    row.identityGroup = `${normalizeName(String(row.data?.full_name ?? ""))}|${String(row.data?.date_of_birth ?? "")}`
-    if (seen.has(row.naturalKey)) {
-      duplicateInFile++
-      rows.push({ ...row, status: "QUARANTINED", code: "DUPLICATE_IN_FILE", message: "Kunci natural duplikat dalam berkas.", data: undefined })
-      continue
-    }
-    seen.add(row.naturalKey)
-    if (existing.has(row.naturalKey)) {
-      rows.push({ ...row, status: "QUARANTINED", code: "DUPLICATE_EXISTING", message: "Kunci natural sudah ada untuk klub ini.", data: undefined })
-      continue
-    }
-    rows.push(row)
+  const rows: PreviewRow[] = parsed.rows.map((r) =>
+    validateRow(r.values, r.source_row, options.clubId, options.sourceLabel))
+
+  // Resolve IDENTITIES before assigning any accepted status: permutation-invariant, no first-row-wins.
+  const groups = new Map<string, PreviewRow[]>()
+  const add = (key: string | undefined, r: PreviewRow) => {
+    if (!key) return
+    const group = groups.get(key) ?? []
+    group.push(r); groups.set(key, group)
   }
-  // Ambiguous identity: same name+DOB but different source ids must be resolved, never merged.
-  const byGroup = new Map<string, PreviewRow[]>()
   for (const r of rows) {
-    if (r.status !== "ACCEPTED" || !r.identityGroup) continue
-    const group = byGroup.get(r.identityGroup) ?? []
-    group.push(r); byGroup.set(r.identityGroup, group)
+    if (r.status !== "ACCEPTED") continue
+    add(r.identityGroup, r)   // same name+DOB (with or without source id)
+    add(r.sourceGroup, r)     // same source_player_id used for possibly different people
   }
-  const ambiguous = new Set<PreviewRow>()
-  for (const group of byGroup.values()) {
-    if (group.length <= 1) continue
+  const quarantined = new Set<PreviewRow>()
+  for (const rawGroup of groups.values()) {
+    const group = rawGroup.filter((r) => r.status === "ACCEPTED" && !quarantined.has(r))
+    if (group.length < 2) continue
     const ids = new Set(group.map((r) => String(r.data?.source_player_id ?? "").trim()))
-    const code = ids.size > 1 ? "SOURCE_ID_CONFLICT" : ids.has("") ? "AMBIGUOUS_NAME_DOB" : null
-    if (!code) continue
-    for (const r of group) { r.ambiguousCode = code; ambiguous.add(r) }
+    const fingerprints = new Set(group.map((r) => JSON.stringify(r.data)))
+    if (ids.size > 1 || (ids.size === 1 && ids.has("")) || fingerprints.size > 1) {
+      const code = ids.size === 1 && ids.has("") ? "AMBIGUOUS_NAME_DOB" : "SOURCE_ID_CONFLICT"
+      for (const r of group) {
+        if (quarantined.has(r)) continue
+        r.status = "QUARANTINED"; r.code = code
+        r.message = "Konflik/ambiguitas identitas: seluruh grup dikarantina, bukan dipilih berdasarkan urutan baris."
+        r.data = undefined; quarantined.add(r)
+      }
+    } else {
+      // Explicit identical-duplicate policy: first row accepted, later identical rows quarantined.
+      group.slice(1).forEach((r) => {
+        if (quarantined.has(r) || r.status !== "ACCEPTED") return
+        r.status = "QUARANTINED"; r.code = "DUPLICATE_IN_FILE"
+        r.message = "Baris identik dengan baris pertama pada grup yang sama."
+        r.data = undefined; quarantined.add(r)
+      })
+    }
   }
-  for (const r of ambiguous) {
-    r.status = "QUARANTINED"
-    r.code = r.ambiguousCode ?? "AMBIGUOUS_NAME_DOB"
-    r.message = "Identitas nama+tanggal lahir ambigu; perlu resolusi eksplisit, tidak digabung otomatis."
-    r.data = undefined
+  for (const r of rows) {
+    if (r.status !== "ACCEPTED" || !r.naturalKey || quarantined.has(r)) continue
+    if (existing.has(r.naturalKey)) {
+      r.status = "QUARANTINED"; r.code = "DUPLICATE_EXISTING"
+      r.message = "Kunci natural cocok dengan kunci existing yang diberikan pemanggil (belum diverifikasi klub)."
+      r.data = undefined
+    }
   }
   rows.sort((a, b) => a.source_row - b.source_row)
-  return {
-    ...base,
-    counts: {
-      accepted: rows.filter((r) => r.status === "ACCEPTED").length,
-      rejected: rows.filter((r) => r.status === "REJECTED").length,
-      quarantined: rows.filter((r) => r.status === "QUARANTINED").length,
-      duplicateInFile,
-    },
-    rows,
-    diagnostics: rows.filter((r) => r.status !== "ACCEPTED").slice(0, W05_MAX_DIAGNOSTICS),
-    diagnosticsTruncated: Math.max(0, rows.filter((r) => r.status !== "ACCEPTED").length - W05_MAX_DIAGNOSTICS),
-  }
+  return buildResult(base, rows)
 }

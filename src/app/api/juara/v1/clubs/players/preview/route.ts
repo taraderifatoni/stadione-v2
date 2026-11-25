@@ -1,5 +1,7 @@
 import { requireCapability } from "../../../../../../../lib/juara/server/authz.ts"
-import { previewImport } from "../../../../../../../lib/juara/w05/player-import.ts"
+import { previewImport, W05_MAX_EXISTING_KEYS, W05_MAX_FILE_BYTES } from "../../../../../../../lib/juara/w05/player-import.ts"
+
+const MAX_REQUEST_BYTES = W05_MAX_FILE_BYTES + 512 * 1024
 
 type Authorize =
   | { ok: true; clubId: string; role: string; userId: string }
@@ -10,22 +12,42 @@ export interface PreviewDeps {
   preview?: typeof previewImport
 }
 
+const bad = (message: string, code = "INVALID_ENVELOPE") =>
+  Response.json({ error: message, code }, { status: 400 })
+
 /** PREVIEW_ONLY control flow: no writer, no RPC, no DB insert. Tenant id comes only from membership. */
 export function makePreviewPOST(deps: PreviewDeps) {
   return async function POST(request: Request) {
     const auth = await deps.authorize()
     if (!auth.ok) return Response.json({ error: auth.error, code: auth.code }, { status: auth.status })
-    let raw: Record<string, unknown>
-    try { raw = await request.json() }
-    catch { return Response.json({ error: "Invalid JSON body" }, { status: 400 }) }
+    let text: string
+    try { text = await request.text() }
+    catch { return bad("Badan permintaan tidak dapat dibaca.") }
+    if (Buffer.byteLength(text, "utf8") > MAX_REQUEST_BYTES) return bad("Badan permintaan terlalu besar.", "REQUEST_TOO_LARGE")
+    let raw: unknown
+    try { raw = JSON.parse(text) }
+    catch { return bad("JSON tidak valid.") }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return bad("Envelope permintaan harus objek.")
+    const body = raw as Record<string, unknown>
+    if (typeof body.csv !== "string") return bad("csv wajib berupa string.")
+    if (typeof body.seasonLabel !== "string") return bad("seasonLabel wajib berupa string.")
+    if (body.sourceLabel !== "TEMPLATE_PRD" && body.sourceLabel !== "INPUT_MANUAL_KLUB") {
+      return bad("sourceLabel tidak dikenal.", "INVALID_SOURCE_LABEL")
+    }
+    let existingNaturalKeys: string[] = []
+    if (body.existingNaturalKeys !== undefined) {
+      if (!Array.isArray(body.existingNaturalKeys)) return bad("existingNaturalKeys wajib array.")
+      if (body.existingNaturalKeys.length > W05_MAX_EXISTING_KEYS) return bad("Terlalu banyak existingNaturalKeys.", "TOO_MANY_EXISTING_KEYS")
+      if (!body.existingNaturalKeys.every((k) => typeof k === "string")) return bad("existingNaturalKeys harus string.")
+      existingNaturalKeys = body.existingNaturalKeys as string[]
+    }
     const result = (deps.preview ?? previewImport)({
-      csvText: typeof raw.csv === "string" ? raw.csv : "",
+      csvText: body.csv,
       // Client-supplied club_id is deliberately ignored.
       clubId: auth.clubId,
-      seasonLabel: typeof raw.seasonLabel === "string" ? raw.seasonLabel : "",
-      sourceLabel: raw.sourceLabel === "INPUT_MANUAL_KLUB" ? "INPUT_MANUAL_KLUB" : "TEMPLATE_PRD",
-      existingNaturalKeys: Array.isArray(raw.existingNaturalKeys)
-        ? raw.existingNaturalKeys.filter((k): k is string => typeof k === "string") : [],
+      seasonLabel: body.seasonLabel,
+      sourceLabel: body.sourceLabel,
+      existingNaturalKeys,
     })
     return Response.json(result)
   }
