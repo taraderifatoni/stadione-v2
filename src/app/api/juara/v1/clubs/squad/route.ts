@@ -52,6 +52,7 @@ export async function GET(request: Request) {
   return Response.json({ ok: true, ...view,
     truncated: data.length === 2000,
     targetSource: pb ? "SAVED_PLAYBOOK" : "DEFAULT_ASSUMPTION",
-    season: { source: "W05_COMMITTED_IMPORT", verified: true, clubId: auth.clubId },
+    season: { source: "W05_COMMITTED_ROWS_UNVERIFIED_SEASON", verified: false, clubId: auth.clubId,
+      note: "Musim tidak diverifikasi: hanya baris hasil commit yang dibaca; tidak ada join ke juara_seasons." },
     sourceNote: "Hanya baris dengan imported_at (hasil commit) yang ditampilkan; preview tidak masuk roster." })
 }

@@ -16,7 +16,8 @@ type View = {
   ageMatrix: Array<{ bracket: string; percent: number; slots: number }>
   gradeQuota: Record<string, [number, number]>
   rows: Row[]; filters: { role: string; depth: string; source: string }
-  season: { source: string; verified: boolean; clubId: string }
+  season: { source: string; verified: boolean; clubId: string; note?: string }
+  targetSource?: string
   sourceNote: string
 }
 
@@ -31,13 +32,14 @@ export default function SquadPage() {
   const [depth, setDepth] = useState("ALL")
   const [source, setSource] = useState("ALL")
   const [focus, setFocus] = useState(false)
+  const [selected, setSelected] = useState("")
 
   const load = useCallback(async () => {
     setLoading(true); setError(null)
     try {
       const params = new URLSearchParams(window.location.search)
       const r = params.get("role") ?? "ALL", d = params.get("depth") ?? "ALL", s = params.get("source") ?? "ALL"
-      setRole(r); setDepth(d); setSource(s)
+      setRole(r); setDepth(d); setSource(s); setSelected(params.get("player") ?? "")
       const res = await fetch(`/api/juara/v1/clubs/squad?role=${encodeURIComponent(r)}&depth=${encodeURIComponent(d)}&source=${encodeURIComponent(s)}`,
         { cache: "no-store" })
       const body = await res.json()
@@ -82,7 +84,7 @@ export default function SquadPage() {
               {" "}({ROLES.length} peran × {DEPTHS.length} level) · tanpa grup <strong>{view.ungrouped}</strong>
             </p>
             <p style={{ fontSize: 12, opacity: 0.8 }}>
-              Sumber: {view.season.source} · kelab {view.season.clubId} · {view.sourceNote}
+              Sumber: {view.season.source} · kelab {view.season.clubId} · musim verified={String(view.season.verified)} · {view.season.note ?? ""} · {view.sourceNote}
               {" "}Baris tanpa posisi/peran yang dikenal tidak diberi penilaian kecocokan.
             </p>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 12 }}>
@@ -122,7 +124,7 @@ export default function SquadPage() {
           </div>
 
           <div className="ju-card" style={{ marginTop: 16 }}>
-            <h3 style={{ marginTop: 0 }}>Matriks usia & kuota grade (dari target tersimpan)</h3>
+            <h3 style={{ marginTop: 0 }}>Matriks usia & kuota grade ({view.targetSource === "SAVED_PLAYBOOK" ? "dari target tersimpan" : "asumsi default — target tersimpan tidak tersedia"})</h3>
             <p style={{ fontSize: 13 }}>
               {view.ageMatrix.map((b) => `${b.bracket}: ${b.slots} (${b.percent}%)`).join(" · ")}
               {" | "}Grade A {view.gradeQuota.A?.join("–")} · B {view.gradeQuota.B?.join("–")} · C {view.gradeQuota.C?.join("–")}
@@ -133,14 +135,22 @@ export default function SquadPage() {
             <h3 style={{ marginTop: 0 }}>Pemain tersimpan ({view.rows.length})</h3>
             <div role="region" aria-label="Daftar pemain tersimpan" tabIndex={0} style={{ overflowX: "auto" }}>
               <table className="ju-table" style={{ minWidth: 820 }}>
-                <thead><tr><th>Nama</th><th>Peran</th><th>Depth</th><th>Tanggal lahir</th><th>Grade</th><th>ARI</th><th>Sumber/Baris</th><th>Penjelasan</th></tr></thead>
+                <thead><tr><th>Nama</th><th>Peran</th><th>Depth</th><th>Tanggal lahir</th><th>Grade</th><th>ARI</th><th>Sumber/Baris</th><th>Imported</th><th>Penjelasan</th></tr></thead>
                 <tbody>
                   {view.rows.map((p) => (
-                    <tr key={p.id}>
+                    <tr key={p.id} data-selected={selected === p.id}
+                      onClick={() => {
+                        setSelected(p.id)
+                        const params = new URLSearchParams(window.location.search)
+                        params.set("player", p.id)
+                        window.history.replaceState({}, "", `?${params.toString()}`)
+                      }}
+                      style={selected === p.id ? { outline: "2px solid #2563eb" } : undefined}>
                       <td>{p.full_name}</td><td>{p.role}</td><td>{p.depth ?? "—"}</td>
                       <td>{p.date_of_birth}</td><td>{p.current_ability_grade ?? "—"}</td>
                       <td>{p.academy_readiness_index ?? "—"}</td>
                       <td>{p.source_label ?? "—"} / {p.source_row ?? "—"}</td>
+                      <td>{p.imported_at ?? "—"}</td>
                       <td style={{ maxWidth: 260 }}>{p.fit}</td>
                     </tr>
                   ))}

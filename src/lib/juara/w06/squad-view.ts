@@ -31,7 +31,7 @@ export interface SquadView {
   rows: Array<SquadPlayer & { role: string; depth: Depth | null; fit: string }>
 }
 
-const AGE_BRACKETS = ["17-21", "22-24", "25-29", "30+"]
+const AGE_BRACKETS = ["17-21", "22-24", "25-29", "30-33"]
 
 function ageOf(dob: string, now: Date) {
   const d = new Date(`${dob}T00:00:00Z`)
@@ -94,7 +94,9 @@ export function buildSquadView(
       playerId: p.id,
       role: a?.role ?? "UNGROUPED",
       depth: a?.depth ?? null,
-      explanation: `Peran ${a?.role ?? "tidak diketahui"} dari ${p.primary_role ?? "—"}${p.secondary_role ? ` / sekunder ${p.secondary_role}` : ""} (hanya bila cocok dengan 11 peran); `
+      explanation: `Depth = heuristik turunan dari ARI/urutan, bukan penilaian kecocokan authoritative. `
+        + `Peran ${a?.role ?? "tidak diketahui"} dari ${p.primary_role ?? "—"}${p.secondary_role ? ` / sekunder ${p.secondary_role} (fallback bila primer tidak cocok)` : ""}; `
+        + `baris tanpa peran yang dikenal tetap UNGROUPED dan tidak diberi fit. `
         + `usia ${age} (${bracketOf(age)}), grade ${p.current_ability_grade ?? "—"}, ARI ${p.academy_readiness_index ?? "—"}.`,
     }
   })
