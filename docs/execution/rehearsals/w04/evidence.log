@@ -380,3 +380,40 @@ LABELS/GATES: still PREVIEW_ONLY, writes:0, no writer/RPC/insert, no live import
 migration/deploy/provider/spend. COMMIT_EXECUTED atomicity remains a SEPARATE OPEN GATE requiring
 executable proof (D1 design only). Accepted W01-W04 slices, Academy boundary and baseline 86
 (55/3/6/22; 34/45/7) preserved; no payment/static/legacy rerun. External gates OPEN.
+
+W05 CONNECTED-COMPONENT / STREAM / ASYNC CLOSURE — FINAL BOUNDED AUDIT CORRECTIONS
+OwnerRep OWNER_REP_W05_FIX_AUDIT.md consumed: parser/envelope/results/visual accepted, three focused
+items required; no permanent import until closed.
+Renewed pin: app 4b89a4bf69b163a1c870db49772531937024a087, tree 058aeef2ac7bb8508e62f9ff6dbb2d64da1294dc,
+build rm0MGm1Phwy4NhAQ8tcwS, canonical digest 3d1469fd94b950ca181cc6b4ed7df9c742cac6a73f5a6c48c21cb0f3cc743c14
+over 1134 files; verify PASS before/after runtime. Suite 257/257, 0 fail/skip.
+
+1. CONNECTED COMPONENTS: union-find over immutable name+DOB and source_player_id associations is
+   computed BEFORE any row mutation; whole conflicting component is quarantined. Alice/S1 + Alice/S2
+   + Bob/S2 in all six permutations now yields identical outcomes by stable content (3 quarantined,
+   clean unrelated row accepted). Longer chains, cycles and identical-duplicate-with-conflict covered;
+   no first-row-wins, no filtering already-quarantined rows during traversal.
+2. REQUEST STREAM: Content-Length pre-reject plus byte-counting reader with early reader.cancel()
+   at MAX_REQUEST_BYTES; tests with an unknown-length 8x262144 stream prove cancel=true, no preview
+   call and no full consumption; malformed JSON still returns controlled 400.
+3. ASYNC INPUT: request-revision guard invalidates every in-flight token on input edit; success,
+   failure and finally paths all gated. Controller-level delayed-response test proves response A
+   cannot republish after an edit. Real-browser receipt: patched 1200 ms client latency, preview A
+   (Alice) started, CSV edited to Bob while pending -> stale notice only, zero Alice in DOM after A
+   resolved, then a fresh preview displayed Bob with accepted=1.
+
+D1 W05_ATOMIC_DESIGN_FINAL_WORKER.md consumed (free opencode-go/hy4-flash-free): transaction design
+only — immutable component graph at commit, authoritative season/roster read inside transaction,
+squad.edit, one writer/RPC, rollback/replay/before-after checklist; NO implementation or writes.
+D6 W05_CLOSURE_NEGATIVE_WORKER.md lane exercised permutations/components, stream early-cancel and
+async regression; consumption status recorded below when FINAL arrives.
+
+RUNTIME: owned DB w01_pos_stage_20261125060757_153833, exact owner/DB manifest, PostgREST
+w01-pos-rest-w05g; cleanup receipt closure-cleanup-receipt.log (PIDs/ports/DB/container/lock/roles
+reverted). 10 new PNGs in PNG_INDEX_W05_CLOSURE.json opened by PM at 1440/1024/768/390 + mobile
+full, linked conflict and in-flight edit/stale/new-preview states. Client latency patch used only for
+state visibility; no data mock, no provider/backend timing claim.
+
+Still PREVIEW_ONLY, writes:0, no writer/RPC/insert, no live import, no production migration/deploy/
+provider/spend. COMMIT_EXECUTED atomicity remains a separate OPEN gate; W01-W04 accepts, Academy
+boundary and baseline 86 preserved; no payment/static/legacy rerun. External gates OPEN.
