@@ -1,0 +1,77 @@
+BUILD source=5ee7bffe5c74b7fab8e2f43f6841256a7b121811 PORT=3210 SCENARIO=pending
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of /home/taradfs/package-lock.json as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * /home/taradfs/.local/share/opencode/worktree/bcc306/w05-atomic-import/package-lock.json
+
+▲ Next.js 16.2.12 (Turbopack)
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+
+> Build error occurred
+Error: Turbopack build failed with 4 errors:
+./.local/share/opencode/worktree/bcc306/w05-atomic-import/src/app/juara/(workspace)/squad/import/page.tsx:207:117
+Expected '</', got ')'
+  [90m205 |[0m ...
+  [90m206 |[0m ...[32m12 }}>[0m
+[31m[1m>[0m [90m207 |[0m ...[32mlay ? "[0mreplay, tanpa tulisan baru[32m" : "[0mbaru[32m")} ·[0m
+  [90m    |[0m                                               [31m[1m^[0m
+  [90m208 |[0m ...[32mattemptedRpc} · baris terkomit {commitResult.committedWrites}[0m
+  [90m209 |[0m ...[32mcommitResult.savedIds.join("[0m, [32m") || "[0m—[32m"}</div>[0m
+  [90m210 |[0m ...
+
+Parsing ecmascript source code failed
+
+
+./.local/share/opencode/worktree/bcc306/w05-atomic-import/src/app/api/juara/v1/clubs/seasons/route.ts:1:1
+Module not found: Can't resolve '../../../../../lib/juara/server/authz.ts'
+[31m[1m>[0m [90m1 |[0m [36mimport[0m { requireCapability } [36mfrom[0m [32m"../../../../../lib/juara/server/authz.ts"[0m
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m2 |[0m [36mimport[0m { authzResponse } [36mfrom[0m [32m"../../../../../lib/juara/server/authz.ts"[0m
+  [90m3 |[0m
+  [90m4 |[0m [36mexport[0m [36masync[0m [36mfunction[0m [33mGET[0m() {
+
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./.local/share/opencode/worktree/bcc306/w05-atomic-import/src/app/api/juara/v1/clubs/seasons/route.ts:2:1
+Module not found: Can't resolve '../../../../../lib/juara/server/authz.ts'
+  [90m1 |[0m [36mimport[0m { requireCapability } [36mfrom[0m [32m"../../../../../lib/juara/server/authz.ts"[0m
+[31m[1m>[0m [90m2 |[0m [36mimport[0m { authzResponse } [36mfrom[0m [32m"../../../../../lib/juara/server/authz.ts"[0m
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m3 |[0m
+  [90m4 |[0m [36mexport[0m [36masync[0m [36mfunction[0m [33mGET[0m() {
+  [90m5 |[0m   [36mconst[0m { createClient } = [36mawait[0m [36mimport[0m([32m"../../../../../lib/supabase/server.ts"[0m)
+
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./.local/share/opencode/worktree/bcc306/w05-atomic-import/src/app/api/juara/v1/clubs/seasons/route.ts:5:34
+Module not found: Can't resolve '../../../../../lib/supabase/server.ts'
+  [90m3 |[0m
+  [90m4 |[0m [36mexport[0m [36masync[0m [36mfunction[0m [33mGET[0m() {
+[31m[1m>[0m [90m5 |[0m   [36mconst[0m { createClient } = [36mawait[0m [36mimport[0m([32m"../../../../../lib/supabase/server.ts"[0m)
+  [90m  |[0m                                  [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m6 |[0m   [36mconst[0m supabase = [36mawait[0m createClient()
+  [90m7 |[0m   [36mconst[0m auth = [36mawait[0m requireCapability(supabase, [32m"squad.read"[0m)
+  [90m8 |[0m   [36mif[0m (!auth.ok) [36mreturn[0m authzResponse(auth)
+
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+    at <unknown> (./.local/share/opencode/worktree/bcc306/w05-atomic-import/src/app/juara/(workspace)/squad/import/page.tsx:207:117)
+    at <unknown> (./.local/share/opencode/worktree/bcc306/w05-atomic-import/src/app/api/juara/v1/clubs/seasons/route.ts:1:1)
+    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+    at <unknown> (./.local/share/opencode/worktree/bcc306/w05-atomic-import/src/app/api/juara/v1/clubs/seasons/route.ts:2:1)
+    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+    at <unknown> (./.local/share/opencode/worktree/bcc306/w05-atomic-import/src/app/api/juara/v1/clubs/seasons/route.ts:5:34)
+    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
