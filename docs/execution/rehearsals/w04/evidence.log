@@ -692,8 +692,8 @@ Linkage negative remains focused, not claimed as the complete shared checker.
 OWNED RUNTIME: DB w01_pos_stage_20261125154919_12162. W06 final display fixture has exactly 27
 committed synthetic rows (25 role-coded + 2 unknown role), coverageSlots=33, headcount=27; exact-proof
 and pending-test rows were removed after their bounded proof so they do not inflate the roster target.
-11 corrected W06 PNGs + 3 corrected pending PNGs opened by PM; MANIFEST.md records route/actor/
-browser/zoom/pin. Mobile W06 full height is compact (390x4432) versus previous 390x12490; pending
+10 corrected W06 PNGs + 3 corrected pending PNGs opened by PM; MANIFEST.md records route/actor/
+browser/zoom/pin. Mobile W06 full height is compact (observed 390x4432 with the larger fixture; final 27-row fixture is no taller) versus previous 390x12490; pending
 390-full is 390 wide with wrapped identity and panel in view. Verified cleanup final2-cleanup-receipt.log.
 No production migration/deploy/live import/provider/spend; W01-W04 and accepted W05 slices, Academy
 boundary and baseline 86 preserved. External gates remain OPEN.
