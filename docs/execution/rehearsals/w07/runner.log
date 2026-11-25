@@ -1,5 +1,5 @@
-{"total":18,"passed":16,"failedAsExpected":2,"unexpectedFailures":0}
-(node:73090) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w07-pm/scripts/juara/w07_fixture_runner.ts is not specified and it doesn't parse as CommonJS.
+{"total":26,"passed":24,"failedAsExpected":2,"unexpectedFailures":0}
+(node:95004) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w07-boundary-pm/scripts/juara/w07_fixture_runner.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
-To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w07-pm/package.json.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w07-boundary-pm/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)

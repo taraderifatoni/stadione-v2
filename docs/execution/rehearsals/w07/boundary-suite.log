@@ -1,0 +1,37 @@
+✔ BD-ASS-01 assumption value is required; missing value is rejected (1.615439ms)
+✔ BD-ASS-02 empty or whitespace provenance is rejected per field (0.498816ms)
+✔ BD-ASS-03 non-primitive or non-finite assumption values are rejected (0.347277ms)
+✔ BD-ASS-04 unknown nested assumption keys (_enc/salary canaries) are rejected (0.20071ms)
+✔ BD-RED-01 nested canaries are absent for every documented role; projection is fresh (1.029748ms)
+✔ BD-RED-02 unknown runtime role is rejected with an explicit UNSUPPORTED_ROLE code (0.216767ms)
+✔ BD-RED-03 denied roles get no amount and no mirrored amount in policy values (0.277066ms)
+✔ BD-CAN-01 top-level key reorder yields identical fingerprint and bytes (1.093692ms)
+✔ BD-CAN-02 nested key reorder (amount DTO + assumption) preserves identity (0.672187ms)
+✔ BD-CAN-03 real amount and effectiveDate changes are CONFLICTING_REPLAY (0.606075ms)
+✔ BD-CAN-04 unsupported extra top-level key: ignored for identity, rejected by strict schema (0.408583ms)
+✔ BD-CAN-05 array order is significant; installments are an identity set (0.971941ms)
+✔ BD-ALL-01 both allocators reject USD with explicit UNSUPPORTED_CURRENCY (0.423499ms)
+✔ BD-ALL-02 both allocators reject scale 9 with explicit UNSUPPORTED_SCALE (0.171975ms)
+✔ BD-ALL-03 trailing zero-weight recipient never receives the residual (0.376912ms)
+✔ BD-ALL-04 interior zero-weight recipient stays exactly zero (0.139555ms)
+✔ BD-ALL-05 signed totals conserve sign and still skip zero-weight recipients (0.151109ms)
+✔ BD-ALL-06 all-zero weights are rejected with INVALID_WEIGHT_SUM (0.177208ms)
+✔ BD-CAS-01 CASH_IN/CASH_OUT minor 1 is rejected with CASH_FRACTION_REJECTED (0.202507ms)
+✔ BD-CAS-02 NON_CASH and DERIVED_ONLY exact fractional amounts stay allowed (0.175819ms)
+✔ BD-CAL-01 .001 and .999 have exact independent epoch constants (0.342504ms)
+✔ BD-CAL-02 millisecond fraction survives a midnight rollover (0.096499ms)
+✔ BD-CAL-03 unsupported sub-millisecond precision is explicitly rejected (0.11633ms)
+✔ BD-CAL-04 object/empty season id in context is rejected with INVALID_SEASON_CONTEXT (0.185787ms)
+✔ BD-CAL-05 missing authority is explicit null/NONE, never inferred (0.2204ms)
+(node:95018) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/taradfs/.local/share/opencode/worktree/bcc306/w07-boundary-pm/tests/juara/w07-boundary-adversarial.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/taradfs/.local/share/opencode/worktree/bcc306/w07-boundary-pm/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 213.444246
