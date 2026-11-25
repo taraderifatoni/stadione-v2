@@ -3,23 +3,9 @@
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { createRevisionGuard } from "@/lib/juara/w05/request-revision"
+import { createSquadController, type SquadEnvelope, type SquadState } from "@/lib/juara/w06/response"
 
-type CoverageCell = { role: string; depth: string; playerId: string | null; playerName: string | null }
-type Row = {
-  id: string; full_name: string; date_of_birth: string; primary_role: string | null
-  secondary_role: string | null; current_ability_grade: string | null
-  academy_readiness_index: number | null; source_label: string | null; source_row: number | null
-  imported_at: string | null; role: string; depth: string | null; fit: string
-}
-type View = {
-  label: string; headcount: number; coverageSlots: number; roleGroups: CoverageCell[]
-  gaps: Array<{ role: string; depth: string }>; ungrouped: number
-  ageMatrix: Array<{ bracket: string; percent: number; slots: number }>
-  gradeQuota: Record<string, [number, number]>
-  rows: Row[]; filters: { role: string; depth: string; source: string }
-  season: { source: string; verified: boolean; clubId: string; note?: string }
-  targetSource?: string; sourceNote: string; truncated?: boolean
-}
+type View = SquadEnvelope
 
 const ROLES = ["GK", "RCB", "LCB", "RB", "LB", "CDM", "RCM", "LCM", "RW", "LW", "ST"]
 const DEPTHS = ["STARTER", "BACKUP", "U21_SHADOW"]
@@ -34,27 +20,27 @@ export default function SquadPage() {
   const [focus, setFocus] = useState(false)
   const [selected, setSelected] = useState("")
   const guardRef = useRef(createRevisionGuard())
+  const applyRef = useRef<(p: Partial<SquadState>) => void>(() => {})
+  applyRef.current = (p) => {
+    if (p.view !== undefined) setView(p.view)
+    if (p.error !== undefined) setError(p.error)
+    if (p.loading !== undefined) setLoading(p.loading)
+    if (p.role !== undefined) setRole(p.role)
+    if (p.depth !== undefined) setDepth(p.depth)
+    if (p.source !== undefined) setSource(p.source)
+    if (p.selected !== undefined) setSelected(p.selected)
+  }
+  const controllerRef = useRef<ReturnType<typeof createSquadController> | null>(null)
+  if (!controllerRef.current) {
+    controllerRef.current = createSquadController({
+      guard: guardRef.current,
+      apply: (p) => applyRef.current(p),
+      fetchImpl: (input, init) => fetch(input, init),
+    })
+  }
 
   const load = useCallback(async () => {
-    const token = guardRef.current.next()
-    setLoading(true); setError(null); setView(null)
-    try {
-      const params = new URLSearchParams(window.location.search)
-      const r = params.get("role") ?? "ALL", d = params.get("depth") ?? "ALL", s = params.get("source") ?? "ALL"
-      setRole(r); setDepth(d); setSource(s); setSelected(params.get("player") ?? "")
-      const res = await fetch(`/api/juara/v1/clubs/squad?role=${encodeURIComponent(r)}&depth=${encodeURIComponent(d)}&source=${encodeURIComponent(s)}`,
-        { cache: "no-store" })
-      const body = await res.json()
-      if (!token.isCurrent()) return
-      if (!res.ok || !Array.isArray(body?.rows) || typeof body?.headcount !== "number") {
-        setError(body?.error ?? "Data skuad tidak dapat dimuat."); setView(null); return
-      }
-      setView(body as View)
-    } catch {
-      if (token.isCurrent()) { setError("Data skuad tidak dapat dimuat."); setView(null) }
-    } finally {
-      if (token.isCurrent()) setLoading(false)
-    }
+    await controllerRef.current!.load(window.location.search)
   }, [])
 
   useEffect(() => { void load() }, [load])
@@ -127,8 +113,8 @@ export default function SquadPage() {
           <div className="ju-card" style={{ marginTop: 16 }}>
             <h3 style={{ marginTop: 0 }}>Matriks cakupan</h3>
             <p style={{ fontSize: 12 }}>
-              STARTER/BACKUP diurutkan berdasarkan ARI sebagai heuristik, bukan penilaian kecocokan final.
-              U21_SHADOW hanya untuk pemain berusia di bawah 21 tahun pada tanggal hari ini; bukan aturan eligibilitas liga.
+              {view.ageAssumption ?? "STARTER/BACKUP diurutkan berdasarkan ARI sebagai heuristik, bukan penilaian kecocokan final."}
+              {" "}U21_SHADOW hanya untuk pemain berusia di bawah 21 tahun pada tanggal hari ini; bukan aturan eligibilitas liga.
             </p>
             <div role="region" aria-label="Matriks cakupan peran dan level" tabIndex={0}
               onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
