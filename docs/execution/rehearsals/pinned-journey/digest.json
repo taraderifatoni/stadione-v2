@@ -1,9 +1,9 @@
 {
-  "canonical_digest_sha256": "55819cdd5ea774311734010e93e09802a3f80b743e800eea327b56c2ca786121",
+  "canonical_digest_sha256": "4d60f661da37c25f220995a1b37791db5f3f3a7050bd7bb9ae8b83c98f7888de",
   "file_count": 1091,
   "generator_sha256": "a7134394c577aeddf530861d3abcfcfa29059d891a64709a3d6de5dbf2a079d5",
   "generator_version": "w01-integrated-artifact-digest-v1",
-  "manifest_sha256": "55819cdd5ea774311734010e93e09802a3f80b743e800eea327b56c2ca786121",
+  "manifest_sha256": "4d60f661da37c25f220995a1b37791db5f3f3a7050bd7bb9ae8b83c98f7888de",
   "note": "Old ad-hoc digest used unsorted 'path\\nsha' lines without sizes/manifest; it is retained as history, not replaced silently. Mutable .next/cache, BUILD_ID and runtime logs are outside declared paths and excluded.",
   "previous_ad_hoc_digest_sha256": "40423924e28c2ccfa20abbbd0bcceaec9b787eefd5a3c1ed5ea5a838b21c2fa2"
 }

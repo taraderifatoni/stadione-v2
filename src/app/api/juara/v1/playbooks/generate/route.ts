@@ -59,9 +59,10 @@ async function resolveSavedEquity(clubId: string): Promise<number | null> {
   const blob = data?.vision_finance_enc
   if (typeof blob !== "string" || !blob) return null
   try {
-    const finance = decryptField(Buffer.from(blob.slice(2), "hex"), keyring.key, clubId,
+    const plaintext = decryptField(Buffer.from(blob.slice(2), "hex"), keyring.key, clubId,
       "juara_clubs", "vision_finance_enc", clubId)
-    const e = (finance as unknown as Record<string, unknown>).equity
+    const finance = JSON.parse(plaintext) as Record<string, unknown>
+    const e = finance.equity
     return typeof e === "number" && Number.isFinite(e) && e > 0 ? e : null
   } catch { return null }
 }
