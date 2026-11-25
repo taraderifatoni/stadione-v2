@@ -487,8 +487,9 @@ OWNED DB REHEARSAL (DB w01_pos_stage_20261125063244_164636, exact owner/DB manif
 atomic-db-rehearsal.log: before 0/0 -> positive commit 2 players + 1 ledger; same key/payload replay
 returned prior IDs with zero new writes; same key/different payload REPLAY_PAYLOAD_CONFLICT; no-member
 FORBIDDEN; other-tenant season SEASON_NOT_FOUND; invalid middle row ALL_OR_NOTHING_INVALID_ROW with
-zero writes; overlapping identity IDENTITY_CONFLICT; injected missing-ledger fault produced 42P01 and
-rolled back the row insert (fault_rows=0); final 2 players/1 ledger. RLS probe: other-tenant club
+zero writes; overlapping identity IDENTITY_CONFLICT; injected fault was an ARTIFICIAL 42P01 from temporarily renaming the ledger table (not a natural
+ledger write failure); it still proved the transaction rolled back the row insert (fault_rows=0);
+a natural constraint/DB failure injection remains a separate unproven variant; final 2 players/1 ledger. RLS probe: other-tenant club
 seasons visible=0 (own season remains visible, correct). Concurrency logs conc-identical-a/b: one
 committed + one replay; conc-overlap-a/b: one committed + one IDENTITY_CONFLICT. Counts after UI
 commit 9 players/7 ledger rows. Grants file atomic-grants.sql used for app read access; no auth grants.
