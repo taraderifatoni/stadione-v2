@@ -1,0 +1,185 @@
+{
+  "policyVersion": "w07-money-calendar-v1",
+  "command": "TZ=Asia/Jakarta node --import ./tests/alias-register.mjs scripts/juara/w07_fixture_runner.ts",
+  "runtime": {
+    "node": "v24.16.0",
+    "bun": null,
+    "tz": "Asia/Jakarta"
+  },
+  "exitCode": 0,
+  "summary": {
+    "total": 18,
+    "passed": 16,
+    "failedAsExpected": 2,
+    "unexpectedFailures": 0
+  },
+  "fixtures": [
+    {
+      "id": "FX-MON-01",
+      "expected": "4",
+      "observed": "4",
+      "status": "PASSED",
+      "note": "Rp0.04 = 4 minor units"
+    },
+    {
+      "id": "FX-MON-02",
+      "expected": "-100001",
+      "observed": "-100001",
+      "status": "PASSED",
+      "note": "negative half tie away from zero"
+    },
+    {
+      "id": "FX-MON-04",
+      "expected": [
+        "3333",
+        "3333",
+        "3334"
+      ],
+      "observed": [
+        "3333",
+        "3333",
+        "3334"
+      ],
+      "status": "PASSED"
+    },
+    {
+      "id": "FX-CAS-01",
+      "expected": {
+        "closing": "14000",
+        "revenue": "1000",
+        "financing": "5000"
+      },
+      "observed": {
+        "closing": "14000",
+        "revenue": "1000",
+        "financing": "5000"
+      },
+      "status": "PASSED"
+    },
+    {
+      "id": "FX-CAS-02",
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "status": "PASSED",
+      "note": "owner financing cannot be revenue/SCR denominator"
+    },
+    {
+      "id": "FX-CAS-03",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASSED",
+      "note": "distinct same-month installments allowed"
+    },
+    {
+      "id": "FX-CAS-04",
+      "expected": "DUPLICATE_EVENT_IDENTITY",
+      "observed": "DUPLICATE_EVENT_IDENTITY",
+      "status": "PASSED"
+    },
+    {
+      "id": "FX-CAS-05",
+      "expected": "CONFLICTING_REPLAY",
+      "observed": "CONFLICTING_REPLAY",
+      "status": "PASSED"
+    },
+    {
+      "id": "FX-CAL-01",
+      "expected": {
+        "leapAccepted": true,
+        "nonLeapRejected": true
+      },
+      "observed": {
+        "leapAccepted": true,
+        "nonLeapRejected": true
+      },
+      "status": "PASSED"
+    },
+    {
+      "id": "FX-CAL-03",
+      "expected": {
+        "fiscalYear": 2027,
+        "fiscalMonth": 8,
+        "day": 29,
+        "days": 29
+      },
+      "observed": {
+        "fiscalYear": 2027,
+        "fiscalMonth": 8,
+        "day": 29,
+        "days": 29
+      },
+      "status": "PASSED"
+    },
+    {
+      "id": "FX-CAL-04",
+      "expected": {
+        "lastMonth": 12,
+        "firstMonth": 1,
+        "lastEnd": "2029-07-01T00:00:00+07:00"
+      },
+      "observed": {
+        "lastMonth": 12,
+        "firstMonth": 1,
+        "lastEnd": "2029-07-01T00:00:00+07:00"
+      },
+      "status": "PASSED"
+    },
+    {
+      "id": "FX-CAL-05",
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "status": "PASSED"
+    },
+    {
+      "id": "FX-MON-06",
+      "expected": {
+        "count": true,
+        "percent": true
+      },
+      "observed": {
+        "count": true,
+        "percent": true
+      },
+      "status": "PASSED"
+    },
+    {
+      "id": "FX-MON-07",
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "status": "PASSED"
+    },
+    {
+      "id": "FX-PROV-03",
+      "expected": {
+        "hasAmount": false,
+        "hasEnc": false
+      },
+      "observed": {
+        "hasAmount": false,
+        "hasEnc": false
+      },
+      "status": "PASSED"
+    },
+    {
+      "id": "NEG-UNIT-01",
+      "expected": "4",
+      "observed": "400",
+      "status": "FAILED",
+      "note": "intentionally wrong unit must FAIL"
+    },
+    {
+      "id": "NEG-ROUND-01",
+      "expected": "-100001",
+      "observed": "-100000",
+      "status": "FAILED",
+      "note": "intentionally wrong rounding must FAIL"
+    },
+    {
+      "id": "NEG-CLASS-01",
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "status": "PASSED",
+      "note": "intentionally wrong classification must be REJECTED"
+    }
+  ]
+}
