@@ -350,8 +350,13 @@ export default function OwnerWizard() {
 
   async function savePlaybook() {
     if (!canGenerate) { setSaveError(financeGuard() as string); return }
-    const parsed = playbookGenerateSchema.safeParse(draft)
-    if (!parsed.success) return
+    // Sentinel only satisfies schema shape; server ignores it for roles without finance visibility.
+    const parsed = playbookGenerateSchema.safeParse(
+      canSeeEquity ? draft : { ...draft, guardrails: { ...draft.guardrails, equity: 1 } })
+    if (!parsed.success) {
+      setSaveError(parsed.error.issues[0]?.message ?? "Input tidak valid")
+      return
+    }
     setSaveLoading(true)
     setSaveError(null)
     setSaveResult(null)
@@ -363,7 +368,7 @@ export default function OwnerWizard() {
       })
       const body = await res.json()
       if (!res.ok) throw new Error(body.error ?? "Gagal menyimpan Playbook")
-      setSaveResult("Playbook tersimpan di klub Anda.")
+      setSaveResult(`Playbook tersimpan (ID ${String(body.id ?? "-").slice(0, 8)}).`)
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : "Gagal menyimpan Playbook")
     } finally {

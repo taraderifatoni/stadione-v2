@@ -16,3 +16,6 @@
 | sd-summary-1440/1024/768/390.png + 390-full | same summary for SD without equity field | four widths + full |
 
 Provider sandbox, named incident owner, production verification and release remain OPEN.
+
+## OwnerRep review — 2026-11-25
+Opened10/10 summaryPNG and verified hashes. Summary layout and role-specific equity visibility scoped PASS. W04 closure CHANGES REQUIRED: enabled SD Simpan Playbook silently fails schema validation; saved snapshot/reload and rendered PDF evidence missing. Summary PNGs are not PDF visual acceptance. See main docs/execution/OWNER_REP_W04_ROLE_SAFE_AUDIT.md. No release approval.
