@@ -614,3 +614,28 @@ PNG_INDEX_W05_LOST.json opened by PM at 1440 and mobile full. Verified cleanup r
 proof-cleanup-receipt.log (all ports/PID/DB/container/lock/roles reverted). No production
 migration/deploy/live import/provider/spend; W01-W04/preview accepts, Academy boundary and baseline
 86 preserved. External gates remain OPEN.
+
+W05 PENDING LIFECYCLE GUARD + EXACT SUCCESS — BOUNDED CLOSURE (owned staging only)
+OwnerRep OWNER_REP_W05_FINAL_ACK_AUDIT.md consumed. OwnerRep per-image provenance metadata for
+PNG_INDEX_W05_FINAL2.json consumed/committed (docs-only, no rebuild). Renewed pin: app
+b0f70c1dc4ed8b9d400a7c76230382a0b7d1df57, build I-6oVvk3v7iRnQMTzI5yN, canonical digest
+5e7b6a158cfe4b204600068e747a2df267c5b65a8d97a50ff2cc0164c7dd79bb over 1155 files; verify PASS
+before/after runtime. Suite 269/269. Prior pin 4662a86c is void for source and excluded from chain.
+
+D6 W05_GUARD_EXACT_DELTA_WORKER.md consumed (free opencode-go/hy4-flash-free): GUARD-1 (pending never
+cleared because success response lacked identity) closed by returning idempotencyKey/seasonId on success
+and clearing only on matching identity. Pending panel rendered outside preview; normal commit handler
+and button both blocked while pending. Exact success proof finalised: complete pre-success baseline,
+remove only returned IDs, two-way EXCEPT for all columns of remaining players and ledger, every inserted
+field asserted by source_player_id, exact ledger payload hash/actor/season/saved_ids, unrelated state
+unchanged. Denial and fault blocks now fail if the expected exception is missing.
+
+OWNED DB/LIFECYCLE RECEIPT: guard-harness.log RC=0 with all ASSERT_OK incl. exact success. Browser journey
+(fetch spy counts commit calls): DB0 3 players/2 ledger; A commit called once, response deliberately
+dropped after server commit -> UNKNOWN with original key, DB1 5/3; edit/re-preview B, confirm B disabled
+and commit-call count stayed 1, pending panel visible outside preview; retry A -> REPLAY_EXECUTED with
+committedWrites=0, DB2 unchanged 5/3; then normal B commit succeeded, DB3 7/4. Five PNGs in
+PNG_INDEX_W05_LIFECYCLE.json opened by PM at 1440/mobile. Verified cleanup lifecycle-cleanup-receipt.log.
+D1 W06_READONLY_ROSTER_CONTRACT_WORKER.md received (free opencode-go/hy4-flash-free) for the next
+read-only W06 slice. No production migration/deploy/live import/provider/spend; W01-W04/accepted W05,
+Academy boundary and 86 baseline preserved. External gates remain OPEN.

@@ -1,0 +1,43 @@
+{
+  "note": "pending UNKNOWN lifecycle journey on final build",
+  "source_commit": "b0f70c1dc4ed8b9d400a7c76230382a0b7d1df57",
+  "build_id": "I-6oVvk3v7iRnQMTzI5yN",
+  "canonical_digest": "5e7b6a158cfe4b204600068e747a2df267c5b65a8d97a50ff2cc0164c7dd79bb",
+  "files": [
+    {
+      "file": "refused-B-1440.png",
+      "sha256": "fce2648f582090e267f8d4db4b492663edc6220cbe6f42590e287b087605b5c7",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T07:37:00Z"
+    },
+    {
+      "file": "replay-A-1440.png",
+      "sha256": "2a8510d4e4b034928e3cae7e71bc0575715cb1d15edab32308e4fc7f9d64405b",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T07:37:06Z"
+    },
+    {
+      "file": "success-B-1440.png",
+      "sha256": "a37dd09fdc2aadbbd1e65e4f4a17f3b381e360ea1933e2f966377f82373f956b",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T07:37:12Z"
+    },
+    {
+      "file": "success-B-390-full.png",
+      "sha256": "ff2e32402fe09d258a5361582bfad884ed56c75002353c2d1f14c18ed835cd2d",
+      "width": 390,
+      "height": 2051,
+      "mtime_utc": "2026-11-25T07:37:13Z"
+    },
+    {
+      "file": "unknown-A-1440.png",
+      "sha256": "76e66952acdea878709db32209a3edcf66ca994897982f0889839da69a74bd45",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T07:36:53Z"
+    }
+  ]
+}
