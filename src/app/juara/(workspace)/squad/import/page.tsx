@@ -1,8 +1,11 @@
 "use client"
 
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { FileSpreadsheet, ShieldCheck } from "lucide-react"
 import { createRevisionGuard } from "@/lib/juara/w05/request-revision"
+
+type Season = { id: string; label: string }
+type CommitResult = { label: string; replay: boolean; savedIds: string[]; count: number; attemptedRpc: number; committedWrites: number }
 
 type PreviewRow = {
   source_row: number
@@ -44,7 +47,24 @@ export default function SquadImportPage() {
   const [preview, setPreview] = useState<Preview | null>(null)
   const [stale, setStale] = useState(false)
   const [regionFocus, setRegionFocus] = useState(false)
+  const [seasons, setSeasons] = useState<Season[]>([])
+  const [seasonId, setSeasonId] = useState("")
+  const [committing, setCommitting] = useState(false)
+  const [commitResult, setCommitResult] = useState<CommitResult | null>(null)
+  const [commitError, setCommitError] = useState<string | null>(null)
   const revisionRef = useRef(createRevisionGuard())
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await fetch("/api/juara/v1/clubs/seasons", { cache: "no-store" })
+        const body = await res.json()
+        const list = (body.seasons ?? []) as Season[]
+        setSeasons(list)
+        setSeasonId(list[0]?.id ?? "")
+      } catch { setSeasons([]) }
+    })()
+  }, [])
 
   const invalidate = useCallback(() => {
     revisionRef.current.invalidate()
@@ -70,6 +90,28 @@ export default function SquadImportPage() {
     }
   }, [csv, season, source])
 
+  const commit = useCallback(async () => {
+    if (!preview || !seasonId) return
+    const valid = preview.counts.rejected === 0 && preview.counts.quarantined === 0 && preview.rows.length > 0
+    if (!valid) return
+    setCommitting(true); setCommitError(null); setCommitResult(null)
+    try {
+      const rows = preview.rows.map((r) => ({
+        ...(r.data ?? {}), valid: true,
+        source_label: "TEMPLATE_PRD", source_row: r.source_row,
+        birth_quarter: r.derived?.birth_quarter ?? null,
+      }))
+      const res = await fetch("/api/juara/v1/clubs/player-import/commit", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idempotencyKey: preview.importId, seasonId, rows }),
+      })
+      const body = await res.json()
+      if (!res.ok) { setCommitError(body?.error ?? "Impor atomik gagal."); return }
+      setCommitResult(body as CommitResult)
+    } catch { setCommitError("Impor atomik gagal. Coba lagi.") }
+    finally { setCommitting(false) }
+  }, [preview, seasonId])
+
   return (
     <>
       <div className="ju-pagehead">
@@ -93,6 +135,12 @@ export default function SquadImportPage() {
           style={{ padding: 8, marginBottom: 12, border: "1px solid #94a3b8", borderRadius: 6 }}>
           <option value="TEMPLATE_PRD">TEMPLATE_PRD</option>
           <option value="INPUT_MANUAL_KLUB">INPUT_MANUAL_KLUB</option>
+        </select>
+        <label htmlFor="w05-season-id" style={{ display: "block", fontSize: 13 }}>Musim klub (otoritatif)</label>
+        <select id="w05-season-id" value={seasonId} onChange={(e) => { setSeasonId(e.target.value); invalidate() }}
+          style={{ padding: 8, marginBottom: 12, border: "1px solid #94a3b8", borderRadius: 6 }}>
+          {seasons.length === 0 && <option value="">Tidak ada musim tersedia</option>}
+          {seasons.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
         </select>
         <label htmlFor="w05-csv" style={{ display: "block", fontSize: 13 }}>CSV pemain (sintetis)</label>
         <textarea id="w05-csv" value={csv} onChange={(e) => { setCsv(e.target.value); invalidate() }} rows={8}
@@ -141,6 +189,26 @@ export default function SquadImportPage() {
             <p style={{ fontSize: 12 }}>DIAGNOSTICS_TRUNCATED: {preview.diagnosticsTruncated} diagnostik tidak ditampilkan.</p>
           )}
           <p style={{ fontSize: 12, opacity: 0.75 }}>Konteks: {preview.context.season.source} (musim tidak diverifikasi); {preview.context.existingKeys.source} (roster existing tidak diverifikasi). import_id adalah PREVIEW_FINGERPRINT, bukan token commit.</p>
+          <div className="ju-actions" style={{ marginTop: 14 }}>
+            <button type="button" className="ju-btn ju-btn-primary" disabled={committing || !seasonId ||
+              preview.counts.rejected > 0 || preview.counts.quarantined > 0 || preview.rows.length === 0}
+              onClick={() => void commit()}>
+              {committing ? "Menyimpan atomik..." : "Konfirmasi impor"}
+            </button>
+            <span style={{ fontSize: 12 }}>
+              {preview.counts.rejected > 0 || preview.counts.quarantined > 0
+                ? "Impor diblokir: perbaiki berkas dan pratinjau ulang (ALL OR NOTHING)."
+                : "Semua baris valid; konfirmasi menulis seluruh baris atau tidak sama sekali."}
+            </span>
+          </div>
+          {commitError && <div className="ju-error" role="alert">{commitError}</div>}
+          {commitResult && (
+            <div className="ju-notice" role="status" style={{ marginTop: 12 }}>
+              <strong>{commitResult.label}</strong> — {commitResult.replay ? "replay, tanpa tulisan baru" : "baru")} ·
+              tersimpan {commitResult.count} · RPC dicoba {commitResult.attemptedRpc} · baris terkomit {commitResult.committedWrites}
+              <div style={{ fontSize: 12, wordBreak: "break-all" }}>ID: {commitResult.savedIds.join(", ") || "—"}</div>
+            </div>
+          )}
         </div>
       )}
     </>
