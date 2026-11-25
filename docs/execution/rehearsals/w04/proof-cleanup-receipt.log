@@ -1,0 +1,7 @@
+W04 ARCHIVE ENVELOPE PROOF — OWNED RESOURCE CLEANUP (verified)
+Stopped PIDs 118521 candidate :3210, 118519 POS proxy :3209, 118520 JUARA host proxy :3217,
+118488 tunnel holder and owned ssh children from /tmp/w01-pos-20261125T052011Z-118488.tunnels.
+All PIDs absent, ports 3209/3210/3211/3217/13999/13113 absent, tunnel manifest removed.
+Remote: container w01-pos-rest-w04f removed; DB w01_pos_stage_20261125051839_117911 dropped;
+w01_pos_stage count 0; lock released; no w01-pos-rest container; no 3113 listener.
+Synthetic @juara.test GoTrue role='authenticated' reverted. No broad kill/production change.
