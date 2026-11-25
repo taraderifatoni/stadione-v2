@@ -1,0 +1,9 @@
+W04 SAVED-REOPEN/EXPORT CLOSURE — OWNED RESOURCE CLEANUP (verified)
+Stopped locally recorded PIDs: 106698 candidate :3210, 103070 POS proxy :3209,
+103071 JUARA host proxy :3217, 103014 tunnel holder and owned ssh children 103028/103032
+from manifest /tmp/w01-pos-20261125T043244Z-103014.tunnels. All PIDs absent; ports
+3209/3210/3211/3217/13999/13113 absent; tunnel manifest removed.
+Remote: container w01-pos-rest-w04d removed; DB w01_pos_stage_20261125043000_102108 dropped;
+w01_pos_stage count 0; stage lock manifest removed and lock dir released; no w01-pos-rest
+container; no 3113 listener. Temporary GoTrue role='authenticated' for synthetic @juara.test
+reverted. No broad kill, production mutation/deploy, live provider call or paid spend.
