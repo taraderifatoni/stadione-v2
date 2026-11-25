@@ -663,3 +663,5 @@ W05 pending extra frames opened by PM at 390 viewport/full, 768 and 1024; lifecy
 records route/role/browser/zoom/reviewer scope. Cleanup receipt w06-cleanup-receipt.log verifies
 all owned resources removed. No production migration/deploy/live import/provider/spend; W01-W04,
 accepted W05, Academy boundary and baseline 86 preserved. External gates remain OPEN.
+TEST-ONLY ADDENDUM: malformed/preview/missing W06 roster DTO cases added (validPlayer fail-closed);
+suite now 274/274. No app rebuild/digest change.
