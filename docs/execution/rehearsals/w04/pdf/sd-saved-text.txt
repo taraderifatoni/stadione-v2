@@ -1,0 +1,27 @@
+Horizon: 1 tahun | Tactical DNA: Gegenpress
+Total slot skuad: 27
+Kelompok Usia
+Persen
+Slot
+17-21
+25%
+7
+22-24
+25%
+7
+25-29
+40%
+11
+30-33
+10%
+2
+Grade
+Kuota
+Beban Gaji
+A
+B
+C
+SCR Status
+Nilai
+Status
+MENUNGGU_ENGINE

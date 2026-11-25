@@ -1,8 +1,8 @@
-START source=6b9fae256e6f573436acce910ea749ee6b4813fe build=OQsE5Yw3asdiw5fVoMrvp PORT=3210 SCENARIO=pending PID=64234
+START source=3d285344419ce08b0c356e6aa62ece1510f4375c build=u1-zA_kHUVFLMfWRU1K9L PORT=3210 SCENARIO=pending PID=77949
 ▲ Next.js 16.2.12
 - Local:         http://127.0.0.1:3210
 - Network:       http://127.0.0.1:3210
-✓ Ready in 168ms
+✓ Ready in 534ms
 ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
  We detected multiple lockfiles and selected the directory of /home/taradfs/package-lock.json as the root directory.
  To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.

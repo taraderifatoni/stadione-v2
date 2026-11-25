@@ -54,3 +54,49 @@ WORKER OUTPUTS CONSUMED
 GATE POSITION
  Scoped W04 source/test/runtime evidence only. Provider sandbox/idempotency, named human incident owner,
  production verification/release and reviewer acceptance remain OPEN. Old payment rollback FAILED/RETIRED.
+
+W04 PERSISTENCE/OUTPUT CLOSURE AFTER OWNER_REP_W04_ROLE_SAFE_AUDIT
+ App pin renewed after source changes: commit ea7363c8 (tree 5d0ba296), build u1-zA_kHUVFLMfWRU1K9L,
+ canonical digest c64e380c7a6db8be5b0702a815f79b16561558422e2a53bc38742b816f464e3d (1091 files),
+ generator verify PASS before and after runtime; prior accepted pins retained as history.
+ Focused suite 219/219 (5 new actual-handler save tests added).
+
+ SAVE FIX (no client sentinel persisted)
+ OwnerWizard savePlaybook now uses the same role-aware shape as generate/export and surfaces
+ validation errors via setSaveError instead of silently returning. POST /api/juara/v1/playbooks is
+ now makePlaybookPOST: SD (no salary.read) takes equity ONLY from resolveSavedEquity over the club's
+ encrypted vision_finance_enc; client equity 999 and the schema-shape sentinel 1 are ignored;
+ missing finance returns 422 EQUITY_UNAVAILABLE; no-membership/foreign requests are denied 403.
+ Tests assert the row builder receives 16000000000 for SD, not 999 or 1, and zero rows on denial.
+ UI evidence: Owner save returned ID 6bdc5996… and SD save returned ID 7e193d05…, both visible as
+ "Playbook tersimpan (ID …)"; no silent failure. Holder of the finance value is the club, not the client.
+
+ SAVED SNAPSHOT / LIST / REOPEN
+ juara_playbooks rows for the QA club: 7e193d05… (SD save), 6bdc5996… (Owner save), and the earlier
+ RPC tenant proof cc000000…0001. GET /api/juara/v1/playbooks returned 200 for both Owner and SD with
+ those IDs after an explicit SELECT grant on juara_playbooks (fixture grant correction; no auth grant).
+ "Reopen" is evidenced by reading the persisted row BY ID via owned SQL and decrypting the stored
+ owner_equity_injection_enc: Owner row 6bdc5996… -> 16000000000; SD row 7e193d05… -> 16000000000.
+ Thus SD persistence used authoritative saved finance, not client/sentinel. This is a saved-snapshot
+ read, NOT immutable versioning; no version immutability is claimed. The earlier snapshot-reload.json
+ compared repeated deterministic generate responses and is RELABELLED as deterministic generation,
+ not saved-snapshot proof.
+
+ PDF / RENDERED OUTPUT REVIEW
+ Persisted synthetic PDFs from the authenticated export route:
+ owner-saved.pdf sha256 e7c0ca0fa3eedcbc…, sd-saved.pdf sha256 7367c749fab54bce…, both %PDF-.
+ Extracted uncompressed content streams show watermarks:
+ owner: "RAHASIA — owner.qa@juara.test | OWNER | 25/11/2026, 10.48.37"
+ sd:    "RAHASIA — sd.qa@juara.test | SPORTING_DIRECTOR | 25/11/2026, 10.48.37"
+ both show Master Club Playbook, Gegenpress, 27 slots, age matrix, grade quota and MENUNGGU_ENGINE.
+ SD PDF contains NO owner email, no OWNER role, no 16000000000 and no equity key; Owner PDF likewise
+ omits the equity value (summary generator does not use it). Rendered page screenshots from Chromium's
+ PDF viewer were opened by PM and show the watermarks/tables. This is output review, not just magic bytes.
+
+ WORKER OUTPUTS / LIMITS
+ D1 W04_SAVED_SNAPSHOT_CRITERIA_WORKER.md and D6 W04_SAVE_AUTH_REVIEW_WORKER.md consumed; D6 reviewed
+ the pre-fix source chronologically and its HIGH is addressed by the tests/runtime above. Scope slices
+ accepted earlier (generate/export layout, 42501 privilege proof, tenant RPC, digest, frozen PNGs) were
+ not reopened. 86-group baseline and Academy decisions unchanged; no weighted percent.
+ Provider sandbox/idempotency, named human incident owner, production verification/release and reviewer
+ acceptance remain OPEN.
