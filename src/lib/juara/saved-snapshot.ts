@@ -50,6 +50,7 @@ export function detailForRole(snapshot: SavedSnapshot, role: JuaraRole) {
     baseFormation: snapshot.baseFormation,
     philosophy: snapshot.philosophy,
     scrMax: snapshot.scrMax,
+    createdAt: snapshot.createdAt,
     source: "SAVED_SNAPSHOT",
   }
   // Explicit nested allowlist: never pass a decoded blob through verbatim.

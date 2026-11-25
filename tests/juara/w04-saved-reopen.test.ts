@@ -41,6 +41,7 @@ test("saved detail: own ID returns persisted fields only (owner sees equity)", a
   assert.equal("owner_equity_injection_enc" in body.snapshot, false)
   assert.equal("tactical_profile_enc" in body.snapshot, false)
   assert.equal("leagueTier" in body.snapshot, false)
+  assert.equal(body.snapshot.createdAt, "2026-11-25T00:00:00Z")
   assert.equal(body.currentClubContext.label, "CURRENT_CLUB_CONTEXT")
   assert.equal(body.currentClubContext.leagueTier, "LIGA_2")
 })
