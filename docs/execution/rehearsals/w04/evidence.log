@@ -136,3 +136,54 @@ W04 PDF IDENTITY + TEST FIDELITY CLOSURE AFTER OWNER_REP_W04_PERSISTENCE_OUTPUT_
  saved-snapshot export remain OPEN; PDFs here are REQUEST_INPUT_EXPORT, not saved-version export.
  No immutable versioning claim. Provider sandbox, named incident owner, production verification and
  release remain OPEN. 86 baseline/Academy unchanged; no weighted percent.
+
+W04 SAVED-PLAYBOOK REOPEN / EXPORT BY SAVED ID — BOUNDED CLOSURE
+Renewed pin after source changes: app commit e6b031e5b65f29af0f8eefca0e984a635be0cd32, tree
+ee930204bb7cd55621f4b96ee2fae733d9cdaa16, build klVck8llHm28-juhgNIA0, canonical digest
+5abefd22e6831c2ceca604fb5ea55153b1a809914929c14d62874546019d2520 over 1105 declared files;
+canonical manifest+generator verify PASS before and after runtime. Prior pins (output closure
+10a3c83/43d3c2b, 6453eda/6333d69 and integrated 638b05f) retained as history, not production approval.
+Suite 225/225 (220 accepted + 5 focused saved-reopen tests), 0 fail/skip.
+
+SOURCE SLICE (isolated successor worktree bcc306/w04-saved-snapshot)
+- src/lib/juara/saved-snapshot.ts: SavedSnapshot DTO, detailForRole (salary.read allowlist; SD never
+  gets equity or ciphertext), inputFromSaved and summaryFromSaved from persisted fields only.
+- src/lib/juara/saved-reader.ts: productionSavedReader = club-scoped SQL + row-id AAD decryption;
+  missing/foreign row, invalid horizon, bad key or malformed blob => null (fail closed).
+- GET /api/juara/v1/playbooks/[id] and POST /api/juara/v1/playbooks/[id]/export: injectable factories
+  for tests; production authorize via requireCapability(playbook.read / export.standard). Reader error
+  => 500, invalid ID => 400, missing snapshot => 404. Export summary is from the SAVED row while the
+  downloader identity is from the CURRENT session (exportMetadata), not from the saved row.
+- Playbooks archive page: Buka opens authorized detail by ID; Unduh PDF posts to saved-ID export.
+  Mobile archive table wrapped in a scroll container; 390/full capture re-taken and visually opened.
+
+RUNTIME (owned disposable fixture, exact bindings)
+ DB w01_pos_stage_20261125043000_102108, stage owner w01-pos-stage-20261125T043000Z_102108,
+ tunnel owner w01-pos-20261125T043244Z-103014, PostgREST container w01-pos-rest-w04d at :3113.
+ All juara migrations + academy migration applied with exact owner/DB manifest proof; synthetic
+ @juara.test GoTrue users linked to QA W04 Club; least-privilege SELECT grants only; no auth grant.
+
+FOCUSED RESULTS
+- Owner saved via real UI journey: ID abe6a767-d342-49fe-889d-2ae9d033b4fc, toast visible at 1440.
+  Archive Buka shows SAVED_SNAPSHOT with persisted equity 16000000000 and SCR 64%.
+- SD Buka of the same saved ID shows all persisted fields EXCEPT equity and any ciphertext.
+- Foreign/missing ID => 404 SNAPSHOT_NOT_FOUND for both roles; nomem.qa@juara.test => 403 NO_CLUB.
+- Current draft independence: owner saved a DRAFT with equity 999 / SCR 90, then reopened the saved
+  ID; it still showed equity 16000000000 / SCR 64% (saved output unchanged by draft edit).
+- Saved-ID export returned 200 application/pdf for both roles. Owner PDF sha 466559363f678ee4…,
+  SD PDF sha b835c733e3514585…; extracted page text (not raw stream alone) shows readable footer
+  owner "RAHASIA — owner.qa@juara.test | OWNER | 25/11/2026, 11.42.12" and SD
+  "RAHASIA — sd.qa@juara.test | SPORTING_DIRECTOR | 25/11/2026, 11.42.13". SD PDF has no owner
+  email, no OWNER role and no 16000000000. Full-page Chromium renders opened by PM show identity
+  inside A4 bounds. Diagonal watermark remains decorative; readable footer resolves readability.
+
+EVIDENCE: 10 new saved-*.png hashed/dimensioned in PNG_INDEX_SAVED_REOPEN.json; all previously
+accepted 22 indexed PNGs left untouched. 10 new PNGs opened by PM (Owner/SD archive detail at 1440
+and 390/full, owner draft-edit independence, owner save toast, both saved PDF full pages).
+
+CAPABILITY LABELS: this slice is SAVED_SNAPSHOT reopen by ID + deterministic regeneration of a PDF
+from persisted fields with current downloader identity. It is NOT immutable versioning, NOT an edit
+history, and NOT a claim that a saved version can be mutated. DRAFT vs SAVED_SNAPSHOT are distinct;
+input-based preview/export remains separately labelled elsewhere. SQL row-by-ID remains
+ROW_PERSISTENCE_ONLY. Application reopen is now delivered for this bounded slice; provider sandbox,
+named human incident owner, production verification/release and reviewer acceptance stay OPEN.
