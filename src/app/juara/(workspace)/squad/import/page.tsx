@@ -204,7 +204,7 @@ export default function SquadImportPage() {
           {commitError && <div className="ju-error" role="alert">{commitError}</div>}
           {commitResult && (
             <div className="ju-notice" role="status" style={{ marginTop: 12 }}>
-              <strong>{commitResult.label}</strong> — {commitResult.replay ? "replay, tanpa tulisan baru" : "baru")} ·
+              <strong>{commitResult.label}</strong> — {commitResult.replay ? "replay, tanpa tulisan baru" : "baru"} ·
               tersimpan {commitResult.count} · RPC dicoba {commitResult.attemptedRpc} · baris terkomit {commitResult.committedWrites}
               <div style={{ fontSize: 12, wordBreak: "break-all" }}>ID: {commitResult.savedIds.join(", ") || "—"}</div>
             </div>
