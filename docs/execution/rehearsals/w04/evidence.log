@@ -289,3 +289,48 @@ provenance confirmed and excluded; D1 W05_CLUB_SEASON_CSV_CONTRACT_WORKER.md rec
 bounded W05 synthetic preview/validation lane (not part of this checkpoint).
 Accepted W01/W02/W03/W04 slices preserved; no payment/static/legacy rerun, no production/deploy/
 live provider/spend. External gates remain OPEN.
+
+W05 SYNTHETIC CLUB-SEASON / PLAYER CSV PREVIEW + VALIDATION (bounded; no commit, no live import)
+OwnerRep OWNER_REP_W04_ARCHIVE_ACCEPTANCE.md read and consumed: W04 archive corrections technically
+ACCEPTED, direct-link/reopen visuals ACCEPTED, historical Invalid Date frame excluded; only the
+unauthorized/no_club visual states were carried into this package (no full historical recapture).
+Renewed pin: app d0f4cba2d004e38a863cd4d2be740ec476886804, tree 35ea12dfff21ceca6264ef9af5c243ae37e3e5e0,
+build 3CbAnc1M91mooeHqayN0l, canonical digest cf4f065a4765dec61f8c1e88fc7e612cbf8be67fff5432759dc31fc317308a96
+over 1134 files; verify PASS before/after runtime. Prior pins retained as history; not production approval.
+Suite 250/250, 0 fail/skip.
+
+SOURCE SLICE
+- src/lib/juara/w05/csv.ts: strict dependency-free parser: BOM, CRLF, quoted commas, escaped quotes,
+  unterminated quotes, column-count mismatch, duplicate/empty header, empty file.
+- src/lib/juara/w05/player-import.ts: schema-aligned validation with strict booleans/enums/dates/grades,
+  server-derived birth_quarter, forbidden/unknown columns rejected without echoing values,
+  bounded 262144 bytes / 2000 rows / 14 columns, first-100 diagnostics + DIAGNOSTICS_TRUNCATED,
+  importId = sha256(schema|clubId|seasonLabel|sourceLabel|sorted existing keys|normalized csv),
+  club-scoped natural key using source_player_id when present, DUPLICATE_IN_FILE / DUPLICATE_EXISTING /
+  SOURCE_ID_CONFLICT / AMBIGUOUS_NAME_DOB all QUARANTINED (no silent merge), PROVENANCE source_label
+  TEMPLATE_PRD|INPUT_MANUAL_KLUB + source_row + server-time imported_at only at commit (null in preview).
+  Result always label PREVIEW_ONLY, writes:0, explicit "not COMMIT_EXECUTED" note. No writer/RPC/insert.
+- POST /api/juara/v1/clubs/players/preview via requireCapability(...,"squad.read"); client club_id ignored;
+  injectable deps are test-only. Commit capability constant squad.edit exists but NO commit endpoint.
+- src/app/juara/(workspace)/squad/import/page.tsx: authenticated synthetic preview UI with PREVIEW_ONLY
+  badge, season/source selection, sample fixture, validation table, keyboard-focusable labelled region.
+- D1 W05_CSV_FINAL_CONTRACT_WORKER.md consumed (free opencode-go/hy4-flash-free): exact field/season/limit/
+  identity decisions; DRAFT migrations M-00/M-03 are RENCANA, not deployed schema; Academy/W14 boundary
+  separate; baseline 86 preserved. D6 W05_PARSER_NOWRITE_REVIEW_WORKER.md consumed (free
+  opencode-go/hy4-flash-free): parser/tenant/no-write PASS, found 3 gaps (EMPTY_HEADER regression,
+  importId missing season/source/existing keys, diagnostics truncation untested) — ALL CLOSED in final pin.
+  Actual lane model recorded as free opencode-go/hy4-flash-free for both workers; PM model hy4-flash-free.
+
+RUNTIME: owned DB w01_pos_stage_20261125052936_121499, exact owner/DB manifest, PostgREST w01-pos-rest-w05;
+migrations/grants/least privilege and synthetic GoTrue users as before. Verified cleanup receipt
+w05-cleanup-receipt.log. Screenshots: 14 PNGs in PNG_INDEX_W05.json — W05 preview initial/result at
+1440/1024/768/390 + mobile full, keyboard focus, no-member API error, W04 archive no-club at 1440/390.
+All opened by PM; mobile page-level overflow found in first capture and contained in final build.
+Unauthenticated UI archive state is middleware-gated to /juara/login in the running app; honest evidence
+is the login redirect plus API 401 {code:UNAUTHENTICATED} for clubs/me, playbooks and preview (no mock).
+
+LABELS / GATES: PREVIEW_ONLY only; no preview writes, no live import, no production migration/deploy,
+no provider/spend. COMMIT_EXECUTED atomicity (one transaction, rollback injection, before/after snapshots,
+writer count, replay idempotency) remains a SEPARATE OPEN GATE. Academy AC01..AC07 and W14 remain OPEN;
+baseline 86 unchanged; provider sandbox/idempotency, named human incident owner, production verification/
+release and reviewer acceptance OPEN. Accepted W01-W04 slices preserved; no payment/static/legacy rerun.
