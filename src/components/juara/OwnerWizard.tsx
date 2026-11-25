@@ -133,8 +133,12 @@ export default function OwnerWizard() {
   const [role, setRole] = useState<JuaraRole | null>(null)
   const [roleResolved, setRoleResolved] = useState(false)
   const [restoredLocal, setRestoredLocal] = useState(false)
-  const canSeeEquity = roleResolved && role !== null && can("salary.read", role)
-  const canGenerate = canSeeEquity && typeof draft.guardrails.equity === "number" && draft.guardrails.equity > 0
+  const canSeeEquity = roleResolved && role !== null && can("salary.read", role as JuaraRole)
+  const canGenerateRole = roleResolved && role !== null && can("playbook.create", role as JuaraRole)
+  const canExportRole = roleResolved && role !== null && can("export.standard", role as JuaraRole)
+  const equityReady = !canSeeEquity || (typeof draft.guardrails.equity === "number" && draft.guardrails.equity > 0)
+  const canGenerate = canGenerateRole && equityReady
+  const canExport = canExportRole && equityReady
 
   const philosophyTotal =
     draft.philosophy.star + draft.philosophy.competitive + draft.philosophy.academy
@@ -290,11 +294,12 @@ export default function OwnerWizard() {
   }, [])
 
   const financeGuard = () => canGenerate ||
-    "Data finansial klub hanya tersedia untuk peran yang berhak. Hubungi Owner untuk generate/ekspor playbook."
+    "Aksi ini tidak tersedia untuk peran Anda. Hubungi Owner bila data finansial klub diperlukan."
 
   async function submit() {
     if (!canGenerate) { setError(financeGuard() as string); return }
-    const parsed = playbookGenerateSchema.safeParse(draft)
+    const parsed = playbookGenerateSchema.safeParse(
+      canSeeEquity ? draft : { ...draft, guardrails: { ...draft.guardrails, equity: 1 } })
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Input tidak valid")
       return
@@ -314,8 +319,9 @@ export default function OwnerWizard() {
   }
 
   async function downloadPdf() {
-    if (!canGenerate) { setPdfError(financeGuard() as string); return }
-    const parsed = playbookGenerateSchema.safeParse(draft)
+    if (!canExport) { setPdfError(financeGuard() as string); return }
+    const parsed = playbookGenerateSchema.safeParse(
+      canSeeEquity ? draft : { ...draft, guardrails: { ...draft.guardrails, equity: 1 } })
     if (!parsed.success) return
     setPdfLoading(true)
     setPdfError(null)
@@ -638,7 +644,7 @@ export default function OwnerWizard() {
           </div>
 
           <div className="ju-actions" style={{ marginTop: 18 }}>
-            <button className="ju-btn ju-btn-primary" type="button" onClick={downloadPdf} disabled={pdfLoading}>
+            <button className="ju-btn ju-btn-primary" type="button" onClick={downloadPdf} disabled={pdfLoading || !canExport}>
               <Download size={15} aria-hidden="true" /> {pdfLoading ? "Mengunduh..." : "Unduh PDF"}
             </button>
             <button className="ju-btn" type="button" onClick={savePlaybook} disabled={saveLoading}>
