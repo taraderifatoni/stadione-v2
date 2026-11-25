@@ -549,3 +549,28 @@ opened by PM at 1440/1024/768/390 + mobile full, blocked control, season-unavail
 Verified cleanup receipt correct-cleanup-receipt.log. No production migration/deploy/live import/provider/
 spend, no payment/static/legacy rerun. W01-W04, accepted preview and Academy boundary preserved;
 baseline 86 unchanged. External gates remain OPEN.
+
+W05 ADVERSARIAL-GAP CLOSURE — FINAL SOURCE PIN (still owned staging, no import acceptance)
+D6 W05_ADVERSARIAL_RPC_WORKER.md consumed (free opencode-go/hy4-flash-free, 06:58:00Z): four of five
+areas source/harness-confirmed; five gaps listed. Disposition:
+- ACK-1: RPC ack now returns idempotency_key + season_id; parseAck requires both to equal the request;
+  wrong-key ack is UNKNOWN. Added transport-loss-after-commit -> UNKNOWN -> same-key replay test.
+- HASH-1: documented in import-payload.ts that the JS value is a REQUEST fingerprint, not byte-identical
+  to the SQL ledger hash; client hash is informational and the SQL canonical hash is authoritative.
+- ROUTE-1: commit route now uses a byte-counting stream reader with early cancel plus Content-Length
+  pre-reject; oversized stream test proves writer uncalled, cancel=true, no full consumption.
+- EVID-1: old atomic-db-rehearsal.log (42P01 before write, RLS probe=1) is explicitly excluded from
+  rollback-after-write proof; final-db-harness.log is the authoritative receipt. RLS probe semantics
+  recorded: 1 was the other user's OWN season; target-club visibility is 0.
+- ACL-2: harness now asserts CEO/FINANCE_CONTROLLER/CLUB_SECRETARY are denied (ASSERT_OK role matrix).
+Final pin: app d57c582eefc05a3138ae71dd7380a2d773d114b8, build hxYPX_FQr-29y8c-NYHPK, canonical digest
+f8667ef9b4304c0b83f76979fc942f41a8fd6df4f6dc59771ec003a5a99f32d2 over 1155 files; verify PASS before
+and after the final runtime. Suite 268/268, 0 fail/skip. Previous correctness pin (e7409381) retained
+as history. Fresh owned DB w01_pos_stage_20261125070524_175722: final-db-harness.log HARNESS_RC=0 with
+all ASSERT_OK including role matrix, after-write trigger rollback, snapshots and negative control
+(nonzero exit). UI on final build: COMMIT_EXECUTED with saved IDs and persisted roster reload, DB 5
+players/2 ledger; 5 PNGs in PNG_INDEX_W05_FINAL2.json opened by PM (1440/1024/768/390 + mobile full,
+blocked control). Prior w05-correct PNG index belongs to predecessor pin, not relabelled.
+Cleanup verified in final-cleanup-receipt.log (including residual :3210 next-server PID). No production
+migration/deploy/live import/provider/spend; W01-W04 and preview accepts, Academy boundary and baseline
+86 preserved. External gates remain OPEN.

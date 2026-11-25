@@ -119,6 +119,35 @@ DO $$ BEGIN
   RAISE EXCEPTION 'ASSERT_FAIL expected FORBIDDEN for inactive';
 END $$;
 
+\echo ASSERT_ROLE_MATRIX
+INSERT INTO auth.users(id,email,role) VALUES
+ ('aaaaaaaa-0000-4000-8000-0000000000c1','ceo.qa@juara.test','authenticated'),
+ ('aaaaaaaa-0000-4000-8000-0000000000f1','fin.qa@juara.test','authenticated'),
+ ('aaaaaaaa-0000-4000-8000-000000000051','sec.qa@juara.test','authenticated') ON CONFLICT (id) DO NOTHING;
+INSERT INTO juara_club_members(user_id,club_id,role,is_active) VALUES
+ ('aaaaaaaa-0000-4000-8000-0000000000c1','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','CEO',true),
+ ('aaaaaaaa-0000-4000-8000-0000000000f1','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','FINANCE_CONTROLLER',true),
+ ('aaaaaaaa-0000-4000-8000-000000000051','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','CLUB_SECRETARY',true) ON CONFLICT (user_id,club_id) DO NOTHING;
+DO $$
+DECLARE t TEXT; uid TEXT;
+BEGIN
+  FOR t, uid IN SELECT * FROM (VALUES ('CEO','aaaaaaaa-0000-4000-8000-0000000000c1'),
+    ('FINANCE_CONTROLLER','aaaaaaaa-0000-4000-8000-0000000000f1'),
+    ('CLUB_SECRETARY','aaaaaaaa-0000-4000-8000-000000000051')) AS x(t,uid) LOOP
+    BEGIN
+      SET LOCAL ROLE authenticated;
+      EXECUTE format($q$SET LOCAL request.jwt.claims = '{"sub":"%s","role":"authenticated"}' $q$, uid);
+      PERFORM juara_commit_player_import('imp-role-'||t,'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee','x',
+        '[{"valid":true,"full_name":"RoleDenied","date_of_birth":"1990-01-01","phv_maturity_stage":"ADULT","is_foreign_quota":false,"is_homegrown_epa":false,"source_label":"TEMPLATE_PRD","source_row":2}]'::jsonb);
+      RAISE EXCEPTION 'ASSERT_FAIL role_allowed %', t;
+    EXCEPTION WHEN OTHERS THEN
+      IF SQLERRM LIKE 'ASSERT_FAIL%' THEN RAISE; END IF;
+      IF SQLERRM NOT LIKE 'FORBIDDEN%' THEN RAISE EXCEPTION 'ASSERT_FAIL role_wrong_error % %', t, SQLERRM; END IF;
+    END;
+  END LOOP;
+  RAISE NOTICE 'ASSERT_OK CEO/FIN/SEC commit denied';
+END $$;
+
 \echo ASSERT_AFTER_WRITE_ROLLBACK
 CREATE OR REPLACE FUNCTION juara_inject_player_fault() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
   IF NEW.full_name = 'FAULT_ROW' THEN RAISE EXCEPTION 'INJECTED_PLAYER_FAULT'; END IF;
