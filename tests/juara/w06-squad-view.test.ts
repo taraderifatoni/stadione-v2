@@ -66,7 +66,7 @@ const NOW = new Date("2026-11-25T00:00:00Z")
 const at = (i: number, patch: Partial<SquadPlayer>): SquadPlayer => ({ ...player(i), ...patch })
 const viewOpts = { horizonYears: 1 as const, target: "CHAMPION_1Y" as const, now: NOW }
 
-test("known role survives depth: fourth+ adults keep role with null depth; UNGROUPED is genuine", () => {
+test("young best starter displaces lower-ARI adult; known role survives depth; UNGROUPED is genuine", () => {
   const adults = [99, 98, 97, 96].map((ari, i) => at(i + 1, {
     primary_role: "GK", secondary_role: null,
     date_of_birth: "1990-01-01", academy_readiness_index: ari,
@@ -80,9 +80,15 @@ test("known role survives depth: fourth+ adults keep role with null depth; UNGRO
   assert.equal(view.coverageSlots, 33)
 
   const gk = view.roleGroups.filter((g) => g.role === "GK")
-  assert.equal(gk.find((g) => g.depth === "STARTER")?.playerId, adults[0].id)
-  assert.equal(gk.find((g) => g.depth === "BACKUP")?.playerId, adults[1].id)
-  assert.equal(gk.find((g) => g.depth === "U21_SHADOW")?.playerId, young.id)
+  assert.equal(gk.find((g) => g.depth === "STARTER")?.playerId, young.id)
+  assert.equal(gk.find((g) => g.depth === "BACKUP")?.playerId, adults[0].id)
+  // The only under21 candidate was already used as STARTER, so U21 is a gap.
+  assert.equal(gk.find((g) => g.depth === "U21_SHADOW")?.playerId, null)
+  assert.ok(view.gaps.some((g) => g.role === "GK" && g.depth === "U21_SHADOW"))
+
+  const assignedIds = gk.map((g) => g.playerId).filter((id): id is string => id !== null)
+  assert.equal(new Set(assignedIds).size, assignedIds.length)
+  assert.ok(assignedIds.every((id) => [...adults.map((p) => p.id), young.id].includes(id)))
 
   const fourth = view.rows.find((r) => r.id === adults[3].id)!
   assert.equal(fourth.role, "GK")
@@ -90,7 +96,6 @@ test("known role survives depth: fourth+ adults keep role with null depth; UNGRO
   const missing = view.rows.find((r) => r.id === unknown.id)!
   assert.equal(missing.role, "UNGROUPED")
   assert.equal(missing.depth, null)
-  assert.ok(view.gaps.every((g) => !(g.role === "GK" && g.depth === "U21_SHADOW")))
   assert.ok(fourth.fit.includes("Heuristik turunan"))
   assert.ok(fourth.fit.includes("bukan penilaian kecocokan authoritative"))
 })
@@ -110,13 +115,45 @@ test("adults never occupy U21_SHADOW; no eligible unused player means a gap", ()
   assert.equal(view.ageAssumption.asOf, NOW.toISOString())
 })
 
-test("strict boundary: age 21 is adult, age 20 is the only U21_SHADOW candidate", () => {
+test("young-only roster fills senior slots first and leaves U21 as a gap", () => {
+  const young = [90, 80].map((ari, i) => at(i + 1, {
+    primary_role: "GK", secondary_role: null,
+    date_of_birth: "2007-01-01", academy_readiness_index: ari,
+  }))
+  const view = buildSquadView(young, viewOpts)
+  const gk = view.roleGroups.filter((g) => g.role === "GK")
+  assert.equal(gk.find((g) => g.depth === "STARTER")?.playerId, young[0].id)
+  assert.equal(gk.find((g) => g.depth === "BACKUP")?.playerId, young[1].id)
+  assert.equal(gk.find((g) => g.depth === "U21_SHADOW")?.playerId, null)
+  assert.ok(view.gaps.some((g) => g.role === "GK" && g.depth === "U21_SHADOW"))
+})
+
+test("remaining eligible under21 fills U21 after senior allocation; no double allocation", () => {
+  const bestYoung = at(1, { primary_role: "GK", date_of_birth: "2007-01-01", academy_readiness_index: 100 })
+  const senior = at(2, { primary_role: "GK", date_of_birth: "1990-01-01", academy_readiness_index: 90 })
+  const reserveYoung = at(3, { primary_role: "GK", date_of_birth: "2008-01-01", academy_readiness_index: 80 })
+  const view = buildSquadView([reserveYoung, senior, bestYoung], viewOpts)
+  const gk = view.roleGroups.filter((g) => g.role === "GK")
+  assert.equal(gk.find((g) => g.depth === "STARTER")?.playerId, bestYoung.id)
+  assert.equal(gk.find((g) => g.depth === "BACKUP")?.playerId, senior.id)
+  assert.equal(gk.find((g) => g.depth === "U21_SHADOW")?.playerId, reserveYoung.id)
+
+  const assigned = view.roleGroups.map((g) => g.playerId).filter((id): id is string => id !== null)
+  assert.equal(new Set(assigned).size, assigned.length)
+  assert.equal(view.headcount, 3)
+  assert.ok(view.rows.every((r) => r.role === "GK"))
+})
+
+test("strict boundary: age 21 and 20 are both senior-pool candidates; labels stay exact", () => {
   const at21 = at(1, { primary_role: "GK", secondary_role: null, date_of_birth: "2005-11-25", academy_readiness_index: 90 })
   const at20 = at(2, { primary_role: "GK", secondary_role: null, date_of_birth: "2005-11-26", academy_readiness_index: 80 })
   const view = buildSquadView([at21, at20], viewOpts)
   const gk = view.roleGroups.filter((g) => g.role === "GK")
   assert.equal(gk.find((g) => g.depth === "STARTER")?.playerId, at21.id)
-  assert.equal(gk.find((g) => g.depth === "U21_SHADOW")?.playerId, at20.id)
+  assert.equal(gk.find((g) => g.depth === "BACKUP")?.playerId, at20.id)
+  // age20 is under21 but already used as BACKUP, so no unused U21 candidate remains.
+  assert.equal(gk.find((g) => g.depth === "U21_SHADOW")?.playerId, null)
+  assert.ok(view.gaps.some((g) => g.role === "GK" && g.depth === "U21_SHADOW"))
   assert.ok(view.rows.find((r) => r.id === at21.id)!.fit.includes("21 (17-21)"))
   assert.ok(view.rows.find((r) => r.id === at20.id)!.fit.includes("20 (17-21)"))
 })
