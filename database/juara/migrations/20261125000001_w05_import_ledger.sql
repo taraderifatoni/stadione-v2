@@ -1,5 +1,7 @@
 -- W05 additive atomic import support. Owned disposable staging only; never applied to production here.
--- M-03 (juara_players) is a RENCANA migration; this file adds only the columns/tables the rehearsal needs.
+-- Explicit transaction: function ACL is created with a deterministic revoke/grant sequence.
+
+BEGIN;
 
 ALTER TABLE juara_club_members ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT true;
 
@@ -42,7 +44,6 @@ CREATE POLICY juara_seasons_read ON juara_seasons FOR SELECT TO authenticated
 GRANT SELECT ON juara_seasons TO authenticated;
 ALTER TABLE juara_players ENABLE ROW LEVEL SECURITY;
 
--- One atomic server-side operation: authorize, lock, replay-check, validate, insert rows + ledger.
 CREATE OR REPLACE FUNCTION juara_commit_player_import(
   p_idempotency_key TEXT,
   p_season_id UUID,
@@ -59,6 +60,8 @@ DECLARE
   v_row JSONB;
   v_source_id TEXT;
   v_ids UUID[] := '{}';
+  v_dob DATE;
+  v_quarter TEXT;
 BEGIN
   IF p_idempotency_key IS NULL OR length(p_idempotency_key) < 4 OR length(p_idempotency_key) > 200 THEN
     RAISE EXCEPTION 'INVALID_IDEMPOTENCY_KEY';
@@ -69,9 +72,20 @@ BEGIN
     RAISE EXCEPTION 'FORBIDDEN';
   END IF;
 
-  -- Server-side payload identity: client hash is never trusted for replay decisions.
-  v_payload_hash := encode(digest(p_rows::text, 'sha256'), 'hex');
-  -- Key lock makes replay deterministic; club lock serialises overlapping identity races.
+  IF p_rows IS NULL OR jsonb_typeof(p_rows) <> 'array' OR jsonb_array_length(p_rows) = 0
+     OR jsonb_array_length(p_rows) > 2000
+     OR octet_length(p_rows::text) > 1048576 THEN
+    RAISE EXCEPTION 'INVALID_PAYLOAD_BOUNDS';
+  END IF;
+
+  -- Server canonicalisation: jsonb renders object keys sorted; aggregate rows in sorted order.
+  -- This matches the JS helper semantics (schema + season + sorted canonical rows).
+  SELECT encode(digest('w05-import-v1|' || p_season_id::text || '|' ||
+    coalesce(string_agg(r::text, '|' ORDER BY r::text), ''), 'sha256'), 'hex')
+    INTO v_payload_hash
+    FROM jsonb_array_elements(p_rows) AS r;
+  -- Client hash is informational only and never trusted for replay decisions.
+
   PERFORM pg_advisory_xact_lock(hashtext(v_club::text || ':' || p_idempotency_key));
   PERFORM pg_advisory_xact_lock(hashtext(v_club::text || ':imports'));
 
@@ -92,31 +106,66 @@ BEGIN
     RAISE EXCEPTION 'SEASON_NOT_FOUND';
   END IF;
 
-  -- ALL OR NOTHING with server-side validation; client flags alone are never enough.
-  IF jsonb_typeof(p_rows) <> 'array' OR jsonb_array_length(p_rows) = 0 THEN
-    RAISE EXCEPTION 'EMPTY_PAYLOAD';
-  END IF;
+  -- Strict, preview-equivalent server validation. No NULL loopholes, no silent coercion.
   IF EXISTS (
-    SELECT 1 FROM jsonb_array_elements(p_rows) AS r
-    WHERE (r->>'valid')::boolean IS DISTINCT FROM true
-       OR r->>'full_name' IS NULL OR length(r->>'full_name') = 0 OR length(r->>'full_name') > 150
-       OR (r->>'date_of_birth')::date IS NULL
-       OR r->>'birth_quarter' NOT IN ('Q1','Q2','Q3','Q4')
-       OR r->>'phv_maturity_stage' NOT IN ('PRE_PHV','CIRCA_PHV','POST_PHV','ADULT')
-       OR (r->>'is_foreign_quota')::boolean IS NULL
-       OR (r->>'is_homegrown_epa')::boolean IS NULL
-       OR (r->>'source_label') NOT IN ('TEMPLATE_PRD','INPUT_MANUAL_KLUB')
-       OR (r->>'source_row')::int IS NULL
+    SELECT 1 FROM jsonb_array_elements(p_rows) r, jsonb_object_keys(r) k
+    WHERE k NOT IN ('valid','full_name','date_of_birth','birth_quarter','phv_maturity_stage',
+      'nationality','is_foreign_quota','primary_role','secondary_role','current_ability_grade',
+      'potential_ceiling_grade','academy_readiness_index','is_homegrown_epa',
+      'estimated_market_value','source_player_id','source_label','source_row')
   ) THEN
-    RAISE EXCEPTION 'ALL_OR_NOTHING_INVALID_ROW';
+    RAISE EXCEPTION 'FORBIDDEN_FIELD';
   END IF;
+
+  FOR v_row IN SELECT * FROM jsonb_array_elements(p_rows) LOOP
+    v_dob := NULL;
+    BEGIN v_dob := (v_row->>'date_of_birth')::date; EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION 'INVALID_DATE_OF_BIRTH'; END;
+    IF v_row->>'date_of_birth' IS NULL OR to_char(v_dob, 'YYYY-MM-DD') <> v_row->>'date_of_birth' THEN
+      RAISE EXCEPTION 'INVALID_DATE_OF_BIRTH';
+    END IF;
+    v_quarter := 'Q' || to_char(v_dob, 'Q');
+    IF v_row->>'birth_quarter' IS NOT NULL AND v_row->>'birth_quarter' <> v_quarter THEN
+      RAISE EXCEPTION 'BIRTH_QUARTER_MISMATCH';
+    END IF;
+    IF v_row->>'valid' IS NULL OR (v_row->>'valid')::boolean IS DISTINCT FROM true
+       OR v_row->>'full_name' IS NULL OR length(btrim(v_row->>'full_name')) = 0
+       OR length(btrim(v_row->>'full_name')) > 150
+       OR btrim(v_row->>'full_name') <> v_row->>'full_name'
+       OR v_row->>'source_label' IS NULL
+       OR v_row->>'source_label' NOT IN ('TEMPLATE_PRD','INPUT_MANUAL_KLUB')
+       OR v_row->>'source_row' IS NULL OR (v_row->>'source_row')::int < 1
+       OR v_row->>'phv_maturity_stage' IS NULL
+       OR v_row->>'phv_maturity_stage' NOT IN ('PRE_PHV','CIRCA_PHV','POST_PHV','ADULT')
+       OR v_row->>'is_foreign_quota' IS NULL OR v_row->>'is_foreign_quota' NOT IN ('true','false')
+       OR v_row->>'is_homegrown_epa' IS NULL OR v_row->>'is_homegrown_epa' NOT IN ('true','false')
+       OR (v_row ? 'nationality' AND length(v_row->>'nationality') > 50)
+       OR (v_row ? 'source_player_id' AND btrim(v_row->>'source_player_id') <> v_row->>'source_player_id')
+       OR (v_row ? 'current_ability_grade' AND v_row->>'current_ability_grade' NOT IN ('A+','A','B+','B','C'))
+       OR (v_row ? 'potential_ceiling_grade' AND v_row->>'potential_ceiling_grade' NOT IN ('A+','A','B'))
+       OR (v_row ? 'primary_role' AND v_row ? 'secondary_role'
+           AND lower(v_row->>'primary_role') = lower(v_row->>'secondary_role'))
+       OR (v_row ? 'academy_readiness_index'
+           AND (v_row->>'academy_readiness_index' !~ '^(100|[0-9]{1,2})(\.[0-9]{1,2})?$'
+                OR (v_row->>'academy_readiness_index')::numeric < 0
+                OR (v_row->>'academy_readiness_index')::numeric > 100))
+       OR (v_row ? 'estimated_market_value'
+           AND (v_row->>'estimated_market_value' !~ '^(0|[1-9][0-9]*)$'
+                OR (v_row->>'estimated_market_value')::numeric > 9007199254740991))
+    THEN
+      RAISE EXCEPTION 'ALL_OR_NOTHING_INVALID_ROW';
+    END IF;
+  END LOOP;
+
+  -- Equal JSON rows must still be compared by ordinality, not by JSON value ordering.
   IF EXISTS (
-    SELECT 1 FROM jsonb_array_elements(p_rows) a, jsonb_array_elements(p_rows) b
-    WHERE a < b
-      AND (nullif(a->>'source_player_id','') = nullif(b->>'source_player_id','')
-           AND nullif(a->>'source_player_id','') IS NOT NULL
-            OR (lower(regexp_replace(a->>'full_name','\s+',' ','g')) = lower(regexp_replace(b->>'full_name','\s+',' ','g'))
-                AND (a->>'date_of_birth')::date = (b->>'date_of_birth')::date))
+    SELECT 1
+    FROM jsonb_array_elements(p_rows) WITH ORDINALITY AS a(r, ord)
+    JOIN jsonb_array_elements(p_rows) WITH ORDINALITY AS b(r2, ord2) ON b.ord2 > a.ord
+    WHERE (NULLIF(a.r->>'source_player_id','') = NULLIF(b.r2->>'source_player_id','')
+           AND NULLIF(a.r->>'source_player_id','') IS NOT NULL)
+       OR (lower(regexp_replace(a.r->>'full_name','\s+',' ','g')) =
+           lower(regexp_replace(b.r2->>'full_name','\s+',' ','g'))
+           AND (a.r->>'date_of_birth')::date = (b.r2->>'date_of_birth')::date)
   ) THEN
     RAISE EXCEPTION 'IN_FILE_IDENTITY_CONFLICT';
   END IF;
@@ -136,6 +185,7 @@ BEGIN
     END IF;
   END LOOP;
 
+  -- Ledger is written BEFORE player rows so an injected player-insert fault proves after-write rollback.
   INSERT INTO juara_import_runs (
     club_id, season_id, idempotency_key, payload_sha256, actor_id, actor_role, status, saved_ids
   ) VALUES (v_club, p_season_id, p_idempotency_key, v_payload_hash, v_uid, v_role, 'COMMITTED', '{}')
@@ -150,7 +200,8 @@ BEGIN
       source_player_id, source_label, source_row, import_run_id, imported_at
     )
     SELECT
-      v_club, r->>'full_name', (r->>'date_of_birth')::date, (r->>'birth_quarter')::juara_birth_quarter,
+      v_club, r->>'full_name', (r->>'date_of_birth')::date,
+      ('Q' || to_char((r->>'date_of_birth')::date, 'Q'))::juara_birth_quarter,
       (r->>'phv_maturity_stage')::juara_maturity_stage, NULLIF(r->>'nationality',''),
       (r->>'is_foreign_quota')::boolean, NULLIF(r->>'primary_role',''),
       NULLIF(r->>'secondary_role',''), NULLIF(r->>'current_ability_grade','')::juara_ability_grade,
@@ -159,17 +210,19 @@ BEGIN
       (r->>'is_homegrown_epa')::boolean,
       NULLIF(r->>'estimated_market_value','')::bigint,
       NULLIF(r->>'source_player_id',''), r->>'source_label', (r->>'source_row')::int,
-      NULL, now()
+      v_run_id, now()
     FROM jsonb_array_elements(p_rows) AS r
     RETURNING id
   )
   SELECT array_agg(id) INTO v_ids FROM ins;
 
-  UPDATE juara_players SET import_run_id = v_run_id WHERE id = ANY(v_ids);
   UPDATE juara_import_runs SET saved_ids = v_ids WHERE id = v_run_id;
 
   RETURN jsonb_build_object('committed', true, 'replay', false,
     'saved_ids', to_jsonb(v_ids), 'count', coalesce(array_length(v_ids, 1), 0));
 END $$;
 
+REVOKE ALL ON FUNCTION juara_commit_player_import(TEXT, UUID, TEXT, JSONB) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION juara_commit_player_import(TEXT, UUID, TEXT, JSONB) TO authenticated;
+
+COMMIT;

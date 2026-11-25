@@ -5,7 +5,8 @@ import { FileSpreadsheet, ShieldCheck } from "lucide-react"
 import { createRevisionGuard } from "@/lib/juara/w05/request-revision"
 
 type Season = { id: string; label: string }
-type CommitResult = { label: string; replay: boolean; savedIds: string[]; count: number; attemptedRpc: number; committedWrites: number }
+type Player = { id: string; full_name: string; date_of_birth: string; source_label: string | null; source_row: number | null; imported_at: string | null }
+type CommitResult = { label: string; outcome: string; replay: boolean; savedIds: string[]; count: number; attemptedRpc: number; committedWrites: number }
 
 type PreviewRow = {
   source_row: number
@@ -52,28 +53,50 @@ export default function SquadImportPage() {
   const [committing, setCommitting] = useState(false)
   const [commitResult, setCommitResult] = useState<CommitResult | null>(null)
   const [commitError, setCommitError] = useState<string | null>(null)
+  const [seasonError, setSeasonError] = useState<string | null>(null)
+  const [seasonLoading, setSeasonLoading] = useState(true)
+  const [roster, setRoster] = useState<Player[]>([])
+  const [rosterError, setRosterError] = useState<string | null>(null)
   const revisionRef = useRef(createRevisionGuard())
 
-  useEffect(() => {
-    void (async () => {
-      try {
-        const res = await fetch("/api/juara/v1/clubs/seasons", { cache: "no-store" })
-        const body = await res.json()
-        const list = (body.seasons ?? []) as Season[]
-        setSeasons(list)
-        setSeasonId(list[0]?.id ?? "")
-      } catch { setSeasons([]) }
-    })()
+  const loadSeasons = useCallback(async () => {
+    setSeasonLoading(true); setSeasonError(null)
+    try {
+      const res = await fetch("/api/juara/v1/clubs/seasons", { cache: "no-store" })
+      const body = await res.json()
+      if (!res.ok || !Array.isArray(body?.seasons)) {
+        setSeasonError(res.status === 401 ? "Silakan masuk terlebih dahulu." :
+          res.status === 403 ? "Akun belum terhubung ke klub." :
+          "Data musim tidak dapat dimuat. Coba lagi.")
+        setSeasons([]); setSeasonId(""); return
+      }
+      const list = body.seasons as Season[]
+      setSeasons(list); setSeasonId(list[0]?.id ?? "")
+    } catch { setSeasonError("Data musim tidak dapat dimuat. Coba lagi."); setSeasons([]) }
+    finally { setSeasonLoading(false) }
   }, [])
+
+  const loadRoster = useCallback(async () => {
+    try {
+      const res = await fetch("/api/juara/v1/clubs/players", { cache: "no-store" })
+      const body = await res.json()
+      if (!res.ok || !Array.isArray(body?.players)) { setRosterError("Roster tersimpan tidak dapat dimuat."); return }
+      setRoster(body.players as Player[]); setRosterError(null)
+    } catch { setRosterError("Roster tersimpan tidak dapat dimuat.") }
+  }, [])
+
+  useEffect(() => { void loadSeasons(); void loadRoster() }, [loadSeasons, loadRoster])
 
   const invalidate = useCallback(() => {
     revisionRef.current.invalidate()
     setPreview(null); setError(null); setStale(true); setLoading(false)
+    setCommitResult(null); setCommitError(null)
   }, [])
 
   const run = useCallback(async () => {
     const token = revisionRef.current.next()
     setLoading(true); setError(null); setPreview(null); setStale(false)
+    setCommitResult(null); setCommitError(null)
     try {
       const res = await fetch("/api/juara/v1/clubs/players/preview", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -98,7 +121,7 @@ export default function SquadImportPage() {
     try {
       const rows = preview.rows.map((r) => ({
         ...(r.data ?? {}), valid: true,
-        source_label: "TEMPLATE_PRD", source_row: r.source_row,
+        source_label: preview.season.source_label, source_row: r.source_row,
         birth_quarter: r.derived?.birth_quarter ?? null,
       }))
       const res = await fetch("/api/juara/v1/clubs/player-import/commit", {
@@ -108,18 +131,19 @@ export default function SquadImportPage() {
       const body = await res.json()
       if (!res.ok) { setCommitError(body?.error ?? "Impor atomik gagal."); return }
       setCommitResult(body as CommitResult)
+      if (body.outcome === "COMMITTED" || body.outcome === "REPLAY") void loadRoster()
     } catch { setCommitError("Impor atomik gagal. Coba lagi.") }
     finally { setCommitting(false) }
-  }, [preview, seasonId])
+  }, [preview, seasonId, loadRoster])
 
   return (
     <>
       <div className="ju-pagehead">
         <div>
-          <h2>Impor Skuad — Pratinjau Sintetis</h2>
-          <p>Validasi CSV tanpa menulis data. Hasil selalu diberi label PREVIEW_ONLY.</p>
+          <h2>Impor Skuad — Pratinjau & Konfirmasi</h2>
+          <p>Pratinjau hanya memvalidasi dan TIDAK menulis data. Tulisan terjadi hanya setelah konfirmasi eksplisit.</p>
         </div>
-        <span className="ju-badge"><ShieldCheck size={14} aria-hidden="true" /> PREVIEW_ONLY</span>
+        <span className="ju-badge"><ShieldCheck size={14} aria-hidden="true" /> {commitResult?.outcome === "COMMITTED" ? "COMMIT_EXECUTED" : "PREVIEW_ONLY"}</span>
       </div>
 
       {stale && <div className="ju-notice" role="status">Input berubah — pratinjau sebelumnya dibatalkan. Jalankan pratinjau lagi.</div>}
@@ -128,32 +152,38 @@ export default function SquadImportPage() {
 
       <div className="ju-card">
         <label htmlFor="w05-season" style={{ display: "block", fontSize: 13 }}>Label musim</label>
-        <input id="w05-season" value={season} onChange={(e) => { setSeason(e.target.value); invalidate() }}
+        <input id="w05-season" value={season} onChange={(e) => { setSeason(e.target.value); invalidate() }} disabled={committing}
           style={{ width: "100%", maxWidth: 220, padding: 8, marginBottom: 12, border: "1px solid #94a3b8", borderRadius: 6 }} />
         <label htmlFor="w05-source" style={{ display: "block", fontSize: 13 }}>Sumber</label>
-        <select id="w05-source" value={source} onChange={(e) => { setSource(e.target.value); invalidate() }}
+        <select id="w05-source" value={source} onChange={(e) => { setSource(e.target.value); invalidate() }} disabled={committing}
           style={{ padding: 8, marginBottom: 12, border: "1px solid #94a3b8", borderRadius: 6 }}>
           <option value="TEMPLATE_PRD">TEMPLATE_PRD</option>
           <option value="INPUT_MANUAL_KLUB">INPUT_MANUAL_KLUB</option>
         </select>
         <label htmlFor="w05-season-id" style={{ display: "block", fontSize: 13 }}>Musim klub (otoritatif)</label>
+        {seasonError && <div className="ju-error" role="alert" style={{ marginBottom: 12 }}>
+          {seasonError} <button type="button" className="ju-btn" onClick={() => void loadSeasons()}>Coba lagi</button>
+        </div>}
         <select id="w05-season-id" value={seasonId} onChange={(e) => { setSeasonId(e.target.value); invalidate() }}
+          disabled={committing || seasonLoading}
           style={{ padding: 8, marginBottom: 12, border: "1px solid #94a3b8", borderRadius: 6 }}>
-          {seasons.length === 0 && <option value="">Tidak ada musim tersedia</option>}
+          {seasonLoading && <option value="">Memuat musim klub...</option>}
+          {!seasonLoading && !seasonError && seasons.length === 0 && <option value="">Tidak ada musim pada klub ini</option>}
+          {!seasonLoading && seasonError && <option value="">Musim tidak tersedia</option>}
           {seasons.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
         </select>
         <label htmlFor="w05-csv" style={{ display: "block", fontSize: 13 }}>CSV pemain (sintetis)</label>
-        <textarea id="w05-csv" value={csv} onChange={(e) => { setCsv(e.target.value); invalidate() }} rows={8}
+        <textarea id="w05-csv" value={csv} onChange={(e) => { setCsv(e.target.value); invalidate() }} rows={8} disabled={committing}
           aria-describedby="w05-hint" style={{ width: "100%", boxSizing: "border-box", padding: 10,
             fontFamily: "monospace", border: "1px solid #94a3b8", borderRadius: 6 }} />
         <p id="w05-hint" style={{ fontSize: 12, opacity: 0.75 }}>
           Maksimal 262.144 byte, 2.000 baris, 14 kolom. Kolom finansial/gaji ditolak.
         </p>
         <div className="ju-actions" style={{ marginTop: 12 }}>
-          <button type="button" className="ju-btn" onClick={() => { setCsv(SAMPLE); invalidate() }}>
+          <button type="button" className="ju-btn" disabled={committing} onClick={() => { setCsv(SAMPLE); invalidate() }}>
             <FileSpreadsheet size={14} aria-hidden="true" /> Muat contoh sintetis
           </button>
-          <button type="button" className="ju-btn ju-btn-primary" onClick={() => void run()} disabled={loading}>
+          <button type="button" className="ju-btn ju-btn-primary" onClick={() => void run()} disabled={loading || committing}>
             {loading ? "Memvalidasi..." : "Pratinjau"}
           </button>
         </div>
@@ -204,13 +234,22 @@ export default function SquadImportPage() {
           {commitError && <div className="ju-error" role="alert">{commitError}</div>}
           {commitResult && (
             <div className="ju-notice" role="status" style={{ marginTop: 12 }}>
-              <strong>{commitResult.label}</strong> — {commitResult.replay ? "replay, tanpa tulisan baru" : "baru"} ·
+              <strong>{commitResult.label}</strong> — {commitResult.outcome === "UNKNOWN" ? "hasil tidak diketahui; gunakan retryKey yang sama" : commitResult.replay ? "replay, tanpa tulisan baru" : "baru"} ·
               tersimpan {commitResult.count} · RPC dicoba {commitResult.attemptedRpc} · baris terkomit {commitResult.committedWrites}
               <div style={{ fontSize: 12, wordBreak: "break-all" }}>ID: {commitResult.savedIds.join(", ") || "—"}</div>
             </div>
           )}
         </div>
       )}
+      <div className="ju-card" style={{ marginTop: 16 }}>
+        <h3 style={{ marginTop: 0 }}>Pemain tersimpan (dibaca ulang dari server)</h3>
+        {rosterError ? <div className="ju-error" role="alert">{rosterError} <button className="ju-btn" onClick={() => void loadRoster()}>Coba lagi</button></div> :
+          roster.length === 0 ? <p style={{ fontSize: 13 }}>Belum ada pemain tersimpan untuk klub ini.</p> : (
+            <ul style={{ fontSize: 13 }}>
+              {roster.map((p) => <li key={p.id}>{p.full_name} — {p.date_of_birth} · {p.source_label ?? "—"} / baris {p.source_row ?? "—"}</li>)}
+            </ul>
+          )}
+      </div>
     </>
   )
 }

@@ -15,6 +15,22 @@ export interface CommitDeps {
 
 const bad = (message: string, code = "INVALID_ENVELOPE") => Response.json({ error: message, code }, { status: 400 })
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
+/** Strict server ack: only an exact, mutually exclusive, cardinality-consistent result is success. */
+function parseAck(data: unknown): { committed: boolean; replay: boolean; savedIds: string[]; count: number } | null {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null
+  const d = data as Record<string, unknown>
+  if (typeof d.committed !== "boolean" || typeof d.replay !== "boolean") return null
+  if (d.committed && d.replay) return null
+  const ids = d.saved_ids
+  if (!Array.isArray(ids) || ids.length === 0) return null
+  if (!ids.every((id) => typeof id === "string" && UUID.test(id))) return null
+  if (new Set(ids).size !== ids.length) return null
+  if (!Number.isSafeInteger(d.count) || d.count !== ids.length) return null
+  return { committed: d.committed, replay: d.replay, savedIds: ids as string[], count: ids.length }
+}
+
 /** COMMIT_EXECUTED only after the atomic RPC returns. No preview rows are written here directly. */
 export function makeCommitPOST(deps: CommitDeps) {
   return async function POST(request: Request) {
@@ -59,21 +75,29 @@ export function makeCommitPOST(deps: CommitDeps) {
         })
       }
     } catch {
-      return Response.json({ error: "Gagal melakukan impor atomik", code: "COMMIT_FAILED", attemptedRpc,
-        committedWrites: 0 }, { status: 500 })
+      // The RPC may have committed before the transport failed: outcome is genuinely unknown.
+      return Response.json({ error: "Hasil impor tidak dapat dipastikan", code: "COMMIT_UNKNOWN",
+        outcome: "UNKNOWN", attemptedRpc, committedWrites: null,
+        retryKey: input.idempotencyKey, savedIds: [] }, { status: 502 })
     }
     if (result?.error) {
-      return Response.json({ error: "Gagal melakukan impor atomik", code: "COMMIT_FAILED",
-        rpcCode: result.error.code ?? null, attemptedRpc, committedWrites: 0 }, { status: 500 })
+      return Response.json({ error: "Hasil impor tidak dapat dipastikan", code: "COMMIT_UNKNOWN",
+        outcome: "UNKNOWN", rpcCode: result.error.code ?? null, attemptedRpc,
+        committedWrites: null, retryKey: input.idempotencyKey, savedIds: [] }, { status: 502 })
     }
-    const data = result?.data
-    const savedIds: string[] = Array.isArray(data?.saved_ids) ? data.saved_ids.map(String) : []
-    const committedWrites = data?.committed === true ? Number(data?.count ?? savedIds.length) : 0
+    const ack = parseAck(result?.data)
+    if (!ack) {
+      return Response.json({ error: "Acknowledgment RPC tidak valid", code: "COMMIT_UNKNOWN",
+        outcome: "UNKNOWN", attemptedRpc, committedWrites: null,
+        retryKey: input.idempotencyKey, savedIds: [] }, { status: 502 })
+    }
     return Response.json({
-      label: "COMMIT_EXECUTED",
-      replay: data?.replay === true,
-      savedIds, count: Number(data?.count ?? savedIds.length),
-      attemptedRpc, committedWrites,
+      label: ack.committed ? "COMMIT_EXECUTED" : "REPLAY_EXECUTED",
+      outcome: ack.committed ? "COMMITTED" : "REPLAY",
+      replay: ack.replay, savedIds: ack.savedIds, count: ack.count,
+      attemptedRpc,
+      committedWrites: ack.committed ? ack.count : 0,
+      retryKey: input.idempotencyKey,
     })
   }
 }
