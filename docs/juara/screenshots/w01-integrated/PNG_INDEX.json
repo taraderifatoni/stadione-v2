@@ -1,0 +1,126 @@
+{
+  "source_commit": "638b05f32edbc24a886bce947049329a8ab0c9c6",
+  "source_tree": "e6ac68382485f97bca86200d51afa360f11261d5",
+  "runner_sha": "8c71519a322bf0497eba4a51cdff5816382d13936f46344babb8e9cc3a96db12",
+  "build_id": "Vyl6RRktS2oUzaAamB-I6",
+  "artifact_sha": "40423924e28c2ccfa20abbbd0bcceaec9b787eefd5a3c1ed5ea5a838b21c2fa2",
+  "roles": [
+    "OWNER",
+    "SPORTING_DIRECTOR",
+    "staff.qa@w01.test"
+  ],
+  "files": [
+    {
+      "file": "juara-owner-equity-1024.png",
+      "sha256": "44e4eb6984781e32bdb61d824f3d81ca1254c5bdf41275e7f051e451050f502c",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-25T00:07:58Z"
+    },
+    {
+      "file": "juara-owner-equity-1440.png",
+      "sha256": "0b0b35f423b0068f3ba5838c347875712bbd70251d7670552d61abc5126be5cc",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T00:07:50Z"
+    },
+    {
+      "file": "juara-owner-equity-390-full.png",
+      "sha256": "88020c1af2912f2700b99a0596cb398228c76f425c9dd729b94851fa2d40d356",
+      "width": 390,
+      "height": 1096,
+      "mtime_utc": "2026-11-25T00:08:12Z"
+    },
+    {
+      "file": "juara-owner-equity-390.png",
+      "sha256": "e57c11b9fb83e80f14aa686f5c3843357aef25435a1c09d7d91c04e3b1e4fd52",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T00:08:12Z"
+    },
+    {
+      "file": "juara-owner-equity-768.png",
+      "sha256": "9e90b59ef585cc406c57659da8bc8c0e622fab44484aff9957f1fd54f9687f15",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-25T00:08:05Z"
+    },
+    {
+      "file": "juara-sd-finance-excluded-1440.png",
+      "sha256": "6e76ed8fd774cabc815f2c60d92869f35a31e8ca6a6b9c823382c34586aa988c",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T00:08:19Z"
+    },
+    {
+      "file": "pos-pending-1024.png",
+      "sha256": "4680efd8b4822984e3f216173011fe6d736b11ded896c6c5d75ed67bfc3907e2",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-25T00:06:33Z"
+    },
+    {
+      "file": "pos-pending-1440.png",
+      "sha256": "d7d5bbef33b601e956267d25105483468cad169b482bbb6e3195a7173dac5ba5",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T00:06:25Z"
+    },
+    {
+      "file": "pos-pending-390-full.png",
+      "sha256": "a4bac5f2578e755f38caa9f5b16ba1435399d922dea7d6cccbb9efe208165618",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T00:06:49Z"
+    },
+    {
+      "file": "pos-pending-390.png",
+      "sha256": "a4bac5f2578e755f38caa9f5b16ba1435399d922dea7d6cccbb9efe208165618",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T00:06:49Z"
+    },
+    {
+      "file": "pos-pending-768.png",
+      "sha256": "f46edddae8c6bab7059649741224cf67aea9a3b15fc395d29db8ea998d83128a",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-25T00:06:41Z"
+    },
+    {
+      "file": "pos-report-1024.png",
+      "sha256": "be1719fb230db1a76a289cfb86d0e2823277d459abc8a6c39537f5e98426f540",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-25T00:05:37Z"
+    },
+    {
+      "file": "pos-report-1440.png",
+      "sha256": "3231677c8c3ea88ac922d0c16b0086c40167f5b60dac650b0d8952464e8c326a",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T00:05:34Z"
+    },
+    {
+      "file": "pos-report-390-full.png",
+      "sha256": "99ba7652713d8e90e5cf669d9d41dc7058a1d7ba029497e4895668470161ae1f",
+      "width": 390,
+      "height": 972,
+      "mtime_utc": "2026-11-25T00:05:45Z"
+    },
+    {
+      "file": "pos-report-390.png",
+      "sha256": "8b9d8003ae19ead7831b304e8371a4cbd0059d37fc1380fbac75a13ad0d2f574",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T00:05:45Z"
+    },
+    {
+      "file": "pos-report-768.png",
+      "sha256": "2df6e863721acb7909f24896c25f0789e7d6f94e3dbb429c83aa122a9b6a669a",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-25T00:05:41Z"
+    }
+  ]
+}

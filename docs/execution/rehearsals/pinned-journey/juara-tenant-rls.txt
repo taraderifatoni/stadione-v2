@@ -1,0 +1,4 @@
+own REST=200
+body=[{"id":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","name":"Other FC"}]
+foreign REST=200
+body=[]

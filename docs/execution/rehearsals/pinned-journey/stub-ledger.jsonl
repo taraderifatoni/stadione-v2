@@ -1,0 +1,3 @@
+{"event":"refund_submit","at":"2026-11-25T00:04:30.144Z","scenario":"pending","invoice":"INV-REFUND-RT","amount":150000,"refund_id":"STUB-REFUND-a70nk5"}
+{"event":"refund_lookup","at":"2026-11-25T00:04:30.469Z","scenario":"pending","refund_id":"STUB-REFUND-a70nk5","invoice":"INV-REFUND-RT"}
+{"event":"refund_lookup","at":"2026-11-25T00:04:51.555Z","scenario":"refund_success","refund_id":"STUB-REFUND-a70nk5","invoice":"INV-REFUND-RT"}

@@ -1,0 +1,14 @@
+{
+  "pin_kind": "integrated-app-source",
+  "commit": "638b05f32edbc24a886bce947049329a8ab0c9c6",
+  "source_tree_sha": "e6ac68382485f97bca86200d51afa360f11261d5",
+  "runner_sha256": "8c71519a322bf0497eba4a51cdff5816382d13936f46344babb8e9cc3a96db12",
+  "build_id": "Vyl6RRktS2oUzaAamB-I6",
+  "artifact_sha256": "40423924e28c2ccfa20abbbd0bcceaec9b787eefd5a3c1ed5ea5a838b21c2fa2",
+  "artifact_files": 1091,
+  "declared_paths": [
+    ".next/server/app",
+    ".next/static"
+  ],
+  "note": "rebuilt from committed source 638b05f; previous hVCF... build was pre-commit preparation evidence"
+}

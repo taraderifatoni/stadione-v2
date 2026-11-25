@@ -1,0 +1,1 @@
+"{\"put\":{\"status\":200,\"body\":{\"ok\":true,\"revision\":3}},\"sdGet\":{\"status\":200,\"body\":{\"ok\":true,\"draft\":{\"philosophy\":{},\"guardrails\":{\"scrMax\":60}},\"revision\":3,\"legacyMigrated\":true}}}"

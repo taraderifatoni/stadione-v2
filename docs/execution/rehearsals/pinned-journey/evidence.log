@@ -1,0 +1,56 @@
+W01 PINNED ISOLATED INTEGRATED JOURNEY — SANITIZED EVIDENCE
+25 Nov 2026 (UTC+7). One owned disposable DB + owned loopback stack. No production deploy/mutation,
+no live provider, no paid spend, no legacy rollback rerun, no static fallback expansion.
+
+PIN FROM COMMITTED SOURCE (supersedes pre-commit build hVCFzbkmX3dUCJ-8Ibv0A)
+ commit 638b05f32edbc24a886bce947049329a8ab0c9c6; source tree e6ac68382485f97bca86200d51afa360f11261d5
+ runner sha256 8c71519a322bf0497eba4a51cdff5816382d13936f46344babb8e9cc3a96db12
+ NEW BUILD_ID Vyl6RRktS2oUzaAamB-I6; deterministic artifact digest 40423924e28c2ccfa20abbbd0bcceaec9b787eefd5a3c1ed5ea5a838b21c2fa2
+ over 1091 files under .next/server/app and .next/static (sorted path + per-file sha256).
+ Rebuild log source=638b05f; pin.json persisted. Invalid W02 pin 5cb87f5 remains retired.
+
+OWNED FIXTURE / MIGRATION ORDER
+ owner w01-pos-stage-20261124T235107Z_334965, DB w01_pos_stage_20261124235107_334965; both exact
+ W01_EXPECTED_OWNER/W01_EXPECTED_DB required for every SQL execution. Baseline MIG01-06 + MIG12-20
+ from stage setup, then MIG07 academy + MIG11 counters, then JUARA M-00..M-16 in filename order,
+ then synthetic QA identities/clubs/members and the W01 paid-tender seed. Grants added SELECT on
+ public/auth tables to authenticated/anon (W02 rehearsal precedent). Owned GoTrue fixture had issued
+ role="" for the three new JUARA QA users; their role was corrected to 'authenticated' in the owned
+ w02_auth_stage DB so RLS could resolve membership. No production/auth account was touched.
+
+JUARA OWNER / SD / TENANT JOURNEY (real QA sessions via :3217 -> candidate :3210)
+ owner GET draft revision0 null -> PUT equity 15b revision1 -> GET equity 15b -> stale PUT(rev0)
+ 409 VERSION_CONFLICT revision1 -> GET unchanged -> authorized PUT rev1 equity 16b -> GET equity 16b
+ revision2 (restore local edit after conflict). SD GET revision2 showed guardrails.scrMax only, NO
+ equity; SD PUT equity 999 still left owner equity 16b intact (owner GET revision3: scrMax60, equity
+ 16b). Other tenant GET returned ITS OWN empty draft (positive control), and direct RLS probes with
+ its token: own club -> 1 row, claimed QA club -> [] and PATCH QA club -> 403/42501, QA club name
+ unchanged. Evidence files juara-owner-api.json, juara-owner-restore.json, juara-sd-api.json,
+ juara-sd-write.json, juara-other-api.json, juara-tenant-rls.txt.
+
+POS PENDING / RECOVERY / REFUND / REPORT
+ staff.qa login, DOKU checkout generated signed callback -> HTTP200 paid; terminal verify cleared;
+ subsequent refund on seeded tender returned 202 pending twice (same STUB id, guarded stub), then
+ after switching the owned candidate to refund_success the same attempt reconciled -> 200
+ reconciled and replay -> 200 duplicate (exactly one finalize). Report shows Settled gross Rp487.000,
+ Refund dikonfirmasi Rp150.000, NET Rp337.000. DB state: bookings=2, tenders=4 (settled3/refunded1),
+ payments=4 (paid2/refunded1), attempts=1 settled=1, refunds=1; stub ledger 1 submit/2 lookups.
+ No duplicate booking/invoice/payment/refund from the replay.
+
+VISUAL / PM
+ 16 changed integrated critical screenshots at 1440/1024/768/390 + 390 full where relevant: JUARA
+ owner equity step (4+full), SD finance-excluded (1440), POS pending invoice (4+full), POS report
+ with NET (4+full). PM opened every image; hashes/dimensions in PNG_INDEX.json with source/build/
+ pin metadata. Historical accepted PNGs were NOT relabelled; this is one integration smoke package.
+
+WORKER OUTPUTS CONSUMED
+ D6 W01_INTEGRATED_PROVENANCE_WORKER.md: verified commit/tree ancestry, M00-M16 JUARA migration order,
+ preservation of W01/W02/W03 source and shared DOKU guard, and evidence checklist.
+ D1 W01_JUARA_INTEGRATION_CRITERIA_UPDATED.md: N1-N8 statuses, 8 next conditions, priority feature
+ queue, Academy decisions and 86 baseline preserved, no weighted percent.
+
+GATE POSITION
+ This is integrated runtime/visual SMOKE evidence on owned disposable resources, not release or
+ production acceptance. Provider sandbox/idempotency contract, named human incident owner,
+ verifiable W02 release artifact pin, reviewer acceptance of this package, production verification
+ and final release remain OPEN. Old payment rollback stays FAILED/RETIRED.
