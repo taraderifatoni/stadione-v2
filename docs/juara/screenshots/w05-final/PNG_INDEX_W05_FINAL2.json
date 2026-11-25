@@ -9,77 +9,121 @@
       "sha256": "eb388b0755b1b4aee78537e98d4da61316c36b0b7485b02fa8d621729a0edaf7",
       "width": 1440,
       "height": 900,
-      "mtime_utc": "2026-11-25T07:08:45Z"
+      "mtime_utc": "2026-11-25T07:08:45Z",
+      "source_commit": "d57c582eefc05a3138ae71dd7380a2d773d114b8",
+      "build_id": "hxYPX_FQr-29y8c-NYHPK",
+      "canonical_digest": "f8667ef9b4304c0b83f76979fc942f41a8fd6df4f6dc59771ec003a5a99f32d2",
+      "provenance": "ATOMIC_CORRECT_CAPTURE"
     },
     {
       "file": "final-linked-conflict-1440.png",
       "sha256": "a89d91b809c58b72c46983bafc3c4182311fa73e1b48f5ddfb8e7f9c1dbb11ae",
       "width": 1440,
       "height": 900,
-      "mtime_utc": "2026-11-25T06:49:30Z"
+      "mtime_utc": "2026-11-25T06:49:30Z",
+      "source_commit": "534d00f552cd09564936c8a70504d8d5d659354d",
+      "build_id": "dLzS5BnKbmkaH0B9j3DZ9",
+      "canonical_digest": "a4d4afbd6ad4ddb90baa940a7dffedcde49f115db6c70d19850f3879ce26741b",
+      "provenance": "HISTORICAL_PREVIEW_ACCEPTED"
     },
     {
       "file": "final-newpreview-1440.png",
       "sha256": "fd76bab82944cc3de3bf407e33b60854722c618a3ef643351cd3e38687ba1c3c",
       "width": 1440,
       "height": 900,
-      "mtime_utc": "2026-11-25T06:49:30Z"
+      "mtime_utc": "2026-11-25T06:49:30Z",
+      "source_commit": "534d00f552cd09564936c8a70504d8d5d659354d",
+      "build_id": "dLzS5BnKbmkaH0B9j3DZ9",
+      "canonical_digest": "a4d4afbd6ad4ddb90baa940a7dffedcde49f115db6c70d19850f3879ce26741b",
+      "provenance": "HISTORICAL_PREVIEW_ACCEPTED"
     },
     {
       "file": "final-newpreview-390-full.png",
       "sha256": "a32b78b3611a98e325ddd97850424432da5f6d702478bda87bc980d946e098dd",
       "width": 390,
       "height": 1701,
-      "mtime_utc": "2026-11-25T06:49:30Z"
+      "mtime_utc": "2026-11-25T06:49:30Z",
+      "source_commit": "534d00f552cd09564936c8a70504d8d5d659354d",
+      "build_id": "dLzS5BnKbmkaH0B9j3DZ9",
+      "canonical_digest": "a4d4afbd6ad4ddb90baa940a7dffedcde49f115db6c70d19850f3879ce26741b",
+      "provenance": "HISTORICAL_PREVIEW_ACCEPTED"
     },
     {
       "file": "final-sample-inflight-1440.png",
       "sha256": "d48de6c61c73b7c2179f995626615fc350f0c5b266f4d932c773b067bf50ac51",
       "width": 1440,
       "height": 900,
-      "mtime_utc": "2026-11-25T06:49:30Z"
+      "mtime_utc": "2026-11-25T06:49:30Z",
+      "source_commit": "534d00f552cd09564936c8a70504d8d5d659354d",
+      "build_id": "dLzS5BnKbmkaH0B9j3DZ9",
+      "canonical_digest": "a4d4afbd6ad4ddb90baa940a7dffedcde49f115db6c70d19850f3879ce26741b",
+      "provenance": "HISTORICAL_PREVIEW_ACCEPTED"
     },
     {
       "file": "final-sample-inflight-stale-1440.png",
       "sha256": "d48de6c61c73b7c2179f995626615fc350f0c5b266f4d932c773b067bf50ac51",
       "width": 1440,
       "height": 900,
-      "mtime_utc": "2026-11-25T06:49:30Z"
+      "mtime_utc": "2026-11-25T06:49:30Z",
+      "source_commit": "534d00f552cd09564936c8a70504d8d5d659354d",
+      "build_id": "dLzS5BnKbmkaH0B9j3DZ9",
+      "canonical_digest": "a4d4afbd6ad4ddb90baa940a7dffedcde49f115db6c70d19850f3879ce26741b",
+      "provenance": "HISTORICAL_PREVIEW_ACCEPTED"
     },
     {
       "file": "final-success-1024.png",
       "sha256": "5f2e013a3f9fff91110e388cfb248baccffb0ffbc4e682bdb005a81eac5ec326",
       "width": 1024,
       "height": 768,
-      "mtime_utc": "2026-11-25T07:08:36Z"
+      "mtime_utc": "2026-11-25T07:08:36Z",
+      "source_commit": "d57c582eefc05a3138ae71dd7380a2d773d114b8",
+      "build_id": "hxYPX_FQr-29y8c-NYHPK",
+      "canonical_digest": "f8667ef9b4304c0b83f76979fc942f41a8fd6df4f6dc59771ec003a5a99f32d2",
+      "provenance": "ATOMIC_CORRECT_CAPTURE"
     },
     {
       "file": "final-success-1440.png",
       "sha256": "c6e62505340d61e4bebce017b2f3561b7e346b78fc0eab0ac4351c4b8a0d1f02",
       "width": 1440,
       "height": 900,
-      "mtime_utc": "2026-11-25T07:08:35Z"
+      "mtime_utc": "2026-11-25T07:08:35Z",
+      "source_commit": "d57c582eefc05a3138ae71dd7380a2d773d114b8",
+      "build_id": "hxYPX_FQr-29y8c-NYHPK",
+      "canonical_digest": "f8667ef9b4304c0b83f76979fc942f41a8fd6df4f6dc59771ec003a5a99f32d2",
+      "provenance": "ATOMIC_CORRECT_CAPTURE"
     },
     {
       "file": "final-success-390-full.png",
       "sha256": "1ac6bf2afab5a0f0894f9f24202304f956bd25dbb95f5df8e47ada798a280c4c",
       "width": 390,
       "height": 1973,
-      "mtime_utc": "2026-11-25T07:08:38Z"
+      "mtime_utc": "2026-11-25T07:08:38Z",
+      "source_commit": "d57c582eefc05a3138ae71dd7380a2d773d114b8",
+      "build_id": "hxYPX_FQr-29y8c-NYHPK",
+      "canonical_digest": "f8667ef9b4304c0b83f76979fc942f41a8fd6df4f6dc59771ec003a5a99f32d2",
+      "provenance": "ATOMIC_CORRECT_CAPTURE"
     },
     {
       "file": "final-success-390.png",
       "sha256": "323d3066c922b5e5c38f76f39513460ca01f4932ef6aafaecec9f20cbede6a9c",
       "width": 390,
       "height": 844,
-      "mtime_utc": "2026-11-25T07:08:38Z"
+      "mtime_utc": "2026-11-25T07:08:38Z",
+      "source_commit": "d57c582eefc05a3138ae71dd7380a2d773d114b8",
+      "build_id": "hxYPX_FQr-29y8c-NYHPK",
+      "canonical_digest": "f8667ef9b4304c0b83f76979fc942f41a8fd6df4f6dc59771ec003a5a99f32d2",
+      "provenance": "ATOMIC_CORRECT_CAPTURE"
     },
     {
       "file": "final-success-768.png",
       "sha256": "d3278eb1e63df4c132dcd9ddcd8637e3e772a3c2ca19d14734808e986d30fd00",
       "width": 768,
       "height": 1024,
-      "mtime_utc": "2026-11-25T07:08:37Z"
+      "mtime_utc": "2026-11-25T07:08:37Z",
+      "source_commit": "d57c582eefc05a3138ae71dd7380a2d773d114b8",
+      "build_id": "hxYPX_FQr-29y8c-NYHPK",
+      "canonical_digest": "f8667ef9b4304c0b83f76979fc942f41a8fd6df4f6dc59771ec003a5a99f32d2",
+      "provenance": "ATOMIC_CORRECT_CAPTURE"
     }
   ],
   "fresh_frame_count": 6,
