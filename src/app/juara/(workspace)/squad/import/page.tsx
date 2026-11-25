@@ -102,7 +102,7 @@ export default function SquadImportPage() {
           Maksimal 262.144 byte, 2.000 baris, 14 kolom. Kolom finansial/gaji ditolak.
         </p>
         <div className="ju-actions" style={{ marginTop: 12 }}>
-          <button type="button" className="ju-btn" onClick={() => setCsv(SAMPLE)}>
+          <button type="button" className="ju-btn" onClick={() => { setCsv(SAMPLE); invalidate() }}>
             <FileSpreadsheet size={14} aria-hidden="true" /> Muat contoh sintetis
           </button>
           <button type="button" className="ju-btn ju-btn-primary" onClick={() => void run()} disabled={loading}>
