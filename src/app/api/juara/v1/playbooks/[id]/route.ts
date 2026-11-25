@@ -24,7 +24,11 @@ export function makeDetailGET(deps: DetailDeps) {
     if (!snapshot) {
       return Response.json({ error: "Playbook tersimpan tidak ditemukan", code: "SNAPSHOT_NOT_FOUND" }, { status: 404 })
     }
-    return Response.json({ ok: true, snapshot: detailForRole(snapshot, auth.role as JuaraRole) })
+    return Response.json({
+      ok: true,
+      snapshot: detailForRole(snapshot.snapshot, auth.role as JuaraRole),
+      currentClubContext: snapshot.currentClub,
+    })
   }
 }
 

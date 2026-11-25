@@ -125,7 +125,7 @@ export default function OwnerWizard() {
   const [pdfError, setPdfError] = useState<string | null>(null)
   const [saveLoading, setSaveLoading] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
-  const [saveResult, setSaveResult] = useState<string | null>(null)
+  const [saveResult, setSaveResult] = useState<{ id: string } | null>(null)
   const [draftStatus, setDraftStatus] = useState<string | null>(null)
   const [revision, setRevision] = useState(0)
   const [conflict, setConflict] = useState(false)
@@ -368,7 +368,7 @@ export default function OwnerWizard() {
       })
       const body = await res.json()
       if (!res.ok) throw new Error(body.error ?? "Gagal menyimpan Playbook")
-      setSaveResult(`Playbook tersimpan (ID ${String(body.id ?? "-").slice(0, 8)}).`)
+      setSaveResult({ id: String(body.id ?? "") })
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : "Gagal menyimpan Playbook")
     } finally {
@@ -655,7 +655,12 @@ export default function OwnerWizard() {
             <button className="ju-btn" type="button" onClick={savePlaybook} disabled={saveLoading}>
               <Save size={15} aria-hidden="true" /> {saveLoading ? "Menyimpan..." : "Simpan Playbook"}
             </button>
-            {saveResult && <span className="ju-notice" role="status"><Check size={14} aria-hidden="true" /> {saveResult}</span>}
+            {saveResult && (
+              <span className="ju-notice" role="status" style={{ display: "inline-flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                <Check size={14} aria-hidden="true" /> Playbook tersimpan (ID {saveResult.id.slice(0, 8)}).
+                <a className="ju-btn" href={`/juara/playbooks?id=${encodeURIComponent(saveResult.id)}`}>Buka arsip</a>
+              </span>
+            )}
             {pdfError && <span className="ju-error" role="alert">{pdfError}</span>}
             {saveError && <span className="ju-error" role="alert">{saveError}</span>}
           </div>

@@ -30,7 +30,7 @@ export function makeSavedExportPOST(deps: SavedExportDeps) {
       return Response.json({ error: "Playbook tersimpan tidak ditemukan", code: "SNAPSHOT_NOT_FOUND" }, { status: 404 })
     }
     // Summary from PERSISTED fields only; downloader identity from CURRENT session, not saved row.
-    const summary = summaryFromSaved(snapshot)
+    const summary = summaryFromSaved(snapshot.snapshot, snapshot.currentClub.leagueTier)
     const meta = deps.meta
       ? deps.meta(auth)
       : exportMetadata({ id: auth.userId, email: auth.email }, auth.role)
