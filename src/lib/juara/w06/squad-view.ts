@@ -29,9 +29,12 @@ export interface SquadView {
   fit: Array<{ playerId: string; role: string; depth: Depth | null; explanation: string }>
   filters: { role: string; depth: string; source: string }
   rows: Array<SquadPlayer & { role: string; depth: Depth | null; fit: string }>
+  ageAssumption: { asOf: string; rule: "STRICT_UNDER_21"; note: string }
 }
 
-const AGE_BRACKETS = ["17-21", "22-24", "25-29", "30-33"]
+const AGE_BRACKETS = ["17-21", "22-24", "25-29", "30-33"] as const
+const BELOW_17 = "below17"
+const ABOVE_33 = "above33"
 
 function ageOf(dob: string, now: Date) {
   const d = new Date(`${dob}T00:00:00Z`)
@@ -42,13 +45,28 @@ function ageOf(dob: string, now: Date) {
 }
 
 function bracketOf(age: number) {
+  if (age < 17) return BELOW_17
   if (age <= 21) return AGE_BRACKETS[0]
   if (age <= 24) return AGE_BRACKETS[1]
   if (age <= 29) return AGE_BRACKETS[2]
-  return AGE_BRACKETS[3]
+  if (age <= 33) return AGE_BRACKETS[3]
+  return ABOVE_33
 }
 
-/** Pure read-only squad projection: headcount counts each player ID once; coverage may reuse a player. */
+function knownRole(player: SquadPlayer) {
+  const primary = (player.primary_role ?? "").trim().toUpperCase()
+  const secondary = (player.secondary_role ?? "").trim().toUpperCase()
+  if (COVERAGE_ROLES.includes(primary as never)) return primary
+  // Explicit slice limitation: secondary is fallback only, never a tactical optimiser.
+  if (COVERAGE_ROLES.includes(secondary as never)) return secondary
+  return ""
+}
+
+/**
+ * Pure read-only squad projection. Headcount counts each player ID once;
+ * 33 coverage slots are depth cells, not a second player count.
+ * Depth is a derived ARI/order heuristic, not an authoritative fit judgement.
+ */
 export function buildSquadView(
   players: SquadPlayer[],
   options: { horizonYears: 1 | 3; target: "CHAMPION_1Y" | "SUSTAINABLE_3Y"; now?: Date; filters?: { role?: string; depth?: string; source?: string } }
@@ -56,50 +74,73 @@ export function buildSquadView(
   const unique = new Map<string, SquadPlayer>()
   for (const p of players) if (p?.id && !unique.has(p.id)) unique.set(p.id, p)
   const all = [...unique.values()]
+  const now = options.now ?? new Date()
+  const ageById = new Map<string, number>()
+  for (const p of all) ageById.set(p.id, ageOf(p.date_of_birth, now))
+
+  const roleById = new Map<string, string>()
   const byRole = new Map<string, SquadPlayer[]>()
   for (const p of all) {
-    const primary = (p.primary_role ?? "").trim().toUpperCase()
-    const secondary = (p.secondary_role ?? "").trim().toUpperCase()
-    const role = COVERAGE_ROLES.includes(primary as never) ? primary
-      : COVERAGE_ROLES.includes(secondary as never) ? secondary : "" 
+    const role = knownRole(p)
     if (!role) continue
+    roleById.set(p.id, role)
     const list = byRole.get(role) ?? []
-    list.push(p); byRole.set(role, list)
+    list.push(p)
+    byRole.set(role, list)
   }
   for (const list of byRole.values()) {
     list.sort((a, b) => (b.academy_readiness_index ?? -1) - (a.academy_readiness_index ?? -1)
       || String(a.id).localeCompare(String(b.id)))
   }
-  const assigned = new Map<string, { role: string; depth: Depth }>()
+
+  const depthById = new Map<string, Depth>()
+  const used = new Set<string>()
   const roleGroups: SquadView["roleGroups"] = []
   const gaps: SquadView["gaps"] = []
+
+  const fill = (role: string, depth: Depth, pool: SquadPlayer[]) => {
+    const p = pool.find((candidate) => !used.has(candidate.id))
+    if (!p) {
+      gaps.push({ role, depth })
+      roleGroups.push({ role, depth, playerId: null, playerName: null })
+      return
+    }
+    used.add(p.id)
+    depthById.set(p.id, depth)
+    roleGroups.push({ role, depth, playerId: p.id, playerName: p.full_name })
+  }
+
   for (const role of COVERAGE_ROLES) {
     const list = byRole.get(role) ?? []
-    DEPTHS.forEach((depth, i) => {
-      const p = list[i]
-      if (p) {
-        assigned.set(p.id, { role, depth })
-        roleGroups.push({ role, depth, playerId: p.id, playerName: p.full_name })
-      } else {
-        gaps.push({ role, depth })
-        roleGroups.push({ role, depth, playerId: null, playerName: null })
-      }
-    })
+    const adults = list.filter((p) => (ageById.get(p.id) ?? 0) >= 21)
+    const under21 = list.filter((p) => (ageById.get(p.id) ?? 0) < 21)
+    fill(role, "STARTER", adults)
+    fill(role, "BACKUP", adults)
+    // Prototype assumption: strict age < 21 at `now`; not a league-eligibility rule.
+    fill(role, "U21_SHADOW", under21)
   }
-  const now = options.now ?? new Date()
+
+  const asOf = now.toISOString()
   const fit = all.map((p) => {
-    const a = assigned.get(p.id)
-    const age = ageOf(p.date_of_birth, now)
+    const role = roleById.get(p.id) ?? "UNGROUPED"
+    const depth = depthById.get(p.id) ?? null
+    const age = ageById.get(p.id) ?? -1
+    const depthText = depth
+      ? `depth ${depth}`
+      : role === "UNGROUPED"
+        ? "tanpa peran yang dikenal"
+        : "tanpa depth (di luar slot STARTER/BACKUP dan bukan U21 yang memenuhi asumsi)"
     return {
       playerId: p.id,
-      role: a?.role ?? "UNGROUPED",
-      depth: a?.depth ?? null,
-      explanation: `Depth = heuristik turunan dari ARI/urutan, bukan penilaian kecocokan authoritative. `
-        + `Peran ${a?.role ?? "tidak diketahui"} dari ${p.primary_role ?? "—"}${p.secondary_role ? ` / sekunder ${p.secondary_role} (fallback bila primer tidak cocok)` : ""}; `
-        + `baris tanpa peran yang dikenal tetap UNGROUPED dan tidak diberi fit. `
-        + `usia ${age} (${bracketOf(age)}), grade ${p.current_ability_grade ?? "—"}, ARI ${p.academy_readiness_index ?? "—"}.`,
+      role,
+      depth,
+      explanation: `Heuristik turunan dari ARI/urutan, bukan penilaian kecocokan authoritative. `
+        + `Peran ${role} dari ${p.primary_role ?? "—"}${p.secondary_role ? ` / sekunder ${p.secondary_role} (fallback bila primer tidak dikenal)` : ""}; ${depthText}. `
+        + `usia ${age} (${bracketOf(age)}), grade ${p.current_ability_grade ?? "—"}, ARI ${p.academy_readiness_index ?? "—"}. `
+        + `U21_SHADOW memakai asumsi prototipe usia < 21 pada ${asOf}; bukan eligibilitas liga.`,
     }
   })
+
   const filters = {
     role: options.filters?.role ?? "ALL",
     depth: options.filters?.depth ?? "ALL",
@@ -112,14 +153,20 @@ export function buildSquadView(
     .filter((p) => filters.source === "ALL" || p.source_label === filters.source)
     .map((p) => ({ ...p, role: fitById.get(p.id)?.role ?? "UNGROUPED",
       depth: fitById.get(p.id)?.depth ?? null, fit: fitById.get(p.id)?.explanation ?? "" }))
+
   return {
     label: "READ_ONLY",
     headcount: all.length,
     coverageSlots: COVERAGE_ROLES.length * DEPTHS.length,
     roleGroups, gaps,
-    ungrouped: all.filter((p) => !assigned.has(p.id)).length,
+    ungrouped: all.filter((p) => !roleById.has(p.id)).length,
     ageMatrix: buildAgeMatrix(27, options.horizonYears),
     gradeQuota: computeGradeQuota(options.target),
     fit, filters, rows,
+    ageAssumption: {
+      asOf,
+      rule: "STRICT_UNDER_21",
+      note: "Asumsi prototipe untuk slot U21, bukan aturan eligibilitas liga.",
+    },
   }
 }
