@@ -32,11 +32,11 @@
   },
   "expectedCodes": {
     "moneyExtraKey": {
-      "canonical": "INVALID_MONEY",
-      "explicitlyAccepted": ["INVALID_MONEY", "UNKNOWN_FIELD", "INVALID_MONEY_TYPE"],
-      "rationale": "MoneyError/validateContractEvent already use INVALID_MONEY; UNKNOWN_FIELD is the existing event-level extra-key code. New strict money keys must use one of these explicit codes, never a bare throw."
+      "canonical": "UNKNOWN_MONEY_FIELD",
+      "explicitlyAccepted": ["UNKNOWN_MONEY_FIELD", "INVALID_MONEY", "UNKNOWN_FIELD", "INVALID_MONEY_TYPE"],
+      "rationale": "Corrected after PM/D1 integration: D1 implemented the explicitly agreed canonical code UNKNOWN_MONEY_FIELD for exact-key MoneyDTO violations. The older INVALID_MONEY/UNKNOWN_FIELD/INVALID_MONEY_TYPE entries remain only as documented explicit equivalents. A bare throw is still never accepted."
     },
-    "moneyMalformed": ["INVALID_MONEY", "INVALID_EVENT", "INVALID_SERIALIZATION_FIELD", "INVALID_MONEY_TYPE", "INVALID_MINOR_UNIT", "UNSUPPORTED_CURRENCY", "UNSUPPORTED_SCALE"],
+    "moneyMalformed": ["UNKNOWN_MONEY_FIELD", "INVALID_MONEY", "INVALID_EVENT", "INVALID_SERIALIZATION_FIELD", "INVALID_MONEY_TYPE", "INVALID_MINOR_UNIT", "UNSUPPORTED_CURRENCY", "UNSUPPORTED_SCALE"],
     "serializerField": {
       "canonical": "INVALID_SERIALIZATION_FIELD",
       "commonlyAccepted": ["INVALID_SERIALIZATION_FIELD", "INVALID_EVENT"],
@@ -104,25 +104,44 @@
     "importBlocked": false,
     "baseline": {
       "head": "ccc671580c76cc50e74c39292b7707a0952a267d",
+      "recordedAtCommit": "dc05cebb71c92a720e19bb8e8f051a4f46fa0ab6",
       "exitCode": 1,
       "tests": 245,
       "passed": 26,
       "failed": 219,
       "skipped": 0,
       "todo": 0,
-      "interpretation": "Expected RED on the unfixed baseline. All 219 failures are behavioral assertions against the three reproduced blockers, not import, syntax or harness errors."
+      "interpretation": "Expected RED on the unfixed baseline. All 219 failures are behavioral assertions against the three reproduced blockers, not import, syntax or harness errors.",
+      "note": "Counts were recorded before this fixture-contract correction. The correction changes assertions and expected codes only; the case count remains exactly 245."
     },
     "postIntegration": {
       "status": "DEFERRED",
-      "reason": "PM/D1 DTO-closure integration is not present in this isolated worktree. Re-run the same command after integration; target is 245/245 pass with zero failures."
+      "reason": "PM reported 5 failing cases after D1/PM source integration: DT-MON-01..04 needed the implemented canonical UNKNOWN_MONEY_FIELD code, and DT-MON-07 needed independent assertions for the validated normalized event versus the mutated invalid raw input. Both fixture-contract corrections are applied here; PM must re-run the integrated suite. This isolated worktree remains on the unfixed baseline, so the D6 file was intentionally not re-run here.",
+      "verificationInThisWorktree": "JSON parse check and TypeScript typecheck of the changed test file only; no claim of a green run.",
+      "target": "245/245 pass on the integrated tree with zero failures and explicit error codes throughout."
     }
+  },
+  "correction": {
+    "date": "2026-11-26",
+    "requestedBy": "PM (5 failing cases after D1/PM integration)",
+    "filesChanged": [
+      "tests/juara/w07-dto-adversarial.test.ts",
+      "docs/execution/rehearsals/w07/dto-expected.json"
+    ],
+    "changes": [
+      "MONEY_EXTRA_CODES: UNKNOWN_MONEY_FIELD is now canonical first for DT-MON-01..04; explicit-code-only assertion preserved.",
+      "MONEY_MALFORMED_CODES: UNKNOWN_MONEY_FIELD added so the mutated raw input rejection in DT-MON-07 and canary-polluted amount in DT-MON-10 accept D1's implemented code.",
+      "DT-MON-07: serialize the validated normalized event for the clean-output invariant; separately require the mutated invalid raw input to be rejected with an explicit malformed-money code and to carry no canary in the rejection.",
+      "dto-expected.json: expected codes, requirements, baseline text/status and integration notes updated accordingly."
+    ],
+    "preserved": "All 245 cases, hardcoded independence, no bare-throw acceptance, no source/helper edit, no UI/DB/runtime/deploy/provider/payment, no paid spend, no ACK."
   },
   "fixtures": [
     {
       "id": "DT-MON-01",
       "group": "money_exact_keys",
       "input": "parseMoney({ amountMinor:'100', currency:'IDR', scale:2, salary_enc:'D6_CANARY_SALARY_ENC' })",
-      "expected": { "explicitErrorCode": "INVALID_MONEY" },
+      "expected": { "explicitErrorCode": "UNKNOWN_MONEY_FIELD", "acceptedCodes": ["UNKNOWN_MONEY_FIELD", "INVALID_MONEY", "UNKNOWN_FIELD", "INVALID_MONEY_TYPE"] },
       "baselineObserved": "no throw; extra key accepted",
       "status": "BASELINE_FAILED"
     },
@@ -130,7 +149,7 @@
       "id": "DT-MON-02",
       "group": "money_exact_keys",
       "input": "parseMoney({ ...money, transfer_fee_capitalized_enc: canary })",
-      "expected": { "explicitErrorCode": "INVALID_MONEY" },
+      "expected": { "explicitErrorCode": "UNKNOWN_MONEY_FIELD", "acceptedCodes": ["UNKNOWN_MONEY_FIELD", "INVALID_MONEY", "UNKNOWN_FIELD", "INVALID_MONEY_TYPE"] },
       "baselineObserved": "no throw; _enc key accepted",
       "status": "BASELINE_FAILED"
     },
@@ -138,7 +157,7 @@
       "id": "DT-MON-03",
       "group": "money_exact_keys",
       "input": "parseMoney({ ...money, nested: { salary_enc: canary, amountMinor: secret } })",
-      "expected": { "explicitErrorCode": "INVALID_MONEY" },
+      "expected": { "explicitErrorCode": "UNKNOWN_MONEY_FIELD", "acceptedCodes": ["UNKNOWN_MONEY_FIELD", "INVALID_MONEY", "UNKNOWN_FIELD", "INVALID_MONEY_TYPE"] },
       "baselineObserved": "no throw; nested canary accepted",
       "status": "BASELINE_FAILED"
     },
@@ -146,7 +165,7 @@
       "id": "DT-MON-04",
       "group": "money_exact_keys",
       "input": "parseMoney({ ...money, extra: [canary, { salary_enc: secret }] })",
-      "expected": { "explicitErrorCode": "INVALID_MONEY" },
+      "expected": { "explicitErrorCode": "UNKNOWN_MONEY_FIELD", "acceptedCodes": ["UNKNOWN_MONEY_FIELD", "INVALID_MONEY", "UNKNOWN_FIELD", "INVALID_MONEY_TYPE"] },
       "baselineObserved": "no throw; array-valued extra accepted",
       "status": "BASELINE_FAILED"
     },
@@ -169,10 +188,22 @@
     {
       "id": "DT-MON-07",
       "group": "money_fresh_parse",
-      "input": "validateContractEvent(baseEvent()); mutate caller amount and eventId afterwards",
-      "expected": { "normalizedEventUnchanged": true, "amount": { "amountMinor": "123456700", "currency": "IDR", "scale": 2 }, "serializedHasNoCanary": true },
-      "baselineObserved": "normalized event changed after caller mutation",
-      "status": "BASELINE_FAILED"
+      "input": "validateContractEvent(baseEvent()); mutate caller amount to USD + salary_enc and eventId afterwards",
+      "requirements": {
+        "a": "Serialize the previously validated normalized DTO, not the mutated raw input: output must keep the original clean amount and contain no canary.",
+        "b": "Serializing the mutated invalid raw input must throw an explicit malformed-money code and must not leak the canary or secret minor in the rejection."
+      },
+      "expected": {
+        "normalizedEventUnchanged": true,
+        "normalizedOutputAmount": { "amountMinor": "123456700", "currency": "IDR", "scale": 2 },
+        "normalizedOutputHasNoCanary": true,
+        "mutatedRawRoles": ["OWN", "CEO", "FIN"],
+        "mutatedRawExplicitCodeIn": ["UNKNOWN_MONEY_FIELD", "INVALID_MONEY", "INVALID_EVENT", "INVALID_SERIALIZATION_FIELD", "INVALID_MONEY_TYPE", "INVALID_MINOR_UNIT", "UNSUPPORTED_CURRENCY", "UNSUPPORTED_SCALE"],
+        "mutatedRawRejectionHasNoCanary": true
+      },
+      "baselineObserved": "normalized event changed after caller mutation; mutated raw USD/canary input was accepted by serializeForRole instead of being rejected",
+      "status": "BASELINE_FAILED",
+      "correction": "Fixture-contract fix after PM integration: the invalid mutated raw input is no longer serialized as if it were valid; requirements (a) and (b) are asserted independently."
     },
     {
       "id": "DT-MON-08",

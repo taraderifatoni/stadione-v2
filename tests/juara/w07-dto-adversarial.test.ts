@@ -148,8 +148,13 @@ const arrayCanary = (): unknown[] => [CANARY, { salary_enc: SECRET }]
 // Explicit, enumerated code sets. The first entry is the canonical code this
 // fixture contract requires; the others are the documented equivalent codes a
 // shared PM/D1 validated projection may emit. A bare throw is never accepted.
-const MONEY_EXTRA_CODES = ["INVALID_MONEY", "UNKNOWN_FIELD", "INVALID_MONEY_TYPE"] as const
-const MONEY_MALFORMED_CODES = ["INVALID_MONEY", "INVALID_EVENT", "INVALID_SERIALIZATION_FIELD", "INVALID_MONEY_TYPE", "INVALID_MINOR_UNIT", "UNSUPPORTED_CURRENCY", "UNSUPPORTED_SCALE"] as const
+// D1's implemented canonical code for exact-key MoneyDTO violations is
+// UNKNOWN_MONEY_FIELD; the remaining entries are the previously documented
+// explicit equivalents, retained so the contract stays integrable.
+const MONEY_EXTRA_CODES = ["UNKNOWN_MONEY_FIELD", "INVALID_MONEY", "UNKNOWN_FIELD", "INVALID_MONEY_TYPE"] as const
+// A mutated raw input can violate both the exact-key rule and the currency rule,
+// so the explicit malformed-money set includes the canonical extra-key code too.
+const MONEY_MALFORMED_CODES = ["UNKNOWN_MONEY_FIELD", "INVALID_MONEY", "INVALID_EVENT", "INVALID_SERIALIZATION_FIELD", "INVALID_MONEY_TYPE", "INVALID_MINOR_UNIT", "UNSUPPORTED_CURRENCY", "UNSUPPORTED_SCALE"] as const
 const ASSUMPTION_MALFORMED_CODES = ["INVALID_ASSUMPTIONS", "INVALID_EVENT", "INVALID_SERIALIZATION_FIELD"] as const
 const SERIALIZER_COMMON_CODES = ["INVALID_SERIALIZATION_FIELD", "INVALID_EVENT"] as const
 
@@ -228,8 +233,35 @@ test("DT-MON-07 caller mutation after validation cannot change normalized event 
   input.eventId = "DT-EVT-MUTATED"
   assert.deepEqual(normalized, before, "DT-MON-07: caller mutation changed normalized event")
   assert.deepEqual(normalized.amount, { amountMinor: "123456700", currency: "IDR", scale: 2 })
-  const out = serializeForRole(input, "OWN")
-  assertNoCanary(out, "DT-MON-07.serialized")
+
+  // (a) The validated normalized DTO is the serialization subject. Mutating the
+  // raw caller object afterwards must not alter its amount or expose canaries.
+  const out = serializeForRole(normalized, "OWN")
+  assert.deepEqual(out.amount, { amountMinor: "123456700", currency: "IDR", scale: 2 }, "DT-MON-07: normalized output amount changed")
+  assertNoCanary(out, "DT-MON-07.normalizedOutput")
+
+  // (b) The mutated raw input is genuinely invalid (USD + extra key). It must be
+  // rejected with an explicit malformed-money code by every authorized role;
+  // the rejection itself must never carry the canary or the secret minor.
+  for (const role of ["OWN", "CEO", "FIN"] as const) {
+    let threw = false
+    let rejected: unknown
+    try {
+      serializeForRole(input, role)
+    } catch (err) {
+      threw = true
+      rejected = err
+    }
+    assert.equal(threw, true, `DT-MON-07 ${role}: mutated invalid raw input must be rejected`)
+    const code = (rejected as AnyRec).code
+    assert.ok(
+      typeof code === "string" && (MONEY_MALFORMED_CODES as readonly string[]).includes(code),
+      `DT-MON-07 ${role}: expected explicit malformed-money code in ${JSON.stringify(MONEY_MALFORMED_CODES)}, observed ${JSON.stringify(code)}`,
+    )
+    const rejection = JSON.stringify(rejected)
+    assert.equal(rejection.includes(CANARY), false, `DT-MON-07 ${role}: canary leaked in rejection`)
+    assert.equal(rejection.includes(SECRET), false, `DT-MON-07 ${role}: secret minor leaked in rejection`)
+  }
 })
 
 test("DT-MON-08 reordered legitimate money keys are equivalent in bytes, fingerprint and identity", () => {
