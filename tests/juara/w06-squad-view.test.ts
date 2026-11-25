@@ -50,3 +50,14 @@ test("age matrix and grade quota derive from saved target, no salary fields", ()
     assert.equal(text.includes(forbidden), false)
   }
 })
+
+test("API row validator: malformed/preview/missing fields fail closed", async () => {
+  const { validPlayer } = await import("../../src/app/api/juara/v1/clubs/squad/route.ts")
+  const base = { ...player(1) }
+  assert.equal(validPlayer(base), true)
+  for (const bad of [null, [], {}, { ...base, id: "bad" }, { ...base, imported_at: null },
+    { ...base, primary_role: 1 }, { ...base, academy_readiness_index: "60" },
+    { ...base, full_name: "" }]) {
+    assert.equal(validPlayer(bad), false)
+  }
+})
