@@ -1,0 +1,7 @@
+W05 FINAL SAMPLE/LOADING FIX — OWNED RESOURCE CLEANUP (verified)
+Stopped recorded candidate PID (final-candidate2.pid), POS proxy 157371, JUARA host proxy 157372,
+tunnel holder 157335 and owned ssh children 157344/157349 from manifest
+/tmp/w01-pos-20261125T061649Z-157335.tunnels. All PIDs absent, ports 3209/3210/3211/3217/
+13999/13113 absent, tunnel manifest removed. Remote: container w01-pos-rest-w05h removed,
+DB w01_pos_stage_20261125061531_156870 dropped, w01_pos_stage count 0, lock released,
+no w01-pos-rest container, no 3113 listener, GoTrue synthetic role reverted.

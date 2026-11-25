@@ -1,0 +1,43 @@
+{
+  "note": "final-build affected proof: linked conflict, in-flight sample invalidation, new preview; prior accepted history preserved",
+  "source_commit": "534d00f552cd09564936c8a70504d8d5d659354d",
+  "build_id": "dLzS5BnKbmkaH0B9j3DZ9",
+  "canonical_digest": "a4d4afbd6ad4ddb90baa940a7dffedcde49f115db6c70d19850f3879ce26741b",
+  "files": [
+    {
+      "file": "final-linked-conflict-1440.png",
+      "sha256": "a89d91b809c58b72c46983bafc3c4182311fa73e1b48f5ddfb8e7f9c1dbb11ae",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T06:20:22Z"
+    },
+    {
+      "file": "final-newpreview-1440.png",
+      "sha256": "fd76bab82944cc3de3bf407e33b60854722c618a3ef643351cd3e38687ba1c3c",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T06:20:01Z"
+    },
+    {
+      "file": "final-newpreview-390-full.png",
+      "sha256": "a32b78b3611a98e325ddd97850424432da5f6d702478bda87bc980d946e098dd",
+      "width": 390,
+      "height": 1701,
+      "mtime_utc": "2026-11-25T06:20:02Z"
+    },
+    {
+      "file": "final-sample-inflight-1440.png",
+      "sha256": "d48de6c61c73b7c2179f995626615fc350f0c5b266f4d932c773b067bf50ac51",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T06:19:52Z"
+    },
+    {
+      "file": "final-sample-inflight-stale-1440.png",
+      "sha256": "d48de6c61c73b7c2179f995626615fc350f0c5b266f4d932c773b067bf50ac51",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T06:19:55Z"
+    }
+  ]
+}
