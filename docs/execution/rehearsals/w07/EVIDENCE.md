@@ -20,3 +20,16 @@
 - Runner wrong-unit/wrong-rounding controls are labelled harness mismatches, not production-validator rejection proof. D6's 27 original fixtures and 25 boundary fixtures are counted separately; no claim that all 55 draft cases passed.
 - D1 boundary commit `04479eab` and D6 boundary commit `8870494` integrated by PM; both free `opencode-go/hy4-flash-free`.
 - No UI changed; visual gate remains NOT APPLICABLE. No DB/provider/payment/production/W08 integration.
+
+## DTO/identity closure addendum (26 Nov 2026)
+
+- App `ebf74ae1b4cd8c706ce0a5dd2c00e74d3cf67bf8`; tree `a06bad4862a2c4d0a9a5994857f3b1941417d5a6`; build `PUQ3-bs7B6xQ84l3xU1tH`; digest `f5ed4f595f59438ef5260acc6e60c885057cb906dccb9bb8ff1acc8418fa7097` (1183 files), verifier PASS.
+- Full suite 605/605 pass, zero fail/skip. D6 DTO/identity matrix 245/245 pass. Fixture runner exit0: 30 checks = 28 passed + 2 intentionally wrong harness controls detected, zero unexpected failures.
+- Exact-key MoneyDTO rejects unknown/nested ciphertext fields with `UNKNOWN_MONEY_FIELD`; `parseMoney` and validated events are fresh and caller-mutation isolated. Authorized roles receive only the clean three-key amount.
+- `serializeForRole` validates the complete canonical event after stripping unknown top-level transport keys, then emits a fresh nested role projection. Object/array injection in every allowed scalar field is rejected with explicit codes; unsupported-role denial remains.
+- `validateInstallmentIdentity` validates/normalizes before indexing; `E1` and ` E1 ` produce `DUPLICATE_EVENT_IDENTITY`, changed normalized payload produces `CONFLICTING_REPLAY`, and malformed entries return controlled `INVALID_EVENT` issues.
+- Runnable repro-after: `TZ=Asia/Jakarta node --import ./tests/alias-register.mjs scripts/juara/w07_dto_repro_after.ts`; receipt `dto-repro-after.log`. It covers all three remaining audit repros plus alias/freshness and normalized identity controls without logging canary values.
+- Mutation check: disabling the MoneyDTO unknown-key rejection made DT-MON-01..04 fail 4/4; restoring the source byte-for-byte returned 4/4 pass.
+- Type-check caveat: full `tsc --noEmit` remains exit2 with 30 existing `draft-dto`/`draft-recovery` test typing errors outside W07; W07 and the new repro script have zero errors. Full log: `dto-tsc.log`.
+- D1 closure commit `4df37e4`; D6 fixture commits `dc05ceb` and correction `07dd4ec`; PM integration `ebf74ae`. All used free `opencode-go/hy4-flash-free`.
+- No UI changed; visual gate remains NOT APPLICABLE. No DB/provider/payment/production/W08 integration. W05/W06 and previously accepted W07 findings remain frozen.

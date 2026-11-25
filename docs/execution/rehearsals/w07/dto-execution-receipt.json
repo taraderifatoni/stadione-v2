@@ -2,7 +2,7 @@
   "schema": "w07-dto-execution-receipt-v1",
   "date": "2026-11-26",
   "worktree": "/home/taradfs/.local/share/opencode/worktree/bcc306/w07-dto-pm",
-  "head": "ccc671580c76cc50e74c39292b7707a0952a267d",
+  "head": "ebf74ae1b4cd8c706ce0a5dd2c00e74d3cf67bf8",
   "runtime": {
     "node": "v24.16.0",
     "bun": "1.4.0",
@@ -54,5 +54,13 @@
     "observed": "4 failed",
     "restoredByteIdentical": true,
     "restoredRun": "4 passed"
+  },
+  "sourceTreeSha": "a06bad4862a2c4d0a9a5994857f3b1941417d5a6",
+  "verificationNote": "Commands ran on the working tree that was committed unchanged as sourceCommit; no source edits occurred between the recorded runs and commit.",
+  "build": {
+    "buildId": "PUQ3-bs7B6xQ84l3xU1tH",
+    "canonicalDigest": "f5ed4f595f59438ef5260acc6e60c885057cb906dccb9bb8ff1acc8418fa7097",
+    "fileCount": 1183,
+    "verifier": "PASS"
   }
 }

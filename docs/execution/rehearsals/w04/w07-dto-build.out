@@ -1,0 +1,124 @@
+BUILD source=ebf74ae1b4cd8c706ce0a5dd2c00e74d3cf67bf8 PORT=3210 SCENARIO=pending
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of /home/taradfs/package-lock.json as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * /home/taradfs/.local/share/opencode/worktree/bcc306/w07-dto-pm/package-lock.json
+
+▲ Next.js 16.2.12 (Turbopack)
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.9s
+  Running TypeScript ...
+  Finished TypeScript in 8.0s ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/62) ...
+  Generating static pages using 15 workers (15/62) 
+  Generating static pages using 15 workers (30/62) 
+  Generating static pages using 15 workers (46/62) 
+✓ Generating static pages using 15 workers (62/62) in 501ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /academy
+├ ƒ /academy/report
+├ ○ /admin
+├ ○ /admin/academy
+├ ○ /admin/bookings
+├ ○ /admin/dashboard
+├ ○ /admin/discounts
+├ ○ /admin/fees
+├ ○ /admin/members
+├ ○ /admin/platform
+├ ○ /admin/reports
+├ ○ /admin/settings
+├ ○ /admin/staff
+├ ○ /admin/users
+├ ○ /admin/venues
+├ ƒ /admin/w/[slug]
+├ ƒ /admin/w/[slug]/academy
+├ ƒ /admin/w/[slug]/bookings
+├ ƒ /admin/w/[slug]/members
+├ ƒ /admin/w/[slug]/reports
+├ ƒ /admin/w/[slug]/settings
+├ ƒ /admin/w/[slug]/staff
+├ ƒ /api/admin/announcements
+├ ƒ /api/admin/check-role
+├ ƒ /api/admin/dashboard
+├ ƒ /api/admin/discounts
+├ ƒ /api/admin/fees
+├ ƒ /api/auth/session
+├ ƒ /api/cron/booking-reminder
+├ ƒ /api/cron/membership-expiry
+├ ƒ /api/juara/v1/auth/register
+├ ƒ /api/juara/v1/clubs/bootstrap
+├ ƒ /api/juara/v1/clubs/me
+├ ƒ /api/juara/v1/clubs/player-import/commit
+├ ƒ /api/juara/v1/clubs/players
+├ ƒ /api/juara/v1/clubs/players/preview
+├ ƒ /api/juara/v1/clubs/seasons
+├ ƒ /api/juara/v1/clubs/squad
+├ ƒ /api/juara/v1/members/invite
+├ ƒ /api/juara/v1/playbooks
+├ ƒ /api/juara/v1/playbooks/[id]
+├ ƒ /api/juara/v1/playbooks/[id]/export
+├ ƒ /api/juara/v1/playbooks/export
+├ ƒ /api/juara/v1/playbooks/generate
+├ ƒ /api/juara/v1/vision/draft
+├ ƒ /api/offline/checkin
+├ ƒ /api/payment/callback
+├ ƒ /api/payment/create
+├ ƒ /api/payment/refund
+├ ƒ /api/payment/status
+├ ƒ /api/staff/accept
+├ ƒ /api/staff/invite
+├ ƒ /api/staff/invite-info
+├ ○ /auth/callback
+├ ƒ /booking
+├ ƒ /fitness
+├ ƒ /fitness/plans
+├ ƒ /forgot-password
+├ ƒ /invite
+├ ○ /juara
+├ ƒ /juara/auth/callback
+├ ○ /juara/login
+├ ○ /juara/playbooks
+├ ƒ /juara/preview/boardroom
+├ ƒ /juara/review/dashboard-states
+├ ƒ /juara/review/shell
+├ ○ /juara/signup
+├ ○ /juara/squad
+├ ○ /juara/squad/import
+├ ○ /juara/vision
+├ ƒ /login
+├ ƒ /my-bookings
+├ ƒ /notifications
+├ ○ /pos
+├ ƒ /pos/[slug]/checkin
+├ ƒ /pos/[slug]/shift
+├ ƒ /pos/[slug]/walkin
+├ ƒ /profile
+├ ○ /profile/account
+├ ○ /profile/bookings
+├ ○ /profile/children
+├ ○ /profile/notifications
+├ ○ /profile/payments
+├ ○ /profile/privacy
+├ ƒ /register
+├ ○ /search
+├ ƒ /venue/[venueSlug]
+├ ƒ /venue/[venueSlug]/academy
+├ ƒ /venue/[venueSlug]/booking
+├ ƒ /venue/[venueSlug]/fitness
+└ ƒ /venues
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
