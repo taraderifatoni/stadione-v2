@@ -15,6 +15,8 @@ export interface JakartaInstant {
   hour: number
   minute: number
   second: number
+  /** Millisecond contract: 1–3 fractional digits are preserved exactly; >3 is rejected. */
+  millisecond: number
   offset: "+07:00"
   epochMs: number
 }
@@ -28,6 +30,7 @@ export interface Period {
 export interface ResolvedFiscalContext {
   fiscalYearStartMonth: number
   /** Opaque, already authorised upstream; never parsed or inferred from a date. */
+  resolvedSeasonId?: string
   resolvedSeasonLabel?: string
 }
 
@@ -51,7 +54,7 @@ function fail(code: string, message: string): never {
 }
 
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/
-const INSTANT_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?\+07:00$/
+const INSTANT_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?\+07:00$/
 const OFFSET_MS = 7 * 60 * 60 * 1000
 
 export function isLeapYear(year: number): boolean {
@@ -89,6 +92,11 @@ export function parseJakartaInstant(value: unknown): JakartaInstant {
   if (typeof value !== "string") fail("INVALID_INSTANT_FORMAT", "Instant wajib string")
   const match = INSTANT_RE.exec(value)
   if (!match) fail("INVALID_INSTANT_FORMAT", "Instant wajib ISO +07:00 (Asia/Jakarta)")
+  const fraction = match[7]
+  if (fraction !== undefined && fraction.length > 3) {
+    fail("UNSUPPORTED_INSTANT_PRECISION", "Hanya 1–3 digit fraksi detik yang didukung")
+  }
+  const millisecond = fraction === undefined ? 0 : Number(fraction.padEnd(3, "0"))
   const date = parseLocalDate(`${match[1]}-${match[2]}-${match[3]}`)
   const hour = Number(match[4])
   const minute = Number(match[5])
@@ -96,8 +104,8 @@ export function parseJakartaInstant(value: unknown): JakartaInstant {
   if (hour > 23 || minute > 59 || second > 59) fail("INVALID_INSTANT", "Waktu di luar rentang")
   const utc = new Date(0)
   utc.setUTCFullYear(date.year, date.month - 1, date.day)
-  utc.setUTCHours(hour, minute, second, 0)
-  return { date, hour, minute, second, offset: "+07:00", epochMs: utc.getTime() - OFFSET_MS }
+  utc.setUTCHours(hour, minute, second, millisecond)
+  return { date, hour, minute, second, millisecond, offset: "+07:00", epochMs: utc.getTime() - OFFSET_MS }
 }
 
 export function makePeriod(startValue: unknown, endValueExclusive: unknown): Period {
@@ -137,6 +145,11 @@ export function assertResolvedFiscalContext(value: unknown): asserts value is Re
   if (!value || typeof value !== "object" || Array.isArray(value)) fail("INVALID_FISCAL_CONTEXT", "Konteks fiskal wajib objek")
   const ctx = value as Record<string, unknown>
   if (ctx.fiscalYearStartMonth !== 7) fail("UNSUPPORTED_FISCAL_START", "W07 hanya mendukung awal tahun fiskal Juli")
+  if (ctx.resolvedSeasonId !== undefined) {
+    if (typeof ctx.resolvedSeasonId !== "string" || ctx.resolvedSeasonId.trim().length === 0) {
+      fail("INVALID_SEASON_CONTEXT", "resolvedSeasonId harus string nonempty atau absen")
+    }
+  }
   if (ctx.resolvedSeasonLabel !== undefined && typeof ctx.resolvedSeasonLabel !== "string") {
     fail("INVALID_SEASON_CONTEXT", "resolvedSeasonLabel harus string atau absen")
   }
@@ -176,6 +189,7 @@ export interface ResolvedPeriod {
   startDate: string
   endDateExclusive: string
   seasonId: string | null
+  seasonAuthority: "RESOLVED_CONTEXT" | "NONE"
 }
 
 /** Resolve an instant into a half-open monthly fiscal period with explicit context. */
@@ -193,6 +207,7 @@ export function resolvePeriod(instantValue: unknown, contextValue: unknown): Res
   return {
     fiscalYear, fiscalMonth, dayOfMonth: date.day, daysInMonth: daysInMonth(date.year, date.month),
     startDate: start, endDateExclusive: end,
-    seasonId: (context as unknown as Record<string, unknown>).resolvedSeasonId as string | undefined ?? null,
+    seasonId: context.resolvedSeasonId ?? null,
+    seasonAuthority: context.resolvedSeasonId === undefined ? "NONE" : "RESOLVED_CONTEXT",
   }
 }

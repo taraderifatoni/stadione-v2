@@ -137,12 +137,16 @@ export function allocateMoney(total: MoneyDTO | string, weightsBps: readonly Wei
     sum += weight
   }
   if (sum !== BigInt(10000)) fail("INVALID_WEIGHT_SUM", "Jumlah bobot wajib 10000 bps")
+  let lastPositive = -1
+  for (let i = 0; i < weights.length; i++) if (weights[i] > BigInt(0)) lastPositive = i
+  if (lastPositive < 0) fail("INVALID_WEIGHT_SUM", "Harus ada setidaknya satu bobot positif")
 
   const totalMinor = BigInt(totalDto.amountMinor)
   let consumed = BigInt(0)
   const parts: bigint[] = []
   for (let i = 0; i < weights.length; i++) {
-    if (i === weights.length - 1) {
+    // Residual belongs to the deterministic LAST POSITIVE recipient, never a zero-weight one.
+    if (i === lastPositive) {
       parts.push(totalMinor - consumed)
     } else {
       const part = (totalMinor * weights[i]) / BigInt(10000)
@@ -163,6 +167,8 @@ export function parseMoney(value: unknown): MoneyDTO {
 /** Relative-weight allocation for fixtures/contracts that do not use basis points. */
 export function allocateResidual(total: MoneyDTO | string, weights: readonly WeightBps[]): MoneyDTO[] {
   const totalDto = typeof total === "string" ? moneyFromMinor(total) : total
+  // Every public allocator validates the total DTO before any arithmetic: no USD/scale9 conversion.
+  assertMoney(totalDto)
   if (!Array.isArray(weights) || weights.length === 0) fail("INVALID_WEIGHTS", "Bobot wajib array non-kosong")
   const parsed = weights.map((raw) => {
     if (typeof raw === "bigint") return raw
@@ -173,10 +179,14 @@ export function allocateResidual(total: MoneyDTO | string, weights: readonly Wei
   if (parsed.some((w) => w < BigInt(0))) fail("INVALID_WEIGHT", "Bobot tidak boleh negatif")
   const sum = parsed.reduce((a, b) => a + b, BigInt(0))
   if (sum <= BigInt(0)) fail("INVALID_WEIGHT_SUM", "Jumlah bobot harus positif")
+  let lastPositive = -1
+  for (let i = 0; i < parsed.length; i++) if (parsed[i] > BigInt(0)) lastPositive = i
+  if (lastPositive < 0) fail("INVALID_WEIGHT_SUM", "Harus ada setidaknya satu bobot positif")
   const totalMinor = BigInt(totalDto.amountMinor)
   let consumed = BigInt(0)
   return parsed.map((weight, i) => {
-    const part = i === parsed.length - 1 ? totalMinor - consumed : totalMinor * weight / sum
+    // Residual belongs to the deterministic LAST POSITIVE recipient, never a zero-weight one.
+    const part = i === lastPositive ? totalMinor - consumed : totalMinor * weight / sum
     consumed += part
     return moneyFromMinor(part.toString())
   })
