@@ -9,7 +9,10 @@
       "sha256": "bb76608a9a92ec5c8e9fa8767dacca5e0424b54c7a0d3f8510dfa9c1881f19be",
       "width": 1440,
       "height": 900,
-      "mtime_utc": "2026-11-25T15:53:27Z"
+      "mtime_utc": "2026-11-25T15:53:27Z",
+      "visual_state": "FILTER_SETUP_NOT_EMPTY_PROOF",
+      "dataset": "pre-cleanup 29 players / 4 ungrouped",
+      "note": "Shows upper matrix and ST/U21 filter setup; empty-results message is outside frame. Not counted as empty-state proof."
     },
     {
       "file": "squad-error-1440.png",
@@ -65,14 +68,18 @@
       "sha256": "9cf0b3cb63415323fd4859f4131cd69b0f4de072e76f450874f8ed3e5b033c63",
       "width": 1440,
       "height": 900,
-      "mtime_utc": "2026-11-25T15:52:48Z"
+      "mtime_utc": "2026-11-25T15:52:48Z",
+      "dataset": "pre-cleanup 29 players / 4 ungrouped",
+      "note": "Selected layout evidence; not the final 27/2 dataset."
     },
     {
       "file": "squad-selected-detail-390-full.png",
       "sha256": "f92c2a75fffec29ef7c16cff026bf4f511de270acf79d696d5bc873ef14bc351",
       "width": 390,
       "height": 2346,
-      "mtime_utc": "2026-11-25T15:52:49Z"
+      "mtime_utc": "2026-11-25T15:52:49Z",
+      "dataset": "pre-cleanup 29 players / 4 ungrouped",
+      "note": "Selected mobile layout evidence; not the final 27/2 dataset."
     }
   ]
 }

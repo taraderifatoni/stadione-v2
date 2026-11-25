@@ -112,12 +112,14 @@ export function buildSquadView(
 
   for (const role of COVERAGE_ROLES) {
     const list = byRole.get(role) ?? []
-    const adults = list.filter((p) => (ageById.get(p.id) ?? 0) >= 21)
-    const under21 = list.filter((p) => (ageById.get(p.id) ?? 0) < 21)
-    fill(role, "STARTER", adults)
-    fill(role, "BACKUP", adults)
+    // STARTER/BACKUP are the top two of the FULL role pool, regardless of age.
+    // This limited ARI/order heuristic is not a football-eligibility rule.
+    fill(role, "STARTER", list)
+    fill(role, "BACKUP", list)
+    // Only after senior allocation: remaining unused under21 candidates may fill U21.
     // Prototype assumption: strict age < 21 at `now`; not a league-eligibility rule.
-    fill(role, "U21_SHADOW", under21)
+    const under21Remaining = list.filter((p) => (ageById.get(p.id) ?? 0) < 21)
+    fill(role, "U21_SHADOW", under21Remaining)
   }
 
   const asOf = now.toISOString()
