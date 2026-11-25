@@ -1,8 +1,8 @@
-import { requireCapability } from "../../../../../lib/juara/server/authz.ts"
-import { authzResponse } from "../../../../../lib/juara/server/authz.ts"
+import { requireCapability } from "../../../../../../lib/juara/server/authz.ts"
+import { authzResponse } from "../../../../../../lib/juara/server/authz.ts"
 
 export async function GET() {
-  const { createClient } = await import("../../../../../lib/supabase/server.ts")
+  const { createClient } = await import("../../../../../../lib/supabase/server.ts")
   const supabase = await createClient()
   const auth = await requireCapability(supabase, "squad.read")
   if (!auth.ok) return authzResponse(auth)
