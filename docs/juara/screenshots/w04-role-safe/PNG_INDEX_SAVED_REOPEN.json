@@ -1,0 +1,78 @@
+{
+  "note": "saved-reopen/export closure states only; previously accepted PNGs preserved",
+  "source_commit": "e6b031e5b65f29af0f8eefca0e984a635be0cd32",
+  "build_id": "klVck8llHm28-juhgNIA0",
+  "canonical_digest": "5abefd22e6831c2ceca604fb5ea55153b1a809914929c14d62874546019d2520",
+  "files": [
+    {
+      "file": "saved-owner-pdf-full.png",
+      "sha256": "ee5572861bda6191bdfbed8602a4ebd459367998963be440a17562f9d81fc4b7",
+      "width": 1200,
+      "height": 1700,
+      "mtime_utc": "2026-11-25T04:42:18Z"
+    },
+    {
+      "file": "saved-owner-reopen-1440.png",
+      "sha256": "adaf434e162db6ff2b6965db221a94dc7e07d7ccac709cfb510a902e7180f079",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T04:40:46Z"
+    },
+    {
+      "file": "saved-owner-reopen-390-full.png",
+      "sha256": "aef468930056ae8cea27da2369f886aeb4f08a232e19328a7428fc23d3a525ad",
+      "width": 390,
+      "height": 1241,
+      "mtime_utc": "2026-11-25T04:41:51Z"
+    },
+    {
+      "file": "saved-owner-reopen-390.png",
+      "sha256": "41faad56958a6862e30236eee81b854090421c15fe2de6bea922e8cc2416e5a6",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T04:41:51Z"
+    },
+    {
+      "file": "saved-owner-reopen-after-draft-edit-1440.png",
+      "sha256": "583be04d4cbc2d740b5b2720867e70cefe2edfb6d6e8f759809ad46ed0de4896",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T04:38:50Z"
+    },
+    {
+      "file": "saved-owner-save-confirm-1440.png",
+      "sha256": "0a6e6179692052ec75d5f78a734e89ab44a8d8eb07a0fe6f1ad1b5617f5ad547",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T04:36:42Z"
+    },
+    {
+      "file": "saved-sd-pdf-full.png",
+      "sha256": "b2371785614d575ff9d7e8a1dcdff1a36efcf584c5f667eeaa489747b926849a",
+      "width": 1200,
+      "height": 1700,
+      "mtime_utc": "2026-11-25T04:42:28Z"
+    },
+    {
+      "file": "saved-sd-reopen-1440.png",
+      "sha256": "ee0a08c18dbf81d367874e197bb4530d6c627b1fcb056ad5649d08b38f4b3b7a",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T04:41:03Z"
+    },
+    {
+      "file": "saved-sd-reopen-390-full.png",
+      "sha256": "2831f5bdaf008f51711a89a711d17f3f884809eb8a682ad3d6ecab889df83bcd",
+      "width": 390,
+      "height": 1187,
+      "mtime_utc": "2026-11-25T04:41:54Z"
+    },
+    {
+      "file": "saved-sd-reopen-390.png",
+      "sha256": "dc3a88d0273b4410a26c6d08a9d7a3d067dcc5d9d6f1067da9c38804c4e1a48c",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T04:41:54Z"
+    }
+  ]
+}
