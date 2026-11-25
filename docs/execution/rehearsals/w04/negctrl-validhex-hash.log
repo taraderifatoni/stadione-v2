@@ -1,0 +1,2 @@
+ERROR:  ASSERT_FAIL valid_hex_hash_mismatch_detected
+CONTEXT:  PL/pgSQL function inline_code_block line 11 at RAISE

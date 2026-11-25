@@ -1,0 +1,5 @@
+W06 CORRECTED + W05 PENDING OVERFLOW — OWNED RESOURCE CLEANUP (verified)
+Stopped recorded candidate/POS proxy/JUARA host proxy/tunnel holder and owned ssh children; no owned
+ports remain. Remote: container w01-pos-rest-w06c removed, DB w01_pos_stage_20261125154919_12162
+dropped, w01_pos_stage count 0, lock released, no 3113 listener, synthetic GoTrue roles reverted.
+No production mutation/deploy/live import/provider/spend.

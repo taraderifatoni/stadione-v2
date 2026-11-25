@@ -665,3 +665,35 @@ all owned resources removed. No production migration/deploy/live import/provider
 accepted W05, Academy boundary and baseline 86 preserved. External gates remain OPEN.
 TEST-ONLY ADDENDUM: malformed/preview/missing W06 roster DTO cases added (validPlayer fail-closed);
 suite now 274/274. No app rebuild/digest change.
+
+W06 AUDIT CORRECTIONS — ROLE/DEPTH/AGE, TRUNCATION, ASYNC/UI + W05 OVERFLOW/HASH PROOF
+OwnerRep OWNER_REP_W06_READONLY_AUDIT.md consumed. Final pin: app
+a706d6c263218f12885dff24672f03d982e01e4b, build GgAnfjgvHtKeqJDZSZgbF, canonical digest
+effadeedf027af3b1a94e3da574c28e4abc555edb8a2cbad84dca5e2614ac007 over 1183 files; verify PASS
+before/after runtime. Suite 284/284. D1 domain commit 1afeeeaa and D6 route commit e9447eb were
+integrated by PM (sole integrator), both free opencode-go/hy4-flash-free.
+
+CORRECTIONS: known role is independent of depth; fourth+ same-role adults keep role with depth=null;
+UNGROUPED only genuinely unknown/missing role; STARTER/BACKUP adults only; U21_SHADOW strict age<21
+with explicit as-of assumption; ages outside 17..33 say below17/above33; ARI ordering remains heuristic.
+API fetches 2001 and sets truncated only when >2000, slices to 2000, and UI labels metrics/matrices
+incomplete with a warning. Actual-handler tests cover own-tenant positive, no-member/foreign denial,
+player/playbook errors, malformed rows, exact 2000 vs 2001, empty roster and imported_at filter.
+UI has latest-request/abort-style revision guard, clears stale rows on load, validates envelope,
+compact roster rows, keyboard selection, selected detail panel, plain-language source/season, heuristic
+note above matrix, loading/empty/error states. W05 pending identity now wraps anywhere/minWidth:0;
+document.scrollWidth == innerWidth at 390 and 1024 in the corrected run.
+
+W05 SQL: final positive exact proof remains accepted and unchanged. negctrl-exact-hash is explicitly
+labelled malformed-hash detection only; new negctrl-validhex-hash uses a different valid64hex value
+and the same canonical expected-hash equality assertion, and fails with RC=3 in the final owned run.
+Linkage negative remains focused, not claimed as the complete shared checker.
+
+OWNED RUNTIME: DB w01_pos_stage_20261125154919_12162. W06 final display fixture has exactly 27
+committed synthetic rows (25 role-coded + 2 unknown role), coverageSlots=33, headcount=27; exact-proof
+and pending-test rows were removed after their bounded proof so they do not inflate the roster target.
+11 corrected W06 PNGs + 3 corrected pending PNGs opened by PM; MANIFEST.md records route/actor/
+browser/zoom/pin. Mobile W06 full height is compact (390x4432) versus previous 390x12490; pending
+390-full is 390 wide with wrapped identity and panel in view. Verified cleanup final2-cleanup-receipt.log.
+No production migration/deploy/live import/provider/spend; W01-W04 and accepted W05 slices, Academy
+boundary and baseline 86 preserved. External gates remain OPEN.

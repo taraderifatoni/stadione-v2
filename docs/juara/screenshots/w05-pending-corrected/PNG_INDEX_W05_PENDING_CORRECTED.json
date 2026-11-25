@@ -1,0 +1,29 @@
+{
+  "note": "affected corrected states only; prior accepted history preserved",
+  "source_commit": "a706d6c263218f12885dff24672f03d982e01e4b",
+  "build_id": "GgAnfjgvHtKeqJDZSZgbF",
+  "canonical_digest": "effadeedf027af3b1a94e3da574c28e4abc555edb8a2cbad84dca5e2614ac007",
+  "files": [
+    {
+      "file": "pending-1024.png",
+      "sha256": "d3eed131fa4dbc72cf556fb671e80454298d8a4ecf035b7d2288b40a875b29ac",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-25T15:54:20Z"
+    },
+    {
+      "file": "pending-390-full.png",
+      "sha256": "6a8cce61631929f0b10f0f9b2c17051154c5a676306e70ae161b8352d72aa480",
+      "width": 390,
+      "height": 3062,
+      "mtime_utc": "2026-11-25T15:54:19Z"
+    },
+    {
+      "file": "pending-390.png",
+      "sha256": "80da3911219994fed784e77acae079ce3f5bb1cb3814112df562effff5ceb023",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T15:54:19Z"
+    }
+  ]
+}
