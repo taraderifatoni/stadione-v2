@@ -1,5 +1,5 @@
 {
-  "note": "stored/current contract + failure-state corrections only; prior accepted PNGs preserved",
+  "note": "contract-fix states; 18 final-pass frames + 1 historical failure frame (fix-owner-direct-reopen-1440.png). The pin fields describe the 18 final frames only and do NOT apply to the historical frame.",
   "source_commit": "7dac5b68504e34e58f96beafdd545b3e2484a078",
   "build_id": "ReTTSpS6yeZSL5cJuyvGr",
   "canonical_digest": "b02dfabc7e422c7f3b24686e4789e31d8bd38f3656ecebe60c79d84fb1a94b26",
@@ -72,7 +72,9 @@
       "sha256": "05633804d548c2398b31b8b930e88fdcb8bdaae360da4e9d4684590db5337c7b",
       "width": 1440,
       "height": 900,
-      "mtime_utc": "2026-11-25T05:00:40Z"
+      "mtime_utc": "2026-11-25T05:00:40Z",
+      "provenance": "HISTORICAL_FAILURE_INTERMEDIATE_BUILD",
+      "note": "Invalid Date and saved ID e2fc3e70-50ce-4bef-8fc3-6888f3a8153a; captured before createdAt restore; excluded from final-pass count. Exact build id not recorded."
     },
     {
       "file": "fix-owner-save-direct-link-1440.png",
@@ -137,5 +139,7 @@
       "height": 1700,
       "mtime_utc": "2026-11-25T05:06:37Z"
     }
-  ]
+  ],
+  "final_pass_count": 18,
+  "historical_failure_count": 1
 }

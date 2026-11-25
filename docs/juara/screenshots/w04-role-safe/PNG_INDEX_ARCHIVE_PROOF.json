@@ -1,0 +1,36 @@
+{
+  "note": "archive envelope/state corrections + direct save-link recapture on final build only; prior frames preserved",
+  "source_commit": "a221a94f6d787036171c9c4b6522584bb4d2730a",
+  "build_id": "z6zPYbs_qyn9FI2eDNE2X",
+  "canonical_digest": "8650231cbf254d8a3ed3e04f42e6ed25a5df74857e6666fd958d9c58ad484e64",
+  "files": [
+    {
+      "file": "proof-owner-direct-reopen-1440.png",
+      "sha256": "ebea0ae7e5d3a91f54fde225e81835dbdd09c55ac5622268a77084575c0273f3",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T05:21:23Z"
+    },
+    {
+      "file": "proof-owner-direct-reopen-390-full.png",
+      "sha256": "a296aea1d8de4e30b6480fe5c10eb5bc070526a2b981adcbfb621bbcb2296905",
+      "width": 390,
+      "height": 1364,
+      "mtime_utc": "2026-11-25T05:21:24Z"
+    },
+    {
+      "file": "proof-owner-direct-reopen-390.png",
+      "sha256": "00f62cb6ba8048bbd466bc062b75dd1972545e1fdf52d8461a5adb5139e02bab",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T05:21:24Z"
+    },
+    {
+      "file": "proof-owner-save-link-1440.png",
+      "sha256": "6b5eabd0d100d7211d1da6960d27ae6e8419e80fdbd34f6b3e780a7596d1e661",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T05:21:02Z"
+    }
+  ]
+}
