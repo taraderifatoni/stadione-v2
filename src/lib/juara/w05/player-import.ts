@@ -160,8 +160,10 @@ function validateRow(values: Record<string, string>, sourceRow: number, clubId: 
 /** PREVIEW_ONLY: parse, validate, dedup and provenance. Never writes to any table. */
 export function previewImport(options: PreviewOptions): PreviewResult {
   const normalized = options.csvText.trim().replace(/\r\n/g, "\n")
+  const keys = [...(options.existingNaturalKeys ?? [])].sort().join(",")
   const importId = createHash("sha256")
-    .update(`${W05_SCHEMA_VERSION}|${options.clubId}|${normalized}`).digest("hex")
+    .update(`${W05_SCHEMA_VERSION}|${options.clubId}|${options.seasonLabel}|${options.sourceLabel}|${keys}|${normalized}`)
+    .digest("hex")
   const base = {
     label: "PREVIEW_ONLY" as const,
     note: "PREVIEW_ONLY — tidak ada baris yang ditulis; ini bukan bukti COMMIT_EXECUTED.",

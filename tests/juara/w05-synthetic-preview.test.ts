@@ -28,6 +28,7 @@ test("CSV parser: deterministic diagnostics for malformed input", () => {
   assert.equal(parseCsv("full_name,date_of_birth\nA,2010-01-01,extra").errors[0].code, "COLUMN_COUNT_MISMATCH")
   assert.equal(parseCsv("full_name,full_name\na,b").errors[0].code, "DUPLICATE_HEADER")
   assert.equal(parseCsv("").errors[0].code, "EMPTY_FILE")
+  assert.equal(parseCsv("full_name,,date_of_birth\nA,x,2010-01-01").errors[0].code, "EMPTY_HEADER")
 })
 
 test("preview: valid rows, derived quarter and server-side provenance only", () => {
@@ -85,6 +86,19 @@ test("preview: deterministic replay and tenant-scoped import id", () => {
   assert.equal(previewImport(opts(csv)).importId, previewImport(opts(csv)).importId)
   assert.notEqual(previewImport(opts(csv)).importId,
     previewImport(opts(csv, { clubId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" })).importId)
+  assert.notEqual(previewImport(opts(csv)).importId,
+    previewImport(opts(csv, { seasonLabel: "2027/2028" })).importId)
+  assert.notEqual(previewImport(opts(csv)).importId,
+    previewImport(opts(csv, { sourceLabel: "INPUT_MANUAL_KLUB" })).importId)
+  assert.notEqual(previewImport(opts(csv)).importId,
+    previewImport(opts(csv, { existingNaturalKeys: ["abc"] })).importId)
+})
+
+test("preview: diagnostics truncated after first 100 with explicit flag", () => {
+  const many = `${HEADER}\n${"Bad,not-a-date,ADULT,false,false,0\n".repeat(105)}`
+  const r = previewImport(opts(many))
+  assert.equal(r.diagnostics.length, 100)
+  assert.equal(r.diagnosticsTruncated, 5)
 })
 
 test("permissions: preview wider than commit; client club id never used", async () => {
