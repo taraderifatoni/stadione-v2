@@ -48,7 +48,7 @@ export default function SquadImportPage() {
 
   const invalidate = useCallback(() => {
     revisionRef.current.invalidate()
-    setPreview(null); setError(null); setStale(true)
+    setPreview(null); setError(null); setStale(true); setLoading(false)
   }, [])
 
   const run = useCallback(async () => {
