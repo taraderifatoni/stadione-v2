@@ -1,0 +1,344 @@
+{
+  "schemaVersion": "w07-dto-expected-v1",
+  "policyVersion": "w07-money-calendar-v1",
+  "fixtureNamespace": "DT-",
+  "fixtureDate": "2026-11-26",
+  "lane": "OwnerRep worker D6 W07 DTO/identity adversarial matrices",
+  "owner": "Owner Representative",
+  "model": "opencode-go/hy4-flash-free",
+  "independence": "Every expected value and code below is a hardcoded literal written from the audit/repro directive. No helper under test is used to derive an expected value. A bare exception with no explicit code is never a pass.",
+  "scope": {
+    "directive": "docs/execution/OWNER_REP_W07_BOUNDARY_AUDIT.md:13-21",
+    "reproduction": "docs/execution/OWNER_REP_W07_BOUNDARY_REPRO.log:1-19",
+    "testFile": "tests/juara/w07-dto-adversarial.test.ts",
+    "writesLimitedTo": [
+      "tests/juara/w07-dto-adversarial.test.ts",
+      "docs/execution/rehearsals/w07/dto-expected.json"
+    ],
+    "outOfScope": "No source/helper edit, no UI/DB/runtime/deploy/provider/payment, no paid spend, no ACK, no real secret or real club data. Visual gate NOT APPLICABLE (pure TS tests and JSON only)."
+  },
+  "sourcePin": {
+    "worktree": "/home/taradfs/.local/share/opencode/worktree/bcc306/w07-dto-adversarial",
+    "head": "ccc671580c76cc50e74c39292b7707a0952a267d",
+    "node": "v24.16.0",
+    "timezone": "Asia/Jakarta",
+    "readSources": [
+      "src/lib/juara/w07/contracts.ts",
+      "src/lib/juara/w07/money.ts",
+      "docs/execution/OWNER_REP_W07_BOUNDARY_AUDIT.md (read from /home/taradfs/stadione-v2)",
+      "docs/execution/OWNER_REP_W07_BOUNDARY_REPRO.log (read from /home/taradfs/stadione-v2)"
+    ],
+    "note": "This worktree is pinned before PM/D1 DTO-closure integration. The pinned contracts.ts/money.ts are the unfixed baseline; no fix is present here."
+  },
+  "expectedCodes": {
+    "moneyExtraKey": {
+      "canonical": "INVALID_MONEY",
+      "explicitlyAccepted": ["INVALID_MONEY", "UNKNOWN_FIELD", "INVALID_MONEY_TYPE"],
+      "rationale": "MoneyError/validateContractEvent already use INVALID_MONEY; UNKNOWN_FIELD is the existing event-level extra-key code. New strict money keys must use one of these explicit codes, never a bare throw."
+    },
+    "moneyMalformed": ["INVALID_MONEY", "INVALID_EVENT", "INVALID_SERIALIZATION_FIELD", "INVALID_MONEY_TYPE", "INVALID_MINOR_UNIT", "UNSUPPORTED_CURRENCY", "UNSUPPORTED_SCALE"],
+    "serializerField": {
+      "canonical": "INVALID_SERIALIZATION_FIELD",
+      "commonlyAccepted": ["INVALID_SERIALIZATION_FIELD", "INVALID_EVENT"],
+      "perField": {
+        "eventId": ["REQUIRED_STRING"],
+        "sourceKind": ["INVALID_SOURCE_KIND"],
+        "sourceLabel": ["REQUIRED_STRING"],
+        "sourceRef": ["REQUIRED_STRING"],
+        "clubId": ["REQUIRED_STRING"],
+        "seasonId": ["REQUIRED_STRING"],
+        "effectiveDate": ["REQUIRED_STRING", "INVALID_DATE"],
+        "cashClass": ["INVALID_CASH_CLASS"],
+        "flowKind": ["INVALID_FLOW_KIND"],
+        "revenue": ["INVALID_BOOLEAN"],
+        "scrNumerator": ["INVALID_BOOLEAN"],
+        "scrDenominator": ["INVALID_BOOLEAN"],
+        "supersedes": ["INVALID_SUPERSEDES"]
+      },
+      "rule": "An object or array in any allowed scalar field must be rejected with an explicit code: the canonical serializer code, the shared INVALID_EVENT wrapper, or the field-specific strict-validator code."
+    },
+    "assumptionsMalformed": ["INVALID_ASSUMPTIONS", "INVALID_EVENT", "INVALID_SERIALIZATION_FIELD"],
+    "unsupportedRole": ["UNSUPPORTED_ROLE"],
+    "identityRepay": {
+      "duplicate": "DUPLICATE_EVENT_IDENTITY",
+      "conflict": "CONFLICTING_REPLAY",
+      "malformed": "Controlled issue code from INVALID_EVENT / REQUIRED_STRING / INVALID_MONEY / INVALID_ASSUMPTIONS; never an incidental throw."
+    },
+    "preservedPreciseMoneyCodes": {
+      "usd": "UNSUPPORTED_CURRENCY",
+      "scale9": "UNSUPPORTED_SCALE",
+      "nonCanonicalMinor": "INVALID_MINOR_UNIT",
+      "nonObjectMoney": "INVALID_MONEY_TYPE"
+    }
+  },
+  "matrices": {
+    "scalarInjection": {
+      "fixtureIdPattern": "DT-SER-<field>-<OBJ|ARR>-<role>",
+      "fields": ["eventId", "sourceKind", "sourceLabel", "sourceRef", "clubId", "seasonId", "effectiveDate", "cashClass", "flowKind", "revenue", "scrNumerator", "scrDenominator", "supersedes"],
+      "roles": ["OWN", "CEO", "FIN", "SPO", "COA", "SEC"],
+      "injectedValues": {
+        "object": { "salary_enc": "D6_CANARY_SALARY_ENC", "amountMinor": "D6_SECRET_MINOR" },
+        "array": ["D6_CANARY_SALARY_ENC", { "salary_enc": "D6_SECRET_MINOR" }]
+      },
+      "count": 156,
+      "expected": "Coded rejection; error.code must be one of the explicit set for that field (see expectedCodes.serializerField)."
+    },
+    "malformedAmount": {
+      "fixtureIdPattern": "DT-SER-AMT-0<1..3>-<role>",
+      "inputs": ["amount: 'D6_SECRET_MINOR'", "amount: [MoneyDTO]", "amount: { salary_enc: canary }"],
+      "roles": ["OWN", "CEO", "FIN", "SPO", "COA", "SEC"],
+      "count": 18,
+      "expected": "Coded rejection with a code from expectedCodes.moneyMalformed."
+    },
+    "malformedAssumptions": {
+      "fixtureIdPattern": "DT-SER-ASS-0<1..4>-<role>",
+      "inputs": ["assumptions: object instead of array", "assumption with unknown salary_enc key", "assumption value: object canary", "assumption value: array canary"],
+      "roles": ["OWN", "CEO", "FIN", "SPO", "COA", "SEC"],
+      "count": 24,
+      "expected": "Coded rejection with a code from expectedCodes.assumptionsMalformed."
+    }
+  },
+  "execution": {
+    "attempted": true,
+    "command": "TZ=Asia/Jakarta node --import ./tests/alias-register.mjs --test tests/juara/w07-dto-adversarial.test.ts",
+    "importBlocked": false,
+    "baseline": {
+      "head": "ccc671580c76cc50e74c39292b7707a0952a267d",
+      "exitCode": 1,
+      "tests": 245,
+      "passed": 26,
+      "failed": 219,
+      "skipped": 0,
+      "todo": 0,
+      "interpretation": "Expected RED on the unfixed baseline. All 219 failures are behavioral assertions against the three reproduced blockers, not import, syntax or harness errors."
+    },
+    "postIntegration": {
+      "status": "DEFERRED",
+      "reason": "PM/D1 DTO-closure integration is not present in this isolated worktree. Re-run the same command after integration; target is 245/245 pass with zero failures."
+    }
+  },
+  "fixtures": [
+    {
+      "id": "DT-MON-01",
+      "group": "money_exact_keys",
+      "input": "parseMoney({ amountMinor:'100', currency:'IDR', scale:2, salary_enc:'D6_CANARY_SALARY_ENC' })",
+      "expected": { "explicitErrorCode": "INVALID_MONEY" },
+      "baselineObserved": "no throw; extra key accepted",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-MON-02",
+      "group": "money_exact_keys",
+      "input": "parseMoney({ ...money, transfer_fee_capitalized_enc: canary })",
+      "expected": { "explicitErrorCode": "INVALID_MONEY" },
+      "baselineObserved": "no throw; _enc key accepted",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-MON-03",
+      "group": "money_exact_keys",
+      "input": "parseMoney({ ...money, nested: { salary_enc: canary, amountMinor: secret } })",
+      "expected": { "explicitErrorCode": "INVALID_MONEY" },
+      "baselineObserved": "no throw; nested canary accepted",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-MON-04",
+      "group": "money_exact_keys",
+      "input": "parseMoney({ ...money, extra: [canary, { salary_enc: secret }] })",
+      "expected": { "explicitErrorCode": "INVALID_MONEY" },
+      "baselineObserved": "no throw; array-valued extra accepted",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-MON-05",
+      "group": "money_exact_keys",
+      "input": "validateContractEvent(baseEvent({ amount: { ...money, salary_enc, nested: { salary_enc } } }))",
+      "expected": { "ok": false, "issueCode": "INVALID_MONEY", "noCanaryInResult": true },
+      "baselineObserved": "ok:true; canary present in serialized output (REPRO.log:1)",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-MON-06",
+      "group": "money_fresh_parse",
+      "input": "parseMoney(money('100')); mutate caller amountMinor/currency/salary_enc afterwards",
+      "expected": { "keys": ["amountMinor", "currency", "scale"], "dto": { "amountMinor": "100", "currency": "IDR", "scale": 2 }, "freshReference": true },
+      "baselineObserved": "parseMoney returned the caller object reference; mutation changed parsed DTO (REPRO.log:2)",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-MON-07",
+      "group": "money_fresh_parse",
+      "input": "validateContractEvent(baseEvent()); mutate caller amount and eventId afterwards",
+      "expected": { "normalizedEventUnchanged": true, "amount": { "amountMinor": "123456700", "currency": "IDR", "scale": 2 }, "serializedHasNoCanary": true },
+      "baselineObserved": "normalized event changed after caller mutation",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-MON-08",
+      "group": "money_key_order",
+      "input": "money keys [amountMinor,currency,scale] vs [scale,amountMinor,currency] in otherwise identical events",
+      "expected": { "canonicalBytesEqual": true, "fingerprintsEqual": true, "identityIssue": "DUPLICATE_EVENT_IDENTITY" },
+      "baselineObserved": "PASS (control: recursive key canonicalization already order-independent)",
+      "status": "BASELINE_PASSED"
+    },
+    {
+      "id": "DT-MON-09",
+      "group": "money_precise_codes",
+      "input": "USD / scale 9 / minor '1.5' / non-object money",
+      "expected": { "codes": ["UNSUPPORTED_CURRENCY", "UNSUPPORTED_SCALE", "INVALID_MINOR_UNIT", "INVALID_MONEY_TYPE"] },
+      "baselineObserved": "PASS (control: precise money codes preserved)",
+      "status": "BASELINE_PASSED"
+    },
+    {
+      "id": "DT-MON-10",
+      "group": "role_money_leak",
+      "roles": ["OWN", "CEO", "FIN", "SPO", "COA", "SEC"],
+      "input": "serializeForRole(event with amount.salary_enc, role)",
+      "expected": { "OWN|CEO|FIN": "clean exact-key amount or explicit coded rejection", "SPO|COA|SEC": "no amount and no ciphertext" },
+      "baselineObserved": "OWN/CEO/FIN emitted the nested ciphertext key; SPO/COA/SEC passed",
+      "status": "PARTIAL_BASELINE_FAILED_3_OF_6"
+    },
+    {
+      "id": "DT-MON-11",
+      "group": "role_transport_canary",
+      "roles": ["OWN", "CEO", "FIN", "SPO", "COA", "SEC"],
+      "input": "serializeForRole(event plus unknown salary_enc/transfer_fee_capitalized_enc/nested canary keys, role)",
+      "expected": { "noCanaryInOutput": true },
+      "baselineObserved": "PASS for all six roles (unknown transport keys already stripped; retained as control)",
+      "status": "BASELINE_PASSED"
+    },
+    {
+      "id": "DT-MON-12",
+      "group": "role_authorized_amount",
+      "roles": ["OWN", "CEO", "FIN", "SPO", "COA", "SEC"],
+      "input": "serializeForRole(clean validated event, role)",
+      "expected": { "OWN|CEO|FIN": { "amountMinor": "123456700", "currency": "IDR", "scale": 2 }, "SPO|COA|SEC": "amount absent" },
+      "baselineObserved": "PASS for all six roles (control)",
+      "status": "BASELINE_PASSED"
+    },
+    {
+      "id": "DT-SER-REF-01",
+      "group": "serializer_fresh_references",
+      "input": "serializeForRole(clean event,'OWN'); mutate output assumption then input assumption",
+      "expected": { "freshAssumptionObject": true, "noCrossMutation": true },
+      "baselineObserved": "PASS (control: assumptions are already projected into fresh objects)",
+      "status": "BASELINE_PASSED"
+    },
+    {
+      "id": "DT-SER-REF-02",
+      "group": "serializer_fresh_references",
+      "input": "serializeForRole(clean event,'FIN'); mutate output amount then input amount",
+      "expected": { "freshAmountObject": true, "noCrossMutation": true },
+      "baselineObserved": "serialized amount aliased the caller's money object (REPRO.log:2)",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-SER-REF-03",
+      "group": "serializer_fresh_references",
+      "input": "two serializeForRole(clean event,'OWN') calls",
+      "expected": { "distinctAssumptionAndAmountReferences": true },
+      "baselineObserved": "two outputs shared the same amount reference",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-SER-REF-04",
+      "group": "serializer_role_projection",
+      "roles": ["SPO", "COA", "SEC"],
+      "input": "serializeForRole(clean event, restricted role)",
+      "expected": { "amountAbsent": true, "assumptionValueAbsent": true },
+      "baselineObserved": "PASS for SPO/COA/SEC (control)",
+      "status": "BASELINE_PASSED"
+    },
+    {
+      "id": "DT-SER-ROLE",
+      "group": "serializer_unknown_role",
+      "roles": ["UNKNOWN_ROLE", "admin", "ROOT", ""],
+      "input": "serializeForRole(event, badRole)",
+      "expected": { "explicitErrorCode": "UNSUPPORTED_ROLE" },
+      "baselineObserved": "PASS for all four bad roles (control: role denial preserved)",
+      "status": "BASELINE_PASSED"
+    },
+    {
+      "id": "DT-ID-01",
+      "group": "normalized_identity",
+      "input": "validateInstallmentIdentity([raw E1 event, raw ' E1 ' event, identical payload])",
+      "expected": { "issueCodes": ["DUPLICATE_EVENT_IDENTITY"] },
+      "baselineObserved": "[] - raw eventId used as index key (REPRO.log:4)",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-ID-02",
+      "group": "normalized_identity",
+      "input": "raw 'E1' with reordered keys and sourceLabel ' QA ' vs raw ' E1 ' with sourceLabel 'QA'",
+      "expected": { "fingerprintsEqual": true, "issueCodes": ["DUPLICATE_EVENT_IDENTITY"] },
+      "baselineObserved": "[] - whitespace/key-order normalized fingerprints equal but index keys differ",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-ID-03",
+      "group": "normalized_identity",
+      "input": "raw 'E1' vs raw ' E1 ' with changed amount",
+      "expected": { "issueCodes": ["CONFLICTING_REPLAY"] },
+      "baselineObserved": "[] - no duplicate detected",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-ID-04",
+      "group": "normalized_identity",
+      "input": "raw 'E1' vs raw ' E1 ' with changed effectiveDate",
+      "expected": { "issueCodes": ["CONFLICTING_REPLAY"] },
+      "baselineObserved": "[] - no duplicate detected",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-ID-05",
+      "group": "normalized_identity",
+      "input": "two distinct normalized eventIds with identical payload",
+      "expected": { "issueCodes": [] },
+      "baselineObserved": "PASS (control)",
+      "status": "BASELINE_PASSED"
+    },
+    {
+      "id": "DT-ID-06",
+      "group": "normalized_identity",
+      "input": "same pair as DT-ID-01 in both collection orders",
+      "expected": { "bothOrders": ["DUPLICATE_EVENT_IDENTITY"] },
+      "baselineObserved": "[] in both orders",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-ID-07",
+      "group": "identity_malformed",
+      "input": "one event with eventId: { salary_enc: canary }",
+      "expected": { "noThrow": true, "controlledCodeIn": ["INVALID_EVENT", "REQUIRED_STRING"] },
+      "baselineObserved": "no throw but no issue reported ([]), so malformed input silently vanished",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-ID-08",
+      "group": "identity_malformed",
+      "input": "one event with amount.salary_enc canary",
+      "expected": { "noThrow": true, "controlledCodeIn": ["INVALID_EVENT", "INVALID_MONEY"] },
+      "baselineObserved": "CONFLICTING_REPLAY instead of a controlled input-validity code",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-ID-09",
+      "group": "identity_malformed",
+      "input": "events array containing null",
+      "expected": { "noThrow": true, "controlledCode": "INVALID_EVENT" },
+      "baselineObserved": "incidental throw INVALID_EVENT:REQUIRED_STRING from canonicalEventBytes",
+      "status": "BASELINE_FAILED"
+    },
+    {
+      "id": "DT-ID-10",
+      "group": "identity_malformed",
+      "input": "one event with unknown salary_enc key inside an assumption",
+      "expected": { "noThrow": true, "controlledCodeIn": ["INVALID_EVENT", "INVALID_ASSUMPTIONS"] },
+      "baselineObserved": "incidental throw INVALID_EVENT:INVALID_ASSUMPTIONS from canonicalEventBytes",
+      "status": "BASELINE_FAILED"
+    }
+  ],
+  "note": "Canonicalization currently preserves assumption array order; it does not sort assumptions by id. Swapped assumptions are a payload change (CONFLICTING_REPLAY), not a duplicate."
+}
