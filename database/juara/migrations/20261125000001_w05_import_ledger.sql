@@ -98,6 +98,7 @@ BEGIN
       RAISE EXCEPTION 'REPLAY_PAYLOAD_CONFLICT';
     END IF;
     RETURN jsonb_build_object('committed', false, 'replay', true,
+      'idempotency_key', p_idempotency_key, 'season_id', p_season_id,
       'saved_ids', v_existing->'saved_ids',
       'count', jsonb_array_length(v_existing->'saved_ids'));
   END IF;
@@ -219,6 +220,7 @@ BEGIN
   UPDATE juara_import_runs SET saved_ids = v_ids WHERE id = v_run_id;
 
   RETURN jsonb_build_object('committed', true, 'replay', false,
+    'idempotency_key', p_idempotency_key, 'season_id', p_season_id,
     'saved_ids', to_jsonb(v_ids), 'count', coalesce(array_length(v_ids, 1), 0));
 END $$;
 

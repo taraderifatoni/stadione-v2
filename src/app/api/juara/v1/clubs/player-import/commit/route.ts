@@ -15,14 +15,16 @@ export interface CommitDeps {
 
 const bad = (message: string, code = "INVALID_ENVELOPE") => Response.json({ error: message, code }, { status: 400 })
 
+const MAX_REQUEST_BYTES = 1024 * 1024
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 /** Strict server ack: only an exact, mutually exclusive, cardinality-consistent result is success. */
-function parseAck(data: unknown): { committed: boolean; replay: boolean; savedIds: string[]; count: number } | null {
+function parseAck(data: unknown, expectedKey: string, expectedSeason: string): { committed: boolean; replay: boolean; savedIds: string[]; count: number } | null {
   if (!data || typeof data !== "object" || Array.isArray(data)) return null
   const d = data as Record<string, unknown>
   if (typeof d.committed !== "boolean" || typeof d.replay !== "boolean") return null
   if (d.committed && d.replay) return null
+  if (d.idempotency_key !== expectedKey || d.season_id !== expectedSeason) return null
   const ids = d.saved_ids
   if (!Array.isArray(ids) || ids.length === 0) return null
   if (!ids.every((id) => typeof id === "string" && UUID.test(id))) return null
@@ -36,8 +38,25 @@ export function makeCommitPOST(deps: CommitDeps) {
   return async function POST(request: Request) {
     const auth = await deps.authorize()
     if (!auth.ok) return Response.json({ error: auth.error, code: auth.code }, { status: auth.status })
+    const declared = Number(request.headers.get("content-length") ?? 0)
+    if (Number.isFinite(declared) && declared > MAX_REQUEST_BYTES) {
+      return bad("Badan permintaan terlalu besar.", "REQUEST_TOO_LARGE")
+    }
+    if (!request.body) return bad("Badan permintaan kosong.")
+    const reader = request.body.getReader()
+    const chunks: Uint8Array[] = []
+    let total = 0
+    try {
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        total += value.byteLength
+        if (total > MAX_REQUEST_BYTES) { await reader.cancel(); return bad("Badan permintaan terlalu besar.", "REQUEST_TOO_LARGE") }
+        chunks.push(value)
+      }
+    } catch { return bad("Badan permintaan tidak dapat dibaca.") }
     let raw: unknown
-    try { raw = await request.json() }
+    try { raw = JSON.parse(Buffer.concat(chunks).toString("utf8")) }
     catch { return bad("JSON tidak valid.") }
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return bad("Envelope harus objek.")
     const body = raw as Record<string, unknown>
@@ -85,7 +104,7 @@ export function makeCommitPOST(deps: CommitDeps) {
         outcome: "UNKNOWN", rpcCode: result.error.code ?? null, attemptedRpc,
         committedWrites: null, retryKey: input.idempotencyKey, savedIds: [] }, { status: 502 })
     }
-    const ack = parseAck(result?.data)
+    const ack = parseAck(result?.data, input.idempotencyKey, input.seasonId)
     if (!ack) {
       return Response.json({ error: "Acknowledgment RPC tidak valid", code: "COMMIT_UNKNOWN",
         outcome: "UNKNOWN", attemptedRpc, committedWrites: null,

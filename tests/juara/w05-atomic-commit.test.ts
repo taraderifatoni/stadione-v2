@@ -23,7 +23,7 @@ test("commit: successful atomic RPC reports saved IDs and separates attempted vs
   let calls = 0
   const res = await post(body(), auth, async () => {
     calls++
-    return { data: { committed: true, replay: false, saved_ids: [UUID_A, UUID_B], count: 2 } }
+    return { data: { committed: true, replay: false, idempotency_key: 'imp-2026-01', season_id: SEASON, saved_ids: [UUID_A, UUID_B], count: 2 } }
   })
   assert.equal(res.status, 200)
   const out = await res.json()
@@ -37,7 +37,7 @@ test("commit: successful atomic RPC reports saved IDs and separates attempted vs
 
 test("commit: durable replay returns prior IDs with zero new committed writes", async () => {
   const res = await post(body(), auth, async () => ({
-    data: { committed: false, replay: true, saved_ids: [UUID_A, UUID_B], count: 2 },
+    data: { committed: false, replay: true, idempotency_key: 'imp-2026-01', season_id: SEASON, saved_ids: [UUID_A, UUID_B], count: 2 },
   }))
   const out = await res.json()
   assert.equal(out.replay, true)
@@ -98,9 +98,9 @@ const ackBody = JSON.stringify({ idempotencyKey: "imp-ack-001", seasonId: SEASON
 test("strict ack: malformed/ambiguous RPC results are UNKNOWN, never COMMIT_EXECUTED", async () => {
   const badResults: any[] = [undefined, null, {}, { committed: false, replay: false },
     { committed: true, replay: false, saved_ids: ["bad"], count: 1 },
-    { committed: true, replay: false, saved_ids: [UUID_OK], count: 2 },
-    { committed: true, replay: false, saved_ids: [UUID_OK, UUID_OK], count: 2 },
-    { committed: true, replay: true, saved_ids: [UUID_OK], count: 1 }]
+    { committed: true, replay: false, idempotency_key: 'imp-ack-001', season_id: SEASON, saved_ids: [UUID_OK], count: 2 },
+    { committed: true, replay: false, idempotency_key: 'imp-ack-001', season_id: SEASON, saved_ids: [UUID_OK, UUID_OK], count: 2 },
+    { committed: true, replay: true, idempotency_key: 'imp-ack-001', season_id: SEASON, saved_ids: [UUID_OK], count: 1 }]
   for (const r of badResults) {
     const res = await post(ackBody, auth, async () => (r === undefined ? undefined : { data: r }))
     assert.equal(res.status, 502)
@@ -113,11 +113,55 @@ test("strict ack: malformed/ambiguous RPC results are UNKNOWN, never COMMIT_EXEC
 
 test("strict ack: exact valid ack succeeds and cardinality must match", async () => {
   const good = await post(ackBody, auth, async () => ({
-    data: { committed: true, replay: false, saved_ids: [UUID_OK], count: 1 },
+    data: { committed: true, replay: false, idempotency_key: 'imp-ack-001', season_id: SEASON, saved_ids: [UUID_OK], count: 1 },
   }))
   assert.equal(good.status, 200)
   const out = await good.json()
   assert.equal(out.label, "COMMIT_EXECUTED")
   assert.equal(out.committedWrites, 1)
   assert.deepEqual(out.savedIds, [UUID_OK])
+})
+
+test("strict ack: RPC ack for a different key/season is UNKNOWN", async () => {
+  const res = await post(ackBody, auth, async () => ({ data: {
+    committed: true, replay: false, idempotency_key: "other-key", season_id: SEASON,
+    saved_ids: [UUID_OK], count: 1,
+  } }))
+  assert.equal(res.status, 502)
+  assert.equal((await res.json()).code, "COMMIT_UNKNOWN")
+})
+
+test("transport loss after commit is UNKNOWN; retry with same key can replay same IDs", async () => {
+  let calls = 0
+  const lost = await post(ackBody, auth, async () => { calls++; throw new Error("connection reset after commit") })
+  assert.equal(lost.status, 502)
+  const unknown = await lost.json()
+  assert.equal(unknown.outcome, "UNKNOWN")
+  assert.equal(unknown.retryKey, "imp-ack-001")
+  const retry = await post(ackBody, auth, async () => { calls++; return { data: {
+    committed: false, replay: true, idempotency_key: "imp-ack-001", season_id: SEASON,
+    saved_ids: [UUID_OK], count: 1,
+  } } })
+  assert.equal(retry.status, 200)
+  const out = await retry.json()
+  assert.equal(out.label, "REPLAY_EXECUTED")
+  assert.deepEqual(out.savedIds, [UUID_OK])
+  assert.equal(calls, 2)
+})
+
+test("commit route: oversized streamed body is cancelled early with no writer call", async () => {
+  let reads = 0, cancelled = false, called = 0
+  const stream = new ReadableStream<Uint8Array>({
+    pull(c) { reads++; if (reads > 8) { c.close(); return } c.enqueue(new Uint8Array(262144)) },
+    cancel() { cancelled = true },
+  })
+  const req = new Request("http://x", { method: "POST", body: stream,
+    headers: { "Content-Type": "application/json" } } as RequestInit)
+  const res = await makeCommitPOST({ authorize: auth,
+    writer: async () => { called++; return { data: {} } } })(req)
+  assert.equal(res.status, 400)
+  assert.equal((await res.json()).code, "REQUEST_TOO_LARGE")
+  assert.equal(called, 0)
+  assert.ok(reads < 9)
+  assert.equal(cancelled, true)
 })

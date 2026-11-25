@@ -8,7 +8,11 @@ export interface CommitInput {
   rows: Array<Record<string, unknown>>
 }
 
-/** Stable, order-independent canonical payload. Mutable roster keys are NOT part of the replay identity. */
+/**
+ * Stable, order-independent REQUEST fingerprint. Mutable roster keys are NOT part of the replay identity.
+ * NOTE: this JS hash is not byte-identical to the SQL ledger hash; the SQL RPC computes and persists
+ * its own canonical hash and the client value is informational only. Never equate the two in receipts.
+ */
 export function canonicalImportPayload(input: CommitInput) {
   const rows = input.rows
     .map((r) => Object.keys(r).sort().reduce<Record<string, unknown>>((acc, k) => { acc[k] = r[k]; return acc }, {}))
