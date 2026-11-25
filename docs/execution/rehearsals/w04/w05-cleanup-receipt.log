@@ -1,0 +1,8 @@
+W05 SYNTHETIC PREVIEW — OWNED RESOURCE CLEANUP (verified)
+Stopped PIDs 124743 candidate :3210, 122080 POS proxy :3209, 122086 JUARA host proxy :3217,
+122035 tunnel holder and owned ssh children 122049/122055 from manifest
+/tmp/w01-pos-20261125T053106Z-122035.tunnels. All PIDs absent, ports 3209/3210/3211/3217/
+13999/13113 absent, tunnel manifest removed. Remote: container w01-pos-rest-w05 removed,
+DB w01_pos_stage_20261125052936_121499 dropped, w01_pos_stage count 0, lock released,
+no w01-pos-rest container, no 3113 listener. Synthetic GoTrue role reverted. No production
+mutation/deploy/live provider/paid spend.
