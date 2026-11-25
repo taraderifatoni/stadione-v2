@@ -45,6 +45,8 @@ function splitRecords(text: string): RecordSlice[] {
   return out
 }
 
+type FieldState = "START" | "UNQUOTED" | "QUOTED" | "AFTER_QUOTE"
+
 /** Real field-state parser: no silent quote rewriting, no characters after a closing quote. */
 function parseRecord(raw: string): string[] {
   const fields: string[] = []
