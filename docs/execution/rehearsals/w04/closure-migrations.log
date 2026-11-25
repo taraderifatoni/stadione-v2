@@ -1,0 +1,2 @@
+NOTICE:  function juara_set_vision_draft(uuid,bytea) does not exist, skipping
+NOTICE:  function juara_set_vision_draft(uuid,bytea,bytea,pg_catalog.int4) does not exist, skipping

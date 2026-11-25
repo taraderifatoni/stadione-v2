@@ -1,0 +1,8 @@
+W05 CLOSURE FIX — OWNED RESOURCE CLEANUP (verified)
+Stopped PIDs 154414 candidate :3210, 154412 POS proxy :3209, 154413 JUARA host proxy :3217,
+154356 tunnel holder and owned ssh children 154365/154369 from manifest
+/tmp/w01-pos-20261125T060901Z-154356.tunnels. All PIDs absent, ports 3209/3210/3211/3217/
+13999/13113 absent, tunnel manifest removed. Remote: container w01-pos-rest-w05g removed,
+DB w01_pos_stage_20261125060757_153833 dropped, w01_pos_stage count 0, lock released,
+no w01-pos-rest container, no 3113 listener. Synthetic GoTrue role reverted. No production
+mutation/deploy/live provider/paid spend.

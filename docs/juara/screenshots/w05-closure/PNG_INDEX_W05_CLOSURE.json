@@ -1,0 +1,78 @@
+{
+  "note": "linked-conflict and in-flight invalidation affected states only; prior accepted history preserved",
+  "source_commit": "4b89a4bf69b163a1c870db49772531937024a087",
+  "build_id": "rm0MGm1Phwy4NhAQ8tcwS",
+  "canonical_digest": "3d1469fd94b950ca181cc6b4ed7df9c742cac6a73f5a6c48c21cb0f3cc743c14",
+  "files": [
+    {
+      "file": "closure-inflight-edit-1440.png",
+      "sha256": "ee7df5ce51cc6460f5ebc23379ff4dfc8e931f6a77b0f2bec8abe97c90bd1364",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T06:10:56Z"
+    },
+    {
+      "file": "closure-inflight-newpreview-1440.png",
+      "sha256": "78c41ae65c9287a8dc711d2039e6fd6fa54b465ec8806be277a6009abd3fb266",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T06:12:57Z"
+    },
+    {
+      "file": "closure-inflight-newpreview-390-full.png",
+      "sha256": "79ec2ae3bf02ec9eed533bb6451dce640cc2896e87c3ed0eba1d2a79e5afc6a8",
+      "width": 390,
+      "height": 1376,
+      "mtime_utc": "2026-11-25T06:12:58Z"
+    },
+    {
+      "file": "closure-inflight-stale-1440.png",
+      "sha256": "ee7df5ce51cc6460f5ebc23379ff4dfc8e931f6a77b0f2bec8abe97c90bd1364",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T06:10:59Z"
+    },
+    {
+      "file": "closure-invalid-1440.png",
+      "sha256": "2c666870f3816e89a5c0fb4696fb22beefd477f84e745176d933876d93f78eae",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T06:09:56Z"
+    },
+    {
+      "file": "closure-linked-conflict-1024.png",
+      "sha256": "c24a4b8f5596e20c2ef2eb42b5c753b4f216bff6fb88bfb1bee577e19a0901ab",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-25T06:10:35Z"
+    },
+    {
+      "file": "closure-linked-conflict-1440.png",
+      "sha256": "a89d91b809c58b72c46983bafc3c4182311fa73e1b48f5ddfb8e7f9c1dbb11ae",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T06:10:34Z"
+    },
+    {
+      "file": "closure-linked-conflict-390-full.png",
+      "sha256": "35372babe49baac5d92ae7d6b65e947c2ccc3e1a1e17d06583817daa570e2cb8",
+      "width": 390,
+      "height": 1755,
+      "mtime_utc": "2026-11-25T06:10:37Z"
+    },
+    {
+      "file": "closure-linked-conflict-390.png",
+      "sha256": "8188b2c6b02cf64941c62420d4dfd4e9789fbc9513bdfd43f579db02c228070f",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T06:10:37Z"
+    },
+    {
+      "file": "closure-linked-conflict-768.png",
+      "sha256": "aaf772dbbd42eefb6930f13a068fb6afc4caa9a07bf302508668f92902663c00",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-25T06:10:36Z"
+    }
+  ]
+}
