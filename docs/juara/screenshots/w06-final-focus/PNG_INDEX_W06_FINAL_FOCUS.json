@@ -1,0 +1,43 @@
+{
+  "note": "focused correction evidence only; prior accepted frames retained",
+  "source_commit": "b98471797396789a74e84a2ce00ab38d28d0e2bf",
+  "build_id": "pwYcVyqKJlEBqihO2lHxf",
+  "canonical_digest": "7707e5e686a8e8a36ef2e0985aee6608aa1b86137ad85d4e55c549dc7a929d34",
+  "files": [
+    {
+      "file": "allocation-1440.png",
+      "sha256": "1bf90535171602f487d058ac27883b1e20c1d1b1f5ac6aed2c992ff1c8f002ef",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T16:19:44Z"
+    },
+    {
+      "file": "allocation-390-full.png",
+      "sha256": "0288ee94ffb5de5429b79fbb9804048b583c8598d13eee60d70067b8da4b8736",
+      "width": 390,
+      "height": 2247,
+      "mtime_utc": "2026-11-25T16:19:45Z"
+    },
+    {
+      "file": "empty-1440.png",
+      "sha256": "810b2c83d44a74b70c4e6c4c0999d39a9b8b49b851c50bc50de31694c5423a2a",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T16:19:48Z"
+    },
+    {
+      "file": "envelope-error-1440.png",
+      "sha256": "f10b86c99be14854f52d878ed872d24d80a6c12717441a620dd93a80d9ba1678",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T16:23:10Z"
+    },
+    {
+      "file": "error-1440.png",
+      "sha256": "f5a55715680fbde7ec79177a8299bdc04281c55ff420483ff7fd739bc9a335ed",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T16:19:53Z"
+    }
+  ]
+}

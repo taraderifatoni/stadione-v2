@@ -697,3 +697,31 @@ browser/zoom/pin. Mobile W06 full height is compact (observed 390x4432 with the 
 390-full is 390 wide with wrapped identity and panel in view. Verified cleanup final2-cleanup-receipt.log.
 No production migration/deploy/live import/provider/spend; W01-W04 and accepted W05 slices, Academy
 boundary and baseline 86 preserved. External gates remain OPEN.
+
+W06 FINAL AGE-POOL + ENVELOPE CORRECTIONS (scoped final checkpoint)
+OwnerRep OWNER_REP_W06_CORRECTED_AUDIT.md consumed. Final pin: app
+b98471797396789a74e84a2ce00ab38d28d0e2bf, build pwYcVyqKJlEBqihO2lHxf, canonical digest
+7707e5e686a8e8a36ef2e0985aee6608aa1b86137ad85d4e55c549dc7a929d34 over 1183 files; verify PASS
+before/after runtime. Suite 292/292. D1 age-pool commit d6377040 and D6 envelope commit e1964556
+integrated by PM (sole integrator), both free opencode-go/hy4-flash-free.
+
+AGE ALLOCATION: STARTER then BACKUP now fill from the full role pool regardless of age; U21_SHADOW
+uses only remaining unused under21 candidates. Known role and no-double-allocation preserved. Young
+best GK ARI99 is STARTER, young reserve ARI80 is BACKUP, adult ARI40 remains GK with depth=null,
+and U21 is a gap because no unused under21 remains. Boundary/unknown/outside-age tests retained.
+ENVELOPE: production-used isSquadEnvelope validates every rendered field (roleGroups/gaps/ageMatrix/
+gradeQuota/rows nullable fields/season/filters/source/truncated/ageAssumption). Malformed
+{rows:[],headcount:0} now produces controlled SQUAD_UNAVAILABLE rather than a render crash.
+createSquadController revision-guards success/error/finally; tests cover delayed A->B success,
+A error/finally after B, malformed envelope and complete success.
+
+Per-image provenance corrected without changing pixels: selected-detail desktop/mobile retain
+pre-cleanup 29/4 dataset label; empty-1440 is labelled FILTER_SETUP_NOT_EMPTY_PROOF. Focused final
+captures show the corrected 4-row allocation, the actual empty-results message, player-read error
+and malformed-envelope error (5 PNGs, MANIFEST.md). Verified cleanup final3-cleanup-receipt.log.
+W07 preparation docs W07_MONEY_CALENDAR_CONTRACT_WORKER.md and W07_FIXTURE_BOUNDARY_WORKER.md were
+produced by D1/D6 free lanes (money minor units/rounding/calendar/cost-vs-cash, 28 contract negatives
+and 55 deterministic fixtures); they are contract/fixture preparation only, no financial advice,
+provider/payment, production or runtime implementation. Cross-check differences are recorded for
+the next W07 implementation gate. W01-W04/accepted W05/W06 slices, Academy boundary and baseline86
+preserved. External gates remain OPEN.
