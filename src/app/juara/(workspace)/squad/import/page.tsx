@@ -116,6 +116,8 @@ export default function SquadImportPage() {
   }, [csv, season, source])
 
   const commit = useCallback(async () => {
+    // A pending UNKNOWN result owns the lifecycle: no new request may be started until it resolves.
+    if (pending) return
     if (!preview || !seasonId) return
     const valid = preview.counts.rejected === 0 && preview.counts.quarantined === 0 && preview.rows.length > 0
     if (!valid) return
@@ -126,7 +128,7 @@ export default function SquadImportPage() {
     }))
     await sendCommit({ idempotencyKey: preview.importId, seasonId,
       seasonLabel: season, rows })
-  }, [preview, seasonId, season])
+  }, [preview, seasonId, season, pending])
 
   const sendCommit = useCallback(async (req: { idempotencyKey: string; seasonId: string; seasonLabel: string; rows: unknown[] }) => {
     setCommitting(true); setCommitError(null); setCommitResult(null)
@@ -141,14 +143,17 @@ export default function SquadImportPage() {
         return
       }
       if (!res.ok) { setCommitError(body?.error ?? "Impor atomik gagal."); return }
-      setPending(null)
+      // Clear ONLY the pending request that this response belongs to.
+      if (pending && body.idempotency_key === pending.idempotencyKey && body.season_id === pending.seasonId) {
+        setPending(null)
+      }
       setCommitResult(body as CommitResult)
       if (body.outcome === "COMMITTED" || body.outcome === "REPLAY") void loadRoster()
     } catch {
       setPending({ ...req, outcome: "UNKNOWN", code: "TRANSPORT_UNKNOWN" })
     }
     finally { setCommitting(false) }
-  }, [loadRoster])
+  }, [loadRoster, pending])
 
   return (
     <>
@@ -234,7 +239,7 @@ export default function SquadImportPage() {
           )}
           <p style={{ fontSize: 12, opacity: 0.75 }}>Konteks: {preview.context.season.source} (musim tidak diverifikasi); {preview.context.existingKeys.source} (roster existing tidak diverifikasi). import_id adalah PREVIEW_FINGERPRINT, bukan token commit.</p>
           <div className="ju-actions" style={{ marginTop: 14 }}>
-            <button type="button" className="ju-btn ju-btn-primary" disabled={committing || !seasonId ||
+            <button type="button" className="ju-btn ju-btn-primary" disabled={committing || Boolean(pending) || !seasonId ||
               preview.counts.rejected > 0 || preview.counts.quarantined > 0 || preview.rows.length === 0}
               onClick={() => void commit()}>
               {committing ? "Menyimpan atomik..." : "Konfirmasi impor"}
@@ -246,20 +251,6 @@ export default function SquadImportPage() {
             </span>
           </div>
           {commitError && <div className="ju-error" role="alert">{commitError}</div>}
-          {pending && (
-            <div className="ju-error" role="alert" style={{ marginTop: 12 }}>
-              <strong>UNKNOWN — {pending.code}</strong>
-              <p style={{ fontSize: 12, margin: "6px 0" }}>
-                Hasil impor tidak dapat dipastikan. Permintaan asli dipertahankan:
-                kunci {pending.idempotencyKey} · musim {pending.seasonId} ({pending.seasonLabel}) ·
-                {pending.rows.length} baris. Edit berikutnya TIDAK menyelesaikan permintaan ini.
-              </p>
-              <button type="button" className="ju-btn ju-btn-primary" disabled={committing}
-                onClick={() => void sendCommit(pending)}>
-                {committing ? "Mencoba ulang..." : "Ulangi permintaan yang sama"}
-              </button>
-            </div>
-          )}
           {commitResult && (
             <div className="ju-notice" role="status" style={{ marginTop: 12 }}>
               <strong>{commitResult.label}</strong> — {commitResult.outcome === "UNKNOWN" ? "hasil tidak diketahui; gunakan retryKey yang sama" : commitResult.replay ? "replay, tanpa tulisan baru" : "baru"} ·
@@ -269,6 +260,21 @@ export default function SquadImportPage() {
           )}
         </div>
       )}
+      {pending && (
+        <div className="ju-error" role="alert" style={{ marginTop: 16 }}>
+          <strong>UNKNOWN — {pending.code}</strong>
+          <p style={{ fontSize: 12, margin: "6px 0" }}>
+            Permintaan asli masih belum terselesaikan dan memblokir impor baru:
+            kunci {pending.idempotencyKey} · musim {pending.seasonId} ({pending.seasonLabel}) ·
+            {pending.rows.length} baris. Edit atau pratinjau berikutnya TIDAK menyelesaikan permintaan ini.
+          </p>
+          <button type="button" className="ju-btn ju-btn-primary" disabled={committing}
+            onClick={() => void sendCommit(pending)}>
+            {committing ? "Mencoba ulang..." : "Ulangi permintaan yang sama"}
+          </button>
+        </div>
+      )}
+
       <div className="ju-card" style={{ marginTop: 16 }}>
         <h3 style={{ marginTop: 0 }}>Pemain tersimpan (dibaca ulang dari server)</h3>
         {rosterError ? <div className="ju-error" role="alert">{rosterError} <button className="ju-btn" onClick={() => void loadRoster()}>Coba lagi</button></div> :
