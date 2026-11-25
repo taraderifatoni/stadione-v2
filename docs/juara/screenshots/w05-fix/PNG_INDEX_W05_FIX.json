@@ -1,0 +1,85 @@
+{
+  "note": "affected W05 preview correctness states only; prior accepted history preserved",
+  "source_commit": "b7a2f8c42f0790dc0c5fd9f3f75f78100f201b38",
+  "build_id": "zuCAGdZmLiCzJblmBGB3b",
+  "canonical_digest": "b5605ef2e339ba40e01071bdcae62f39e6850b01b2ba72724ffa47395c94fde5",
+  "files": [
+    {
+      "file": "fix-preview-initial-1440.png",
+      "sha256": "87d07bc54b9bec6afe963f90ba2ead85332bfbe7da4877ddb7c54b9c48a1997e",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T05:56:41Z"
+    },
+    {
+      "file": "fix-preview-invalid-1440.png",
+      "sha256": "284f10fea68b4609dbb46b5f0ba300d9308ef427051c2441540a673f90c41d3c",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T05:57:10Z"
+    },
+    {
+      "file": "fix-preview-invalid-390-full.png",
+      "sha256": "c7172cfaf31ce9a2f4ff36add9837a0e01dd84ad6e398decdd8ae710a94b06f8",
+      "width": 390,
+      "height": 1410,
+      "mtime_utc": "2026-11-25T05:57:11Z"
+    },
+    {
+      "file": "fix-preview-keyboard-1440.png",
+      "sha256": "a804de0d91f42e5b8f620eef0f15cb8409082fd37c17b09befbb6a8c97e80f19",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T05:57:53Z"
+    },
+    {
+      "file": "fix-preview-loading-1440.png",
+      "sha256": "a5ff5ad7b97d4f11a98fd6104c39a8c2d12db893b03fc166c12b4256e08fb5f3",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T05:58:50Z"
+    },
+    {
+      "file": "fix-preview-result-1024.png",
+      "sha256": "96b7a2da590ea92eb7e32ca02fe0b54697292b26bfcea2c1528a920cdd7bbdc3",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-25T05:56:48Z"
+    },
+    {
+      "file": "fix-preview-result-1440.png",
+      "sha256": "2d0a587227ff31d19464b92c27e6f164962cf616015a6cd0a205d099c3a9a8bf",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T05:56:47Z"
+    },
+    {
+      "file": "fix-preview-result-390-full.png",
+      "sha256": "50c649015fba8b0c28986473b0ec1d7066b8a2ff453d9f7649adf4de0b72de1f",
+      "width": 390,
+      "height": 1665,
+      "mtime_utc": "2026-11-25T05:56:50Z"
+    },
+    {
+      "file": "fix-preview-result-390.png",
+      "sha256": "84031cb44993d8edf6121c82663590140567a1a0181eb63b26b3b4403bec369d",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T05:56:50Z"
+    },
+    {
+      "file": "fix-preview-result-768.png",
+      "sha256": "4b93744adf783611e07820ca7a18398a4c98752da94a751a79c45f9479d230cd",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-25T05:56:49Z"
+    },
+    {
+      "file": "fix-preview-stale-1440.png",
+      "sha256": "147d8b10996d432e06ae54668d5f192af66422f6e27a797057a41f3b907e6915",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T05:58:32Z"
+    }
+  ]
+}
