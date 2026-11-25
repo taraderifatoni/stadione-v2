@@ -1,7 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { createRevisionGuard } from "@/lib/juara/w05/request-revision"
 
 type CoverageCell = { role: string; depth: string; playerId: string | null; playerName: string | null }
 type Row = {
@@ -17,8 +18,7 @@ type View = {
   gradeQuota: Record<string, [number, number]>
   rows: Row[]; filters: { role: string; depth: string; source: string }
   season: { source: string; verified: boolean; clubId: string; note?: string }
-  targetSource?: string
-  sourceNote: string
+  targetSource?: string; sourceNote: string; truncated?: boolean
 }
 
 const ROLES = ["GK", "RCB", "LCB", "RB", "LB", "CDM", "RCM", "LCM", "RW", "LW", "ST"]
@@ -33,9 +33,11 @@ export default function SquadPage() {
   const [source, setSource] = useState("ALL")
   const [focus, setFocus] = useState(false)
   const [selected, setSelected] = useState("")
+  const guardRef = useRef(createRevisionGuard())
 
   const load = useCallback(async () => {
-    setLoading(true); setError(null)
+    const token = guardRef.current.next()
+    setLoading(true); setError(null); setView(null)
     try {
       const params = new URLSearchParams(window.location.search)
       const r = params.get("role") ?? "ALL", d = params.get("depth") ?? "ALL", s = params.get("source") ?? "ALL"
@@ -43,12 +45,16 @@ export default function SquadPage() {
       const res = await fetch(`/api/juara/v1/clubs/squad?role=${encodeURIComponent(r)}&depth=${encodeURIComponent(d)}&source=${encodeURIComponent(s)}`,
         { cache: "no-store" })
       const body = await res.json()
-      if (!res.ok || !Array.isArray(body?.rows)) {
+      if (!token.isCurrent()) return
+      if (!res.ok || !Array.isArray(body?.rows) || typeof body?.headcount !== "number") {
         setError(body?.error ?? "Data skuad tidak dapat dimuat."); setView(null); return
       }
       setView(body as View)
-    } catch { setError("Data skuad tidak dapat dimuat."); setView(null) }
-    finally { setLoading(false) }
+    } catch {
+      if (token.isCurrent()) { setError("Data skuad tidak dapat dimuat."); setView(null) }
+    } finally {
+      if (token.isCurrent()) setLoading(false)
+    }
   }, [])
 
   useEffect(() => { void load() }, [load])
@@ -61,7 +67,15 @@ export default function SquadPage() {
     void load()
   }
 
+  const selectPlayer = (id: string) => {
+    setSelected(id)
+    const params = new URLSearchParams(window.location.search)
+    params.set("player", id)
+    window.history.replaceState({}, "", `?${params.toString()}`)
+  }
+
   const grid = (r: string, d: string) => view?.roleGroups.find((g) => g.role === r && g.depth === d)
+  const selectedRow = view?.rows.find((p) => p.id === selected) ?? null
 
   return (
     <>
@@ -79,13 +93,20 @@ export default function SquadPage() {
       {view && (
         <>
           <div className="ju-card">
+            {view.truncated && (
+              <div className="ju-error" role="alert">
+                Data hanya sebagian (dibatasi 2.000 baris). Jumlah, matriks, dan cakupan di bawah tidak boleh dianggap lengkap.
+              </div>
+            )}
             <p style={{ fontSize: 13, marginTop: 0 }}>
-              Pemain unik <strong>{view.headcount}</strong> · slot cakupan <strong>{view.coverageSlots}</strong>
+              {view.truncated ? "Pemain unik (sebagian)" : "Pemain unik"} <strong>{view.headcount}</strong> ·
+              {" "}{view.truncated ? "slot cakupan (sebagian)" : "slot cakupan"} <strong>{view.coverageSlots}</strong>
               {" "}({ROLES.length} peran × {DEPTHS.length} level) · tanpa grup <strong>{view.ungrouped}</strong>
             </p>
             <p style={{ fontSize: 12, opacity: 0.8 }}>
-              Sumber: {view.season.source} · kelab {view.season.clubId} · musim verified={String(view.season.verified)} · {view.season.note ?? ""} · {view.sourceNote}
-              {" "}Baris tanpa posisi/peran yang dikenal tidak diberi penilaian kecocokan.
+              Data impor klub · {view.season.verified ? "Musim terhubung" : "Musim belum dikaitkan"} ·{" "}
+              {view.targetSource === "SAVED_PLAYBOOK" ? "target mengikuti playbook tersimpan" : "target memakai asumsi default karena playbook tersimpan tidak tersedia"}.
+              {" "}Pratinjau yang belum dikomit tidak ditampilkan.
             </p>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 12 }}>
               <label>Role <select value={role} onChange={(e) => change("role", e.target.value, setRole)}>
@@ -96,15 +117,19 @@ export default function SquadPage() {
               </select></label>
               <label>Sumber <select value={source} onChange={(e) => change("source", e.target.value, setSource)}>
                 <option value="ALL">Semua</option>
-                <option value="TEMPLATE_PRD">TEMPLATE_PRD</option>
-                <option value="INPUT_MANUAL_KLUB">INPUT_MANUAL_KLUB</option>
+                <option value="TEMPLATE_PRD">Template PRD</option>
+                <option value="INPUT_MANUAL_KLUB">Input manual klub</option>
               </select></label>
             </div>
-            <p style={{ fontSize: 12 }}>Filter dipertahankan pada URL; tidak mengubah data.</p>
+            <p style={{ fontSize: 12 }}>Filter dan pemain pilihan dipertahankan pada URL; tidak mengubah data.</p>
           </div>
 
           <div className="ju-card" style={{ marginTop: 16 }}>
             <h3 style={{ marginTop: 0 }}>Matriks cakupan</h3>
+            <p style={{ fontSize: 12 }}>
+              STARTER/BACKUP diurutkan berdasarkan ARI sebagai heuristik, bukan penilaian kecocokan final.
+              U21_SHADOW hanya untuk pemain berusia di bawah 21 tahun pada tanggal hari ini; bukan aturan eligibilitas liga.
+            </p>
             <div role="region" aria-label="Matriks cakupan peran dan level" tabIndex={0}
               onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
               style={{ overflowX: "auto", outline: focus ? "3px solid #2563eb" : "none" }}>
@@ -124,7 +149,7 @@ export default function SquadPage() {
           </div>
 
           <div className="ju-card" style={{ marginTop: 16 }}>
-            <h3 style={{ marginTop: 0 }}>Matriks usia & kuota grade ({view.targetSource === "SAVED_PLAYBOOK" ? "dari target tersimpan" : "asumsi default — target tersimpan tidak tersedia"})</h3>
+            <h3 style={{ marginTop: 0 }}>Matriks usia & kuota grade ({view.targetSource === "SAVED_PLAYBOOK" ? "dari target tersimpan" : "asumsi default"})</h3>
             <p style={{ fontSize: 13 }}>
               {view.ageMatrix.map((b) => `${b.bracket}: ${b.slots} (${b.percent}%)`).join(" · ")}
               {" | "}Grade A {view.gradeQuota.A?.join("–")} · B {view.gradeQuota.B?.join("–")} · C {view.gradeQuota.C?.join("–")}
@@ -134,24 +159,17 @@ export default function SquadPage() {
           <div className="ju-card" style={{ marginTop: 16 }}>
             <h3 style={{ marginTop: 0 }}>Pemain tersimpan ({view.rows.length})</h3>
             <div role="region" aria-label="Daftar pemain tersimpan" tabIndex={0} style={{ overflowX: "auto" }}>
-              <table className="ju-table" style={{ minWidth: 820 }}>
-                <thead><tr><th>Nama</th><th>Peran</th><th>Depth</th><th>Tanggal lahir</th><th>Grade</th><th>ARI</th><th>Sumber/Baris</th><th>Imported</th><th>Penjelasan</th></tr></thead>
+              <table className="ju-table" style={{ minWidth: 660 }}>
+                <thead><tr><th>Nama</th><th>Peran</th><th>Depth</th><th>Tanggal lahir</th><th>Grade</th><th>ARI</th><th>Sumber/baris</th><th>Pilih</th></tr></thead>
                 <tbody>
                   {view.rows.map((p) => (
-                    <tr key={p.id} data-selected={selected === p.id}
-                      onClick={() => {
-                        setSelected(p.id)
-                        const params = new URLSearchParams(window.location.search)
-                        params.set("player", p.id)
-                        window.history.replaceState({}, "", `?${params.toString()}`)
-                      }}
-                      style={selected === p.id ? { outline: "2px solid #2563eb" } : undefined}>
+                    <tr key={p.id} style={selected === p.id ? { outline: "2px solid #2563eb" } : undefined}>
                       <td>{p.full_name}</td><td>{p.role}</td><td>{p.depth ?? "—"}</td>
                       <td>{p.date_of_birth}</td><td>{p.current_ability_grade ?? "—"}</td>
                       <td>{p.academy_readiness_index ?? "—"}</td>
                       <td>{p.source_label ?? "—"} / {p.source_row ?? "—"}</td>
-                      <td>{p.imported_at ?? "—"}</td>
-                      <td style={{ maxWidth: 260 }}>{p.fit}</td>
+                      <td><button type="button" className="ju-btn" aria-pressed={selected === p.id}
+                        onClick={() => selectPlayer(p.id)}>{selected === p.id ? "Dipilih" : "Lihat detail"}</button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -159,6 +177,18 @@ export default function SquadPage() {
             </div>
             {view.rows.length === 0 && <p style={{ fontSize: 13 }}>Tidak ada pemain yang cocok dengan filter.</p>}
           </div>
+
+          {selectedRow && (
+            <div className="ju-card" style={{ marginTop: 16 }} aria-live="polite">
+              <h3 style={{ marginTop: 0 }}>Detail: {selectedRow.full_name}</h3>
+              <p style={{ fontSize: 13 }}>{selectedRow.fit}</p>
+              <p style={{ fontSize: 12 }}>
+                Sumber {selectedRow.source_label ?? "—"} · baris {selectedRow.source_row ?? "—"} · diimpor{" "}
+                {selectedRow.imported_at ? new Date(selectedRow.imported_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) : "—"}.
+                {" "}Penjelasan ini hanya membaca field tersimpan; bukan rekomendasi taktis.
+              </p>
+            </div>
+          )}
           <p style={{ fontSize: 12, marginTop: 12 }}><Link href="/juara/squad/import">Kembali ke pratinjau impor</Link></p>
         </>
       )}

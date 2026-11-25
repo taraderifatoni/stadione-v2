@@ -1,0 +1,3 @@
+- negctrl-exact-hash.sql/log: malformed-hash detection only (uses a non-hex string and a regex check). It does NOT exercise expected-hash equality.
+- negctrl-validhex-hash.sql/log: valid 64-hex mismatch against the same canonical expected-hash equality used by final-proof-harness.sql. This is the focused equality-detection control.
+- negctrl-exact-linkage.sql/log: focused returned-ID/run linkage detection, not the complete shared success checker.

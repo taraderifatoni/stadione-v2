@@ -262,9 +262,9 @@ export default function SquadImportPage() {
         </div>
       )}
       {pending && (
-        <div className="ju-error" role="alert" style={{ marginTop: 16 }}>
+        <div className="ju-error" role="alert" style={{ marginTop: 16, minWidth: 0, overflowWrap: "anywhere" }}>
           <strong>UNKNOWN — {pending.code}</strong>
-          <p style={{ fontSize: 12, margin: "6px 0" }}>
+          <p style={{ fontSize: 12, margin: "6px 0", minWidth: 0, overflowWrap: "anywhere", wordBreak: "break-all" }}>
             Permintaan asli masih belum terselesaikan dan memblokir impor baru:
             kunci {pending.idempotencyKey} · musim {pending.seasonId} ({pending.seasonLabel}) ·
             {pending.rows.length} baris. Edit atau pratinjau berikutnya TIDAK menyelesaikan permintaan ini.
