@@ -1,0 +1,27 @@
+BUILD source=810c7086f3367e74cc492311321a7f71e4ab24c4 PORT=3210 SCENARIO=pending
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of /home/taradfs/package-lock.json as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * /home/taradfs/.local/share/opencode/worktree/bcc306/w05-preview-fix/package-lock.json
+
+▲ Next.js 16.2.12 (Turbopack)
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+✓ Compiled successfully in 18.0s
+  Running TypeScript ...
+Failed to type check.
+
+./src/lib/juara/w05/csv.ts:52:14
+Type error: Cannot find name 'FieldState'.
+
+  [90m50 |[0m   [36mconst[0m fields: string[] = []
+  [90m51 |[0m   [36mlet[0m field = [32m""[0m
+[31m[1m>[0m [90m52 |[0m   [36mlet[0m state: [33mFieldState[0m = [32m"START"[0m
+  [90m   |[0m              [31m[1m^[0m
+  [90m53 |[0m   [36mconst[0m fail = (code: string, message: string): never => {
+  [90m54 |[0m     [36mthrow[0m [33mObject[0m.assign([36mnew[0m [33mError[0m(code), { code, message })
+  [90m55 |[0m   }
+Next.js build worker exited with code: 1 and signal: null
