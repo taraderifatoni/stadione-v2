@@ -138,7 +138,8 @@ export default function PlaybookListPage() {
             <Link className="ju-btn ju-btn-primary" href="/juara/vision">Buat playbook pertama</Link>
           </div>
         ) : (
-          <table className="ju-table">
+          <div style={{ overflowX: "auto" }}>
+          <table className="ju-table" style={{ minWidth: 620 }}>
             <thead>
               <tr><th>Nama</th><th>Target</th><th>Horizon</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr>
             </thead>
@@ -150,17 +151,20 @@ export default function PlaybookListPage() {
                   <td>{p.horizon_years} tahun</td>
                   <td><span className={`ju-badge ${p.status === "LOCKED_ACTIVE" ? "ju-badge-active" : ""}`}>{p.status}</span></td>
                   <td>{new Date(p.created_at).toLocaleDateString("id-ID")}</td>
-                  <td style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    <button type="button" className="ju-btn" onClick={() => void openSaved(p.id)}>Buka</button>
-                    <button type="button" className="ju-btn" disabled={exportingId === p.id}
-                      onClick={() => void downloadSaved(p.id)} aria-label={`Unduh PDF ${p.id.slice(0, 8)}`}>
-                      <Download size={14} aria-hidden="true" /> {exportingId === p.id ? "Menyiapkan..." : "Unduh PDF"}
-                    </button>
+                  <td>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <button type="button" className="ju-btn" onClick={() => void openSaved(p.id)}>Buka</button>
+                      <button type="button" className="ju-btn" disabled={exportingId === p.id}
+                        onClick={() => void downloadSaved(p.id)} aria-label={`Unduh PDF ${p.id.slice(0, 8)}`}>
+                        <Download size={14} aria-hidden="true" /> {exportingId === p.id ? "Menyiapkan..." : "Unduh PDF"}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
 

@@ -1,0 +1,7 @@
+- heading "Keputusan besar butuh angka yang jujur." [level=1, ref=e3]
+- heading "Masuk ke JUARA" [level=2, ref=e2]
+- textbox "Email" [required, ref=e6]
+- textbox "Kata sandi" [required, ref=e7]
+- button "Masuk" [ref=e4]
+- link "Daftarkan klub" [ref=e5]
+- region "Notifications alt+T" [ref=e1]

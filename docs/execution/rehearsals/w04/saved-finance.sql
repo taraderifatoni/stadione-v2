@@ -1,0 +1,1 @@
+UPDATE juara_clubs SET vision_finance_enc='\x010276318ebfec3a145e4318ebbddae1021659d3e859024072a08369c0faf1b0410654754a1d02164c297153c53276e6acc645f3d24a'::bytea WHERE id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
