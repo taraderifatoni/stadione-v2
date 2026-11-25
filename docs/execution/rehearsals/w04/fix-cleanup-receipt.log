@@ -1,0 +1,9 @@
+W04 STORED/CURRENT CONTRACT FIX — OWNED RESOURCE CLEANUP (verified)
+Stopped recorded PIDs: 113396 candidate :3210, 112015 POS proxy :3209,
+112016 JUARA host proxy :3217, 111979 tunnel holder and owned ssh children 111992/111996
+from manifest /tmp/w01-pos-20261125T045928Z-111979.tunnels. All PIDs absent; ports
+3209/3210/3211/3217/13999/13113 absent; tunnel manifest removed.
+Remote: container w01-pos-rest-w04e removed; DB w01_pos_stage_20261125045750_111467 dropped;
+w01_pos_stage count 0; stage lock manifest removed and lock dir released; no w01-pos-rest
+container; no 3113 listener. Synthetic GoTrue role='authenticated' reverted for @juara.test.
+No broad kill, production mutation/deploy, live provider call or paid spend.

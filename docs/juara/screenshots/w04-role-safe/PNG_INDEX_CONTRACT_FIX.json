@@ -1,0 +1,141 @@
+{
+  "note": "stored/current contract + failure-state corrections only; prior accepted PNGs preserved",
+  "source_commit": "7dac5b68504e34e58f96beafdd545b3e2484a078",
+  "build_id": "ReTTSpS6yeZSL5cJuyvGr",
+  "canonical_digest": "b02dfabc7e422c7f3b24686e4789e31d8bd38f3656ecebe60c79d84fb1a94b26",
+  "files": [
+    {
+      "file": "fix-owner-archive-500-1440.png",
+      "sha256": "00f7d94500726c41ed1a0b3fde47b6591de9309fb33b5d2bfdf9f6f5ad4bbca9",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T05:05:17Z"
+    },
+    {
+      "file": "fix-owner-archive-500-390-full.png",
+      "sha256": "a448fae92b24daba33f02fc05e6893ffdf6b78e24013c34ad8678a7bf4e6a37a",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T05:05:18Z"
+    },
+    {
+      "file": "fix-owner-archive-retry-1440.png",
+      "sha256": "a1f2f76f0a15d2f3d62a2e3689714ae913f4bf18a0c5a25ff16c489fb6534f67",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T05:05:30Z"
+    },
+    {
+      "file": "fix-owner-current-context-change-1440.png",
+      "sha256": "08099770d634940c0070db11eec28293e18eb45c7391ffd3d354a3db934ef2ab",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T05:07:52Z"
+    },
+    {
+      "file": "fix-owner-detail-1024.png",
+      "sha256": "1af15424d0c48b410f7090b683aaa26d3117df7fb9cdbfb4b0687fd3f17db92c",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-25T05:04:55Z"
+    },
+    {
+      "file": "fix-owner-detail-1440.png",
+      "sha256": "4d34e04747044b5a60e9da079cc2b19b8b8b486796f69e709cd4569e651b9069",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T05:04:53Z"
+    },
+    {
+      "file": "fix-owner-detail-390-full.png",
+      "sha256": "6320e955ff0ad3e861588438aa11e62d9f4a0631128e70a354c96374f7b7fb00",
+      "width": 390,
+      "height": 1508,
+      "mtime_utc": "2026-11-25T05:04:57Z"
+    },
+    {
+      "file": "fix-owner-detail-390.png",
+      "sha256": "93c13690f2312908b02dc06b17787604a58217eebd009aa6f08c63755b6a144b",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T05:04:57Z"
+    },
+    {
+      "file": "fix-owner-detail-768.png",
+      "sha256": "a4b05c289e80572621775304e978d361a1bff7c4ecfc86d1c272eeb4e1ece507",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-25T05:04:56Z"
+    },
+    {
+      "file": "fix-owner-direct-reopen-1440.png",
+      "sha256": "05633804d548c2398b31b8b930e88fdcb8bdaae360da4e9d4684590db5337c7b",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T05:00:40Z"
+    },
+    {
+      "file": "fix-owner-save-direct-link-1440.png",
+      "sha256": "c43b6975318715896d8215214d124015ddb879e99230323c7989143e5bd06b80",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T05:04:38Z"
+    },
+    {
+      "file": "fix-owner-table-actions-context-390.png",
+      "sha256": "515b3682870041750d328ae8fa91f85424601f31863426d0f7fc22946c37e91b",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T05:07:12Z"
+    },
+    {
+      "file": "fix-owner-table-focus-390.png",
+      "sha256": "29c2cd38b58f92902a3d8eb3d57a61e91e801f3dad3b93cae3a30bbb9455152d",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T05:04:58Z"
+    },
+    {
+      "file": "fix-sd-detail-1024.png",
+      "sha256": "4b0a1b08ad52682767dd8467cb13a76b5a1ab038d4be95b5ff83df057826d966",
+      "width": 1024,
+      "height": 768,
+      "mtime_utc": "2026-11-25T05:06:09Z"
+    },
+    {
+      "file": "fix-sd-detail-1440.png",
+      "sha256": "0f59c6fb1c7c004bf4139a811a5336706a6f2f69d0e177201d928473148ecc93",
+      "width": 1440,
+      "height": 900,
+      "mtime_utc": "2026-11-25T05:06:05Z"
+    },
+    {
+      "file": "fix-sd-detail-390-full.png",
+      "sha256": "057e63092193c4d97bab1ea256ce354c00a470ae6e3787135de5e163e05671ed",
+      "width": 390,
+      "height": 1454,
+      "mtime_utc": "2026-11-25T05:06:18Z"
+    },
+    {
+      "file": "fix-sd-detail-390.png",
+      "sha256": "bf615dbff390e2f830e55a6a39e8a31fc0190d72f67667fee8f05f157afbfe00",
+      "width": 390,
+      "height": 844,
+      "mtime_utc": "2026-11-25T05:06:17Z"
+    },
+    {
+      "file": "fix-sd-detail-768.png",
+      "sha256": "582ad4f0ffe5470b1d29e38fe1572848b73b91e7c4c96183310704de9cd63472",
+      "width": 768,
+      "height": 1024,
+      "mtime_utc": "2026-11-25T05:06:14Z"
+    },
+    {
+      "file": "fix-sd-pdf-full.png",
+      "sha256": "4cccdde04f719e456adf41aa195041be9411a9852a0ca093fd916ae3a75c6a23",
+      "width": 1200,
+      "height": 1700,
+      "mtime_utc": "2026-11-25T05:06:37Z"
+    }
+  ]
+}
