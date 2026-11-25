@@ -243,40 +243,51 @@ export function previewImport(options: PreviewOptions): PreviewResult {
   const rows: PreviewRow[] = parsed.rows.map((r) =>
     validateRow(r.values, r.source_row, options.clubId, options.sourceLabel))
 
-  // Resolve IDENTITIES before assigning any accepted status: permutation-invariant, no first-row-wins.
-  const groups = new Map<string, PreviewRow[]>()
-  const add = (key: string | undefined, r: PreviewRow) => {
-    if (!key) return
-    const group = groups.get(key) ?? []
-    group.push(r); groups.set(key, group)
-  }
-  for (const r of rows) {
-    if (r.status !== "ACCEPTED") continue
-    add(r.identityGroup, r)   // same name+DOB (with or without source id)
-    add(r.sourceGroup, r)     // same source_player_id used for possibly different people
-  }
+  // Resolve IDENTITIES as immutable connected components BEFORE assigning any outcome.
+  // No row is mutated while components are formed; this keeps chains/cycles order-independent.
+  const parent = rows.map((_, i) => i)
+  const find = (x: number): number => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x] } return x }
+  const union = (a: number, b: number) => { const ra = find(a), rb = find(b); if (ra !== rb) parent[rb] = ra }
+  const byName = new Map<string, number>()
+  const bySource = new Map<string, number>()
+  rows.forEach((r, i) => {
+    if (r.status !== "ACCEPTED") return
+    if (r.identityGroup) {
+      const seen = byName.get(r.identityGroup)
+      if (seen === undefined) byName.set(r.identityGroup, i); else union(seen, i)
+    }
+    if (r.sourceGroup) {
+      const seen = bySource.get(r.sourceGroup)
+      if (seen === undefined) bySource.set(r.sourceGroup, i); else union(seen, i)
+    }
+  })
+  const components = new Map<number, number[]>()
+  rows.forEach((_, i) => {
+    const root = find(i)
+    const list = components.get(root) ?? []
+    list.push(i); components.set(root, list)
+  })
   const quarantined = new Set<PreviewRow>()
-  for (const rawGroup of groups.values()) {
-    const group = rawGroup.filter((r) => r.status === "ACCEPTED" && !quarantined.has(r))
-    if (group.length < 2) continue
+  for (const indices of components.values()) {
+    if (indices.length < 2) continue
+    const group = indices.map((i) => rows[i])
     const ids = new Set(group.map((r) => String(r.data?.source_player_id ?? "").trim()))
     const fingerprints = new Set(group.map((r) => JSON.stringify(r.data)))
-    if (ids.size > 1 || (ids.size === 1 && ids.has("")) || fingerprints.size > 1) {
-      const code = ids.size === 1 && ids.has("") ? "AMBIGUOUS_NAME_DOB" : "SOURCE_ID_CONFLICT"
-      for (const r of group) {
-        if (quarantined.has(r)) continue
-        r.status = "QUARANTINED"; r.code = code
-        r.message = "Konflik/ambiguitas identitas: seluruh grup dikarantina, bukan dipilih berdasarkan urutan baris."
-        r.data = undefined; quarantined.add(r)
-      }
-    } else {
-      // Explicit identical-duplicate policy: first row accepted, later identical rows quarantined.
+    const noId = ids.size === 1 && ids.has("")
+    const identical = !noId && ids.size === 1 && fingerprints.size === 1
+    if (identical) {
       group.slice(1).forEach((r) => {
-        if (quarantined.has(r) || r.status !== "ACCEPTED") return
         r.status = "QUARANTINED"; r.code = "DUPLICATE_IN_FILE"
-        r.message = "Baris identik dengan baris pertama pada grup yang sama."
+        r.message = "Baris identik dengan baris pertama pada komponen yang sama."
         r.data = undefined; quarantined.add(r)
       })
+      continue
+    }
+    const code = noId ? "AMBIGUOUS_NAME_DOB" : "SOURCE_ID_CONFLICT"
+    for (const r of group) {
+      r.status = "QUARANTINED"; r.code = code
+      r.message = "Komponen identitas terhubung mengandung konflik/ambiguitas; seluruh komponen dikarantina tanpa urutan."
+      r.data = undefined; quarantined.add(r)
     }
   }
   for (const r of rows) {

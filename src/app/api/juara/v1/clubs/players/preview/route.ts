@@ -20,10 +20,27 @@ export function makePreviewPOST(deps: PreviewDeps) {
   return async function POST(request: Request) {
     const auth = await deps.authorize()
     if (!auth.ok) return Response.json({ error: auth.error, code: auth.code }, { status: auth.status })
-    let text: string
-    try { text = await request.text() }
-    catch { return bad("Badan permintaan tidak dapat dibaca.") }
-    if (Buffer.byteLength(text, "utf8") > MAX_REQUEST_BYTES) return bad("Badan permintaan terlalu besar.", "REQUEST_TOO_LARGE")
+    const declared = Number(request.headers.get("content-length") ?? 0)
+    if (Number.isFinite(declared) && declared > MAX_REQUEST_BYTES) {
+      return bad("Badan permintaan terlalu besar.", "REQUEST_TOO_LARGE")
+    }
+    if (!request.body) return bad("Badan permintaan kosong.")
+    const reader = request.body.getReader()
+    const chunks: Uint8Array[] = []
+    let total = 0
+    try {
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        total += value.byteLength
+        if (total > MAX_REQUEST_BYTES) {
+          await reader.cancel()
+          return bad("Badan permintaan terlalu besar.", "REQUEST_TOO_LARGE")
+        }
+        chunks.push(value)
+      }
+    } catch { return bad("Badan permintaan tidak dapat dibaca.") }
+    const text = Buffer.concat(chunks).toString("utf8")
     let raw: unknown
     try { raw = JSON.parse(text) }
     catch { return bad("JSON tidak valid.") }

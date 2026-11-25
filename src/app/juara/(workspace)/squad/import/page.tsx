@@ -1,7 +1,8 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import { FileSpreadsheet, ShieldCheck } from "lucide-react"
+import { createRevisionGuard } from "@/lib/juara/w05/request-revision"
 
 type PreviewRow = {
   source_row: number
@@ -43,12 +44,15 @@ export default function SquadImportPage() {
   const [preview, setPreview] = useState<Preview | null>(null)
   const [stale, setStale] = useState(false)
   const [regionFocus, setRegionFocus] = useState(false)
+  const revisionRef = useRef(createRevisionGuard())
 
   const invalidate = useCallback(() => {
+    revisionRef.current.invalidate()
     setPreview(null); setError(null); setStale(true)
   }, [])
 
   const run = useCallback(async () => {
+    const token = revisionRef.current.next()
     setLoading(true); setError(null); setPreview(null); setStale(false)
     try {
       const res = await fetch("/api/juara/v1/clubs/players/preview", {
@@ -56,10 +60,14 @@ export default function SquadImportPage() {
         body: JSON.stringify({ csv, seasonLabel: season, sourceLabel: source }),
       })
       const body = await res.json()
+      if (!token.isCurrent()) return
       if (!res.ok) { setError(body?.error ?? "Pratinjau gagal."); return }
       setPreview(body as Preview)
-    } catch { setError("Pratinjau gagal. Coba lagi.") }
-    finally { setLoading(false) }
+    } catch {
+      if (token.isCurrent()) setError("Pratinjau gagal. Coba lagi.")
+    } finally {
+      if (token.isCurrent()) setLoading(false)
+    }
   }, [csv, season, source])
 
   return (

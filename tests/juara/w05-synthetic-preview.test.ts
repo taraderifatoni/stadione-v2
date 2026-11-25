@@ -1,6 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { parseCsv } from "../../src/lib/juara/w05/csv.ts"
+import { createRevisionGuard } from "../../src/lib/juara/w05/request-revision.ts"
 import { canCommit, canPreview, previewImport, W05_MAX_FILE_BYTES } from "../../src/lib/juara/w05/player-import.ts"
 import { makePreviewPOST } from "../../src/app/api/juara/v1/clubs/players/preview/route.ts"
 
@@ -152,4 +153,86 @@ test("API: unauthorized/no-member do not run preview", async () => {
     () => { called++; return previewImport(opts("")) })
   assert.equal(res.status, 403)
   assert.equal(called, 0)
+})
+
+test("audit: overlapping identity components are permutation invariant", () => {
+  const rows = ["Alice,2000-01-01,S1", "Alice,2000-01-01,S2", "Bob,2001-01-01,S2"]
+  const perms: string[][] = []
+  const permute = (arr: string[], prefix: string[]) => {
+    if (arr.length === 0) { perms.push(prefix); return }
+    arr.forEach((x, i) => permute([...arr.slice(0, i), ...arr.slice(i + 1)], [...prefix, x]))
+  }
+  permute(rows, [])
+  const signature = (r: ReturnType<typeof previewImport>) => r.rows
+    .map((x) => `${x.status}:${x.code ?? ""}:${String(x.data?.full_name ?? "")}:${String(x.data?.source_player_id ?? "")}`)
+    .sort().join("|")
+  const sigs = perms.map((p) => signature(previewImport(opts(`full_name,date_of_birth,source_player_id\n${p.join("\n")}\n`))))
+  assert.equal(new Set(sigs).size, 1)
+  assert.equal(sigs[0].includes("ACCEPTED:"), false)
+  assert.equal(sigs[0].includes("SOURCE_ID_CONFLICT"), true)
+})
+
+test("audit: longer chains, cycles, duplicate-with-conflict and clean unrelated rows", () => {
+  const chain = previewImport(opts(`full_name,date_of_birth,source_player_id\nA,2000-01-01,S1\nA,2000-01-01,S2\nB,2001-01-01,S2\nB,2001-01-01,S3\nC,2002-01-01,S3\nClean,1999-01-01,S99\n`))
+  assert.equal(chain.counts.accepted, 1)
+  assert.equal(chain.counts.quarantined, 5)
+  const cycle = previewImport(opts(`full_name,date_of_birth,source_player_id\nA,2000-01-01,S1\nB,2001-01-01,S1\nB,2001-01-01,S2\nA,2000-01-01,S2\n`))
+  assert.equal(cycle.counts.accepted, 0)
+  assert.equal(cycle.counts.quarantined, 4)
+  const dupConflict = previewImport(opts(`full_name,date_of_birth,source_player_id\nA,2000-01-01,S1\nA,2000-01-01,S1\nB,2001-01-01,S1\n`))
+  assert.equal(dupConflict.counts.accepted, 0)
+  assert.deepEqual([...new Set(codes(dupConflict))], ["SOURCE_ID_CONFLICT"])
+})
+
+test("audit: oversized stream is cancelled early without calling preview", async () => {
+  let reads = 0
+  let cancelled = false
+  const stream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      reads++
+      if (reads > 8) { controller.close(); return }
+      controller.enqueue(new Uint8Array(262144).fill(120))
+    },
+    cancel() { cancelled = true },
+  })
+  const req = new Request("http://x", { method: "POST", body: stream,
+    headers: { "Content-Type": "application/json" } } as RequestInit)
+  let called = 0
+  const auth = async () => ({ ok: true as const, userId: "u", clubId: CLUB, role: "OWNER" })
+  const res = await makePreviewPOST({ authorize: auth,
+    preview: () => { called++; return previewImport(opts("")) } })(req)
+  assert.equal(res.status, 400)
+  assert.equal((await res.json()).code, "REQUEST_TOO_LARGE")
+  assert.equal(called, 0)
+  assert.ok(reads < 9, `stream was fully consumed: ${reads}`)
+  assert.equal(cancelled, true)
+})
+
+test("audit: declared oversized Content-Length is rejected before streaming", async () => {
+  const auth = async () => ({ ok: true as const, userId: "u", clubId: CLUB, role: "OWNER" })
+  const req = new Request("http://x", { method: "POST", body: "{}",
+    headers: { "Content-Length": "2000000" } })
+  const res = await makePreviewPOST({ authorize: auth })(req)
+  assert.equal(res.status, 400)
+  assert.equal((await res.json()).code, "REQUEST_TOO_LARGE")
+})
+
+test("controller: edit during in-flight preview invalidates the delayed response", async () => {
+  const guard = createRevisionGuard()
+  const a = guard.next()
+  let resolveA: (v: string) => void = () => {}
+  const pending = new Promise<string>((r) => { resolveA = r })
+  // User edits CSV while request A is still pending.
+  guard.invalidate()
+  assert.equal(a.isCurrent(), false)
+  const b = guard.next()
+  resolveA("old-preview-A")
+  const valueA = await pending
+  assert.equal(a.isCurrent(), false)
+  assert.equal(b.isCurrent(), true)
+  // Only the current token may publish state.
+  const published: string[] = []
+  if (a.isCurrent()) published.push(valueA)
+  if (b.isCurrent()) published.push("new-preview-B")
+  assert.deepEqual(published, ["new-preview-B"])
 })
