@@ -1,0 +1,185 @@
+{
+  "policyVersion": "w08-monthly-projection-v1",
+  "command": "TZ=Asia/Jakarta node --import ./tests/alias-register.mjs scripts/juara/w08_fixture_runner.ts",
+  "runtime": {
+    "node": "v24.16.0",
+    "bun": null,
+    "tz": "Asia/Jakarta"
+  },
+  "exitCode": 0,
+  "summary": {
+    "total": 19,
+    "passed": 18,
+    "failedAsExpected": 1,
+    "unexpectedFailures": 0
+  },
+  "fixtures": [
+    {
+      "id": "FX-CASH-01",
+      "expected": true,
+      "observed": true,
+      "status": "PASSED",
+      "note": "single month cash conservation"
+    },
+    {
+      "id": "FX-CASH-02",
+      "expected": "-100000",
+      "observed": "-100000",
+      "status": "PASSED",
+      "note": "negative closing allowed"
+    },
+    {
+      "id": "FX-CASH-03",
+      "expected": "700000",
+      "observed": "700000",
+      "status": "PASSED",
+      "note": "two-month running closing"
+    },
+    {
+      "id": "FX-AMORT-01",
+      "expected": [
+        "33333",
+        "33333",
+        "33334"
+      ],
+      "observed": [
+        "33333",
+        "33333",
+        "33334"
+      ],
+      "status": "PASSED",
+      "note": "amortization residual exact"
+    },
+    {
+      "id": "FX-AMORT-02",
+      "expected": "100000",
+      "observed": "100000",
+      "status": "PASSED",
+      "note": "amortization sum equals total"
+    },
+    {
+      "id": "FX-AMORT-03",
+      "expected": [
+        "0",
+        "50000",
+        "50000"
+      ],
+      "observed": [
+        "0",
+        "50000",
+        "50000"
+      ],
+      "status": "PASSED",
+      "note": "capex amortized later, not cash month"
+    },
+    {
+      "id": "FX-SCR-01",
+      "expected": "DENOMINATOR_MISSING",
+      "observed": "DENOMINATOR_MISSING",
+      "status": "PASSED",
+      "note": "SCR missing denominator"
+    },
+    {
+      "id": "FX-SCR-02",
+      "expected": "DENOMINATOR_ZERO",
+      "observed": "DENOMINATOR_ZERO",
+      "status": "PASSED",
+      "note": "SCR zero denominator"
+    },
+    {
+      "id": "FX-SCR-03",
+      "expected": "GREEN",
+      "observed": "GREEN",
+      "status": "PASSED",
+      "note": "SCR available zone"
+    },
+    {
+      "id": "FX-ROLE-01",
+      "expected": [
+        "clubId",
+        "completenessStatus",
+        "modelVersion",
+        "periodCount",
+        "policyVersion",
+        "role",
+        "seasonId",
+        "unavailableFieldNames"
+      ],
+      "observed": [
+        "clubId",
+        "completenessStatus",
+        "modelVersion",
+        "periodCount",
+        "policyVersion",
+        "role",
+        "seasonId",
+        "unavailableFieldNames"
+      ],
+      "status": "PASSED",
+      "note": "restricted role no amounts"
+    },
+    {
+      "id": "FX-ROLE-02",
+      "expected": "UNSUPPORTED_ROLE",
+      "observed": "UNSUPPORTED_ROLE",
+      "status": "PASSED",
+      "note": "unknown role error"
+    },
+    {
+      "id": "FX-VAL-01",
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "status": "PASSED",
+      "note": "mixed club rejected"
+    },
+    {
+      "id": "FX-VAL-02",
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "status": "PASSED",
+      "note": "supersedes unsupported"
+    },
+    {
+      "id": "FX-VAL-03",
+      "expected": "PARTIAL",
+      "observed": "PARTIAL",
+      "status": "PASSED",
+      "note": "excluded event -> partial"
+    },
+    {
+      "id": "FX-VAL-04",
+      "expected": "AFTER_AS_OF",
+      "observed": "AFTER_AS_OF",
+      "status": "PASSED",
+      "note": "after as-of reason"
+    },
+    {
+      "id": "FX-VAL-05",
+      "expected": 1,
+      "observed": 1,
+      "status": "PASSED",
+      "note": "amortization extends after as-of"
+    },
+    {
+      "id": "FX-VAL-06",
+      "expected": "66667",
+      "observed": "66667",
+      "status": "PASSED",
+      "note": "remaining minor"
+    },
+    {
+      "id": "NEG-CASH-01",
+      "expected": "999999",
+      "observed": "0",
+      "status": "FAILED",
+      "note": "intentional mismatch"
+    },
+    {
+      "id": "NEG-CLASS-01",
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "status": "PASSED",
+      "note": "intentionally wrong classification must be REJECTED"
+    }
+  ]
+}
