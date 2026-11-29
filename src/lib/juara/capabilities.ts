@@ -53,7 +53,7 @@ export function redactForRole<T extends Record<string, unknown>>(dto: T, role: J
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(dto)) {
     if (!salary && /salary|gaji|contract_?value|equity/i.test(key)) continue
-    if (!pnl && /pnl|laba_rugi|profit/i.test(key)) continue
+    if (!pnl && /pnl|laba[_-]?rugi|profit/i.test(key)) continue
     out[key] = value
   }
   return out as Partial<T>
