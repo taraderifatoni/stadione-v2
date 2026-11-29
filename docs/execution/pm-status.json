@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T12:26:23+07:00",
+  "updated": "2026-11-29T18:00:44+07:00",
   "timezone": "Asia/Jakarta",
   "note": "Sumber angka laporan 30 menit Stadione/JUARA. Hanya angka tervifikasi dari docs/execution/PROGRESS_BASELINE_2026-11-29.md dan ACTIVE_BOARD.csv; skrip tidak mengarang delta/progres. Perubahan persen hanya oleh PM/CTO setelah verifikasi bukti.",
   "baseline_ref": "docs/execution/PROGRESS_BASELINE_2026-11-29.md",
@@ -100,5 +100,6 @@
       "owner": "Owner/CTO"
     }
   ],
-  "next_30m": "2026-11-29T12:26:23+07:00 (date -Is): W08_STEP1_IMPLEMENTATION.md disusun (CP-A types+validate+errors, no code); P0-05 closure plan disusun; dispatch D1/D6 model gratis untuk CP-A bila kapasitas tersedia; tidak ada DB/provider/produksi/W09/deploy."
+  "next_30m": "2026-11-29T12:26:23+07:00 (date -Is): W08_STEP1_IMPLEMENTATION.md disusun (CP-A types+validate+errors, no code); P0-05 closure plan disusun; dispatch D1/D6 model gratis untuk CP-A bila kapasitas tersedia; tidak ada DB/provider/produksi/W09/deploy.",
+  "overall": 67.1
 }
