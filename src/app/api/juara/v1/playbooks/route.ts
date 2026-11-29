@@ -3,7 +3,7 @@ import { playbookGenerateSchema } from "../../../../../lib/juara/validation.ts"
 import { buildPlaybookInsertRow } from "../../../../../lib/juara/playbook-save.ts"
 import { getActiveKey } from "../../../../../lib/juara/keyring.ts"
 import { createClient } from "../../../../../lib/supabase/server.ts"
-import { authzResponse, requireCapability } from "../../../../../lib/juara/server/authz.ts"
+import { authzResponse, requireCapability, requireRequestClubScope } from "../../../../../lib/juara/server/authz.ts"
 
 export async function GET() {
   const supabase = await createClient()
@@ -47,6 +47,9 @@ export async function POST(request: Request) {
   const supabase = await createClient()
   const auth = await requireCapability(supabase, "playbook.create")
   if (!auth.ok) return authzResponse(auth)
+
+  const scopeDenied = requireRequestClubScope(payload, auth.clubId)
+  if (scopeDenied) return authzResponse(scopeDenied)
 
   const row = buildPlaybookInsertRow(
     parsed.data,
