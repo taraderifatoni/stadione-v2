@@ -709,3 +709,21 @@ Dampak: tanpa perubahan kode produk W08
 
 _PM menjaga aturan: tidak mencatat rencana sebagai sudah dilaksanakan; setiap angka
 yang dilaporkan harus punya sumber yang bisa dibaca ulang._
+
+---
+
+### 29.11.2026 07.4x WIB — Checkpoint transkrip lintas platform (export tercatat)
+
+- Transkrip diekspor ke `docs/transcripts/` (standar: `/home/taradfs/cto/TRANSKRIP-STANDARD.md`).
+- Jumlah file: **145 total** (terverifikasi `find docs/transcripts -type f | wc -l`).
+  - opencode: 64 file
+  - claude: 56 file
+  - codex: 24 file (catatan: klaim pesan "42" tidak cocok dengan hitung aktual; angka aktual 24)
+  - INDEX.md: 1 file
+- sha256 INDEX.md: `a0396ec58e1eddb6b7f5750f92d4df07041e7dfa5e908ac1a1e490ff8da76f9a` (terverifikasi `sha256sum`).
+- Cakupan: ada sesi PM/opencode (`ses_dfd621110ffeVnw419vDE4qR43`, `ses_dfd5d945fffeRHz9TWTpfaEzOz`) dan sesi divisi JUARA (`ses_juara_div1_domain`..`div4_finance` terlihat di INDEX); ada transkrip claude/codex agent terkait.
+- Celah: INDEX.md berisi duplikat entri codex (terlihat berulang pada head INDEX); cakupan worker divisi tidak lengkap untuk semua Tim 1-6/JUARA (mis. div5/div6 tidak terlihat di sampel awal INDEX); tidak ada verifikasi integritas isi terhadap standar TRANSKRIP-STANDARD.md selain jumlah/sha256; breakdown codex aktual 24 ≠ 42 klaim.
+
+Status: SELESAI (pencatatan)
+Bukti: `find docs/transcripts -type f | wc -l`; `sha256sum docs/transcripts/INDEX.md`; `docs/transcripts/INDEX.md`
+Dampak: tidak ada perubahan kode; hanya dokumentasi/log
