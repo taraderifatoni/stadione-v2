@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { createClient } from "../../../../../../lib/supabase/server.ts"
 import { authzResponse, requireCapability, requireRequestClubScope } from "../../../../../../lib/juara/server/authz.ts"
+import { redactedJson } from "../../../../../../lib/juara/server/redacted-json.ts"
 import { getActiveKey } from "../../../../../../lib/juara/keyring.ts"
 import { decryptField } from "../../../../../../lib/juara/field-crypto.ts"
 import {
@@ -44,7 +45,7 @@ export async function GET() {
 
   const raw = typeof data?.[COLUMN] === "string" ? data[COLUMN] as string : null
   if (!raw) {
-    return Response.json({ ok: true, draft: null, revision: data?.vision_revision ?? 0, legacyMigrated: data?.vision_legacy_migrated ?? false })
+    return redactedJson({ ok: true, draft: null, revision: data?.vision_revision ?? 0, legacyMigrated: data?.vision_legacy_migrated ?? false }, auth.role)
   }
 
   try {
@@ -52,12 +53,12 @@ export async function GET() {
     const finance = decrypt(data?.[FINANCE_COLUMN], keyring, auth.clubId, FINANCE_COLUMN)
     const legacyEquity = (publicDraft.guardrails as Record<string, unknown> | undefined)?.equity
     const merged = mergeFinanceIntoDraft(publicDraft, Object.keys(finance).length ? finance : null, auth.role, legacyEquity)
-    return Response.json({
+    return redactedJson({
       ok: true,
       draft: draftForRole(merged, auth.role),
       revision: data?.vision_revision ?? 0,
       legacyMigrated: data?.vision_legacy_migrated ?? false,
-    })
+    }, auth.role)
   } catch {
     return Response.json({ error: "Draf tidak dapat dibaca" }, { status: 500 })
   }
@@ -125,5 +126,5 @@ export async function PUT(request: Request) {
   }
   if (rpc.error) return Response.json({ error: "Gagal menyimpan draf" }, { status: 500 })
 
-  return Response.json({ ok: true, revision: rpc.data as number })
+  return redactedJson({ ok: true, revision: rpc.data as number }, auth.role)
 }

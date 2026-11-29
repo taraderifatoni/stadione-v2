@@ -2,6 +2,7 @@ import { playbookGenerateSchema } from "../../../../../../lib/juara/validation.t
 import { generatePlaybookSummary } from "../../../../../../lib/juara/playbook.ts"
 import { createClient } from "../../../../../../lib/supabase/server.ts"
 import { authzResponse, requireCapability } from "../../../../../../lib/juara/server/authz.ts"
+import { redactedJson } from "../../../../../../lib/juara/server/redacted-json.ts"
 
 export async function POST(request: Request) {
   const supabase = await createClient()
@@ -18,5 +19,5 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return Response.json({ error: "Invalid payload", issues: parsed.error.issues }, { status: 400 })
   }
-  return Response.json(generatePlaybookSummary(parsed.data))
+  return redactedJson(generatePlaybookSummary(parsed.data), auth.role)
 }
