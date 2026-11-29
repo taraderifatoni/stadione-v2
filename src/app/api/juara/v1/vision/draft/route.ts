@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { createClient } from "../../../../../../lib/supabase/server.ts"
-import { authzResponse, requireCapability } from "../../../../../../lib/juara/server/authz.ts"
+import { authzResponse, requireCapability, requireRequestClubScope } from "../../../../../../lib/juara/server/authz.ts"
 import { getActiveKey } from "../../../../../../lib/juara/keyring.ts"
 import { decryptField } from "../../../../../../lib/juara/field-crypto.ts"
 import {
@@ -77,6 +77,9 @@ export async function PUT(request: Request) {
   } catch {
     return Response.json({ error: "Invalid JSON body" }, { status: 400 })
   }
+  const scopeDenied = requireRequestClubScope(payload, auth.clubId)
+  if (scopeDenied) return authzResponse(scopeDenied)
+
   const parsed = putSchema.safeParse(payload)
   if (!parsed.success || typeof parsed.data.draft !== "object" || parsed.data.draft === null || Array.isArray(parsed.data.draft)) {
     return Response.json({ error: "expectedRevision wajib dan draft harus objek" }, { status: 400 })
