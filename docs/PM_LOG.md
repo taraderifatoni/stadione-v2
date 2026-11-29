@@ -727,3 +727,16 @@ yang dilaporkan harus punya sumber yang bisa dibaca ulang._
 Status: SELESAI (pencatatan)
 Bukti: `find docs/transcripts -type f | wc -l`; `sha256sum docs/transcripts/INDEX.md`; `docs/transcripts/INDEX.md`
 Dampak: tidak ada perubahan kode; hanya dokumentasi/log
+
+---
+
+### 29.11.2026 12.26 WIB — Checkpoint kecil PM (W08 Step 1 + P0-05 plan)
+
+- W08 Step 1 disusun: `docs/execution/W08_STEP1_IMPLEMENTATION.md` (CP-A types+validate+errors; 6 file target, 4 fungsi inti, 12 kasus uji T1-01..T1-12, kriteria terima; no code/DB/provider/produksi/W09).
+- P0 termurah dipilih: **P0-05 Capability tambahan belum disahkan untuk produksi**. Rencana teknis: `docs/juara/P0-05_CLOSURE_PLAN.md` (inventaris capability, pisah demo/prod, gate server-side, persetujuan Owner/CTO, verifikasi staging; bukti matriks+sign-off+test+staging).
+- `docs/execution/pm-status.json` diperbarui: `updated` dan `next_30m` memakai `2026-11-29T12:26:23+07:00` (date -Is). Persen milestone tidak diubah.
+- Blocker: P0-05 butuh sign-off Owner/CTO; W08 implementasi menunggu dispatch D1/D6 gratis.
+
+Status: SELESAI (dokumen/checkpoint)
+Bukti: file di atas; `date -Is`
+Dampak: tidak ada perubahan kode/DB/provider/produksi
