@@ -3,7 +3,8 @@ import { playbookGenerateSchema } from "../../../../../lib/juara/validation.ts"
 import { buildPlaybookInsertRow } from "../../../../../lib/juara/playbook-save.ts"
 import { getActiveKey } from "../../../../../lib/juara/keyring.ts"
 import { createClient } from "../../../../../lib/supabase/server.ts"
-import { authzResponse, requireCapability } from "../../../../../lib/juara/server/authz.ts"
+import { authzResponse, requireCapability, requireRequestClubScope } from "../../../../../lib/juara/server/authz.ts"
+import { redactedJson } from "../../../../../lib/juara/server/redacted-json.ts"
 
 export async function GET() {
   const supabase = await createClient()
@@ -21,7 +22,7 @@ export async function GET() {
     .limit(50)
 
   if (error) return Response.json({ error: "Gagal membaca playbook" }, { status: 500 })
-  return Response.json({ ok: true, playbooks: data ?? [] })
+  return redactedJson({ ok: true, playbooks: data ?? [] }, auth.role)
 }
 
 export async function POST(request: Request) {
@@ -47,6 +48,9 @@ export async function POST(request: Request) {
   const supabase = await createClient()
   const auth = await requireCapability(supabase, "playbook.create")
   if (!auth.ok) return authzResponse(auth)
+
+  const scopeDenied = requireRequestClubScope(payload, auth.clubId)
+  if (scopeDenied) return authzResponse(scopeDenied)
 
   const row = buildPlaybookInsertRow(
     parsed.data,
@@ -80,5 +84,5 @@ export async function POST(request: Request) {
     if (error) return Response.json({ error: "Gagal menyimpan Playbook" }, { status: 500 })
   }
 
-  return Response.json({ ok: true, id: row.id }, { status: 201 })
+  return redactedJson({ ok: true, id: row.id }, auth.role, { status: 201 })
 }
