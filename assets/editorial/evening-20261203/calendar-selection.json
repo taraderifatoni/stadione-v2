@@ -1,0 +1,86 @@
+{
+  "checked_at": "2026-12-03T12:00:32.760Z",
+  "phase": "SKIPPED_NO_ELIGIBLE_ROUTINE_SLOT",
+  "stage": "CALENDAR_SELECTION",
+  "base_commit": "ad01bc477b6b0a4ed0a0e8f386103c479141d387",
+  "window_utc": {
+    "start": "2026-12-03T12:00:30.948Z",
+    "end": "2026-12-03T14:00:30.948Z"
+  },
+  "calendar": {
+    "source": "scripts/cms-seed-editorial-plan.py SLOTS and STADIONE_GROWTH_PLAN.md",
+    "weekly_limit": 12,
+    "matrix_slots_per_week": 12,
+    "today_wib": "2026-12-03",
+    "allowed_clocks_wib": [
+      "08:00"
+    ],
+    "eligible_count": 0,
+    "existing_window_rows": [
+      {
+        "id": "91bcf014-58a9-4a5b-8ef0-dbd54c6b73b4",
+        "plan_key": "2026-12-03:mid-pm",
+        "status": "DRAFT",
+        "format": "REEL",
+        "pillar": "Sepak Bola Indonesia",
+        "scheduled_at": "2026-12-03T13:00:00+00:00",
+        "clock_wib": "20:00",
+        "in_new_calendar": false,
+        "reason": "CLOCK_OUTSIDE_NEW_WEEKLY_CALENDAR"
+      }
+    ],
+    "next_existing_slot_outside_window": {
+      "id": "68828900-87e1-4c5e-8cc4-ea84f63b6f37",
+      "plan_key": "2026-12-04:fri-am",
+      "status": "DRAFT",
+      "format": "CAROUSEL",
+      "pillar": "Olahraga Indonesia",
+      "scheduled_at": "2026-12-04T01:00:00+00:00",
+      "clock_wib": "08:00",
+      "in_new_calendar": true,
+      "reason": "OUTSIDE_PRODUCTION_WINDOW"
+    }
+  },
+  "references": {
+    "entries": 53,
+    "latest_read_at": "2026-12-03T00:38:46.000Z",
+    "sha256": "7402c78fe70f2a91f9ccbfb68dda1fbe985aef6c7b638e1412c7029d9577f33a",
+    "runtime_identical_committed": true,
+    "issues": []
+  },
+  "runtime_observation": {
+    "active_root": "/opt/stadione",
+    "paths": [
+      {
+        "path": "/opt/stadione/scripts/cms-load.cjs",
+        "exists": false
+      },
+      {
+        "path": "/opt/stadione/scripts/cms-produce-slot.cjs",
+        "exists": false
+      },
+      {
+        "path": "/opt/stadione/scripts/cms-publish-due.py",
+        "exists": false
+      },
+      {
+        "path": "/opt/stadione/src/lib/cms/writing-references.ts",
+        "exists": false
+      }
+    ],
+    "note": "Missing active editorial paths are diagnostic observations; production gate was calendar selection and source pool was not requested."
+  },
+  "verification": {
+    "cms_rows": 311,
+    "all_cms_rows_identical": true,
+    "window_attempts_identical": true,
+    "cms_mutations": 0,
+    "article_pair": "NOT_CREATED",
+    "render": "NOT_RUN",
+    "audio": "NOT_PRODUCED",
+    "publication": "NOT_ATTEMPTED",
+    "target_metrics": null,
+    "production_idempotence": "NOT_RUN; no production call, before/after CMS and attempts identical"
+  },
+  "protected": "Legacy Thursday20 row preserved. No slot creation/deletion/reschedule, no13WIB/additional/SCHEDULED/PUBLISHED/archive/tombstone/other draft edits, no credentials/code/services/symlink/restart changes."
+}
