@@ -796,6 +796,20 @@
         "Narasi berlanjut setelah Related Topics dan jadwal sisipan hingga gol terakhir. Penutup menyelesaikan aksi pertandingan; status laga lain dan afiliasi pemain tetap memerlukan pemeriksaan terpisah."
       ],
       "application": "Untuk laporan laga Stadione, pilih satu kontribusi utama, jelaskan melalui beberapa aksi terverifikasi, lalu hubungkan dengan dampak yang relevan bagi suporter. Bedakan hasil final dari klasemen sementara, hindari kutipan buatan, dan beri alasan mengikuti perkembangan berikutnya tanpa menambah filler."
+    },
+    {
+      "id": "goal-20261211-olise-karl-supporting-evidence-analysis-feature",
+      "url": "https://www.goal.com/en/news/then-the-young-players-are-much-better-too-how-lennart-karl-benefits-from-michael-olise-at-bayern-munich/blt83b4e547a93a80ae",
+      "read_at": "2026-12-11T00:51:44.000Z",
+      "kind": "FEATURE",
+      "lessons": [
+        "Pembukaan membandingkan dua laga dengan skor berbeda, lalu mengalihkan sorotan dari pahlawan hasil ke pengaruh pemain lain. Angle dijelaskan lewat kontribusi, bukan hasil saja.",
+        "Uraian gerakan dan ruang mendahului kutipan presiden klub; komentar pelatih muncul dekat penutup untuk menjelaskan kondisi fisik. Kutipan menopang argumen sesuai kapasitas narasumber.",
+        "Bagian tengah menghubungkan pengaruh pemain senior dengan contoh aksi pemain muda. Dugaan tentang penjagaan atau tekanan psikologis tetap ditandai sebagai kemungkinan, bukan fakta.",
+        "Deret xG memberi pembanding sebelum dan sesudah comeback. Lawan serta kompetisinya berbeda; korelasi beberapa laga tidak membuktikan satu pemain sendirian menyebabkan perubahan.",
+        "Penutup kembali ke kebugaran dan produktivitas. Rentang penampilan serta cakupan angka perlu diperiksa; pujian tidak menghapus catatan peluang terbuang dan ketajaman yang belum pulih."
+      ],
+      "application": "Analisis Stadione dapat memilih kontribusi yang luput dari skor, membuktikannya lewat aksi dan data berkonteks, serta menempatkan kutipan menurut fungsinya. Pisahkan dugaan dari fakta dan akhiri dengan penjelasan yang terukur."
     }
   ]
 }
