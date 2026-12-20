@@ -1,25 +1,25 @@
-/* Stadione Merch design tokens — black / white / lime identity */
+/* Stadione Merch — shared neutral shell tokens with a lime module accent */
 .merch-root {
-  --m-bg: #0a0a0a;
-  --m-bg-soft: #101010;
-  --m-panel: #151515;
-  --m-panel-2: #1c1c1c;
-  --m-line: #2a2a2a;
-  --m-line-2: #3a3a3a;
-  --m-ink: #f6f6f0;
-  --m-ink-2: #c9c9c0;
-  --m-muted: #8f8f86;
+  --m-bg: var(--shell-bg);
+  --m-bg-soft: var(--shell-bg-soft);
+  --m-panel: var(--shell-surface);
+  --m-panel-2: var(--shell-elevated);
+  --m-line: var(--shell-border);
+  --m-line-2: var(--shell-border-strong);
+  --m-ink: var(--shell-text);
+  --m-ink-2: var(--shell-text-sec);
+  --m-muted: var(--shell-text-muted);
   --m-lime: #ccfa37;
   --m-lime-ink: #0a0a0a;
   --m-danger: #ff6b6b;
   --m-warn: #ffcc66;
   --m-ok: #8fe388;
-  --m-radius: 18px;
-  --m-radius-sm: 12px;
+  --m-radius: var(--shell-radius);
+  --m-radius-sm: var(--shell-radius-sm);
   background: var(--m-bg);
   color: var(--m-ink);
   min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--shell-font);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -27,28 +27,13 @@
 .merch-root a { color: inherit; text-decoration: none; }
 .merch-root button, .merch-root input, .merch-root select, .merch-root textarea { font: inherit; }
 
-.m-topbar {
-  position: sticky; top: 0; z-index: 40;
-  background: rgba(10, 10, 10, 0.92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--m-line);
-}
-.m-topbar-inner { max-width: 1240px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 18px; }
-.m-brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: 0.14em; font-size: 14px; white-space: nowrap; }
-.m-brand-mark {
-  width: 30px; height: 30px; border-radius: 9px; background: var(--m-lime); color: var(--m-lime-ink);
-  display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; letter-spacing: 0;
-}
-.m-brand em { color: var(--m-lime); font-style: normal; }
-.m-nav { display: flex; align-items: center; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.m-nav::-webkit-scrollbar { display: none; }
-.m-nav a { padding: 8px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--m-ink-2); white-space: nowrap; }
-.m-nav a:hover { background: var(--m-panel-2); color: var(--m-ink); }
-.m-nav a.m-nav-cta { background: var(--m-lime); color: var(--m-lime-ink); font-weight: 800; }
 .m-wrap { max-width: 1240px; margin: 0 auto; padding: 28px 20px 80px; }
 .m-wrap-narrow { max-width: 920px; }
 .m-footer { border-top: 1px solid var(--m-line); padding: 28px 20px 48px; color: var(--m-muted); font-size: 12px; }
 .m-footer-inner { max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+@media (max-width: 767px) {
+  .merch-root .m-footer { padding-bottom: 84px; }
+}
 
 .m-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--m-lime); }
 .m-h1 { font-size: clamp(30px, 5.4vw, 58px); line-height: 1.02; font-weight: 900; letter-spacing: -0.02em; margin: 12px 0 14px; }
@@ -204,11 +189,11 @@
   .m-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .m-step-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .m-studio-grid { grid-template-columns: 1fr !important; }
+  .m-grid-products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .m-grid-templates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .m-grid-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-  .m-topbar-inner { padding: 10px 14px; gap: 10px; }
-  .m-brand { font-size: 12px; letter-spacing: 0.1em; }
-  .m-brand-text { display: none; }
   .m-wrap { padding: 20px 14px 64px; }
   .m-grid-products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .m-grid-templates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

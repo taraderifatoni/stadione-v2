@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { TopBar } from "@/components/shared/TopBar"
 import { C } from "@/lib/design"
-import { Search, MapPin, Star, Building2, Calendar, Dumbbell, GraduationCap, ChevronRight, Shield, Zap, CreditCard } from "lucide-react"
+import { Search, MapPin, Building2, Calendar, Dumbbell, GraduationCap, ChevronRight, Shield, Zap, CreditCard } from "lucide-react"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 export const dynamic = "force-dynamic"
@@ -16,14 +16,14 @@ export default async function HomePage() {
     <div>
       <TopBar title="Stadione" />
 
-      <div style={{ padding: "0 16px 16px" }}>
+      <div className="px-4 pb-6 md:px-6 md:pb-10">
         {/* HERO */}
-        <div style={{ background: `linear-gradient(135deg, ${C.primary} 0%, ${C.primaryDark} 100%)`, borderRadius: 20, padding: "28px 24px", marginBottom: 24, position: "relative", overflow: "hidden" }}>
+        <div className="px-6 py-7 md:px-10 md:py-12" style={{ background: `linear-gradient(135deg, ${C.primary} 0%, ${C.primaryDark} 100%)`, borderRadius: 20, marginBottom: 24, position: "relative", overflow: "hidden" }}>
           <div style={{ position: "absolute", top: -30, right: -30, width: 140, height: 140, borderRadius: 70, background: "#ffffff10" }} />
           <div style={{ position: "absolute", bottom: -40, left: -20, width: 100, height: 100, borderRadius: 50, background: "#ffffff08" }} />
           <div style={{ position: "relative", zIndex: 1 }}>
-            <div style={{ fontSize: 24, fontWeight: 900, color: "#fff", marginBottom: 6, letterSpacing: -0.5 }}>Platform Olahraga{'\n'}Terlengkap</div>
-            <div style={{ fontSize: 14, color: "#ffffffcc", marginBottom: 20 }}>Booking, membership, akademi — satu platform</div>
+            <div className="text-2xl md:text-4xl" style={{ fontWeight: 900, color: "#fff", marginBottom: 6, letterSpacing: -0.5 }}>Platform Olahraga{'\n'}Terlengkap</div>
+            <div className="text-sm md:text-base" style={{ color: "#ffffffcc", marginBottom: 20 }}>Booking, membership, akademi — satu platform</div>
             <Link href="/venues" style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "#ffffff20", borderRadius: 12, padding: "12px 18px", textDecoration: "none" }}>
               <Search size={18} color="#fff" />
               <span style={{ fontSize: 14, color: "#fff" }}>Cari venue olahraga</span>
@@ -32,7 +32,7 @@ export default async function HomePage() {
         </div>
 
         {/* 3 CTA CARDS */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 24 }}>
+        <div className="grid grid-cols-3 gap-2.5 md:gap-4 mb-6">
           {[
             { icon: Calendar, label: "Booking", href: "/booking", color: C.primaryLight, desc: "Lapangan" },
             { icon: Dumbbell, label: "Fitness", href: "/fitness", color: "#4CAF50", desc: "Membership" },
@@ -57,8 +57,8 @@ export default async function HomePage() {
               <span style={{ fontSize: 16, fontWeight: 700, color: C.text }}>Venue Populer</span>
               <Link href="/venues" style={{ fontSize: 13, color: C.primaryLight, textDecoration: "none", display: "flex", alignItems: "center", gap: 2 }}>Semua <ChevronRight size={14} /></Link>
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 24 }}>
-              {venueList.map((v: any) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-6">
+              {venueList.map((v: { id: string; name: string; slug: string; city: string | null }) => (
                 <Link key={v.id} href={`/venue/${v.slug}`} style={{ textDecoration: "none" }}>
                   <div style={{ background: C.surface, borderRadius: 14, padding: 16, border: `1px solid ${C.border}`, display: "flex", gap: 12 }}>
                     <div style={{ width: 64, height: 64, borderRadius: 12, background: C.elevated, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
@@ -81,12 +81,13 @@ export default async function HomePage() {
         {/* BENEFITS */}
         <div style={{ background: C.surface, borderRadius: 16, padding: 20, border: `1px solid ${C.border}` }}>
           <div style={{ fontSize: 16, fontWeight: 700, color: C.text, marginBottom: 16 }}>Kenapa Stadione?</div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
           {[
             { icon: Zap, title: "Booking Real-time", desc: "Lihat slot tersedia langsung, booking dalam hitungan detik" },
             { icon: CreditCard, title: "Bayar Mudah", desc: "VA, QRIS, e-Wallet, transfer — semua metode tersedia" },
             { icon: Shield, title: "Aman & Terpercaya", desc: "Pembayaran dengan DOKU, partner resmi Bank Indonesia" },
           ].map((b, i) => (
-            <div key={i} style={{ display: "flex", gap: 12, marginBottom: i < 2 ? 14 : 0 }}>
+            <div key={i} style={{ display: "flex", gap: 12 }}>
               <div style={{ width: 40, height: 40, borderRadius: 12, background: C.primary + "14", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                 <b.icon size={18} color={C.primaryLight} />
               </div>
@@ -96,6 +97,7 @@ export default async function HomePage() {
               </div>
             </div>
           ))}
+          </div>
         </div>
       </div>
     </div>

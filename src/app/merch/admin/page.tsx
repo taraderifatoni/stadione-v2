@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import {
   api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, LoginPrompt, StatePill, SectionHead,
@@ -93,9 +93,9 @@ export default function AdminPage() {
   const payouts = data.payouts || []
   const commissions = data.commissions || []
 
-  const designMap = useMemo(() => new Map<string, any>(designs.map((d: any) => [d.id, d])), [designs])
-  const serviceMap = useMemo(() => new Map<string, any>(services.map((s: any) => [s.id, s])), [services])
-  const orderMap = useMemo(() => new Map<string, any>(orders.map((o: any) => [o.id, o])), [orders])
+  const designMap = new Map<string, any>(designs.map((d: any) => [d.id, d]))
+  const serviceMap = new Map<string, any>(services.map((s: any) => [s.id, s]))
+  const orderMap = new Map<string, any>(orders.map((o: any) => [o.id, o]))
 
   return (
     <div className="m-wrap">
