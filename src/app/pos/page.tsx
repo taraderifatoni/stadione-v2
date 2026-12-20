@@ -283,6 +283,7 @@ export default function PosPage() {
     if (be || !booking) { setMsg(be?.message || "Gagal booking"); setMsgType("error"); setLoading(false); return }
 
     let dokuUrl = ""
+    let dokuInvoice = ""
     if (paymentMethod === "doku") {
       try {
         const dokuRes = await fetch("/api/payment/create", {
@@ -291,6 +292,7 @@ export default function PosPage() {
         })
         const dokuData = await dokuRes.json()
         dokuUrl = dokuData.payment_url || ""
+        dokuInvoice = dokuData.invoice || ""
       } catch { /* fallthrough — show invoice without link */ }
     }
 
@@ -301,6 +303,7 @@ export default function PosPage() {
       if (referenceNo.trim()) details.reference_no = referenceNo.trim()
       if ((paymentMethod === "qris" || paymentMethod === "transfer") && referenceNo.trim()) details.manual_verified = false
       if (dokuUrl) details.doku_url = dokuUrl
+      if (dokuInvoice) details.invoice = dokuInvoice
       await supabase.from("pos_transactions").insert({
         shift_id: shift.id, booking_id: booking.id, reference_type: "booking",
         reference_id: booking.id, amount: price, payment_method: paymentMethod, status: txnStatus,

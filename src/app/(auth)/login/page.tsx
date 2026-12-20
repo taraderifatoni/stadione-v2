@@ -18,16 +18,25 @@ export default function LoginPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
 
+  const MERCH_FLAG = "stadione_oauth_merch"
+
+  function clearMerchFlag() {
+    try { window.sessionStorage.removeItem(MERCH_FLAG) } catch { /* ignore */ }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError("")
     setLoading(true)
+    clearMerchFlag()
     const { error: err } = await signIn(email, password)
     if (err) setError("Email atau kata sandi salah")
     else {
       const redirectTo = searchParams.get("redirect")
       const allowed = ["/", "/booking", "/my-bookings", "/fitness", "/academy", "/profile", "/notifications"]
-      const safe = redirectTo && allowed.some(a => redirectTo === a || redirectTo.startsWith(a + "/")) ? redirectTo : "/"
+      const safe = redirectTo === "/merch"
+        ? "/merch"
+        : redirectTo && allowed.some(a => redirectTo === a || redirectTo.startsWith(a + "/")) ? redirectTo : "/"
       router.push(safe)
       router.refresh()
     }
@@ -36,13 +45,24 @@ export default function LoginPage() {
 
   async function handleGoogleLogin() {
     setLoading(true)
+    try {
+      // Only a boolean intent is stored; the destination itself is a fixed literal.
+      if (searchParams.get("redirect") === "/merch") {
+        window.sessionStorage.setItem(MERCH_FLAG, "1")
+      } else {
+        window.sessionStorage.removeItem(MERCH_FLAG)
+      }
+    } catch { /* ignore storage failures */ }
     const { error: err } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo: `${window.location.origin}/auth/callback`,
       },
     })
-    if (err) setError("Gagal login dengan Google")
+    if (err) {
+      clearMerchFlag()
+      setError("Gagal login dengan Google")
+    }
     setLoading(false)
   }
 

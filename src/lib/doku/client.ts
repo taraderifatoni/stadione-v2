@@ -3,7 +3,9 @@
  * Covers: Payment, Check Status, Signature (POST & GET)
  */
 
-const DOKU_API_BASE = "https://api.doku.com"
+function dokuApiBase() {
+  return process.env.DOKU_API_BASE || "https://api.doku.com"
+}
 
 // --- Helpers ---
 
@@ -122,7 +124,7 @@ export async function createDokuPayment(input: {
     customer: {
       name: input.customerName || "Customer",
       email: input.customerEmail || "customer@stadione.pro",
-      phone: input.customerPhone || "08123456789",
+      ...(input.customerPhone ? { phone: input.customerPhone } : {}),
       country: "ID",
     },
   })
@@ -194,7 +196,7 @@ async function fetchWithRetry(
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const response = await fetch(`${DOKU_API_BASE}${path}`, {
+      const response = await fetch(`${dokuApiBase()}${path}`, {
         method,
         headers: {
           ...(method === "POST" ? { "Content-Type": "application/json" } : {}),
@@ -223,29 +225,40 @@ async function fetchWithRetry(
 }
 
 /**
- * Validate DOKU notification signature (for webhook callbacks)
- * Merchants should validate incoming notifications to prevent spoofing
+ * Validate DOKU notification signature over the exact raw body.
+ * Checks client id, timestamp window (5 minutes) and constant-time HMAC match.
  */
-export async function validateDokuNotification(headers: Record<string, string>, body: string): Promise<boolean> {
+export async function validateDokuNotification(
+  headers: Record<string, string>,
+  body: string,
+  targets: string | string[] = "/payments/notifications",
+): Promise<boolean> {
   try {
     const clientId = headers["client-id"] || ""
     const requestId = headers["request-id"] || ""
     const timestamp = headers["request-timestamp"] || ""
     const expectedSig = headers["signature"] || ""
-
+    const secret = process.env.DOKU_SECRET_KEY
+    const configuredClient = process.env.DOKU_CLIENT_ID
+    if (!clientId || !configuredClient || clientId !== configuredClient || !secret || !requestId || !timestamp || !expectedSig) return false
+    const parsed = Date.parse(timestamp)
+    if (!Number.isFinite(parsed) || Math.abs(Date.now() - parsed) > 300_000) return false
     const digest = await sha256Base64(body)
-    const notificationPath = "/payments/notifications" // default; can be customized
-
-    const components = [
-      `Client-Id:${clientId}`,
-      `Request-Id:${requestId}`,
-      `Request-Timestamp:${timestamp}`,
-      `Request-Target:${notificationPath}`,
-      `Digest:${digest}`,
-    ].join("\n")
-
-    const computedSig = `HMACSHA256=${await hmacSign(components)}`
-    return computedSig === expectedSig
+    const list = Array.isArray(targets) ? targets : [targets]
+    for (const target of list) {
+      if (!target) continue
+      const components = [
+        `Client-Id:${clientId}`,
+        `Request-Id:${requestId}`,
+        `Request-Timestamp:${timestamp}`,
+        `Request-Target:${target}`,
+        `Digest:${digest}`,
+      ].join("\n")
+      const computed = Buffer.from(`HMACSHA256=${await hmacSign(components)}`)
+      const received = Buffer.from(expectedSig)
+      if (computed.length === received.length && computed.equals(received)) return true
+    }
+    return false
   } catch {
     return false
   }
