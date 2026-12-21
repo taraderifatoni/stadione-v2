@@ -1,0 +1,105 @@
+{
+  "updated": "2026-11-29T18:00:44+07:00",
+  "timezone": "Asia/Jakarta",
+  "note": "Sumber angka laporan 30 menit Stadione/JUARA. Hanya angka tervifikasi dari docs/execution/PROGRESS_BASELINE_2026-11-29.md dan ACTIVE_BOARD.csv; skrip tidak mengarang delta/progres. Perubahan persen hanya oleh PM/CTO setelah verifikasi bukti.",
+  "baseline_ref": "docs/execution/PROGRESS_BASELINE_2026-11-29.md",
+  "completed": [
+    "Baseline progres 2026-11-29 dibuat: Overall 67%, 8 pod, bobot total 100 (docs/execution/PROGRESS_BASELINE_2026-11-29.md).",
+    "W08 v1 semantics diputuskan PM atas delegasi Owner: as-of month-end; matriks treatment; penolakan supersedes; exclusion event luar horizon; window SCR horizon totals (docs/execution/W08-V1-SEMANTICS-DECISION.md).",
+    "W08 implementation plan dibuat di worktree PM bersih feat/pod/J4/W08-pm-semantics (docs/execution/W08_IMPLEMENTATION_PLAN.md).",
+    "P0 deploy blockers UI v0.2.1 didaftarkan: 6 P0 Open, bukti staging NOT-TESTED, kriteria tutup dan urutan perbaikan (docs/juara/P0_DEPLOY_BLOCKERS_2026-11-29.md).",
+    "Desain v0.2.1 Electric Volt merged+pushed main/origin c65272a; deploy produksi belum dilakukan.",
+    "CP2 29 Nov 12:26 WIB: W08_STEP1_IMPLEMENTATION.md ditulis (CP-A types+validate+errors, 12 kasus uji, kriteria terima).",
+    "CP3 29 Nov 12:26 WIB: P0-05 dipilih sebagai P0 termurah ditutup; rencana teknis + bukti ditulis di docs/juara/P0-05_CLOSURE_PLAN.md."
+  ],
+  "revision_history": [
+    {
+      "time": "2026-11-29T07:34:46+07:00",
+      "divisions": 8,
+      "overall": 67.0,
+      "note": "Baseline 2026-11-29 dari ACTIVE_BOARD.csv; estimasi terkontrol berbasis status/evidence, bukan klaim release/production."
+    }
+  ],
+  "milestones": [
+    {
+      "id": "PM",
+      "name": "PM / Program (W00)",
+      "weight": 10,
+      "percent": 60,
+      "evidence": "ACTIVE_BOARD.csv W00 ReadyForReview; board published; reviewer acceptance outstanding; baseline 86 preserved without fabricated overall percentage."
+    },
+    {
+      "id": "S3",
+      "name": "S3 / Payment Safety + Integration (W01,W01_D1,W01_D6,W01_INTEGRATION)",
+      "weight": 20,
+      "percent": 72,
+      "evidence": "W01 Review bounded closure 80/80; D1/D6 Delivered; W01_INTEGRATION Review 207/207 BUILD_ID hVCFzbkmX3dUCJ-8Ibv0A; external gates open."
+    },
+    {
+      "id": "P1",
+      "name": "P1 / Release Hygiene (W02)",
+      "weight": 10,
+      "percent": 70,
+      "evidence": "W02 Review 79/79 tests, release_checks.sh exit 0, env 0600; pin 5cb87f5 UNRESOLVABLE; ARTIFACT_SHA256 identity pending."
+    },
+    {
+      "id": "J1",
+      "name": "J1 / Shell & Visual (W03)",
+      "weight": 10,
+      "percent": 65,
+      "evidence": "W03 Review commits 5207fb5/7d17acd; 10 real-app screenshots 1440/1024/768/390; 2 defects fixed; OwnerRep visual per-state PASS pending."
+    },
+    {
+      "id": "J2",
+      "name": "J2 / Vision-Playbook (W04)",
+      "weight": 15,
+      "percent": 85,
+      "evidence": "W04 Accepted (scoped) two board rows one track; 214→239 test progression; saved reopen/export, DTO negative, archive proof; external gates only."
+    },
+    {
+      "id": "J3",
+      "name": "J3 / Import & Read-only Projection (W05,W06)",
+      "weight": 15,
+      "percent": 88,
+      "evidence": "W05 Accepted (scoped) 269/269 final proof chain; W06 Accepted (scoped) 292/292 digest 7707e5e...; scoped freeze."
+    },
+    {
+      "id": "J4",
+      "name": "J4 / DTO + Monthly Projection (W07,W08)",
+      "weight": 15,
+      "percent": 45,
+      "evidence": "W07 Accepted (scoped) 605/605, 245/245 DTO matrix; W08 Development 5 semantics decided 2026-11-29, implementation plan ready, no implementation yet."
+    },
+    {
+      "id": "S2",
+      "name": "S2 / Academy Source (W11)",
+      "weight": 5,
+      "percent": 10,
+      "evidence": "W11 Ready; deps P1 identity; 0 worker runnable; source audit after W01/W02 accepted."
+    }
+  ],
+  "blockers": [
+    {
+      "item": "Deploy produksi UI v0.2.1 dilarang sampai 6 P0 ditutup dan verifikasi visual Owner selesai",
+      "owner": "CTO/OwnerRep/PM"
+    },
+    {
+      "item": "P0-01..P0-06 Open (RBAC/isolation, audit atomik, delegasi, redaksi, capability disahkan, snapshot approval invoice/payroll)",
+      "owner": "PM/JUARA dev lanes; P0-05 Owner/CTO"
+    },
+    {
+      "item": "DEPLOY_READINESS 6 blocker eksternal: SSO, pen-test, kredensial notifikasi, data klub riil, hapus akun demo, lampu hijau Owner",
+      "owner": "Owner/CTO"
+    },
+    {
+      "item": "W08 implementation belum dimulai; hanya design/plan; D1/D6 free lanes belum dispatch",
+      "owner": "PM"
+    },
+    {
+      "item": "Provider sandbox/idempotency, named incident owner, production verification/release gates OPEN (W01/W02/W04/W05/W06/W07)",
+      "owner": "Owner/CTO"
+    }
+  ],
+  "next_30m": "2026-11-29T12:26:23+07:00 (date -Is): W08_STEP1_IMPLEMENTATION.md disusun (CP-A types+validate+errors, no code); P0-05 closure plan disusun; dispatch D1/D6 model gratis untuk CP-A bila kapasitas tersedia; tidak ada DB/provider/produksi/W09/deploy.",
+  "overall": 67.1
+}

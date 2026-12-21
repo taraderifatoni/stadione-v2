@@ -2,43 +2,82 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useState, type ReactNode } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
-  LayoutDashboard, Inbox, Users, Grid3X3, Search, LineChart, Lock, ListChecks, Plane, ShieldCheck, LogOut,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  Menu,
+  X,
+  LayoutDashboard,
+  LibraryBig,
+  LogOut,
+  Search,
+  ShieldCheck,
 } from "lucide-react"
 import { useJuaraSession } from "./SessionProvider"
 import { createClient } from "@/lib/supabase/client"
+import type { ReactNode } from "react"
 
-type NavItem = { href: string; label: string; icon: typeof LayoutDashboard; implemented: boolean }
-
-const RAIL: NavItem[] = [
-  { href: "/juara", label: "Direksi", icon: LayoutDashboard, implemented: true },
-  { href: "/juara/inbox", label: "Inbox", icon: Inbox, implemented: false },
-  { href: "/juara/squad", label: "Skuad", icon: Users, implemented: false },
-  { href: "/juara/tactics", label: "Taktik", icon: Grid3X3, implemented: false },
-  { href: "/juara/academy", label: "Akademi", icon: Users, implemented: false },
-  { href: "/juara/scouting", label: "Scouting", icon: Search, implemented: false },
-  { href: "/juara/finances", label: "Finance", icon: LineChart, implemented: false },
-  { href: "/juara/commercial", label: "Komersial", icon: LineChart, implemented: false },
-  { href: "/juara/vault", label: "Vault", icon: Lock, implemented: false },
+const NAV = [
+  { href: "/juara", label: "Ruang Direksi", icon: LayoutDashboard },
+  { href: "/juara/vision", label: "Owner Vision", icon: Compass },
+  { href: "/juara/playbooks", label: "Playbook", icon: LibraryBig },
 ]
 
-const EXEC_TABS = [
-  { href: "/juara", label: "Ruang Direksi" },
-  { href: "/juara/playbooks", label: "Playbook" },
-  { href: "/juara/vision", label: "Visi Owner" },
-]
-
-function isActive(pathname: string, href: string) {
-  if (href === "/juara") return pathname === "/juara" || pathname === "/juara/playbooks" || pathname === "/juara/vision"
-  return pathname === href || pathname.startsWith(href + "/")
+const TITLES: Record<string, { title: string; sub: string }> = {
+  "/juara": { title: "Ruang Direksi", sub: "Keputusan yang perlu perhatian klub" },
+  "/juara/vision": { title: "Owner Vision", sub: "Susun arah klub dan generate playbook" },
+  "/juara/playbooks": { title: "Playbook", sub: "Arsip keputusan klub Anda" },
+  "/juara/review/shell": { title: "Ruang Direksi — review", sub: "Klub contoh · Musim 2026/27 · data sintetis" },
 }
 
 export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   const { user } = useJuaraSession()
-  const [inspectorOpen, setInspectorOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [query, setQuery] = useState("")
+  const menuRef = useRef<HTMLButtonElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const meta = TITLES[pathname] ?? { title: "JUARA", sub: "Ruang kerja klub" }
+
+  const shellRef = useRef<HTMLDivElement>(null)
+
+  function closeDrawer() {
+    setDrawerOpen(false)
+    // Deterministic restore to the trigger that opened it.
+    requestAnimationFrame(() => menuRef.current?.focus())
+  }
+
+  useEffect(() => {
+    if (!drawerOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    const bg = shellRef.current?.querySelectorAll<HTMLElement>(".ju-sidebar, .ju-main")
+    bg?.forEach((el) => el.setAttribute("inert", ""))
+    closeRef.current?.focus()
+
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") { e.preventDefault(); closeDrawer(); return }
+      if (e.key !== "Tab") return
+      const focusables = Array.from(
+        document.querySelectorAll<HTMLElement>(".ju-drawer button, .ju-drawer a[href]")
+      ).filter((el) => !el.hasAttribute("disabled"))
+      if (focusables.length === 0) return
+      const first = focusables[0]
+      const last = focusables[focusables.length - 1]
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    }
+    document.addEventListener("keydown", onKey)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      document.body.style.overflow = previousOverflow
+      bg?.forEach((el) => el.removeAttribute("inert"))
+    }
+  }, [drawerOpen])
 
   async function logout() {
     const supabase = createClient()
@@ -47,71 +86,92 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
     router.refresh()
   }
 
-  const inExec = EXEC_TABS.some((t) => t.href === pathname)
-  const metrics = ["Kas bebas", "Runway", "SCR", "Nilai skuad", "Laga berikutnya", "Perlu tindakan"]
+  const initial = (user?.email ?? "?").slice(0, 1).toUpperCase()
 
   return (
-    <div className="shell">
-      <nav className="rail" aria-label="Modul klub">
-        <Link href="/juara" className="brand" aria-label="JUARA">J</Link>
-        {RAIL.map(({ href, label, icon: Icon, implemented }) => {
-          const active = isActive(pathname, href)
-          const Tag: any = implemented ? Link : "button"
-          const props = implemented
-            ? { href, "aria-current": active ? "page" : undefined }
-            : { type: "button", title: `${label} — belum tersedia`, "aria-disabled": true, onClick: () => setInspectorOpen(true) }
-          return (
-            <Tag key={href} {...props} className={active ? "active" : ""}>
+    <div className="ju-shell" ref={shellRef}>
+      <aside className="ju-sidebar" data-collapsed={collapsed}>
+        <div className="ju-sidebar-top">
+          <div className="ju-brandmark"><span>J</span> {!collapsed && "JUARA"}</div>
+          <button type="button" className="ju-rail-toggle" onClick={() => setCollapsed((v) => !v)}
+            aria-label={collapsed ? "Perluas sidebar" : "Padatkan sidebar"}>
+            {collapsed ? <ChevronRight size={15} aria-hidden="true" /> : <ChevronLeft size={15} aria-hidden="true" />}
+          </button>
+        </div>
+        <nav className="ju-nav" aria-label="Navigasi utama">
+          {!collapsed && <div className="ju-nav-label">Workspace</div>}
+          {NAV.map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href} className="ju-navitem" title={collapsed ? label : undefined}
+              data-active={pathname === href}
+              aria-current={pathname === href ? "page" : undefined}>
               <Icon aria-hidden="true" />
-              <span className="rail-label">{label}</span>
-            </Tag>
-          )
-        })}
-      </nav>
-
-      <div className="workspace">
-        <header className="top">
-          <div className="head">
-            <div>
-              <span className="identity">juara lab</span> <small>- bangun tim juara</small><br />
-              <small>stadione - satu platform untuk semua olahraga</small>
-            </div>
-            <div className="row">
-              <span className="tag">DATA CONTOH · Simulasi</span>
-              <span className="muted" style={{ fontSize: 12 }}>{user?.email ?? "Tidak masuk"}</span>
-              <button type="button" onClick={logout} aria-label="Keluar">
-                <LogOut size={16} aria-hidden="true" /> <span className="muted" style={{ fontSize: 12 }}>Keluar</span>
-              </button>
-            </div>
+              {!collapsed && label}
+            </Link>
+          ))}
+        </nav>
+        {!collapsed && (
+          <div className="ju-sidebar-foot">
+            <ShieldCheck size={14} aria-hidden="true" /> Data terlindungi RLS
+            <br />Bagian dari Stadione
           </div>
-          <div className="ribbon" aria-label="Indikator kunci">
-            {metrics.map((m) => (
-              <div key={m} className="metric"><small>{m}</small><b>Belum tersedia</b></div>
-            ))}
+        )}
+      </aside>
+
+      <div className="ju-main">
+        <header className="ju-topbar">
+          <button type="button" ref={menuRef} className="ju-menu-toggle"
+            aria-label="Buka navigasi" aria-expanded={drawerOpen} aria-controls="ju-drawer"
+            onClick={() => setDrawerOpen(true)}>
+            <Menu size={18} aria-hidden="true" />
+          </button>
+          <div>
+            <h1>{meta.title}</h1>
+            <div className="ju-topbar-sub">{meta.sub}</div>
+          </div>
+          <div className="ju-user">
+            <label className="ju-search">
+              <Search size={14} aria-hidden="true" />
+              <span className="ju-sr">Cari di workspace</span>
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari..." />
+            </label>
+            <span className="ju-badge">Draf</span>
+            <span className="ju-avatar" aria-hidden="true">{initial}</span>
+            <span>{user?.email ?? "Tidak masuk"}</span>
+            <button type="button" className="ju-btn" onClick={logout} aria-label="Keluar">
+              <LogOut size={14} aria-hidden="true" /> Keluar
+            </button>
           </div>
         </header>
-
-        <nav className="tabs" aria-label="Tampilan modul">
-          {inExec ? EXEC_TABS.map((t) => (
-            <Link key={t.href} href={t.href} className={pathname === t.href ? "active" : ""} aria-current={pathname === t.href ? "page" : undefined}>{t.label}</Link>
-          )) : <span className="muted" style={{ padding: "8px 0" }}>Modul belum tersedia — backend/data belum terhubung.</span>}
-        </nav>
-
-        <div className="canvas">
-          <main className="master" id="main" tabIndex={-1}>{children}</main>
-          <aside className="inspector" aria-label="Inspector" hidden={!inspectorOpen}>
-            <div className="head"><small>INSPECTOR</small><button type="button" onClick={() => setInspectorOpen(false)}>Tutup</button></div>
-            <h2>Modul belum tersedia</h2>
-            <p className="muted">Modul ini ada di desain v0.2.1, tetapi route/data backend belum diimplementasikan pada checkpoint ini. Jangan campur desain lama; implementasi menyusul per checkpoint.</p>
-          </aside>
+        <div className="ju-context-tabs" role="navigation" aria-label="Tab konteks">
+          {NAV.map(({ href, label }) => (
+            <Link key={href} href={href} data-active={pathname === href}>{label}</Link>
+          ))}
         </div>
+        <main className="ju-content">{children}</main>
       </div>
 
-      <nav className="mobile-nav" aria-label="Navigasi mobile">
-        <Link href="/juara" className={isActive(pathname, "/juara") ? "active" : ""}>Direksi</Link>
-        <button type="button" onClick={() => setInspectorOpen(true)}>Modul</button>
-        <button type="button" onClick={logout}>Keluar</button>
-      </nav>
+      {drawerOpen && (
+        <div className="ju-drawer" id="ju-drawer" role="dialog" aria-modal="true" aria-label="Navigasi workspace">
+          <button type="button" className="ju-drawer-backdrop" aria-label="Tutup navigasi"
+            onClick={closeDrawer} />
+          <div className="ju-drawer-panel">
+            <div className="ju-drawer-head">
+              <b>Navigasi</b>
+              <button type="button" ref={closeRef} className="ju-btn" aria-label="Tutup dan kembali"
+                onClick={closeDrawer}><X size={16} aria-hidden="true" /> Tutup</button>
+            </div>
+            <nav className="ju-drawer-nav" aria-label="Navigasi seluler">
+              {NAV.map(({ href, label, icon: Icon }) => (
+                <Link key={href} href={href} data-active={pathname === href}
+                  onClick={closeDrawer}>
+                  <Icon aria-hidden="true" /> {label}
+                </Link>
+              ))}
+            </nav>
+            <p className="ju-state-note">Klik Tutup atau latar untuk kembali ke halaman sebelumnya.</p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

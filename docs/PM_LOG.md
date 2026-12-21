@@ -709,3 +709,34 @@ Dampak: tanpa perubahan kode produk W08
 
 _PM menjaga aturan: tidak mencatat rencana sebagai sudah dilaksanakan; setiap angka
 yang dilaporkan harus punya sumber yang bisa dibaca ulang._
+
+---
+
+### 29.11.2026 07.4x WIB — Checkpoint transkrip lintas platform (export tercatat)
+
+- Transkrip diekspor ke `docs/transcripts/` (standar: `/home/taradfs/cto/TRANSKRIP-STANDARD.md`).
+- Jumlah file: **145 total** (terverifikasi `find docs/transcripts -type f | wc -l`).
+  - opencode: 64 file
+  - claude: 56 file
+  - codex: 24 file (catatan: klaim pesan "42" tidak cocok dengan hitung aktual; angka aktual 24)
+  - INDEX.md: 1 file
+- sha256 INDEX.md: `a0396ec58e1eddb6b7f5750f92d4df07041e7dfa5e908ac1a1e490ff8da76f9a` (terverifikasi `sha256sum`).
+- Cakupan: ada sesi PM/opencode (`ses_dfd621110ffeVnw419vDE4qR43`, `ses_dfd5d945fffeRHz9TWTpfaEzOz`) dan sesi divisi JUARA (`ses_juara_div1_domain`..`div4_finance` terlihat di INDEX); ada transkrip claude/codex agent terkait.
+- Celah: INDEX.md berisi duplikat entri codex (terlihat berulang pada head INDEX); cakupan worker divisi tidak lengkap untuk semua Tim 1-6/JUARA (mis. div5/div6 tidak terlihat di sampel awal INDEX); tidak ada verifikasi integritas isi terhadap standar TRANSKRIP-STANDARD.md selain jumlah/sha256; breakdown codex aktual 24 ≠ 42 klaim.
+
+Status: SELESAI (pencatatan)
+Bukti: `find docs/transcripts -type f | wc -l`; `sha256sum docs/transcripts/INDEX.md`; `docs/transcripts/INDEX.md`
+Dampak: tidak ada perubahan kode; hanya dokumentasi/log
+
+---
+
+### 29.11.2026 12.26 WIB — Checkpoint kecil PM (W08 Step 1 + P0-05 plan)
+
+- W08 Step 1 disusun: `docs/execution/W08_STEP1_IMPLEMENTATION.md` (CP-A types+validate+errors; 6 file target, 4 fungsi inti, 12 kasus uji T1-01..T1-12, kriteria terima; no code/DB/provider/produksi/W09).
+- P0 termurah dipilih: **P0-05 Capability tambahan belum disahkan untuk produksi**. Rencana teknis: `docs/juara/P0-05_CLOSURE_PLAN.md` (inventaris capability, pisah demo/prod, gate server-side, persetujuan Owner/CTO, verifikasi staging; bukti matriks+sign-off+test+staging).
+- `docs/execution/pm-status.json` diperbarui: `updated` dan `next_30m` memakai `2026-11-29T12:26:23+07:00` (date -Is). Persen milestone tidak diubah.
+- Blocker: P0-05 butuh sign-off Owner/CTO; W08 implementasi menunggu dispatch D1/D6 gratis.
+
+Status: SELESAI (dokumen/checkpoint)
+Bukti: file di atas; `date -Is`
+Dampak: tidak ada perubahan kode/DB/provider/produksi
