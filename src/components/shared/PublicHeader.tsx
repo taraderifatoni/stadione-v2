@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { S, ACCENTS } from "@/lib/design"
 import { UserAvatar } from "./UserAvatar"
+import { NotificationBell } from "./NotificationBell"
 import type { User as SupaUser } from "@supabase/supabase-js"
 
 const NAV = [
@@ -100,6 +101,7 @@ export function PublicHeader({
           >
             Booking
           </Link>
+          {user && <NotificationBell user={user} accent={accent} />}
           {user ? (
             <Link href="/profile" aria-label="Profil" className="pub-header-avatar">
               <UserAvatar user={user} size={36} accent={accent} />

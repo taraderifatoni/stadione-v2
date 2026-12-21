@@ -3,10 +3,11 @@
 import { useState, useEffect, type ReactNode } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
-import { Bell, Menu } from "lucide-react"
+import { Menu } from "lucide-react"
 import { C, S } from "@/lib/design"
 import { SideDrawer } from "./SideDrawer"
 import { UserAvatar } from "./UserAvatar"
+import { NotificationBell } from "./NotificationBell"
 import type { User as SupaUser } from "@supabase/supabase-js"
 
 export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLight, brand, hideTitleOnDesktop = false, mobileOnly = false, className }: {
@@ -22,10 +23,7 @@ export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLi
 
   const defaultRight = (
     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-      <div onClick={() => router.push("/notifications")} style={{ position: "relative", cursor: "pointer" }}>
-        <Bell size={20} color={S.textSec} />
-        <span style={{ position: "absolute", top: -2, right: -2, width: 8, height: 8, borderRadius: 4, background: accent }} />
-      </div>
+      <NotificationBell user={user} accent={accent} color={S.textSec} />
       <button type="button" aria-label="Profil" onClick={() => router.push("/profile")} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex" }}>
         <UserAvatar user={user} size={32} accent={accent} />
       </button>
