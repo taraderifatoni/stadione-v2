@@ -13,7 +13,7 @@ export interface AuthzDenied {
   ok: false
   status: 401 | 403 | 500
   error: string
-  code: "UNAUTHENTICATED" | "NO_CLUB" | "FORBIDDEN" | "READ_FAILED"
+  code: "UNAUTHENTICATED" | "NO_CLUB" | "FORBIDDEN" | "READ_FAILED" | "CROSS_TENANT"
 }
 
 const ROLES = new Set<JuaraRole>([
@@ -59,4 +59,28 @@ export async function requireCapability(
 
 export function authzResponse(denied: AuthzDenied): Response {
   return Response.json({ error: denied.error, code: denied.code }, { status: denied.status })
+}
+
+/**
+ * P0-01 tenant guard: if the caller supplies a club_id/clubId hint in the request,
+ * it must match the club resolved from the session membership. Silently ignoring
+ * a foreign hint is not enough for the v0.2.1 RBAC gate - reject explicitly.
+ */
+export function requireRequestClubScope(payload: unknown, clubId: string): AuthzDenied | null {
+  if (payload === null || typeof payload !== "object" || Array.isArray(payload)) return null
+  const obj = payload as Record<string, unknown>
+  for (const key of ["club_id", "clubId"]) {
+    if (!(key in obj)) continue
+    const hint = obj[key]
+    if (hint === null || hint === undefined || hint === "") continue
+    if (typeof hint !== "string" || hint !== clubId) {
+      return {
+        ok: false,
+        status: 403,
+        error: "Klub pada permintaan tidak sesuai dengan keanggotaan sesi",
+        code: "CROSS_TENANT",
+      }
+    }
+  }
+  return null
 }

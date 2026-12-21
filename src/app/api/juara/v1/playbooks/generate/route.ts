@@ -2,7 +2,9 @@ import { playbookGenerateSchema } from "../../../../../../lib/juara/validation.t
 import { generatePlaybookSummary } from "../../../../../../lib/juara/playbook.ts"
 import { assertNoEquity } from "../../../../../../lib/juara/export-meta.ts"
 import { can } from "../../../../../../lib/juara/capabilities.ts"
-import { authzResponse, requireCapability } from "../../../../../../lib/juara/server/authz.ts"
+import { authzResponse, requireCapability, requireRequestClubScope } from "../../../../../../lib/juara/server/authz.ts"
+import type { JuaraRole } from "../../../../../../lib/juara/rbac.ts"
+import { redactedJson } from "../../../../../../lib/juara/server/redacted-json.ts"
 
 type AuthorizeResult =
   | { ok: true; userId: string; clubId: string; role: string }
@@ -30,6 +32,8 @@ export function makeGeneratePOST(deps: GenerateDeps) {
     let raw: any
     try { raw = await request.json() }
     catch { return Response.json({ error: "Invalid JSON body" }, { status: 400 }) }
+    const scopeDenied = requireRequestClubScope(raw, auth.clubId)
+    if (scopeDenied) return authzResponse(scopeDenied)
     const canSeeEquity = can("salary.read", auth.role as never)
     const { input, clientEquity } = equityInput(raw, canSeeEquity)
     const parsed = playbookGenerateSchema.safeParse(input)
@@ -44,7 +48,7 @@ export function makeGeneratePOST(deps: GenerateDeps) {
       guardrails: { ...parsed.data.guardrails, equity } })
     try { assertNoEquity(summary) }
     catch { return Response.json({ error: "Ringkasan tidak aman untuk peran ini" }, { status: 500 }) }
-    return Response.json(summary)
+    return redactedJson(summary, auth.role as JuaraRole)
   }
 }
 

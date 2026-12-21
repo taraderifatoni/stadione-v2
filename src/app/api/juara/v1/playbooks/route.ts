@@ -3,8 +3,9 @@ import { playbookGenerateSchema } from "../../../../../lib/juara/validation.ts"
 import { buildPlaybookInsertRow, type PlaybookInsertRow } from "../../../../../lib/juara/playbook-save.ts"
 import { equityInput, resolveSavedEquity as resolveFromSavedFinance } from "./generate/route.ts"
 import { can } from "../../../../../lib/juara/capabilities.ts"
+import { redactedJson } from "../../../../../lib/juara/server/redacted-json.ts"
 import { getActiveKey } from "../../../../../lib/juara/keyring.ts"
-import { authzResponse, requireCapability } from "../../../../../lib/juara/server/authz.ts"
+import { authzResponse, requireCapability, requireRequestClubScope } from "../../../../../lib/juara/server/authz.ts"
 
 type AuthorizeResult =
   | { ok: true; userId: string; clubId: string; role: string }
@@ -52,6 +53,8 @@ export function makePlaybookPOST(deps: SaveDeps) {
     let raw: any
     try { raw = await request.json() }
     catch { return Response.json({ error: "Invalid JSON body" }, { status: 400 }) }
+    const scopeDenied = requireRequestClubScope(raw, auth.clubId)
+    if (scopeDenied) return authzResponse(scopeDenied)
     const canSeeEquity = can("salary.read", auth.role as never)
     const { input, clientEquity } = equityInput(raw, canSeeEquity)
     const parsed = playbookGenerateSchema.safeParse(input)
@@ -92,7 +95,7 @@ export async function GET() {
     .order("created_at", { ascending: false })
     .limit(50)
   if (error) return Response.json({ error: "Gagal membaca playbook" }, { status: 500 })
-  return Response.json({ ok: true, playbooks: data ?? [] })
+  return redactedJson({ ok: true, playbooks: data ?? [] }, auth.role)
 }
 
 export async function POST(request: Request) {

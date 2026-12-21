@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import { getJuaraMembership } from "@/lib/juara/server-auth"
+import { redactedJson } from "@/lib/juara/server/redacted-json.ts"
 
 export async function GET() {
   const res = await getJuaraMembership()
@@ -17,7 +18,7 @@ export async function GET() {
     .eq("id", res.membership.clubId)
     .maybeSingle()
 
-  return Response.json({
+  return redactedJson({
     ok: true,
     membership: {
       ...res.membership,
@@ -25,5 +26,5 @@ export async function GET() {
       leagueTier: club?.league_tier ?? null,
       fiscalYearStartMonth: club?.fiscal_year_start_month ?? null,
     },
-  })
+  }, res.membership.role)
 }
