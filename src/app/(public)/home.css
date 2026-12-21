@@ -48,3 +48,23 @@
   .bk-search{display:grid;padding:16px;gap:12px;margin-top:-40px}
   .bk-btn-primary{width:100%}
 }
+
+/* Tampilan aplikasi di ponsel: hero ringkas, geser kartu ke samping, chip satu baris */
+@media(max-width:767px){
+  .bk-hero{padding-block:26px 56px}
+  .bk-h1{font-size:clamp(46px,14vw,64px);margin:12px 0 10px}
+  .bk-sub{font-size:16px;max-width:80%}
+  .bk-search{margin-top:-34px;padding:14px;border-radius:18px}
+  .bk-input-wrap{min-height:52px;border-radius:14px}
+  .bk-btn{min-height:52px;border-radius:14px}
+  .bk-chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1 * max(20px,4%));padding-inline:max(20px,4%);scrollbar-width:none;scroll-snap-type:x proximity}
+  .bk-chips::-webkit-scrollbar,.bk-grid::-webkit-scrollbar{display:none}
+  .bk-chip{flex:0 0 auto;scroll-snap-align:start}
+  .bk-section{margin-top:32px}
+  .bk-h2{font-size:30px}
+  .bk-grid{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1 * max(20px,4%));padding:0 max(20px,4%) 6px;scrollbar-width:none}
+  .bk-card{flex:0 0 82%;scroll-snap-align:center}
+  .bk-steps{gap:12px}
+  .bk-steps li{padding:18px;border-radius:18px}
+  .bk-home{padding-bottom:16px}
+}

@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { Toaster } from "@/components/ui/sonner"
 import { Providers } from "./providers"
@@ -29,12 +29,13 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Stadione", statusBarStyle: "black-translucent" },
 }
 
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#101010" }
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className="h-full antialiased">
       <head>
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#101010" />
       </head>
       <body className="min-h-full flex flex-col" style={{ fontFamily: "var(--font-brand)" }}>
         <a className="skip-link" href="#isi">Langsung ke isi</a>

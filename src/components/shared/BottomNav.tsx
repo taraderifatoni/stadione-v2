@@ -15,7 +15,8 @@ export function BottomNav({ accent = C.primaryLight }: { domains?: string[]; acc
   return (
     <nav
       aria-label="Navigasi bawah"
-      style={{ display: "flex", background: C.surface, borderTop: `1px solid ${C.border}`, padding: "6px 0 10px", position: "relative", zIndex: 50 }}
+      className="app-bottom-nav"
+      style={{ display: "flex", background: C.surface, borderTop: `1px solid ${C.border}`, padding: "0 0 2px", position: "relative", zIndex: 50 }}
     >
       {tabs.map((it) => {
         const isActive = isNavActive(pathname, it.href)
@@ -26,10 +27,11 @@ export function BottomNav({ accent = C.primaryLight }: { domains?: string[]; acc
             type="button"
             onClick={() => router.push(it.href)}
             aria-current={isActive ? "page" : undefined}
-            style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 2, background: "none", border: "none", cursor: "pointer", padding: 4, minWidth: 0 }}
+            className="app-tab"
+            style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, background: "none", border: "none", cursor: "pointer", padding: "8px 4px 6px", minHeight: 56, minWidth: 0, position: "relative", boxShadow: isActive ? `inset 0 3px 0 ${accent}` : "none" }}
           >
-            <Icon size={20} color={isActive ? accent : C.textMuted} strokeWidth={isActive ? 2.5 : 1.5} />
-            <span style={{ fontSize: 10, fontWeight: isActive ? 600 : 400, color: isActive ? accent : C.textMuted, whiteSpace: "nowrap" }}>{it.label}</span>
+            <Icon size={22} color={isActive ? accent : C.textMuted} strokeWidth={isActive ? 2.5 : 1.5} />
+            <span style={{ fontSize: 11, fontWeight: isActive ? 700 : 500, color: isActive ? accent : C.textMuted, whiteSpace: "nowrap" }}>{it.label}</span>
           </button>
         )
       })}
