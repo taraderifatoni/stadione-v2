@@ -69,3 +69,10 @@
   .bk-home{padding-bottom:16px}
 }
 .bk-section>.bk-h2{margin-bottom:24px}
+
+/* Tinggi kartu rata: judul 2 baris tetap, tombol selalu di dasar kartu */
+.bk-card{display:flex;flex-direction:column}
+.bk-card-body{display:flex;flex-direction:column;flex:1}
+.bk-card .bk-h3{min-height:calc(2 * 1.03em);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bk-card .bk-btn-ink{margin-top:auto}
+.bk-price{margin-bottom:14px}
