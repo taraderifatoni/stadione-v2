@@ -2,15 +2,15 @@
  * DOKU Checkout API client
  * Covers: Payment, Check Status, Signature (POST & GET), Notification verification
  *
- * Environment: DOKU_ENVIRONMENT=sandbox|production (default sandbox, fail-safe).
+ * Environment: DOKU_ENVIRONMENT=sandbox|production. Unset = production (same as before this change, so live payments keep working).
  */
 
 export const DOKU_NOTIFICATION_PATH = "/api/payment/callback"
 
 export function getDokuApiBase(): string {
-  return process.env.DOKU_ENVIRONMENT === "production"
-    ? "https://api.doku.com"
-    : "https://api-sandbox.doku.com"
+  return process.env.DOKU_ENVIRONMENT === "sandbox"
+    ? "https://api-sandbox.doku.com"
+    : "https://api.doku.com"
 }
 
 export function getAppPublicUrl(): string {

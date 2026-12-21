@@ -1,7 +1,7 @@
 # DOKU sandbox — booking payment setup
 
 Env vars (server):
-- `DOKU_ENVIRONMENT=sandbox` (default; `production` switches to api.doku.com)
+- `DOKU_ENVIRONMENT=sandbox` only for testing; unset or `production` = api.doku.com (live, unchanged behavior)
 - `DOKU_CLIENT_ID`, `DOKU_SECRET_KEY` — from DOKU sandbox dashboard
 - `NEXT_PUBLIC_APP_URL_PUBLIC` — base URL for the return page (default https://stadione.pro)
 - `DOKU_NOTIFICATION_PATH` — optional; default `/api/payment/callback`
