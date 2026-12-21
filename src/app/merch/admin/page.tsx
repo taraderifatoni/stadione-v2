@@ -1,0 +1,658 @@
+"use client"
+
+import { useCallback, useEffect, useState } from "react"
+import Link from "next/link"
+import {
+  api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, LoginPrompt, StatePill, SectionHead,
+} from "../_ui"
+
+type Tab = "ikhtisar" | "vendor" | "sponsor" | "lisensi" | "toko" | "refund" | "peran" | "pesanan" | "audit"
+
+const ROLE_OPTIONS = ["buyer", "vendor_owner", "vendor_operator", "vendor_finance", "admin", "auditor", "creator", "sponsor", "store_owner"]
+const VENDOR_ROLES = ["vendor_owner", "vendor_operator", "vendor_finance"]
+
+export default function AdminPage() {
+  const { me, loading: meLoading } = useMe()
+  const { notice, show } = useNotice()
+  const [data, setData] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
+  const [busy, setBusy] = useState("")
+  const [tab, setTab] = useState<Tab>("ikhtisar")
+
+  const [roleUser, setRoleUser] = useState("")
+  const [roleName, setRoleName] = useState("admin")
+  const [roleVendor, setRoleVendor] = useState("")
+  const [auditOpen, setAuditOpen] = useState(false)
+
+  const load = useCallback(async () => {
+    const r = await api("/api/merch/admin")
+    if (!r.ok) {
+      if (r.status === 401 || r.status === 403) setData(null)
+      else setError(r.data?.error || "Gagal memuat konsol admin")
+    } else { setData(r.data); setError("") }
+    setLoading(false)
+  }, [])
+
+  useEffect(() => { if (!meLoading) load() }, [meLoading, load])
+
+  const isAdmin = !!me?.isAdmin
+  const isAuditor = !!me?.isAuditor
+
+  async function act(body: Record<string, unknown>, okText: string, key = String(body.action || "act")) {
+    setBusy(key); setError("")
+    try {
+      const r = await postJson("/api/merch/admin", body)
+      if (!r.ok) { setError(r.data?.error || "Aksi admin gagal"); return null }
+      show("ok", okText)
+      await load()
+      return r.data
+    } finally { setBusy("") }
+  }
+
+  async function submitRole(e: React.FormEvent) {
+    e.preventDefault()
+    if (!isAdmin) { setError("Hanya admin yang dapat memberi peran"); return }
+    const r = await act({
+      action: "role_grant", userId: roleUser.trim(), role: roleName,
+      ...(VENDOR_ROLES.includes(roleName) ? { vendorId: roleVendor } : {}),
+    }, "Peran diberikan.", "rolegrant")
+    if (r) { setRoleUser("") }
+  }
+
+  if (meLoading || loading) return <div className="m-wrap"><div className="m-empty">Memuat konsol admin…</div></div>
+  if (!me) return <div className="m-wrap m-wrap-narrow"><LoginPrompt text="Masuk sebagai admin Merch" /></div>
+  if (!me.isAdmin && !me.isAuditor) {
+    return (
+      <div className="m-wrap m-wrap-narrow">
+        <h1 className="m-h2">Konsol admin Merch</h1>
+        <Alert kind="error">Akses khusus admin/auditor Merch. Akun Anda tidak memiliki peran tersebut.</Alert>
+        <div style={{ marginTop: 12 }}><Link href="/merch/my" className="m-btn">Kembali ke akun</Link></div>
+      </div>
+    )
+  }
+  if (!data) return <div className="m-wrap"><Alert kind="error">{error || "Konsol admin tidak tersedia"}</Alert></div>
+
+  const metrics = data.metrics || {}
+  const vendors = data.vendors || []
+  const services = data.services || []
+  const sponsors = data.sponsors || []
+  const proposals = data.proposals || []
+  const licenses = data.licenses || []
+  const designs = data.designs || []
+  const stores = data.stores || []
+  const storeProducts = data.storeProducts || []
+  const refunds = data.refunds || []
+  const disputes = data.disputes || []
+  const roles = data.roles || []
+  const orders = data.orders || []
+  const parts = data.parts || []
+  const packets = data.packets || []
+  const queue = data.queue || []
+  const auditLog = data.auditLog || []
+  const payouts = data.payouts || []
+  const commissions = data.commissions || []
+
+  const designMap = new Map<string, any>(designs.map((d: any) => [d.id, d]))
+  const serviceMap = new Map<string, any>(services.map((s: any) => [s.id, s]))
+  const orderMap = new Map<string, any>(orders.map((o: any) => [o.id, o]))
+
+  return (
+    <div className="m-wrap">
+      <div className="m-row-between" style={{ marginBottom: 14 }}>
+        <div>
+          <div className="m-kicker">Konsol admin</div>
+          <h1 className="m-h2" style={{ margin: "6px 0 4px" }}>Operasi Merch</h1>
+          <div className="m-row" style={{ gap: 8 }}>
+            <span className="m-pill">{data.viewer?.email}</span>
+            {data.viewer?.isAdmin ? <span className="m-pill m-pill-ok">admin</span> : <span className="m-pill">auditor (baca saja)</span>}
+          </div>
+        </div>
+        <div className="m-btn-row">
+          <button type="button" className="m-btn" disabled={busy === "reload"} onClick={async () => { setBusy("reload"); await load(); setBusy("") }}>Muat ulang</button>
+          <Link href="/merch/my" className="m-btn">Akun saya</Link>
+        </div>
+      </div>
+      <NoticeView notice={notice} />
+      {error && <div style={{ marginBottom: 12 }}><Alert kind="error">{error}</Alert></div>}
+      {!isAdmin && <Alert kind="info">Mode auditor: seluruh data dapat dilihat, aksi perubahan dinonaktifkan.</Alert>}
+
+      <div className="m-grid m-grid-metrics" style={{ marginBottom: 18 }}>
+        {[
+          ["Pesanan", metrics.orders], ["Lunas", metrics.paid_orders], ["Refund", metrics.refunded_orders],
+          ["Vendor pending", metrics.vendors_pending], ["Proposal pending", metrics.proposals_pending],
+          ["Refund diminta", metrics.refunds_requested], ["Sengketa terbuka", metrics.disputes_open], ["Rekonsiliasi", metrics.reconcile_open],
+          ["Omzet lunas", fmtIdr(metrics.gross_paid_idr)], ["Sudah direfund", fmtIdr(metrics.refunded_idr)],
+        ].map(([label, val]) => (
+          <div key={String(label)} className="m-card" style={{ padding: 12 }}>
+            <div className="m-kicker" style={{ fontSize: 10 }}>{label}</div>
+            <div style={{ fontSize: 18, fontWeight: 900, marginTop: 4 }}>{String(val ?? 0)}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="m-tabs" role="tablist">
+        {([
+          ["ikhtisar", "Ikhtisar"], ["vendor", `Vendor (${metrics.vendors_pending || 0})`], ["sponsor", `Sponsor (${metrics.proposals_pending || 0})`],
+          ["lisensi", `Lisensi (${licenses.filter((l: any) => l.status === "pending").length})`], ["toko", `Toko (${stores.filter((s: any) => s.moderation === "pending").length})`],
+          ["refund", `Refund & Sengketa (${metrics.refunds_requested || 0}/${metrics.disputes_open || 0})`], ["peran", "Peran"],
+          ["pesanan", "Pesanan & Payout"], ["audit", "Audit & Retensi"],
+        ] as const).map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className="m-tab" data-active={tab === k} onClick={() => setTab(k as Tab)}>{label}</button>
+        ))}
+      </div>
+
+      {tab === "ikhtisar" && (
+        <div className="m-grid m-grid-2" style={{ alignItems: "start" }}>
+          <div className="m-card m-stack">
+            <h2 className="m-h3" style={{ margin: 0 }}>Antrean rekonsiliasi</h2>
+            {queue.length === 0 ? <div className="m-empty">Tidak ada antrean rekonsiliasi terbuka.</div> : (
+              <div className="m-table-wrap">
+                <table className="m-table">
+                  <thead><tr><th>Pesanan</th><th>Alasan</th><th>Status</th><th>Diperbarui</th></tr></thead>
+                  <tbody>
+                    {queue.map((q: any) => (
+                      <tr key={q.id}>
+                        <td className="m-mono m-small">{String(q.order_id || "").slice(0, 8)}…</td>
+                        <td className="m-small">{q.reason || q.kind || "-"}</td>
+                        <td><StatePill state={q.status} /></td>
+                        <td className="m-small">{fmtDate(q.updated_at)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {isAdmin && (
+              <div className="m-btn-row">
+                <button type="button" className="m-btn m-btn-primary" disabled={busy === "expire"}
+                  onClick={() => act({ action: "expire_stale" }, "Penawaran & hold kedaluwarsa dibersihkan.", "expire")}>
+                  {busy === "expire" ? "Memproses…" : "Bersihkan yang kedaluwarsa"}
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="m-card m-stack">
+            <h2 className="m-h3" style={{ margin: 0 }}>Paket produksi terbaru</h2>
+            {packets.length === 0 ? <div className="m-empty">Belum ada paket produksi.</div> : (
+              <div className="m-stack" style={{ gap: 8 }}>
+                {packets.slice(0, 10).map((p: any) => (
+                  <div key={p.order_id} className="m-card m-card-soft m-row-between" style={{ padding: 10 }}>
+                    <div>
+                      <Link href={`/merch/orders/${p.order_id}`} className="m-link m-small m-mono">#{String(p.order_id).slice(0, 8)}</Link>
+                      <div className="m-small m-muted">{p.blocked_reason ? `Tertahan: ${p.blocked_reason}` : `Checksum ${String(p.checksum || "").slice(0, 16)}…`}</div>
+                    </div>
+                    <StatePill state={p.blocked_reason ? "pending" : "ok"} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {tab === "vendor" && (
+        <div className="m-card m-stack">
+          <SectionHead kicker="Verifikasi" title="Vendor mitra" desc="Periksa profil produksi layanan sebelum memverifikasi vendor." />
+          <div className="m-table-wrap">
+            <table className="m-table">
+              <thead><tr><th>Vendor</th><th>Kontak</th><th>Kapasitas</th><th>Layanan</th><th>Status</th><th>Keputusan</th></tr></thead>
+              <tbody>
+                {vendors.map((v: any) => {
+                  const svcs = services.filter((s: any) => s.vendor_id === v.id)
+                  return (
+                    <tr key={v.id}>
+                      <td><strong>{v.name}</strong><div className="m-small m-muted m-mono">/{v.slug} · {v.city || "-"}</div></td>
+                      <td className="m-small">{v.contact_email || "-"}</td>
+                      <td className="m-small">{v.capacity_per_day}/hari<br />lead {v.lead_days} hr</td>
+                      <td className="m-small">
+                        {svcs.length === 0 ? "-" : svcs.map((s: any) => {
+                          const p = s.production_profile || {}
+                          const complete = p.fabric && p.color_profile && p.bleed_mm != null && p.dpi != null && p.font_outlined && p.sample_approved && Array.isArray(p.qc_checklist) && p.qc_checklist.length === 3
+                          return (
+                            <div key={s.id} className="m-row" style={{ gap: 4, marginBottom: 2 }}>
+                              <span className="m-pill">{s.category} {fmtIdr(s.unit_idr)}</span>
+                              <span className={`m-pill ${complete ? "m-pill-ok" : "m-pill-warn"}`}>{complete ? "profil lengkap" : "profil belum lengkap"}</span>
+                            </div>
+                          )
+                        })}
+                      </td>
+                      <td><StatePill state={v.status} /></td>
+                      <td>
+                        {isAdmin && v.status !== "verified" && (
+                          <div className="m-row" style={{ gap: 4 }}>
+                            <button type="button" className="m-btn m-btn-sm m-btn-primary" disabled={busy === `v:${v.id}:verified`}
+                              onClick={() => act({ action: "vendor_verify", vendorId: v.id, decision: "verified" }, "Vendor diverifikasi.", `v:${v.id}:verified`)}>Verifikasi</button>
+                            <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === `v:${v.id}:rejected`}
+                              onClick={() => act({ action: "vendor_verify", vendorId: v.id, decision: "rejected" }, "Vendor ditolak.", `v:${v.id}:rejected`)}>Tolak</button>
+                          </div>
+                        )}
+                        {isAdmin && v.status === "verified" && (
+                          <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === `v:${v.id}:suspended`}
+                            onClick={() => act({ action: "vendor_verify", vendorId: v.id, decision: "suspended" }, "Vendor disuspend.", `v:${v.id}:suspended`)}>Suspend</button>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+                {vendors.length === 0 && <tr><td colSpan={6}><div className="m-empty">Belum ada vendor terdaftar.</div></td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {tab === "sponsor" && (
+        <div className="m-stack">
+          <div className="m-card m-stack">
+            <h2 className="m-h3" style={{ margin: 0 }}>Profil sponsor</h2>
+            <div className="m-table-wrap">
+              <table className="m-table">
+                <thead><tr><th>Organisasi</th><th>Status</th><th>Dibuat</th><th>Keputusan</th></tr></thead>
+                <tbody>
+                  {sponsors.map((s: any) => (
+                    <tr key={s.id}>
+                      <td><strong>{s.org_name}</strong></td>
+                      <td><StatePill state={s.status} /></td>
+                      <td className="m-small">{fmtDate(s.created_at)}</td>
+                      <td>
+                        {isAdmin && s.status !== "approved" && (
+                          <div className="m-row" style={{ gap: 4 }}>
+                            <button type="button" className="m-btn m-btn-sm m-btn-primary" disabled={busy === `sp:${s.id}:a`}
+                              onClick={() => act({ action: "sponsor_review", sponsorId: s.id, decision: "approved" }, "Sponsor disetujui.", `sp:${s.id}:a`)}>Setujui</button>
+                            <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === `sp:${s.id}:r`}
+                              onClick={() => act({ action: "sponsor_review", sponsorId: s.id, decision: "rejected" }, "Sponsor ditolak.", `sp:${s.id}:r`)}>Tolak</button>
+                          </div>
+                        )}
+                        {isAdmin && s.status === "approved" && (
+                          <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === `sp:${s.id}:s`}
+                            onClick={() => act({ action: "sponsor_review", sponsorId: s.id, decision: "suspended" }, "Sponsor disuspend.", `sp:${s.id}:s`)}>Suspend</button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {sponsors.length === 0 && <tr><td colSpan={4}><div className="m-empty">Belum ada sponsor.</div></td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="m-card m-stack">
+            <h2 className="m-h3" style={{ margin: 0 }}>Proposal subsidi</h2>
+            <div className="m-table-wrap">
+              <table className="m-table">
+                <thead><tr><th>Sponsor</th><th>Tim</th><th>Penempatan</th><th>Subsidi</th><th>Status</th><th>Keputusan</th></tr></thead>
+                <tbody>
+                  {proposals.map((p: any) => (
+                    <tr key={p.id}>
+                      <td className="m-small m-mono">{String(p.sponsor_id).slice(0, 8)}…</td>
+                      <td className="m-small m-mono">{p.team_id ? <Link href={`/merch/team/${p.team_id}`} className="m-link">#{String(p.team_id).slice(0, 8)}</Link> : "-"}</td>
+                      <td>{p.placement}</td>
+                      <td>{fmtIdr(p.subsidy_idr)}</td>
+                      <td><StatePill state={p.status} /></td>
+                      <td>
+                        {isAdmin && p.status === "submitted" && (
+                          <div className="m-row" style={{ gap: 4 }}>
+                            <button type="button" className="m-btn m-btn-sm m-btn-primary" disabled={busy === `pr:${p.id}:a`}
+                              onClick={() => act({ action: "proposal_review", proposalId: p.id, decision: "approved" }, "Proposal disetujui.", `pr:${p.id}:a`)}>Setujui</button>
+                            <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === `pr:${p.id}:r`}
+                              onClick={() => act({ action: "proposal_review", proposalId: p.id, decision: "rejected" }, "Proposal ditolak.", `pr:${p.id}:r`)}>Tolak</button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {proposals.length === 0 && <tr><td colSpan={6}><div className="m-empty">Belum ada proposal sponsor.</div></td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "lisensi" && (
+        <div className="m-card m-stack">
+          <h2 className="m-h3" style={{ margin: 0 }}>Lisensi desain kreator</h2>
+          <div className="m-table-wrap">
+            <table className="m-table">
+              <thead><tr><th>Desain</th><th>Kreator</th><th>Royalti</th><th>Status</th><th>Keputusan</th></tr></thead>
+              <tbody>
+                {licenses.map((l: any) => (
+                  <tr key={l.design_id}>
+                    <td>{designMap.get(l.design_id)?.name || String(l.design_id).slice(0, 8) + "…"}</td>
+                    <td className="m-small m-mono">{String(l.creator_id).slice(0, 8)}…</td>
+                    <td>{l.royalty_pct}%</td>
+                    <td><StatePill state={l.status} /></td>
+                    <td>
+                      {isAdmin && l.status === "pending" && (
+                        <div className="m-row" style={{ gap: 4 }}>
+                          <button type="button" className="m-btn m-btn-sm m-btn-primary" disabled={busy === `lic:${l.design_id}:a`}
+                            onClick={() => act({ action: "license_review", designId: l.design_id, decision: "approved" }, "Lisensi disetujui.", `lic:${l.design_id}:a`)}>Setujui</button>
+                          <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === `lic:${l.design_id}:r`}
+                            onClick={() => act({ action: "license_review", designId: l.design_id, decision: "rejected" }, "Lisensi ditolak.", `lic:${l.design_id}:r`)}>Tolak</button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+                {licenses.length === 0 && <tr><td colSpan={5}><div className="m-empty">Belum ada pengajuan lisensi.</div></td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {tab === "toko" && (
+        <div className="m-stack">
+          <div className="m-card m-stack">
+            <h2 className="m-h3" style={{ margin: 0 }}>Moderasi toko</h2>
+            <div className="m-table-wrap">
+              <table className="m-table">
+                <thead><tr><th>Toko</th><th>Pemilik</th><th>Moderasi</th><th>Tayang</th><th>Keputusan</th></tr></thead>
+                <tbody>
+                  {stores.map((s: any) => (
+                    <tr key={s.id}>
+                      <td><strong>{s.name}</strong><div className="m-small m-muted m-mono">/{s.slug}</div></td>
+                      <td className="m-small m-mono">{String(s.owner_id).slice(0, 8)}…</td>
+                      <td><StatePill state={s.moderation} /></td>
+                      <td>{s.published ? "Ya" : "Tidak"}</td>
+                      <td>
+                        {isAdmin && s.moderation !== "approved" && (
+                          <div className="m-row" style={{ gap: 4 }}>
+                            <button type="button" className="m-btn m-btn-sm m-btn-primary" disabled={busy === `st:${s.id}:a`}
+                              onClick={() => act({ action: "store_moderate", storeId: s.id, decision: "approved" }, "Toko disetujui.", `st:${s.id}:a`)}>Setujui</button>
+                            <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === `st:${s.id}:r`}
+                              onClick={() => act({ action: "store_moderate", storeId: s.id, decision: "rejected" }, "Toko ditolak.", `st:${s.id}:r`)}>Tolak</button>
+                          </div>
+                        )}
+                        {isAdmin && s.moderation === "approved" && (
+                          <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === `st:${s.id}:s`}
+                            onClick={() => act({ action: "store_moderate", storeId: s.id, decision: "rejected" }, "Toko diturunkan.", `st:${s.id}:s`)}>Turunkan</button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {stores.length === 0 && <tr><td colSpan={5}><div className="m-empty">Belum ada toko.</div></td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="m-card m-stack">
+            <h2 className="m-h3" style={{ margin: 0 }}>Moderasi produk toko</h2>
+            <div className="m-table-wrap">
+              <table className="m-table">
+                <thead><tr><th>Desain</th><th>Harga</th><th>Stok</th><th>Moderasi</th><th>Keputusan</th></tr></thead>
+                <tbody>
+                  {storeProducts.map((p: any) => (
+                    <tr key={p.id}>
+                      <td>{designMap.get(p.design_id)?.name || String(p.design_id).slice(0, 8) + "…"}</td>
+                      <td>{fmtIdr(p.price_idr)}<div className="m-small m-muted">dasar {fmtIdr(p.base_cost_idr)}</div></td>
+                      <td>{p.stock} {p.preorder ? "(preorder)" : ""}</td>
+                      <td><StatePill state={p.moderation} /></td>
+                      <td>
+                        {isAdmin && p.moderation !== "approved" && (
+                          <div className="m-row" style={{ gap: 4 }}>
+                            <button type="button" className="m-btn m-btn-sm m-btn-primary" disabled={busy === `spd:${p.id}:a`}
+                              onClick={() => act({ action: "product_moderate", storeProductId: p.id, decision: "approved" }, "Produk disetujui.", `spd:${p.id}:a`)}>Setujui</button>
+                            <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === `spd:${p.id}:r`}
+                              onClick={() => act({ action: "product_moderate", storeProductId: p.id, decision: "rejected" }, "Produk ditolak.", `spd:${p.id}:r`)}>Tolak</button>
+                          </div>
+                        )}
+                        {isAdmin && p.moderation === "approved" && (
+                          <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === `spd:${p.id}:s`}
+                            onClick={() => act({ action: "product_moderate", storeProductId: p.id, decision: "rejected" }, "Produk ditolak.", `spd:${p.id}:s`)}>Turunkan</button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {storeProducts.length === 0 && <tr><td colSpan={5}><div className="m-empty">Belum ada produk toko.</div></td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "refund" && (
+        <div className="m-stack">
+          <div className="m-card m-stack">
+            <h2 className="m-h3" style={{ margin: 0 }}>Permintaan refund</h2>
+            <div className="m-table-wrap">
+              <table className="m-table">
+                <thead><tr><th>Pesanan</th><th>Nominal</th><th>Alasan</th><th>Status</th><th>Dibuat</th><th>Keputusan</th></tr></thead>
+                <tbody>
+                  {refunds.map((r: any) => (
+                    <tr key={r.id}>
+                      <td><Link href={`/merch/orders/${r.order_id}`} className="m-link m-mono m-small">#{String(r.order_id).slice(0, 8)}</Link></td>
+                      <td>{fmtIdr(r.amount_idr)}</td>
+                      <td className="m-small">{r.reason}</td>
+                      <td><StatePill state={r.status} /></td>
+                      <td className="m-small">{fmtDate(r.created_at)}</td>
+                      <td>
+                        {isAdmin && r.status === "requested" && (
+                          <div className="m-row" style={{ gap: 4 }}>
+                            <button type="button" className="m-btn m-btn-sm m-btn-primary" disabled={busy === `rfd:${r.id}:a`}
+                              onClick={() => act({ action: "refund_decide", refundId: r.id, decision: "approve" }, "Refund disetujui & diterapkan ke buku besar.", `rfd:${r.id}:a`)}>Setujui</button>
+                            <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === `rfd:${r.id}:r`}
+                              onClick={() => act({ action: "refund_decide", refundId: r.id, decision: "reject" }, "Refund ditolak.", `rfd:${r.id}:r`)}>Tolak</button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {refunds.length === 0 && <tr><td colSpan={6}><div className="m-empty">Belum ada permintaan refund.</div></td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="m-card m-stack">
+            <h2 className="m-h3" style={{ margin: 0 }}>Sengketa terbuka</h2>
+            <div className="m-table-wrap">
+              <table className="m-table">
+                <thead><tr><th>Pesanan</th><th>Alasan</th><th>Detail</th><th>Status</th><th>Dibuat</th><th>Keputusan</th></tr></thead>
+                <tbody>
+                  {disputes.map((d: any) => (
+                    <tr key={d.id}>
+                      <td><Link href={`/merch/orders/${d.order_id}`} className="m-link m-mono m-small">#{String(d.order_id).slice(0, 8)}</Link></td>
+                      <td>{d.reason}</td>
+                      <td className="m-small">{d.detail || "-"}</td>
+                      <td><StatePill state={d.status} /></td>
+                      <td className="m-small">{fmtDate(d.created_at)}</td>
+                      <td>
+                        {isAdmin && d.status === "open" && (
+                          <div className="m-row" style={{ gap: 4 }}>
+                            <button type="button" className="m-btn m-btn-sm m-btn-primary" disabled={busy === `dsp:${d.id}:resolved`}
+                              onClick={() => act({ action: "dispute_close", disputeId: d.id, decision: "resolved", resolution: "Diselesaikan admin" }, "Sengketa diselesaikan.", `dsp:${d.id}:resolved`)}>Selesaikan</button>
+                            <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === `dsp:${d.id}:rejected`}
+                              onClick={() => act({ action: "dispute_close", disputeId: d.id, decision: "rejected", resolution: "Ditolak admin" }, "Sengketa ditolak & payout dilepas.", `dsp:${d.id}:rejected`)}>Tolak</button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {disputes.length === 0 && <tr><td colSpan={6}><div className="m-empty">Belum ada sengketa.</div></td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "peran" && (
+        <div className="m-card m-stack">
+          <h2 className="m-h3" style={{ margin: 0 }}>Peran & akses</h2>
+          {isAdmin ? (
+            <form className="m-stack" onSubmit={submitRole}>
+              <div className="m-form-grid-3">
+                <div className="m-field">
+                  <label htmlFor="role-user">User ID (UUID)</label>
+                  <input id="role-user" className="m-input" required value={roleUser} onChange={e => setRoleUser(e.target.value)} placeholder="uuid pengguna" />
+                </div>
+                <div className="m-field">
+                  <label htmlFor="role-name">Peran</label>
+                  <select id="role-name" className="m-select" value={roleName} onChange={e => setRoleName(e.target.value)}>
+                    {ROLE_OPTIONS.map(r => <option key={r}>{r}</option>)}
+                  </select>
+                </div>
+                {VENDOR_ROLES.includes(roleName) && (
+                  <div className="m-field">
+                    <label htmlFor="role-vendor">Vendor ID (wajib untuk peran vendor)</label>
+                    <select id="role-vendor" className="m-select" value={roleVendor} onChange={e => setRoleVendor(e.target.value)} required>
+                      <option value="">— Pilih vendor —</option>
+                      {vendors.map((v: any) => <option key={v.id} value={v.id}>{v.name}</option>)}
+                    </select>
+                  </div>
+                )}
+              </div>
+              <div><button type="submit" className="m-btn m-btn-primary" disabled={busy === "rolegrant"}>{busy === "rolegrant" ? "Memberi…" : "Beri peran"}</button></div>
+              <span className="m-small m-muted">Peran admin hanya dapat diberikan oleh admin. Peran vendor wajib menyertakan vendorId.</span>
+            </form>
+          ) : <Alert kind="info">Auditor tidak dapat mengubah peran.</Alert>}
+          <div className="m-table-wrap">
+            <table className="m-table">
+              <thead><tr><th>User</th><th>Peran</th><th>Vendor</th><th>Dibuat</th><th /></tr></thead>
+              <tbody>
+                {roles.map((r: any) => (
+                  <tr key={r.id}>
+                    <td className="m-small m-mono">{r.user_id}</td>
+                    <td><span className="m-pill m-pill-lime">{r.role}</span></td>
+                    <td className="m-small m-mono">{r.vendor_id ? `${String(r.vendor_id).slice(0, 8)}…` : "-"}</td>
+                    <td className="m-small">{fmtDate(r.created_at)}</td>
+                    <td>{isAdmin && (
+                      <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === "rev:" + r.id}
+                        onClick={() => act({ action: "role_revoke", roleId: r.id }, "Peran dicabut.", "rev:" + r.id)}>Cabut</button>
+                    )}</td>
+                  </tr>
+                ))}
+                {roles.length === 0 && <tr><td colSpan={5}><div className="m-empty">Belum ada peran tambahan.</div></td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {tab === "pesanan" && (
+        <div className="m-stack">
+          <div className="m-card m-stack">
+            <h2 className="m-h3" style={{ margin: 0 }}>Pesanan terbaru</h2>
+            <div className="m-table-wrap">
+              <table className="m-table">
+                <thead><tr><th>Pesanan</th><th>Jenis</th><th>Porsi</th><th>Total</th><th>Refund</th><th>Status</th><th>Invoice</th><th>Paket</th><th /></tr></thead>
+                <tbody>
+                  {orders.map((o: any) => {
+                    const op = parts.filter((p: any) => p.order_id === o.id)
+                    const pk = packets.find((p: any) => p.order_id === o.id)
+                    return (
+                      <tr key={o.id}>
+                        <td className="m-mono m-small">{o.id.slice(0, 8)}…</td>
+                        <td>{o.kind}</td>
+                        <td className="m-small">{op.map((p: any) => <div key={p.id}>{p.payer_label}: {fmtIdr(p.amount_idr)} <StatePill state={p.status} /></div>)}</td>
+                        <td>{fmtIdr(o.total_idr)}</td>
+                        <td>{Number(o.refunded_idr || 0) > 0 ? fmtIdr(o.refunded_idr) : "-"}</td>
+                        <td><StatePill state={o.state} /></td>
+                        <td className="m-small m-mono">{o.invoice || "-"}</td>
+                        <td className="m-small">{pk ? (pk.blocked_reason ? <span className="m-pill m-pill-warn">tertahan</span> : <span className="m-pill m-pill-ok">lengkap</span>) : "-"}</td>
+                        <td>
+                          <div className="m-row" style={{ gap: 4 }}>
+                            <Link href={`/merch/orders/${o.id}`} className="m-btn m-btn-sm">Detail</Link>
+                            {isAdmin && o.state === "paid" && (
+                              <button type="button" className="m-btn m-btn-sm" disabled={busy === `pkt:${o.id}`}
+                                onClick={() => act({ action: "packet_regen", orderId: o.id }, "Paket produksi diregenerasi.", `pkt:${o.id}`)}>Regen paket</button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                  {orders.length === 0 && <tr><td colSpan={9}><div className="m-empty">Belum ada pesanan.</div></td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="m-card m-stack">
+            <h2 className="m-h3" style={{ margin: 0 }}>Payout vendor</h2>
+            <div className="m-table-wrap">
+              <table className="m-table">
+                <thead><tr><th>Pesanan</th><th>Vendor</th><th>Nominal</th><th>Status</th><th>Tahanan</th><th /></tr></thead>
+                <tbody>
+                  {payouts.map((p: any) => (
+                    <tr key={p.id}>
+                      <td className="m-small m-mono">#{String(p.order_id).slice(0, 8)} {orderMap.get(p.order_id) ? <StatePill state={orderMap.get(p.order_id).state} /> : null}</td>
+                      <td className="m-small m-mono">{String(p.vendor_id).slice(0, 8)}…</td>
+                      <td>{fmtIdr(p.amount_idr)}</td>
+                      <td><StatePill state={p.status} /></td>
+                      <td className="m-small">{p.hold_reason || "-"}</td>
+                      <td>{isAdmin && p.status === "pending" && (
+                        <button type="button" className="m-btn m-btn-sm m-btn-primary" disabled={busy === "pay:" + p.id}
+                          onClick={() => act({ action: "payout_pay", payoutId: p.id }, "Payout ditandai sudah dibayar.", "pay:" + p.id)}>Tandai dibayar</button>
+                      )}</td>
+                    </tr>
+                  ))}
+                  {payouts.length === 0 && <tr><td colSpan={6}><div className="m-empty">Belum ada payout.</div></td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="m-card m-stack">
+            <h2 className="m-h3" style={{ margin: 0 }}>Komisi &amp; royalti</h2>
+            <div className="m-table-wrap">
+              <table className="m-table">
+                <thead><tr><th>Jenis</th><th>Penerima</th><th>Nominal</th><th>Status</th><th>Dibuat</th></tr></thead>
+                <tbody>
+                  {commissions.map((c: any) => (
+                    <tr key={c.id}>
+                      <td>{c.kind}</td>
+                      <td className="m-small m-mono">{String(c.beneficiary_id).slice(0, 8)}…</td>
+                      <td>{fmtIdr(c.amount_idr)}</td>
+                      <td><StatePill state={c.status} /></td>
+                      <td className="m-small">{fmtDate(c.created_at)}</td>
+                    </tr>
+                  ))}
+                  {commissions.length === 0 && <tr><td colSpan={5}><div className="m-empty">Belum ada komisi.</div></td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "audit" && (
+        <div className="m-stack">
+          <div className="m-card m-stack">
+            <h2 className="m-h3" style={{ margin: 0 }}>Retensi data</h2>
+            <p className="m-small m-muted" style={{ margin: 0 }}>Bersihkan catatan audit yang lebih tua dari jumlah hari tertentu. Hanya admin.</p>
+            {isAdmin ? (
+              <button type="button" className="m-btn m-btn-danger" disabled={busy === "purge"}
+                onClick={() => { if (window.confirm("Jalankan retensi audit 90 hari?")) act({ action: "retention_purge", days: 90 }, "Retensi audit dijalankan.", "purge") }}>
+                {busy === "purge" ? "Menjalankan…" : "Jalankan retensi 90 hari"}
+              </button>
+            ) : <Alert kind="info">Auditor tidak dapat menjalankan retensi.</Alert>}
+          </div>
+          <div className="m-card m-stack">
+            <div className="m-panel-title" style={{ marginBottom: 0 }}>
+              <h2 className="m-h3" style={{ margin: 0 }}>Jejak audit ({auditLog.length})</h2>
+              <button type="button" className="m-btn m-btn-sm" onClick={() => setAuditOpen(v => !v)}>{auditOpen ? "Ringkas" : "Tampilkan semua"}</button>
+            </div>
+            <div className="m-table-wrap">
+              <table className="m-table">
+                <thead><tr><th>Waktu</th><th>Aktor</th><th>Peran</th><th>Aksi</th><th>Entitas</th><th>Detail</th></tr></thead>
+                <tbody>
+                  {(auditOpen ? auditLog : auditLog.slice(0, 25)).map((a: any) => (
+                    <tr key={a.id}>
+                      <td className="m-small">{fmtDate(a.created_at)}</td>
+                      <td className="m-small m-mono">{String(a.actor_id || "-").slice(0, 8)}</td>
+                      <td className="m-small">{a.actor_role}</td>
+                      <td><span className="m-pill">{a.action}</span></td>
+                      <td className="m-small">{a.entity_type} {a.entity_id ? `#${String(a.entity_id).slice(0, 8)}` : ""}</td>
+                      <td className="m-small m-muted" style={{ maxWidth: 260, overflowWrap: "anywhere" }}>{a.detail ? JSON.stringify(a.detail).slice(0, 140) : "-"}</td>
+                    </tr>
+                  ))}
+                  {auditLog.length === 0 && <tr><td colSpan={6}><div className="m-empty">Belum ada jejak audit.</div></td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

@@ -49,6 +49,28 @@
 }
 
 :root {
+  /* Shared neutral shell tokens (public + Merch); module accents stay per-module. */
+  --shell-bg: #0D0D0D;
+  --shell-bg-soft: #131211;
+  --shell-surface: #1A1816;
+  --shell-elevated: #242220;
+  --shell-border: #2E2C28;
+  --shell-border-strong: #3A3733;
+  --shell-text: #F5F0E8;
+  --shell-text-sec: #B5AC8A;
+  --shell-text-muted: #8A8373;
+  --shell-radius-sm: 12px;
+  --shell-radius: 16px;
+  --shell-radius-pill: 999px;
+  /* Shared spacing scale (px), mirrored by `S.spacing` in design.ts. */
+  --shell-space-1: 4px;
+  --shell-space-2: 8px;
+  --shell-space-3: 12px;
+  --shell-space-4: 16px;
+  --shell-space-6: 24px;
+  --shell-space-8: 32px;
+  --shell-space-12: 48px;
+  --shell-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --background: #0D0D0D;
   --foreground: #F5F0E8;
   --card: #1A1816;

@@ -19,10 +19,14 @@ export async function POST(request: NextRequest) {
     }
 
     const refId = referenceId || bookingId || crypto.randomUUID()
-    const invoiceNumber = `INV-${refId.slice(0, 8)}-${Date.now().toString(36).toUpperCase()}`
+    const amountIdr = Number(amount)
+    if (!Number.isSafeInteger(amountIdr) || amountIdr <= 0) {
+      return NextResponse.json({ error: "Nominal tidak valid" }, { status: 400 })
+    }
+    const invoiceNumber = `INV-${String(refId).slice(0, 8)}-${Date.now().toString(36).toUpperCase()}`
 
     const result = await createDokuPayment({
-      amount,
+      amount: amountIdr,
       invoiceNumber,
       itemName: itemName || "Stadione Booking",
       customerName: userName || "Customer",
@@ -34,7 +38,7 @@ export async function POST(request: NextRequest) {
       await supabase.from("payment_records").insert({
         user_id: userId, venue_id: venueId,
         reference_type: referenceType || "booking", reference_id: refId,
-        amount, status: "paid", doku_invoice_id: invoiceNumber,
+        amount: amountIdr, status: "pending", doku_invoice_id: invoiceNumber,
       })
     }
 

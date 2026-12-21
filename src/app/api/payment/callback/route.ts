@@ -1,91 +1,151 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { validateDokuNotification } from "@/lib/doku/client"
+import { merchCallback } from "@/lib/merch/payments"
+
+const LEGACY_TARGETS = () => {
+  const paths = new Set<string>(["/api/payment/callback", "/payments/notifications"])
+  if (process.env.DOKU_CALLBACK_PATH) paths.add(process.env.DOKU_CALLBACK_PATH)
+  return [...paths]
+}
+
+const STATUS_MAP: Record<string, "paid" | "pending" | "failed" | "expired" | "refunded"> = {
+  SUCCESS: "paid",
+  PENDING: "pending",
+  FAILED: "failed",
+  EXPIRED: "expired",
+  REFUNDED: "refunded",
+  TIMEOUT: "failed",
+  REDIRECT: "pending",
+}
 
 export async function POST(request: NextRequest) {
-  const body = await request.text()
+  const raw = await request.text()
+
+  // 1) Signature must validate over the exact raw body before ANY side effect.
+  //    Never trust unsigned notifications, even for unknown invoices.
+  const signed = await validateDokuNotification(
+    Object.fromEntries(request.headers.entries()),
+    raw,
+    LEGACY_TARGETS(),
+  )
+  if (!signed) {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 401 })
+  }
+
   let payload: any
-  try { payload = JSON.parse(body) } catch {
+  try { payload = JSON.parse(raw) } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 })
   }
 
-  const supabase = createAdminClient()
+  const invoiceNumber = payload?.order?.invoice_number
+  if (typeof invoiceNumber !== "string" || !invoiceNumber) {
+    return NextResponse.json({ error: "Missing invoice" }, { status: 400 })
+  }
 
-  // DOKU notification format:
-  // { order: { invoice_number, amount }, transaction: { status, date, original_request_id }, channel: { id }, ... }
-  const invoiceNumber = payload.order?.invoice_number
-  const status = payload.transaction?.status || ""  // "SUCCESS", "PENDING", "FAILED", "EXPIRED"
+  // 2) Stadione Merch invoices are isolated from legacy booking/POS side effects.
+  if (invoiceNumber.startsWith("SM-")) {
+    try {
+      return await merchCallback(request, raw)
+    } catch {
+      return NextResponse.json({ error: "Merch reconcile failed" }, { status: 503 })
+    }
+  }
+
+  // 3) Legacy notification validation (currency, amount, status)
+  const currency = payload.order?.currency
+  if (currency !== "IDR") {
+    return NextResponse.json({ error: "Unsupported currency" }, { status: 400 })
+  }
+  const declaredAmount = Number(payload.order?.amount)
+  if (!Number.isFinite(declaredAmount) || !Number.isSafeInteger(declaredAmount) || declaredAmount <= 0) {
+    return NextResponse.json({ error: "Invalid amount" }, { status: 400 })
+  }
+  const status = String(payload.transaction?.status || "")
+  const ourStatus = STATUS_MAP[status]
+  if (!ourStatus) {
+    return NextResponse.json({ error: "Unknown status" }, { status: 400 })
+  }
   const channel = payload.channel?.id || ""
-  const acquirer = payload.acquirer?.id || ""
   const paymentDate = payload.transaction?.date
   const virtualAccountNumber = payload.virtual_account_info?.virtual_account_number
-  const originalRequestId = payload.transaction?.original_request_id
 
-  if (!invoiceNumber) return NextResponse.json({ error: "Missing invoice" }, { status: 400 })
+  const supabase = createAdminClient()
 
-  console.log(`[DOKU Webhook] ${invoiceNumber} => ${status} (${channel})`)
+  // Match the exact invoice only. No fallback to "all pending".
+  const { data: payment, error: pe } = await supabase.from("payment_records")
+    .select("*").eq("doku_invoice_id", invoiceNumber).maybeSingle()
+  if (pe) return NextResponse.json({ error: "Database error" }, { status: 503 })
+  if (!payment) return NextResponse.json({ error: "Payment record not found" }, { status: 404 })
 
-  // Find payment record by invoice number
-  const { data: payment } = await supabase.from("payment_records")
-    .select("*").eq("doku_invoice_id", invoiceNumber).single()
-
-  // Map DOKU status to our status
-  const dokusToStatus: Record<string, string> = {
-    SUCCESS: "paid",
-    PENDING: "pending",
-    FAILED: "failed",
-    EXPIRED: "expired",
-    REFUNDED: "refunded",
-    TIMEOUT: "failed",
-    REDIRECT: "pending",
-  }
-  const ourStatus = dokusToStatus[status] || "pending"
-
-  // Update payment record
-  if (payment) {
-    await supabase.from("payment_records").update({
-      status: ourStatus,
-      doku_callback_raw: payload,
-      paid_at: status === "SUCCESS" ? paymentDate || new Date().toISOString() : payment.paid_at,
-    }).eq("id", payment.id)
+  const expectedAmount = Number(payment.amount)
+  if (!Number.isSafeInteger(Math.trunc(expectedAmount)) || Math.trunc(expectedAmount) !== declaredAmount) {
+    return NextResponse.json({ error: "Amount mismatch" }, { status: 409 })
   }
 
-  // Update booking if payment is for a booking
-  if (payment?.reference_type === "booking" && status === "SUCCESS") {
+  // Never downgrade a settled payment or re-apply effects idempotently.
+  const current = String(payment.status || "pending")
+  if (current === ourStatus) {
+    return NextResponse.json({ success: true, invoice: invoiceNumber, status, idempotent: true })
+  }
+  if (current === "paid" && ourStatus !== "refunded") {
+    return NextResponse.json({ success: true, invoice: invoiceNumber, status, ignored: true })
+  }
+  if (current !== "pending" && ourStatus === "pending") {
+    return NextResponse.json({ success: true, invoice: invoiceNumber, status, ignored: true })
+  }
+
+  const { data: updated, error: ue } = await supabase.from("payment_records").update({
+    status: ourStatus,
+    doku_callback_raw: payload,
+    paid_at: ourStatus === "paid" ? (paymentDate || new Date().toISOString()) : payment.paid_at,
+  }).eq("id", payment.id).eq("status", current).select("id").maybeSingle()
+  if (ue) return NextResponse.json({ error: "Update failed" }, { status: 503 })
+  if (!updated) {
+    // Concurrent notification already changed the row; acknowledge idempotently.
+    return NextResponse.json({ success: true, invoice: invoiceNumber, status, concurrent: true })
+  }
+
+  // Isolated effects: only the reference type recorded on this payment.
+  if (ourStatus === "paid" && payment.reference_type === "booking") {
     await supabase.from("bookings").update({
       status: "confirmed",
       updated_at: new Date().toISOString(),
     }).eq("id", payment.reference_id)
   }
+  if (ourStatus === "paid" && payment.reference_type === "membership") {
+    await supabase.from("members").update({ status: "active" }).eq("id", payment.reference_id)
+  }
 
-  // Update pos_transaction if DOKU was used in POS
-  if (status === "SUCCESS" || status === "FAILED" || status === "EXPIRED") {
+  // POS: invoice-scoped update only (payment_details->>invoice === invoiceNumber).
+  if (["paid", "failed", "expired"].includes(ourStatus)) {
     const { data: posTxns } = await supabase.from("pos_transactions")
-      .select("id").eq("payment_method", "doku").eq("status", "pending")
-      .filter("payment_details->doku_url", "not.is", null)
-
-    if (posTxns?.length) {
-      for (const txn of posTxns) {
-        await supabase.from("pos_transactions").update({
-          status: status === "SUCCESS" ? "completed" : "failed",
-          payment_details: {
-            doku_status: status,
-            doku_channel: channel,
-            doku_va: virtualAccountNumber,
-            doku_paid_at: paymentDate,
-          },
-        }).eq("id", txn.id)
-      }
+      .select("id,payment_details")
+      .eq("payment_method", "doku")
+      .eq("status", "pending")
+      .filter("payment_details->>invoice", "eq", invoiceNumber)
+    for (const txn of posTxns || []) {
+      await supabase.from("pos_transactions").update({
+        status: ourStatus === "paid" ? "completed" : "failed",
+        payment_details: {
+          ...(txn.payment_details || {}),
+          invoice: invoiceNumber,
+          doku_status: status,
+          doku_channel: channel,
+          doku_va: virtualAccountNumber,
+          doku_paid_at: paymentDate,
+        },
+      }).eq("id", txn.id).eq("status", "pending")
     }
   }
 
-  // Create notification if success
-  if (status === "SUCCESS" && payment?.user_id) {
+  // Notify only on the first successful transition of this payment.
+  if (ourStatus === "paid" && payment.user_id) {
     await supabase.from("notifications").insert({
       user_id: payment.user_id,
       type: "payment",
       title: "Pembayaran Berhasil",
-      body: `Pembayaran Rp ${Number(payload.order?.amount || 0).toLocaleString("id-ID")} via ${channel} berhasil.`,
+      body: `Pembayaran Rp ${declaredAmount.toLocaleString("id-ID")} via ${channel} berhasil.`,
       is_read: false,
     })
   }
