@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { requirePlatformAdmin } from "@/lib/require-platform-admin"
 
 export async function GET() {
+  const auth = await requirePlatformAdmin()
+  if ("response" in auth) return auth.response
   const supabase = createAdminClient()
   const [v, b, m, s, ve] = await Promise.all([
     supabase.from("venues").select("id", { count: "exact", head: true }),
