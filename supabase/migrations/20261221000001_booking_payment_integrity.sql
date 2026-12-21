@@ -20,3 +20,9 @@ ALTER TABLE public.bookings
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_payment_records_doku_invoice
   ON public.payment_records(doku_invoice_id) WHERE doku_invoice_id IS NOT NULL;
+
+-- Callback maps DOKU EXPIRED -> 'expired'; the original CHECK did not allow it.
+ALTER TABLE public.payment_records DROP CONSTRAINT IF EXISTS payment_records_status_check;
+ALTER TABLE public.payment_records
+  ADD CONSTRAINT payment_records_status_check
+  CHECK (status IN ('pending', 'paid', 'failed', 'expired', 'refunded'));

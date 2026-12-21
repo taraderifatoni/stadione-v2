@@ -1,0 +1,206 @@
+"use client"
+
+import { useEffect, useMemo, useState } from "react"
+import Link from "next/link"
+import { PRODUCTS, MOTIF_NAMES, PALETTES, estimateUnitIdr, discountPctFor } from "@/lib/merch/catalog"
+import { KitPreview, fmtIdr, paletteOf, basePriceOf, SectionHead } from "./_ui"
+
+const QTY_OPTIONS = [1, 12, 24, 50, 100]
+const PRODUCT_HINTS: Record<string, string> = {
+  Bola: "Jersey sepak bola", Futsal: "Jersey futsal", Padel: "Atasan padel", Lari: "Jersey lari / singlet",
+  Basket: "Jersey basket", Sepeda: "Jersey sepeda", Badminton: "Jersey badminton", Esports: "Jersey esports",
+  Kaos: "Kaos komunitas", Hoodie: "Hoodie tim", "Tote bag": "Tote bag Merch", Topi: "Topi Merch",
+}
+
+export default function MerchHomePage() {
+  const [palette, setPalette] = useState(0)
+  const [qty, setQty] = useState(12)
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search)
+    const p = sp.get("palette")
+    if (p && /^\d+$/.test(p)) setPalette(Math.min(PALETTES.length - 1, Number(p)))
+    const q = Number(sp.get("qty"))
+    if (QTY_OPTIONS.includes(q)) setQty(q)
+  }, [])
+
+  const heroSpec = useMemo(() => ({
+    product: "Bola", template: 7, colors: paletteOf(palette), font: 0, collar: "V", sleeve: "Pendek",
+    name: "STADIONE", number: "10", position: 0,
+  }), [palette])
+
+  const randomLink = useMemo(() => {
+    const p = PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)]
+    return `/merch/studio/new?product=${encodeURIComponent(p)}&template=${Math.floor(Math.random() * 30)}&palette=${Math.floor(Math.random() * PALETTES.length)}`
+  }, [])
+
+  return (
+    <div className="m-wrap">
+      <section className="m-hero">
+        <div className="m-hero-grid">
+          <div className="m-hero-copy">
+            <div className="m-hero-intro">
+              <div className="m-kicker">Stadione Merch · Studio komunitas</div>
+              <h1 className="m-h1">Desain jersey tim.<br />Harga jelas.<br /><span style={{ color: "var(--m-lime)" }}>Produksi terverifikasi.</span></h1>
+            </div>
+            <p className="m-lead">
+              12 kategori, 30 motif siap pakai, dan 10 palet warna. Mulai dari satu potong atau kumpulkan roster tim —
+              harga dihitung server dari slot vendor nyata sebelum checkout DOKU.
+            </p>
+            <div className="m-hero-actions">
+              <div className="m-btn-row" style={{ marginTop: 20 }}>
+                <Link href={`/merch/studio/new?palette=${palette}`} className="m-btn m-btn-primary m-btn-lg">Mulai desain</Link>
+                <Link href="/merch/templates" className="m-btn m-btn-lg">Lihat 30 motif</Link>
+                <Link href={randomLink} className="m-btn m-btn-lg">Acak desain</Link>
+              </div>
+              <div className="m-row" style={{ marginTop: 22, gap: 8 }}>
+                {PALETTES.map((p, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-label={`Paket warna ${i + 1}`}
+                    aria-pressed={palette === i}
+                    onClick={() => setPalette(i)}
+                    className="m-swatch"
+                    style={{ width: 42, height: 28, outline: palette === i ? "2px solid var(--m-lime)" : "none", outlineOffset: 2, cursor: "pointer", padding: 0 }}
+                  >
+                    {(p as readonly string[]).map((c, j) => <span key={j} style={{ background: c }} />)}
+                  </button>
+                ))}
+              </div>
+              <p className="m-small m-muted" style={{ margin: "8px 0 0" }}>
+                Palet terpilih: {palette + 1}/10. Warna bisa diganti kapan saja di Studio.
+              </p>
+            </div>
+          </div>
+          <div className="m-hero-art">
+            <div className="m-kit-stage" style={{ width: "100%" }}>
+              <KitPreview spec={heroSpec} spin />
+              <div className="m-row-between">
+                <span className="m-small m-muted">Pratinjau 2D · fallback SVG 360°</span>
+                <span className="m-pill m-pill-lime">Estimasi {fmtIdr(estimateUnitIdr({ product: "Bola", qty: 12 }))}/pcs</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="m-section">
+        <div className="m-card m-row-between" style={{ gap: 16 }}>
+          <div>
+            <div className="m-kicker">Simulasi estimasi</div>
+            <div className="m-h3" style={{ marginTop: 6 }}>Pilih jumlah untuk melihat estimasi per potong</div>
+            <p className="m-small m-muted" style={{ margin: "4px 0 0" }}>
+              Estimasi mengikuti tangga diskon; harga final mengikuti layanan vendor dan slot yang dipilih saat penawaran.
+            </p>
+          </div>
+          <div className="m-btn-row">
+            {QTY_OPTIONS.map(q => (
+              <button key={q} type="button" className="m-choice" data-active={qty === q} style={{ width: 74, alignItems: "center", padding: "8px 10px" }}
+                onClick={() => setQty(q)} aria-pressed={qty === q}>
+                {q} pcs
+                <small>{discountPctFor(q) > 0 ? `-${discountPctFor(q)}%` : "harga dasar"}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="m-section" id="katalog">
+        <SectionHead
+          kicker="12 kategori"
+          title="Pilih kategori merchandise"
+          desc={`Estimasi harga untuk ${qty} pcs, palet ${palette + 1}. Klik kategori untuk langsung membuka Studio.`}
+          action={<Link href={`/merch/studio/new?palette=${palette}`} className="m-btn m-btn-primary">Buka Studio</Link>}
+        />
+        <div className="m-grid m-grid-products">
+          {PRODUCTS.map((product, i) => (
+            <Link
+              key={product}
+              href={`/merch/studio/new?product=${encodeURIComponent(product)}&palette=${palette}&template=${(i * 3 + 2) % 30}`}
+              className="m-product-card"
+            >
+              <div className="m-product-art">
+                <KitPreview spec={{
+                  product, template: (i * 3 + 2) % 30, colors: paletteOf(palette), font: i % 4,
+                  collar: "Bulat", sleeve: product === "Lari" ? "Pendek" : "Pendek",
+                  name: product === "Topi" || product === "Tote bag" ? "" : "TIM", number: "7", position: i % 3,
+                }} />
+              </div>
+              <div className="m-product-body">
+                <div className="m-row-between">
+                  <strong>{product}</strong>
+                  <span className="m-pill">{String(i + 1).padStart(2, "0")}</span>
+                </div>
+                <span className="m-small m-muted">{PRODUCT_HINTS[product]}</span>
+                <div className="m-row-between" style={{ marginTop: "auto" }}>
+                  <span className="m-price">{fmtIdr(estimateUnitIdr({ product, qty }))}<span className="m-muted m-small"> /pcs</span></span>
+                  <span className="m-small" style={{ color: "var(--m-lime)", fontWeight: 800 }}>Desain →</span>
+                </div>
+                <span className="m-small m-muted">Mulai {fmtIdr(basePriceOf(product))}</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="m-section">
+        <SectionHead kicker="30 motif" title="Motif siap pakai, bukan template kosong" desc="15 pola dasar dan 15 varian transformasi. Ganti motif tanpa mengetik apa pun." />
+        <div className="m-row" style={{ gap: 10 }}>
+          {MOTIF_NAMES.slice(0, 10).map((m, i) => (
+            <Link key={m} href={`/merch/studio/new?product=Bola&template=${i}&palette=${palette}`} className="m-choice" style={{ width: 112, alignItems: "center" }}>
+              <div className="m-choice-art" style={{ width: "100%" }}>
+                <KitPreview spec={{ product: "Bola", template: i, colors: paletteOf(palette), font: 0 }} />
+              </div>
+              <span>{m}</span>
+            </Link>
+          ))}
+          <Link href="/merch/templates" className="m-choice" style={{ width: 112, alignItems: "center", justifyContent: "center" }}>
+            <strong>+20 motif</strong>
+            <small>Lihat semua</small>
+          </Link>
+        </div>
+      </section>
+
+      <section className="m-section">
+        <SectionHead kicker="Alur" title="Dari desain ke produksi dalam 4 langkah" />
+        <div className="m-step-grid">
+          {[
+            ["Desain", "Pilih kategori, motif, palet, font, dan logo. Simpan revisi agar tim bisa memesan ulang."],
+            ["Tim & harga", "Undang anggota lewat tautan acak, kunci roster, persetujuan ketua, lalu hitung penawaran server."],
+            ["Bayar terpisah", "Setiap porsi pembayaran punya invoice DOKU sendiri. Ketua, anggota, atau sponsor membayar bagiannya."],
+            ["Produksi & QC", "Vendor unggah proof, Anda setujui, checklist QC, resi, dan paket produksi terverifikasi."],
+          ].map(([title, desc], i) => (
+            <div key={title} className="m-step">
+              <span className="m-step-num">{i + 1}</span>
+              <div className="m-h3">{title}</div>
+              <p className="m-small m-muted" style={{ margin: 0 }}>{desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="m-section">
+        <div className="m-grid m-grid-3">
+          <Link href="/merch/team/new" className="m-card m-stack" style={{ gap: 8 }}>
+            <span className="m-kicker">Tim & komunitas</span>
+            <span className="m-h3">Buat pesanan tim</span>
+            <span className="m-small m-muted">Roster klub, tautan undangan acak 72 jam, kunci daftar, dan pembagian tagihan adil per anggota.</span>
+            <span className="m-link">Buka tim →</span>
+          </Link>
+          <Link href="/merch/store" className="m-card m-stack" style={{ gap: 8 }}>
+            <span className="m-kicker">Official store</span>
+            <span className="m-h3">Toko resmi komunitas</span>
+            <span className="m-small m-muted">Toko milik kreator dan komunitas dengan moderasi admin, harga, stok, dan preorder.</span>
+            <span className="m-link">Lihat toko →</span>
+          </Link>
+          <Link href="/merch/my" className="m-card m-stack" style={{ gap: 8 }}>
+            <span className="m-kicker">Akun</span>
+            <span className="m-h3">Pesanan, aset & portal</span>
+            <span className="m-small m-muted">Pantau desain, pesanan, peran kreator, sponsor, vendor partner, dan konsol admin.</span>
+            <span className="m-link">Buka akun →</span>
+          </Link>
+        </div>
+      </section>
+    </div>
+  )
+}

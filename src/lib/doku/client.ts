@@ -1,17 +1,14 @@
 /**
- * DOKU Checkout API client
- * Covers: Payment, Check Status, Signature (POST & GET), Notification verification
- *
- * Environment: DOKU_ENVIRONMENT=sandbox|production. Unset = production (same as before this change, so live payments keep working).
+ * DOKU Checkout API client — production
+ * Covers: Payment, Check Status, Signature (POST & GET)
  */
 
-export const DOKU_NOTIFICATION_PATH = "/api/payment/callback"
-
+/** DOKU_API_BASE overrides; else DOKU_ENVIRONMENT=sandbox → sandbox; unset/production → live (unchanged behavior). */
 export function getDokuApiBase(): string {
-  return process.env.DOKU_ENVIRONMENT === "sandbox"
-    ? "https://api-sandbox.doku.com"
-    : "https://api.doku.com"
+  if (process.env.DOKU_API_BASE) return process.env.DOKU_API_BASE
+  return process.env.DOKU_ENVIRONMENT === "sandbox" ? "https://api-sandbox.doku.com" : "https://api.doku.com"
 }
+const dokuApiBase = getDokuApiBase
 
 export function getAppPublicUrl(): string {
   return (process.env.NEXT_PUBLIC_APP_URL_PUBLIC || "https://stadione.pro").replace(/\/$/, "")
@@ -107,8 +104,8 @@ export async function createDokuPayment(input: {
       amount: input.amount,
       invoice_number: input.invoiceNumber,
       currency: "IDR",
-      callback_url: input.callbackUrl || `${getAppPublicUrl()}/my-bookings`,
-      callback_url_result: input.callbackUrl || `${getAppPublicUrl()}/my-bookings`,
+      callback_url: input.callbackUrl || "https://stadione.pro/my-bookings",
+      callback_url_result: input.callbackUrl || "https://stadione.pro/my-bookings",
       language: "ID",
       auto_redirect: false,
       line_items: [
@@ -134,7 +131,7 @@ export async function createDokuPayment(input: {
     customer: {
       name: input.customerName || "Customer",
       email: input.customerEmail || "customer@stadione.pro",
-      phone: input.customerPhone || "08123456789",
+      ...(input.customerPhone ? { phone: input.customerPhone } : {}),
       country: "ID",
     },
   })
@@ -206,7 +203,7 @@ async function fetchWithRetry(
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const response = await fetch(`${getDokuApiBase()}${path}`, {
+      const response = await fetch(`${dokuApiBase()}${path}`, {
         method,
         headers: {
           ...(method === "POST" ? { "Content-Type": "application/json" } : {}),
@@ -235,48 +232,41 @@ async function fetchWithRetry(
 }
 
 /**
- * Validate DOKU notification signature (for webhook callbacks).
- * Fails closed: any missing header, missing secret or mismatch returns false.
- * `body` must be the raw request text, `path` the Request-Target DOKU signed
- * (the notification URL path configured in the DOKU dashboard).
+ * Validate DOKU notification signature over the exact raw body.
+ * Checks client id, timestamp window (5 minutes) and constant-time HMAC match.
  */
 export async function validateDokuNotification(
   headers: Record<string, string>,
   body: string,
-  path: string = DOKU_NOTIFICATION_PATH
+  targets: string | string[] = "/payments/notifications",
 ): Promise<boolean> {
   try {
-    if (!process.env.DOKU_SECRET_KEY || !process.env.DOKU_CLIENT_ID) return false
     const clientId = headers["client-id"] || ""
     const requestId = headers["request-id"] || ""
     const timestamp = headers["request-timestamp"] || ""
-    const received = headers["signature"] || ""
-    if (!clientId || !requestId || !timestamp || !received) return false
-    if (clientId !== process.env.DOKU_CLIENT_ID) return false
-
-    // Reject stale notifications (replay protection): 15 minute window
-    const ts = Date.parse(timestamp)
-    if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > 15 * 60 * 1000) return false
-
+    const expectedSig = headers["signature"] || ""
+    const secret = process.env.DOKU_SECRET_KEY
+    const configuredClient = process.env.DOKU_CLIENT_ID
+    if (!clientId || !configuredClient || clientId !== configuredClient || !secret || !requestId || !timestamp || !expectedSig) return false
+    const parsed = Date.parse(timestamp)
+    if (!Number.isFinite(parsed) || Math.abs(Date.now() - parsed) > 300_000) return false
     const digest = await sha256Base64(body)
-    const components = [
-      `Client-Id:${clientId}`,
-      `Request-Id:${requestId}`,
-      `Request-Timestamp:${timestamp}`,
-      `Request-Target:${path}`,
-      `Digest:${digest}`,
-    ].join("\n")
-
-    const computed = `HMACSHA256=${await hmacSign(components)}`
-    return timingSafeEqual(computed, received)
+    const list = Array.isArray(targets) ? targets : [targets]
+    for (const target of list) {
+      if (!target) continue
+      const components = [
+        `Client-Id:${clientId}`,
+        `Request-Id:${requestId}`,
+        `Request-Timestamp:${timestamp}`,
+        `Request-Target:${target}`,
+        `Digest:${digest}`,
+      ].join("\n")
+      const computed = Buffer.from(`HMACSHA256=${await hmacSign(components)}`)
+      const received = Buffer.from(expectedSig)
+      if (computed.length === received.length && computed.equals(received)) return true
+    }
+    return false
   } catch {
     return false
   }
-}
-
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false
-  let diff = 0
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
-  return diff === 0
 }

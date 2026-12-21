@@ -1,0 +1,134 @@
+import { createAdminClient } from "@/lib/supabase/admin"
+import { classifyVenue, matchesVenueQuery, type SportKey } from "@/lib/sport-art"
+
+export type VenueCardData = {
+  id: string
+  name: string
+  slug: string
+  city: string | null
+  activeDomains: string[]
+  sport: SportKey
+  courtCount: number
+  minPrice?: number
+}
+
+export type VenueDirectory = {
+  venues: VenueCardData[]
+  totalVenues: number
+  totalCourts: number
+  topCities: string[]
+  sportCounts: Record<string, number>
+  membershipCount: number
+  academyCount: number
+}
+
+type VenueRow = {
+  id: string
+  name: string
+  slug: string
+  city: string | null
+  active_domains: unknown
+}
+
+type CourtRow = { id: string; venue_id: string }
+type PricingRow = { court_id: string; base_price: number | string | null }
+
+export function parseDomains(value: unknown): string[] {
+  if (Array.isArray(value)) return value.filter((v): v is string => typeof v === "string")
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value)
+      return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : []
+    } catch {
+      return []
+    }
+  }
+  return []
+}
+
+/**
+ * Read-only directory of active venues with court counts and entry prices.
+ * Price = cheapest active pricing rule across the venue's courts, if any.
+ */
+export async function getVenueDirectory(): Promise<VenueDirectory> {
+  const supabase = createAdminClient()
+  const [venuesRes, courtsRes, pricingRes] = await Promise.all([
+    supabase
+      .from("venues")
+      .select("id, name, slug, city, active_domains, created_at")
+      .eq("status", "active")
+      .order("created_at", { ascending: false })
+      .limit(60),
+    supabase.from("courts").select("id, venue_id").eq("is_active", true).limit(500),
+    supabase.from("pricing_rules").select("court_id, base_price").eq("is_active", true).limit(1000),
+  ])
+
+  const venueRows = (venuesRes.data || []) as VenueRow[]
+  const courts = (courtsRes.data || []) as CourtRow[]
+  const pricing = (pricingRes.data || []) as PricingRow[]
+
+  const courtIdsByVenue = new Map<string, string[]>()
+  for (const court of courts) {
+    const list = courtIdsByVenue.get(court.venue_id) || []
+    list.push(court.id)
+    courtIdsByVenue.set(court.venue_id, list)
+  }
+
+  const minPriceByCourt = new Map<string, number>()
+  for (const rule of pricing) {
+    const price = Number(rule.base_price)
+    if (!Number.isFinite(price) || price <= 0) continue
+    const current = minPriceByCourt.get(rule.court_id)
+    if (current === undefined || price < current) minPriceByCourt.set(rule.court_id, price)
+  }
+
+  const venues: VenueCardData[] = venueRows
+    .map((venue) => {
+      const courtIds = courtIdsByVenue.get(venue.id) || []
+      let minPrice: number | undefined
+      for (const id of courtIds) {
+        const price = minPriceByCourt.get(id)
+        if (price !== undefined && (minPrice === undefined || price < minPrice)) minPrice = price
+      }
+      return {
+        id: venue.id,
+        name: venue.name,
+        slug: venue.slug,
+        city: venue.city,
+        activeDomains: parseDomains(venue.active_domains),
+        sport: classifyVenue(venue),
+        courtCount: courtIds.length,
+        minPrice,
+      }
+    })
+    .sort((a, b) => b.courtCount - a.courtCount)
+
+  const cityCounts = new Map<string, number>()
+  for (const venue of venues) {
+    const city = (venue.city || "").trim()
+    if (!city) continue
+    cityCounts.set(city, (cityCounts.get(city) || 0) + 1)
+  }
+
+  const sportCounts: Record<string, number> = {}
+  for (const venue of venues) {
+    sportCounts[venue.sport] = (sportCounts[venue.sport] || 0) + 1
+  }
+
+  return {
+    venues,
+    totalVenues: venues.length,
+    totalCourts: courts.length,
+    topCities: [...cityCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([city]) => city),
+    sportCounts,
+    membershipCount: venues.filter((v) => v.activeDomains.includes("membership")).length,
+    academyCount: venues.filter((v) => v.activeDomains.includes("academy")).length,
+  }
+}
+
+export function matchesDirectoryQuery(venue: VenueCardData, rawQuery: string): boolean {
+  return matchesVenueQuery(
+    { name: venue.name, city: venue.city, slug: venue.slug, active_domains: venue.activeDomains },
+    rawQuery
+  )
+}

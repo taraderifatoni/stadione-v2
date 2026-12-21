@@ -9,35 +9,57 @@ export default function AuthCallbackPage() {
 
   useEffect(() => {
     const supabase = createClient()
+    let done = false
+
+    // The ONLY success redirect. Reads and clears the boolean intent flag; the
+    // destination is always one of two fixed literals, never a user-supplied path.
+    const finishLogin = () => {
+      if (done) return
+      done = true
+      let wantsMerch = false
+      try {
+        wantsMerch = window.sessionStorage.getItem("stadione_oauth_merch") === "1"
+        window.sessionStorage.removeItem("stadione_oauth_merch")
+      } catch { /* storage unavailable → default home */ }
+      router.replace(wantsMerch ? "/merch" : "/")
+    }
+
+    const failLogin = () => {
+      if (done) return
+      done = true
+      try { window.sessionStorage.removeItem("stadione_oauth_merch") } catch { /* ignore */ }
+      setMsg("Login gagal. Mengarahkan ke halaman login...")
+      setTimeout(() => router.replace("/login?error=oauth_failed"), 2000)
+    }
+
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("error") || params.get("error_description")) {
+      failLogin()
+      return
+    }
 
     // Check if hash fragment has tokens (PKCE flow)
     const hasHash = window.location.hash.includes("access_token")
 
     // Quick check — may already be signed in
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) { router.replace("/"); return }
+      if (data.session) finishLogin()
     })
 
     // Also listen for state changes (PKCE processes hash → fires SIGNED_IN)
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" && session) {
-        router.replace("/")
-      }
+      if (event === "SIGNED_IN" && session) finishLogin()
     })
 
     // Fallback: try getSession again after a delay
     const t = setTimeout(async () => {
       const { data } = await supabase.auth.getSession()
-      if (data.session) {
-        router.replace("/")
-      } else {
-        setMsg("Login gagal. Mengarahkan ke halaman login...")
-        setTimeout(() => router.replace("/login?error=oauth_failed"), 2000)
-      }
+      if (data.session) finishLogin()
+      else failLogin()
     }, hasHash ? 2000 : 4000)
 
     return () => { subscription.unsubscribe(); clearTimeout(t) }
-  }, [])
+  }, [router])
 
   return (
     <div style={{ minHeight: "100vh", background: "#0D0D0D", display: "flex", alignItems: "center", justifyContent: "center" }}>

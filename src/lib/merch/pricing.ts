@@ -1,0 +1,508 @@
+import "server-only"
+import { createAdminClient } from "@/lib/supabase/admin"
+import {
+  MAX_TEAM_QTY, MAX_MEMBER_QTY, RFQ_THRESHOLD_QTY, SIZES, ZONES,
+  isHex, supportsNameNumber,
+} from "./catalog"
+import { sha256Hex, stableStringify, isUuid } from "./http"
+
+export interface DesignRow {
+  id: string; owner_id: string; name: string; product: string; template: number; colors: string[]
+  logo_asset_id: string | null; font: number; collar: string; sleeve: string
+  name_text: string; number_text: string; position: number; revision: number; status: string
+}
+export interface RosterRow {
+  id?: string; display_name: string; number: string | null; size: string; qty: number
+  user_id?: string | null
+}
+
+export function validateDesignFields(input: Record<string, unknown>) {
+  const product = String(input.product ?? "")
+  const template = Number(input.template)
+  const colors = input.colors
+  const font = Number(input.font ?? 0)
+  const collar = String(input.collar ?? "Bulat")
+  const sleeve = String(input.sleeve ?? "Pendek")
+  const name = String(input.name ?? "").trim().toUpperCase()
+  const number = String(input.number ?? "").trim()
+  const position = Number(input.position ?? 0)
+  const errors: string[] = []
+  if (!product || product.length > 30) errors.push("Produk tidak valid")
+  if (!Number.isInteger(template) || template < 0 || template > 29) errors.push("Motif di luar katalog")
+  if (!Array.isArray(colors) || colors.length !== 3 || !colors.every(isHex)) errors.push("Palet warna tidak valid")
+  if (!Number.isInteger(font) || font < 0 || font > 3) errors.push("Font tidak valid")
+  if (!["Bulat", "V", "Polo"].includes(collar)) errors.push("Model kerah tidak valid")
+  if (!["Pendek", "Panjang", "Singlet"].includes(sleeve)) errors.push("Lengan tidak valid")
+  if (name.length > 16 || (name && !/^[A-Z0-9 .'-]+$/.test(name))) errors.push("Nama 1-16 huruf")
+  if (number && !/^[0-9]{1,3}$/.test(number)) errors.push("Nomor 1-3 angka")
+  if (!Number.isInteger(position) || position < 0 || position > 2) errors.push("Posisi logo tidak valid")
+  return {
+    errors,
+    value: {
+      product, template, colors: Array.isArray(colors) ? (colors as string[]).map(c => c.toLowerCase()) : [],
+      font, collar, sleeve,
+      name: supportsNameNumber(product) ? name : "",
+      number: supportsNameNumber(product) ? number : "",
+      position,
+    },
+  }
+}
+
+export function tierUnitIdr(baseUnit: number, tiers: unknown, qty: number): number {
+  let unit = baseUnit
+  if (Array.isArray(tiers)) {
+    for (const t of tiers) {
+      if (!t || typeof t !== "object") continue
+      const min = Number((t as any).min_qty)
+      const price = Number((t as any).unit_idr)
+      if (Number.isInteger(min) && min >= 1 && Number.isInteger(price) && price > 0 && qty >= min) {
+        unit = Math.min(unit, price)
+      }
+    }
+  }
+  return unit
+}
+
+export interface MatchedVendor {
+  vendor_id: string; vendor_name: string; city: string; rating: number; qc_pass_rate: number; lead_days: number
+  service_id: string; slot_id: string; sku: string; unit_idr: number; qty: number; moq: number; remaining: number
+  compat_score: number; shipping_idr: number; total_idr: number; etc_min_days: number; etc_max_days: number
+  carrier: string; score: number; unavailable_reason?: string
+}
+export interface MatchInput { product: string; qty: number; zone: string }
+
+/** Smart Match: verified vendors with capacity, landed cost (incl. shipping), lead time and measured quality. */
+export async function smartMatch(input: MatchInput) {
+  const db = createAdminClient()
+  const qty = Math.max(1, Math.floor(Number(input.qty) || 1))
+  const zone = (ZONES as readonly string[]).includes(input.zone) ? input.zone : "DIY"
+  const { data: services } = await db.from("merch_vendor_services").select("*")
+    .eq("category", input.product).eq("active", true)
+  const list = (services || []) as any[]
+  const { data: rates } = await db.from("merch_shipping_rates").select("*")
+    .eq("zone", zone).eq("active", true).order("base_idr", { ascending: true })
+  const rate = (rates || [])[0] as any
+  const shipping = rate ? Number(rate.base_idr) + Number(rate.per_unit_idr) * qty : 0
+  if (!list.length) return { options: [] as MatchedVendor[], shipping: rate || null, rfq: qty >= RFQ_THRESHOLD_QTY }
+  const vendorIds = [...new Set(list.map(s => s.vendor_id))]
+  const { data: vendors } = await db.from("merch_vendors").select("*").in("id", vendorIds)
+  const vmap = new Map(((vendors || []) as any[]).map(v => [v.id, v]))
+  const { data: slots } = await db.from("merch_slots").select("*").in("vendor_id", vendorIds).eq("active", true)
+  const now = Date.now()
+  const options: MatchedVendor[] = []
+  for (const s of list) {
+    const v = vmap.get(s.vendor_id)
+    const unit = tierUnitIdr(Number(s.unit_idr), s.tiers, qty)
+    const vSlots = ((slots || []) as any[]).filter(sl => sl.vendor_id === s.vendor_id && sl.sku === s.sku)
+      .sort((a, b) => b.remaining - a.remaining)
+    const slot = vSlots.find(sl => new Date(sl.valid_until).getTime() > now && sl.remaining >= qty && qty >= sl.moq)
+    let reason: string | undefined
+    if (!v) reason = "Data vendor tidak ditemukan"
+    else if (v.status !== "verified") reason = "Vendor belum terverifikasi"
+    else if (qty < Number(s.moq)) reason = `MOQ vendor ${s.moq} pcs`
+    else if (!slot) reason = "Kapasitas atau nomor slot belum tersedia"
+    else if (!rate) reason = "Tarif ongkir zona belum tersedia"
+    const compat = [v?.status === "verified" ? 1 : 0, slot ? 1 : 0, rate ? 1 : 0].reduce((a, b) => a + b, 0)
+    const total = unit * qty + shipping
+    const rating = Number(v?.rating || 0), qc = Number(v?.qc_pass_rate || 0)
+    const score = reason ? -1 : (rating / 5) * 25 + (qc / 100) * 20 +
+      Math.max(0, 25 - Number(s.lead_days || 30) / 2) + (compat / 3) * 15
+    options.push({
+      vendor_id: s.vendor_id, vendor_name: v?.name || "Vendor", city: v?.city || "", rating, qc_pass_rate: qc,
+      lead_days: Number(s.lead_days), service_id: s.id, slot_id: slot?.id || "", sku: s.sku, unit_idr: unit,
+      qty, moq: Number(s.moq), remaining: slot?.remaining ?? 0, compat_score: compat,
+      shipping_idr: shipping, total_idr: total,
+      etc_min_days: (Number(rate?.etd_min_days) || 0) + Number(s.lead_days),
+      etc_max_days: (Number(rate?.etd_max_days) || 0) + Number(s.lead_days),
+      carrier: rate ? `${rate.carrier} ${rate.service}` : "", score: Math.round(score * 10) / 10,
+      unavailable_reason: reason,
+    })
+  }
+  options.sort((a, b) => {
+    const au = a.unavailable_reason ? 1 : 0, bu = b.unavailable_reason ? 1 : 0
+    if (au !== bu) return au - bu
+    return b.score - a.score
+  })
+  return { options, shipping: rate || null, rfq: qty >= RFQ_THRESHOLD_QTY }
+}
+
+export interface QuotePart {
+  part_key: string; payer_label: string; amount_idr: number; payer_user_id?: string | null
+}
+export interface QuoteSuccess { ok: true; quote: any; approval_hash?: string }
+export interface QuoteError { ok: false; status: number; error: string; details?: unknown; approval_hash?: string }
+
+function splitTeamParts(team: any, members: RosterRow[], total: number, sponsor: number, sponsorPayerId: string | null): QuotePart[] {
+  const buyerTotal = total - sponsor
+  const sponsorPart: QuotePart[] = sponsor > 0
+    ? [{ part_key: "sponsor", payer_label: "Sponsor", amount_idr: sponsor, payer_user_id: sponsorPayerId }] : []
+  if (team.payer_mode === "Sponsor") {
+    if (sponsor <= 0) throw new Error("Subsidi sponsor belum disetujui")
+    return [...sponsorPart, ...(buyerTotal > 0
+      ? [{ part_key: "ketua", payer_label: "Ketua tim (sisa)", amount_idr: buyerTotal }] : [])]
+  }
+  if (team.payer_mode === "Ketua") {
+    return [...sponsorPart, { part_key: "ketua", payer_label: "Ketua tim", amount_idr: buyerTotal }]
+  }
+  // Anggota: every member is billed their own proportional share. Never charge the whole team to one member.
+  const sumQty = members.reduce((s, m) => s + m.qty, 0) || 1
+  const parts: QuotePart[] = [...sponsorPart]
+  let allocated = 0
+  members.forEach((m, i) => {
+    const amount = i === members.length - 1
+      ? buyerTotal - allocated
+      : Math.round((buyerTotal * m.qty) / sumQty)
+    allocated += amount
+    if (amount > 0) {
+      parts.push({
+        part_key: `anggota:${m.id || i}`, payer_label: `${m.display_name} #${m.number || "-"}`,
+        amount_idr: amount, payer_user_id: m.user_id || null,
+      })
+    }
+  })
+  return parts.filter(p => p.amount_idr > 0)
+}
+
+/**
+ * Server-authoritative quote builder. Prices come from vendor services, shipping
+ * from the rate table, sponsor subsidy from approved proposals and team shares
+ * from the locked roster. Client-sent prices are never trusted.
+ * With `internalProbe`, returns the approval hash without persist and without requiring a prior approval.
+ */
+export async function buildQuote(
+  userId: string,
+  input: Record<string, unknown>,
+  opts: { internalProbe?: boolean } = {},
+): Promise<QuoteSuccess | QuoteError> {
+  const db = createAdminClient()
+  const kind = String(input.kind || "single")
+  if (!["single", "team", "store"].includes(kind)) return { ok: false, status: 400, error: "Jenis pesanan tidak dikenal" }
+
+  let design: DesignRow | null = null
+  let team: any = null
+  let store: any = null
+  let storeProduct: any = null
+  let members: RosterRow[] = []
+  let inputQty = Number(input.qty)
+  if (!Number.isInteger(inputQty) || inputQty < 1 || inputQty > MAX_TEAM_QTY) {
+    return { ok: false, status: 400, error: "Jumlah pesanan 1-10000 pcs" }
+  }
+
+  // Reorder: derive inputs from an owned previous order snapshot (fresh server pricing).
+  if (input.reorderOf) {
+    if (!isUuid(input.reorderOf)) return { ok: false, status: 400, error: "Pesanan tidak valid" }
+    const { data: old } = await db.from("merch_orders").select("*").eq("id", input.reorderOf).eq("buyer_id", userId).maybeSingle()
+    if (!old) return { ok: false, status: 404, error: "Pesanan tidak ditemukan" }
+    const oldSpec = old.snapshot?.design || {}
+    input = {
+      ...input,
+      kind: old.kind || "single",
+      qty: old.snapshot?.qty || oldSpec.qty,
+      designId: old.design_id || undefined, teamId: old.team_id || undefined,
+      size: old.snapshot?.size || oldSpec.size,
+      zone: old.snapshot?.shipping?.zone || oldSpec.shipping?.zone || "DIY",
+      design: oldSpec,
+      storeSlug: oldSpec.store_slug || undefined,
+      storeProductId: oldSpec.store_product_id || undefined,
+    }
+    inputQty = Number(input.qty)
+  }
+
+  let product = String(input.product ?? "")
+  let spec: Record<string, unknown> = {}
+
+  if (kind === "store") {
+    const slug = String(input.storeSlug || "")
+    if (!/^[a-z0-9-]{3,48}$/.test(slug)) return { ok: false, status: 400, error: "Toko tidak valid" }
+    const { data: st } = await db.from("merch_stores").select("*").eq("slug", slug).maybeSingle()
+    if (!st || !st.published || st.moderation !== "approved") {
+      return { ok: false, status: 404, error: "Toko belum tayang atau belum lolos moderasi" }
+    }
+    store = st
+    if (!isUuid(input.storeProductId)) return { ok: false, status: 400, error: "Pilih produk toko" }
+    const { data: sp } = await db.from("merch_store_products").select("*")
+      .eq("id", input.storeProductId).eq("store_id", st.id).maybeSingle()
+    if (!sp || !sp.active || sp.moderation !== "approved") return { ok: false, status: 404, error: "Produk toko tidak tersedia" }
+    storeProduct = sp
+    if (!sp.preorder && sp.stock < inputQty) return { ok: false, status: 409, error: `Stok tersisa ${sp.stock}` }
+    const { data: d } = await db.from("merch_designs").select("*").eq("id", sp.design_id).maybeSingle()
+    if (!d) return { ok: false, status: 409, error: "Desain toko hilang" }
+    design = d as DesignRow
+    product = design.product
+  } else if (kind === "team") {
+    if (!isUuid(input.teamId)) return { ok: false, status: 400, error: "Tim tidak valid" }
+    const { data: t } = await db.from("merch_teams").select("*").eq("id", input.teamId).maybeSingle()
+    if (!t) return { ok: false, status: 404, error: "Tim tidak ditemukan" }
+    if (t.owner_id !== userId) return { ok: false, status: 403, error: "Hanya ketua tim yang dapat membuat pesanan" }
+    if (!t.locked) return { ok: false, status: 409, error: "Kunci daftar tim terlebih dahulu" }
+    team = t
+    const { data: mem } = await db.from("merch_team_members").select("*")
+      .eq("team_id", t.id).order("joined_at")
+    members = (mem || []) as RosterRow[]
+    if (!members.length) return { ok: false, status: 409, error: "Tim belum punya anggota" }
+    const sum = members.reduce((s, m) => s + m.qty, 0)
+    if (inputQty !== sum) {
+      return { ok: false, status: 409, error: `Jumlah tidak cocok dengan rekap tim (${sum} pcs)`, details: { expectedQty: sum } }
+    }
+    if (t.design_id) {
+      const { data: d } = await db.from("merch_designs").select("*").eq("id", t.design_id).maybeSingle()
+      if (!d) return { ok: false, status: 409, error: "Desain tim hilang" }
+      design = d as DesignRow
+    }
+    product = t.product
+  } else if (isUuid(input.designId)) {
+    const { data: d } = await db.from("merch_designs").select("*").eq("id", input.designId).maybeSingle()
+    if (!d) return { ok: false, status: 404, error: "Desain tidak ditemukan" }
+    if (d.owner_id !== userId) return { ok: false, status: 403, error: "Desain milik akun lain" }
+    design = d as DesignRow
+    product = design.product
+  } else if (!input.reorderOf) {
+    const v = validateDesignFields({ ...input, size: input.size })
+    if (v.errors.length) return { ok: false, status: 400, error: v.errors[0], details: v.errors }
+  }
+
+  if (design) {
+    if (kind !== "store" && design.owner_id !== userId) return { ok: false, status: 403, error: "Desain milik akun lain" }
+    if (design.status === "archived") return { ok: false, status: 409, error: "Desain diarsipkan" }
+    product = design.product
+  } else if (kind === "single") {
+    const rawDesign = (input.reorderOf ? input.design : input) as Record<string, unknown>
+    const v = validateDesignFields({ ...rawDesign, product, template: rawDesign.template, colors: rawDesign.colors, name: rawDesign.name, number: rawDesign.number, position: rawDesign.position, font: rawDesign.font, collar: rawDesign.collar, sleeve: rawDesign.sleeve })
+    if (v.errors.length) return { ok: false, status: 400, error: v.errors[0], details: v.errors }
+    spec = { ...v.value }
+    product = v.value.product
+  } else if (kind === "team" && !design) {
+    const rawDesign = { product, template: team.template, colors: team.colors, font: team.font, collar: team.collar, sleeve: team.sleeve, name: "", number: "", position: 0 }
+    const v = validateDesignFields(rawDesign)
+    if (v.errors.length) return { ok: false, status: 409, error: "Desain tim tidak valid" }
+    spec = { ...v.value }
+  }
+  if (!product) return { ok: false, status: 400, error: "Pilih produk terlebih dahulu" }
+  const size = String(input.size || "L")
+  if (!(SIZES as readonly string[]).includes(size)) return { ok: false, status: 400, error: "Ukuran tidak dikenal" }
+
+  const designSpec: Record<string, unknown> = design
+    ? {
+        design_id: design.id, revision: design.revision, design_checksum: "",
+        product: design.product, template: design.template, colors: design.colors, font: design.font,
+        collar: design.collar, sleeve: design.sleeve, name: design.name_text, number: design.number_text,
+        position: design.position,
+      }
+    : { design_id: null, revision: 1, design_checksum: "", ...spec }
+
+  if (design) {
+    const { data: rev } = await db.from("merch_design_revisions").select("*")
+      .eq("design_id", design.id).eq("revision", design.revision).maybeSingle()
+    if (!rev) return { ok: false, status: 409, error: "Simpan revisi desain sebelum memesan" }
+    if (input.designRevision != null && Number(input.designRevision) !== design.revision) {
+      return { ok: false, status: 409, error: "Revisi desain berubah. Muat ulang harga." }
+    }
+    designSpec.design_checksum = rev.checksum
+    if (design.logo_asset_id) {
+      const { data: asset } = await db.from("merch_assets")
+        .select("id,owner_id,mime,byte_size,width,height,checksum,metrics").eq("id", design.logo_asset_id).maybeSingle()
+      if (!asset) return { ok: false, status: 403, error: "Aset logo tidak tersedia" }
+      if (kind !== "store" && asset.owner_id !== userId) return { ok: false, status: 403, error: "Aset logo bukan milik akun ini" }
+      designSpec.logo = {
+        asset_id: asset.id, checksum: asset.checksum, mime: asset.mime,
+        width: asset.width, height: asset.height,
+      }
+    } else designSpec.logo = null
+  } else designSpec.logo = null
+
+  // Vendor service + slot (capacity) selection
+  let service: any = null, slot: any = null
+  if (kind === "store") {
+    const { data: svcs } = await db.from("merch_vendor_services").select("*").eq("category", product).eq("active", true)
+    const { data: sls } = await db.from("merch_slots").select("*").eq("active", true)
+    for (const s of ((svcs || []) as any[]).sort((a, b) => a.unit_idr - b.unit_idr)) {
+      const sl = ((sls || []) as any[]).find(x =>
+        x.service_id === s.id && x.vendor_id === s.vendor_id && x.sku === s.sku &&
+        x.remaining >= inputQty && inputQty >= Math.max(x.moq, s.moq) &&
+        new Date(x.valid_until).getTime() > Date.now())
+      if (sl) { service = s; slot = sl; break }
+    }
+    if (!service || !slot) return { ok: false, status: 409, error: "Kapasitas produksi toko belum tersedia" }
+  } else {
+    if (!isUuid(input.slotId)) return { ok: false, status: 409, error: "Pilih vendor yang tersedia" }
+    const { data: sl } = await db.from("merch_slots").select("*").eq("id", input.slotId).maybeSingle()
+    if (!sl || !sl.active) return { ok: false, status: 409, error: "Slot vendor tidak tersedia" }
+    const { data: sv } = await db.from("merch_vendor_services").select("*").eq("id", sl.service_id || "").maybeSingle()
+    if (!sv || !sv.active || sv.category !== product) return { ok: false, status: 409, error: "Layanan vendor tidak cocok untuk produk ini" }
+    if (sl.vendor_id !== sv.vendor_id || sl.sku !== sv.sku) return { ok: false, status: 409, error: "Slot vendor tidak cocok" }
+    if (sl.remaining < inputQty) return { ok: false, status: 409, error: `Kapasitas tersisa ${sl.remaining} pcs` }
+    if (inputQty < Math.max(sl.moq, sv.moq)) return { ok: false, status: 422, error: `Minimal pesanan ${Math.max(sl.moq, sv.moq)} pcs` }
+    if (new Date(sl.valid_until).getTime() <= Date.now()) return { ok: false, status: 409, error: "Tarif vendor kedaluwarsa" }
+    service = sv; slot = sl
+  }
+  const { data: vendor } = await db.from("merch_vendors")
+    .select("id,name,status,lead_days,rating,qc_pass_rate").eq("id", service.vendor_id).maybeSingle()
+  if (!vendor || vendor.status !== "verified") return { ok: false, status: 409, error: "Vendor belum terverifikasi" }
+
+  const unitIdr = kind === "store" ? Number(storeProduct.price_idr) : tierUnitIdr(Number(service.unit_idr), service.tiers, inputQty)
+  const subtotalIdr = unitIdr * inputQty
+  const discountIdr = 0
+
+  // Shipping
+  const zone = String(input.zone || "")
+  if (!(ZONES as readonly string[]).includes(zone)) return { ok: false, status: 400, error: "Pilih zona pengiriman" }
+  let rate: any = null
+  if (isUuid(input.shippingRateId)) {
+    const { data: r } = await db.from("merch_shipping_rates").select("*")
+      .eq("id", input.shippingRateId).eq("zone", zone).eq("active", true).maybeSingle()
+    rate = r
+  }
+  if (!rate) {
+    const { data: rs } = await db.from("merch_shipping_rates").select("*").eq("zone", zone).eq("active", true)
+      .order("base_idr", { ascending: true }).limit(1)
+    rate = (rs || [])[0] || null
+  }
+  if (!rate) return { ok: false, status: 409, error: "Ongkir untuk zona ini belum tersedia" }
+  const shippingIdr = Number(rate.base_idr) + Number(rate.per_unit_idr) * inputQty
+
+  // Sponsor subsidy (approved proposal only; one approved subsidy per order)
+  let sponsorIdr = 0
+  let sponsorPlacement = ""
+  let sponsorPayerId: string | null = null
+  if (input.sponsorProposalId) {
+    if (!isUuid(input.sponsorProposalId)) return { ok: false, status: 400, error: "Proposal sponsor tidak valid" }
+    const { data: prop } = await db.from("merch_sponsor_proposals").select("*").eq("id", input.sponsorProposalId).maybeSingle()
+    if (!prop || prop.status !== "approved") return { ok: false, status: 409, error: "Subsidi sponsor belum disetujui" }
+    if (prop.order_id) return { ok: false, status: 409, error: "Subsidi sudah dipakai pesanan lain" }
+    const { data: sp } = await db.from("merch_sponsors").select("id,status,owner_id").eq("id", prop.sponsor_id).maybeSingle()
+    if (!sp || sp.status !== "approved") return { ok: false, status: 409, error: "Sponsor belum terverifikasi" }
+    if (sp.owner_id === userId) return { ok: false, status: 409, error: "Sponsor tidak dapat mensubsidi pesanannya sendiri" }
+    sponsorPayerId = sp.owner_id
+    if (team && prop.team_id && prop.team_id !== team.id) return { ok: false, status: 409, error: "Proposal untuk tim lain" }
+    if (prop.team_id && kind !== "team") return { ok: false, status: 409, error: "Proposal khusus tim" }
+    const gross = subtotalIdr - discountIdr + shippingIdr
+    if (prop.subsidy_idr >= gross) return { ok: false, status: 409, error: "Subsidi melebihi nilai pesanan" }
+    sponsorIdr = Number(prop.subsidy_idr)
+    sponsorPlacement = prop.placement
+  }
+  const totalIdr = subtotalIdr - discountIdr + shippingIdr
+
+  let parts: QuotePart[]
+  try {
+    if (kind === "team") {
+      parts = splitTeamParts(team, members, totalIdr, sponsorIdr, sponsorPayerId)
+    } else {
+      parts = [
+        ...(sponsorIdr > 0 ? [{ part_key: "sponsor", payer_label: "Sponsor", amount_idr: sponsorIdr, payer_user_id: sponsorPayerId }] : []),
+        { part_key: "buyer", payer_label: "Pembeli", amount_idr: totalIdr - sponsorIdr },
+      ]
+    }
+  } catch (e: any) {
+    return { ok: false, status: 409, error: e.message || "Pembagian tagihan tidak valid" }
+  }
+  if (!parts.length || parts.some(p => !Number.isInteger(p.amount_idr) || p.amount_idr <= 0)) {
+    return { ok: false, status: 500, error: "Rincian porsi tagihan tidak valid" }
+  }
+  if (parts.reduce((s, p) => s + p.amount_idr, 0) !== totalIdr) {
+    return { ok: false, status: 500, error: "Total porsi tidak sama dengan total pesanan" }
+  }
+
+  // Immutable approval-bound spec
+  const snapshotSpec: Record<string, unknown> = {
+    ...designSpec,
+    qty: inputQty,
+    size,
+    roster: kind === "team" ? members.map(m => ({
+      name: m.display_name, number: m.number || "", size: m.size, qty: m.qty,
+    })) : [],
+    team_id: team?.id || null, team_name: team?.name || null, payer_mode: team?.payer_mode || null,
+    store_slug: store?.slug || null, store_product_id: storeProduct?.id || null,
+    vendor: {
+      id: vendor.id, name: vendor.name, lead_days: service.lead_days, sku: service.sku,
+      service_id: service.id,
+    },
+    shipping: {
+      zone, carrier: rate.carrier, service: rate.service,
+      base_idr: rate.base_idr, per_unit_idr: rate.per_unit_idr, id: rate.id,
+    },
+    pricing: {
+      unit_idr: unitIdr, subtotal_idr: subtotalIdr, discount_idr: discountIdr,
+      shipping_idr: shippingIdr, total_idr: totalIdr,
+      cost_idr: tierUnitIdr(Number(service.unit_idr), service.tiers, inputQty),
+    },
+    sponsor: sponsorIdr > 0 ? { proposal_id: input.sponsorProposalId, amount_idr: sponsorIdr, placement: sponsorPlacement } : null,
+    parts: parts.map(p => ({ part_key: p.part_key, payer_label: p.payer_label, amount_idr: p.amount_idr, payer_user_id: p.payer_user_id || null })),
+  }
+  const specHash = await sha256Hex(stableStringify(snapshotSpec))
+
+  if (kind === "team") {
+    if (opts.internalProbe) return { ok: true, quote: { spec: snapshotSpec, spec_hash: specHash }, approval_hash: specHash }
+    if (!team.approved_at || team.approval_hash !== specHash) {
+      return {
+        ok: false, status: 409,
+        error: "Persetujuan ketua diperlukan untuk harga dan rekap terbaru",
+        details: { approvalHash: specHash },
+        approval_hash: specHash,
+      }
+    }
+  } else if (opts.internalProbe) {
+    return { ok: true, quote: { spec: snapshotSpec, spec_hash: specHash }, approval_hash: specHash }
+  }
+
+  // Persist the design (and immutable revision) for inline single orders before quoting.
+  if (!design && kind === "single") {
+    const name = `Pesanan ${new Date().toISOString().slice(0, 10)}`
+    const { data: created, error: de } = await db.from("merch_designs").insert({
+      owner_id: userId, name, product, template: Number(spec.template), colors: spec.colors,
+      font: Number(spec.font), collar: spec.collar, sleeve: spec.sleeve,
+      name_text: spec.name || "", number_text: spec.number || "", position: Number(spec.position),
+      status: "saved",
+    }).select("*").single()
+    if (de || !created) return { ok: false, status: 500, error: "Gagal menyimpan desain pesanan" }
+    design = created as DesignRow
+    const revSpec = {
+      product: design.product, template: design.template, colors: design.colors, font: design.font,
+      collar: design.collar, sleeve: design.sleeve, name: design.name_text, number: design.number_text,
+      position: design.position, logo: null,
+    }
+    const revSum = await sha256Hex(stableStringify(revSpec))
+    await db.from("merch_design_revisions").insert({
+      design_id: design.id, revision: 1, spec: revSpec, checksum: revSum, created_by: userId,
+    })
+    designSpec.design_id = design.id
+    designSpec.revision = 1
+    designSpec.design_checksum = revSum
+    snapshotSpec.design_id = design.id
+    snapshotSpec.revision = 1
+    snapshotSpec.design_checksum = revSum
+  }
+  const finalHash = await sha256Hex(stableStringify(snapshotSpec))
+  if (kind === "team" && !opts.internalProbe && team.approval_hash !== finalHash) {
+    return {
+      ok: false, status: 409, error: "Data tim berubah. Minta persetujuan ulang.",
+      details: { approvalHash: finalHash }, approval_hash: finalHash,
+    }
+  }
+  const expiresAt = new Date(Math.min(Date.now() + 15 * 60_000, new Date(slot.valid_until).getTime())).toISOString()
+  const row = {
+    buyer_id: userId, kind, design_id: design?.id ?? null, design_revision: design?.revision ?? 1,
+    team_id: team?.id ?? null, service_id: service.id, slot_id: slot.id, shipping_rate_id: rate.id,
+    qty: inputQty, unit_idr: unitIdr, subtotal_idr: subtotalIdr, shipping_idr: shippingIdr,
+    discount_idr: discountIdr, sponsor_idr: sponsorIdr, total_idr: totalIdr, parts,
+    spec: snapshotSpec, spec_hash: finalHash, status: "open", expires_at: expiresAt,
+  }
+  const { data: quote, error } = await db.from("merch_quotes").insert(row).select("*").single()
+  if (error || !quote) return { ok: false, status: 500, error: "Gagal membuat penawaran" }
+  return {
+    ok: true,
+    approval_hash: finalHash,
+    quote: {
+      ...quote,
+      vendor,
+      shipping_label: `${rate.carrier} ${rate.service}`,
+      etc_min_days: rate.etd_min_days + Number(service.lead_days),
+      etc_max_days: rate.etd_max_days + Number(service.lead_days),
+      unavailable_reason: null,
+    },
+  }
+}
+
+export function rosterQtyOk(members: RosterRow[], target: number) {
+  return members.reduce((s, m) => s + m.qty, 0) <= target &&
+    members.every(m => m.qty >= 1 && m.qty <= MAX_MEMBER_QTY)
+}
