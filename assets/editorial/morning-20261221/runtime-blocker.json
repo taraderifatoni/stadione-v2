@@ -1,0 +1,177 @@
+{
+  "checked_at": "2026-12-20T23:59:48.130Z",
+  "phase": "BLOCKED_ACTIVE_EDITORIAL_RUNTIME",
+  "window_utc": {
+    "start": "2026-12-20T23:59:43.114Z",
+    "end": "2026-12-21T01:59:43.114Z"
+  },
+  "base_commit": "cc66bc84dbd03c1fc8734e735ac64d519c8e8866",
+  "active_root": "/opt/stadione",
+  "target": {
+    "id": "1cb7c8ca-8a81-4485-bbc0-ca0dbb981aee",
+    "status": "DRAFT",
+    "format": "CAROUSEL",
+    "plan_key": "2026-12-21:mon-am",
+    "pillar": "Sepak Bola Eropa",
+    "scheduled_at": "2026-12-21T01:00:00+00:00",
+    "time_wib": "21 Desember 2026 08.00 WIB",
+    "assets": 0,
+    "parent_id": null,
+    "attempts": 0,
+    "archived_at": null,
+    "tombstone": null
+  },
+  "calendar": {
+    "weekly_limit": 12,
+    "current_week_published_scheduled_routine": 0,
+    "monday_clocks_wib": [
+      "08:00",
+      "20:00"
+    ],
+    "clock_in_new_matrix": true,
+    "serial_framework": "30 Detik Paham Laga",
+    "existing_pillar_preserved": "Sepak Bola Eropa",
+    "illustration_required": false,
+    "note": "Existing European football pillar, existing CAROUSEL format and clock preserved. Monday08 is not mandatory illustration. 30 Detik Paham Laga is a framework; no invented player contribution or forced match result."
+  },
+  "failure": {
+    "stage": "ACTIVE_RUNTIME_AND_REQUIRED_SOURCE_POOL",
+    "helper": {
+      "exit": 1,
+      "code": "MODULE_NOT_FOUND",
+      "missing_path": "/opt/stadione-current/scripts/cms-load.cjs",
+      "output_file_created": false
+    },
+    "publisher_service": {
+      "Result": "exit-code",
+      "ExecMainExitTimestamp": "Sun 2026-12-20 23:59:08 UTC",
+      "ExecMainStatus": "2"
+    },
+    "publisher_timer": {
+      "LastTriggerUSec": "Sun 2026-12-20 23:59:08 UTC",
+      "ActiveState": "active",
+      "SubState": "waiting"
+    },
+    "publisher_log": "/usr/bin/python3: can't open file '/opt/stadione-current/scripts/cms-publish-due.py': [Errno 2] No such file or directory",
+    "missing_paths": [
+      {
+        "path": "/opt/stadione/scripts/cms-load.cjs",
+        "exists": false
+      },
+      {
+        "path": "/opt/stadione/scripts/cms-produce-slot.cjs",
+        "exists": false
+      },
+      {
+        "path": "/opt/stadione/scripts/cms-publish-due.py",
+        "exists": false
+      },
+      {
+        "path": "/opt/stadione/src/lib/cms/engine.ts",
+        "exists": false
+      },
+      {
+        "path": "/opt/stadione/src/lib/cms/engine-media.ts",
+        "exists": false
+      },
+      {
+        "path": "/opt/stadione/src/lib/cms/content-engine.ts",
+        "exists": false
+      },
+      {
+        "path": "/opt/stadione/src/lib/cms/writing-references.ts",
+        "exists": false
+      },
+      {
+        "path": "/opt/stadione/src/lib/cms/news-writing.ts",
+        "exists": false
+      }
+    ],
+    "reason": "Active deployment lacks required shared CMS runtime. Mandatory source-pool helper fails MODULE_NOT_FOUND before retrieving pool. Publisher repeatedly fails to open cms-publish-due.py and exits2. No historical release or direct Meta publishing used."
+  },
+  "references": {
+    "entries": 67,
+    "latest_read_at": "2026-12-20T00:25:23.000Z",
+    "age_hours": 23.572253888888888,
+    "fresh_at_check": true,
+    "fresh_at_slot": true,
+    "expires_at": "2026-12-21T12:25:23.000Z",
+    "sha256": "3f8edd94ebf408bdc3b3635b7a35b0cd117453eea20c547f254c808eed37eabf",
+    "runtime_identical_committed": true,
+    "issues": [],
+    "active_consumer_verified": false
+  },
+  "instagram_readonly": {
+    "checked_at": "2026-12-20T23:59:43.992Z",
+    "account": "stadione.id",
+    "http": 200,
+    "media_count": 5,
+    "latest": [
+      {
+        "id": "18494198578117474",
+        "published_at": "2026-12-02T12:01:11+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 110,
+          "reach": 100,
+          "likes": 0,
+          "comments": 0,
+          "saved": 1,
+          "shares": 0,
+          "total_interactions": 1
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18124000057748232",
+        "published_at": "2026-12-01T12:01:43+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 194,
+          "reach": 162,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18134864785827013",
+        "published_at": "2026-11-30T12:01:08+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 37,
+          "reach": 32,
+          "likes": 1,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 1
+        },
+        "unavailable": null
+      }
+    ],
+    "error": null,
+    "count_scope": "At most five latest items; not total account media count"
+  },
+  "verification": {
+    "all_cms_rows_identical": true,
+    "cms_rows": 365,
+    "target_attempts_identical": true,
+    "cms_mutations": 0,
+    "render": "NOT_RUN",
+    "audio": "NOT_PRODUCED",
+    "article_pair": "NOT_CREATED",
+    "publication": "NOT_ATTEMPTED",
+    "production_idempotence": "NOT_RUN; no production call made, database and attempts unchanged",
+    "target_metrics": null,
+    "metric_limit": "Historical live snapshots have differing ages. Unavailable/null is not zero. No fixed24h/7d or retention/nonfollower assumptions."
+  },
+  "protected": "No edits to13WIB/additional/SCHEDULED/PUBLISHED/archived/tombstones or other drafts. No new slots/reschedules, renderer/credential/symlink/service/code changes or restart.",
+  "remaining": "Report concrete runtime blocker. Reconcile editorial CMS/publisher integration with active deployment before production; do not resurrect missed slots."
+}
