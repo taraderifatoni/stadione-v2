@@ -8,8 +8,8 @@ import { C, S } from "@/lib/design"
 import { SideDrawer } from "./SideDrawer"
 import type { User as SupaUser } from "@supabase/supabase-js"
 
-export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLight, brandBg, brandInk = "#FFFFFF", hideTitleOnDesktop = false }: {
-  title?: string; sub?: string; left?: ReactNode; right?: ReactNode; backHref?: string; accent?: string; brandBg?: string; brandInk?: string; hideTitleOnDesktop?: boolean;
+export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLight, brandBg, brandInk = "#FFFFFF", hideTitleOnDesktop = false, mobileOnly = false, className }: {
+  title?: string; sub?: string; left?: ReactNode; right?: ReactNode; backHref?: string; accent?: string; brandBg?: string; brandInk?: string; hideTitleOnDesktop?: boolean; mobileOnly?: boolean; className?: string;
 }) {
   const [user, setUser] = useState<SupaUser | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -34,9 +34,11 @@ export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLi
     </div>
   )
 
+  const barClass = [mobileOnly ? "flex md:hidden" : "", className].filter(Boolean).join(" ") || undefined
+
   return (
     <>
-      <div style={{ padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", background: C.bg, position: "sticky", top: 0, zIndex: 40 }}>
+      <div className={barClass} style={{ padding: "12px var(--tb-pad-x, 16px)", ...(mobileOnly ? {} : { display: "flex" }), alignItems: "center", justifyContent: "space-between", background: C.bg, position: "sticky", top: 0, zIndex: 40, marginInline: "var(--tb-margin-x, 0px)" }}>
         <div className={hideTitleOnDesktop ? "flex min-w-0 items-center gap-2.5 md:hidden" : "flex min-w-0 items-center gap-2.5"} style={{ minWidth: 0 }}>
           {left || (
             <button
@@ -50,7 +52,7 @@ export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLi
             </button>
           )}
           {brandBg && (
-            <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 9, background: brandBg, color: brandInk, display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 14, flexShrink: 0 }}>S</span>
+            <span aria-hidden="true" className="tb-brand-mark" style={{ width: 28, height: 28, borderRadius: 9, background: brandBg, color: brandInk, display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 14, flexShrink: 0 }}>S</span>
           )}
           <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: 16, fontWeight: 700, color: S.text, letterSpacing: -0.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title || "Stadione"}</div>
