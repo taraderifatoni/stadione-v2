@@ -123,6 +123,13 @@ try {
 } finally {
   const clean = await cleanup()
   console.log(`CLEANUP ${clean ? "OK" : "TIDAK LENGKAP — periksa manual akun uat-*@example.invalid dan klub 'UAT Klub'"}`)
+  if (!clean) {
+    // Produksi: service_role bisa ditolak (403) pada DELETE REST tabel juara_*. Jalankan SQL ini sebagai owner DB.
+    const ids = users.map((u) => u.club).filter(Boolean).map((c) => `'${c}'`).join(",")
+    if (ids) {
+      console.log(`SQL pembersihan: BEGIN; DELETE FROM juara_playbooks WHERE club_id IN (${ids}); DELETE FROM juara_club_members WHERE club_id IN (${ids}); DELETE FROM juara_clubs WHERE id IN (${ids}); COMMIT;`)
+    }
+  }
   if (!clean) failed = true
 }
 const pass = !failed && results.length > 0 && results.every((r) => r.pass)

@@ -12,3 +12,6 @@ Membuat dua akun `uat-*@example.invalid` dan dua klub "UAT Klub", lalu selalu me
 
 ## Bukti
 Isi hasil run di `docs/juara/RLS_RUNTIME_EVIDENCE.md`, pisahkan "anon TERVERIFIKASI" dan "authenticated TERVERIFIKASI". Jangan tandai produksi fully verified sebelum semua baris PASS.
+
+## Catatan produksi (21 Des 2026)
+Run pertama: 9/9 PASS. Cleanup lewat REST dengan service key dapat ditolak 403 pada tabel `juara_*`; script kini mencetak SQL pembersihan (hanya id klub uji) untuk dijalankan sebagai owner DB. Pemeriksaan `juara_players` lintas klub belum tercakup.
