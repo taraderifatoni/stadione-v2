@@ -8,8 +8,8 @@ import { C, S } from "@/lib/design"
 import { SideDrawer } from "./SideDrawer"
 import type { User as SupaUser } from "@supabase/supabase-js"
 
-export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLight, brandBg, brandInk = "#FFFFFF" }: {
-  title?: string; sub?: string; left?: ReactNode; right?: ReactNode; backHref?: string; accent?: string; brandBg?: string; brandInk?: string;
+export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLight, brandBg, brandInk = "#FFFFFF", hideTitleOnDesktop = false }: {
+  title?: string; sub?: string; left?: ReactNode; right?: ReactNode; backHref?: string; accent?: string; brandBg?: string; brandInk?: string; hideTitleOnDesktop?: boolean;
 }) {
   const [user, setUser] = useState<SupaUser | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -37,7 +37,7 @@ export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLi
   return (
     <>
       <div style={{ padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", background: C.bg, position: "sticky", top: 0, zIndex: 40 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+        <div className={hideTitleOnDesktop ? "flex min-w-0 items-center gap-2.5 md:hidden" : "flex min-w-0 items-center gap-2.5"} style={{ minWidth: 0 }}>
           {left || (
             <button
               type="button"
@@ -57,7 +57,7 @@ export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLi
             {sub && <div style={{ fontSize: 11, color: S.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{sub}</div>}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>{right || defaultRight}</div>
+        <div className={hideTitleOnDesktop ? "md:ml-auto" : undefined} style={{ display: "flex", alignItems: "center", gap: 8 }}>{right || defaultRight}</div>
       </div>
       <SideDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} user={user} pathname={pathname} accent={accent} />
     </>

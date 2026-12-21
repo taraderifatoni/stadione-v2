@@ -37,36 +37,40 @@ export default function MerchHomePage() {
     <div className="m-wrap">
       <section className="m-hero">
         <div className="m-hero-grid">
-          <div>
-            <div className="m-kicker">Stadione Merch · Studio komunitas</div>
-            <h1 className="m-h1">Desain jersey tim.<br />Harga jelas.<br /><span style={{ color: "var(--m-lime)" }}>Produksi terverifikasi.</span></h1>
+          <div className="m-hero-copy">
+            <div className="m-hero-intro">
+              <div className="m-kicker">Stadione Merch · Studio komunitas</div>
+              <h1 className="m-h1">Desain jersey tim.<br />Harga jelas.<br /><span style={{ color: "var(--m-lime)" }}>Produksi terverifikasi.</span></h1>
+            </div>
             <p className="m-lead">
               12 kategori, 30 motif siap pakai, dan 10 palet warna. Mulai dari satu potong atau kumpulkan roster tim —
               harga dihitung server dari slot vendor nyata sebelum checkout DOKU.
             </p>
-            <div className="m-btn-row" style={{ marginTop: 20 }}>
-              <Link href={`/merch/studio/new?palette=${palette}`} className="m-btn m-btn-primary m-btn-lg">Mulai desain</Link>
-              <Link href="/merch/templates" className="m-btn m-btn-lg">Lihat 30 motif</Link>
-              <Link href={randomLink} className="m-btn m-btn-lg">Acak desain</Link>
+            <div className="m-hero-actions">
+              <div className="m-btn-row" style={{ marginTop: 20 }}>
+                <Link href={`/merch/studio/new?palette=${palette}`} className="m-btn m-btn-primary m-btn-lg">Mulai desain</Link>
+                <Link href="/merch/templates" className="m-btn m-btn-lg">Lihat 30 motif</Link>
+                <Link href={randomLink} className="m-btn m-btn-lg">Acak desain</Link>
+              </div>
+              <div className="m-row" style={{ marginTop: 22, gap: 8 }}>
+                {PALETTES.map((p, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-label={`Paket warna ${i + 1}`}
+                    aria-pressed={palette === i}
+                    onClick={() => setPalette(i)}
+                    className="m-swatch"
+                    style={{ width: 42, height: 28, outline: palette === i ? "2px solid var(--m-lime)" : "none", outlineOffset: 2, cursor: "pointer", padding: 0 }}
+                  >
+                    {(p as readonly string[]).map((c, j) => <span key={j} style={{ background: c }} />)}
+                  </button>
+                ))}
+              </div>
+              <p className="m-small m-muted" style={{ margin: "8px 0 0" }}>
+                Palet terpilih: {palette + 1}/10. Warna bisa diganti kapan saja di Studio.
+              </p>
             </div>
-            <div className="m-row" style={{ marginTop: 22, gap: 8 }}>
-              {PALETTES.map((p, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  aria-label={`Paket warna ${i + 1}`}
-                  aria-pressed={palette === i}
-                  onClick={() => setPalette(i)}
-                  className="m-swatch"
-                  style={{ width: 42, height: 28, outline: palette === i ? "2px solid var(--m-lime)" : "none", outlineOffset: 2, cursor: "pointer", padding: 0 }}
-                >
-                  {(p as readonly string[]).map((c, j) => <span key={j} style={{ background: c }} />)}
-                </button>
-              ))}
-            </div>
-            <p className="m-small m-muted" style={{ margin: "8px 0 0" }}>
-              Palet terpilih: {palette + 1}/10. Warna bisa diganti kapan saja di Studio.
-            </p>
           </div>
           <div className="m-hero-art">
             <div className="m-kit-stage" style={{ width: "100%" }}>

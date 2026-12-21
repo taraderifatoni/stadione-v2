@@ -1,4 +1,5 @@
 import { PublicShell } from "@/components/shared/PublicShell"
+import "./public.css"
 
 export const dynamic = "force-dynamic"
 

@@ -8,7 +8,7 @@ import { BottomNav } from "./BottomNav"
 /** Responsive shell for the public Stadione site: sidebar on desktop, bottom tabs on mobile. */
 export function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/"
-  const isWide = pathname === "/"
+  const isWide = pathname === "/" || pathname === "/venues"
 
   return (
     <div className="flex min-h-screen w-full" style={{ background: C.bg }}>

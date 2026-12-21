@@ -1,48 +1,101 @@
-"use client"
-
-import { useEffect, useState } from "react"
-import { TopBar } from "@/components/shared/TopBar"
-import { C } from "@/lib/design"
-import { Search, MapPin, Building2, Star } from "lucide-react"
 import Link from "next/link"
-import { createClient } from "@/lib/supabase/client"
+import { Search } from "lucide-react"
+import { TopBar } from "@/components/shared/TopBar"
+import { PublicVenueCard } from "@/components/public/PublicVenueCard"
+import { getVenueDirectory, matchesDirectoryQuery } from "@/lib/venue-directory"
 
-export default function VenuesPage() {
-  const [venues, setVenues] = useState<any[]>([])
-  const supabase = createClient()
+export const dynamic = "force-dynamic"
 
-  useEffect(() => {
-    supabase.from("venues").select("*").eq("status", "active").order("created_at", { ascending: false }).limit(50).then(({ data }: any) => setVenues(data || []))
-  }, [])
+const FILTERS: { label: string; q: string; href: string }[] = [
+  { label: "Semua", q: "", href: "/venues" },
+  { label: "Futsal", q: "futsal", href: "/venues?q=futsal" },
+  { label: "Mini Soccer", q: "mini soccer", href: `/venues?q=${encodeURIComponent("mini soccer")}` },
+  { label: "Basket", q: "basket", href: "/venues?q=basket" },
+  { label: "Fitness", q: "fitness", href: "/venues?q=fitness" },
+  { label: "Akademi", q: "akademi", href: "/venues?q=akademi" },
+]
+
+export default async function VenuesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const params = await searchParams
+  const raw = params.q
+  const q = (Array.isArray(raw) ? raw[0] : raw || "").trim()
+
+  const directory = await getVenueDirectory()
+  const results = q ? directory.venues.filter((venue) => matchesDirectoryQuery(venue, q)) : directory.venues
 
   return (
-    <div>
-      <TopBar title="Semua venue" sub="Temukan venue olahraga terdekat" />
-      <div style={{ padding: "0 16px 16px" }}>
-        <div style={{ position: "relative", marginBottom: 14 }}>
-          <Search size={16} color={C.textMuted} style={{ position: "absolute", left: 12, top: 12 }} />
-          <input placeholder="Cari venue..." style={{ width: "100%", padding: "10px 12px 10px 36px", background: C.elevated, border: `1px solid ${C.border}`, borderRadius: 10, color: C.text, fontSize: 14, outline: "none", boxSizing: "border-box" }} />
+    <div className="pub">
+      <TopBar title="Semua venue" sub={`${directory.totalVenues} venue aktif · ${directory.totalCourts} lapangan`} />
+
+      <div className="pub-page">
+        <div className="pub-toolbar">
+          <form className="pub-search" action="/venues" method="get" role="search">
+            <Search size={18} className="pub-search-icon" aria-hidden="true" />
+            <input
+              className="pub-search-input"
+              id="venues-search"
+              name="q"
+              type="search"
+              defaultValue={q}
+              placeholder="Cari venue atau kota"
+              aria-label="Cari venue olahraga"
+              autoComplete="off"
+            />
+            <button className="pub-search-btn" type="submit">Cari</button>
+          </form>
+
+          <div className="pub-filters pub-chips" aria-label="Saring cabang olahraga">
+            {FILTERS.map((filter) => {
+              const active = q.toLowerCase() === filter.q
+              return (
+                <Link
+                  key={filter.label}
+                  className="pub-chip"
+                  href={filter.href}
+                  aria-current={active ? "true" : undefined}
+                >
+                  {filter.label}
+                </Link>
+              )
+            })}
+          </div>
         </div>
-        {venues.map((v: any) => (
-          <Link key={v.id} href={`/venue/${v.slug}`} style={{ textDecoration: "none" }}>
-            <div style={{ background: C.surface, borderRadius: 14, padding: 16, border: `1px solid ${C.border}`, marginBottom: 10 }}>
-              <div style={{ display: "flex", gap: 12 }}>
-                <div style={{ width: 64, height: 64, borderRadius: 12, background: C.elevated, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                  <Building2 size={22} color={C.textMuted} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{v.name}</div>
-                  <div style={{ fontSize: 12, color: C.textMuted, marginTop: 3, display: "flex", alignItems: "center", gap: 4 }}><MapPin size={11} />{v.city || "Yogyakarta"}</div>
-                  <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
-                    {(typeof v.active_domains === "string" ? JSON.parse(v.active_domains) : v.active_domains || ["booking"]).map((d: string) => (
-                      <span key={d} style={{ fontSize: 10, fontWeight: 600, padding: "2px 6px", borderRadius: 4, background: C.primary + "22", color: C.primaryLight }}>{d === "booking" ? "Lapangan" : d === "membership" ? "Fitness" : d === "academy" ? "Akademi" : d}</span>
-                    ))}
-                  </div>
-                </div>
-              </div>
+
+        <p className="pub-count" role="status">
+          <strong>{results.length} venue</strong>
+          {q ? <> untuk &ldquo;{q}&rdquo;</> : <> siap dibooking</>}
+          {q && (
+            <>
+              {" · "}
+              <Link href="/venues" className="pub-more" style={{ display: "inline-flex", verticalAlign: "baseline" }}>
+                Reset pencarian
+              </Link>
+            </>
+          )}
+        </p>
+
+        {results.length > 0 ? (
+          <div className="pub-venues pub-venues--dense">
+            {results.map((venue) => (
+              <PublicVenueCard key={venue.id} venue={venue} />
+            ))}
+          </div>
+        ) : (
+          <div className="pub-empty">
+            <h2>Tidak ada venue untuk &ldquo;{q}&rdquo;</h2>
+            <p>Coba nama venue, kota, atau pilih cabang olahraga di bawah ini.</p>
+            <div className="pub-empty-actions">
+              <Link className="pub-btn pub-btn-primary" href="/venues">Lihat semua venue</Link>
+              <Link className="pub-btn" href="/venues?q=futsal">Futsal</Link>
+              <Link className="pub-btn" href={`/venues?q=${encodeURIComponent("mini soccer")}`}>Mini Soccer</Link>
+              <Link className="pub-btn" href="/venues?q=basket">Basket</Link>
             </div>
-          </Link>
-        ))}
+          </div>
+        )}
       </div>
     </div>
   )

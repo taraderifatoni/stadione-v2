@@ -20,8 +20,8 @@ export function MerchSubnav() {
   return (
     <nav aria-label="Navigasi Merch" style={{ background: S.bgSoft, borderBottom: `1px solid ${S.border}` }}>
       <div
-        className="mx-auto flex flex-wrap lg:flex-nowrap lg:overflow-x-auto gap-1.5 px-4 py-2 md:px-6"
-        style={{ maxWidth: 1240, scrollbarWidth: "none" }}
+        className="mx-auto flex flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden gap-1.5 px-4 py-2 md:px-6"
+        style={{ maxWidth: 1240 }}
       >
         {ITEMS.map((item, idx) => {
           const active = item.match(pathname)

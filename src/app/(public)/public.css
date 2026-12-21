@@ -1,0 +1,790 @@
+/* Public marketplace surface (home + /venues). Scoped under `.pub` so module accents stay intact. */
+.pub {
+  --p-bg: #0d0d0d;
+  --p-panel: #141210;
+  --p-surface: #1a1816;
+  --p-elevated: #23201c;
+  --p-border: #2b2722;
+  --p-border-strong: #3b352d;
+  --p-text: #f5f0e8;
+  --p-sec: #c4bba5;
+  --p-muted: #9c9380;
+  --p-cream: #d9cfb4;
+  --p-burgundy: #84102d;
+  --p-burgundy-soft: #a51a3a;
+  --p-accent-ink: #e0738b;
+  color: var(--p-text);
+}
+
+.pub-page {
+  padding: 4px 16px 28px;
+}
+
+@media (min-width: 768px) {
+  .pub-page {
+    padding: 12px 28px 40px;
+  }
+}
+
+/* ---------- Hero ---------- */
+.pub-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 28px;
+  align-items: stretch;
+  margin-bottom: 36px;
+}
+
+.pub-hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.pub-h1 {
+  margin: 0 0 14px;
+  font-size: clamp(32px, 4.4vw, 52px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.pub-lead {
+  margin: 0 0 22px;
+  max-width: 46ch;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--p-sec);
+}
+
+.pub-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+  padding: 8px 8px 8px 16px;
+  background: #161412;
+  border: 1px solid var(--p-border-strong);
+  border-radius: 16px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pub-search:focus-within {
+  border-color: var(--p-cream);
+  box-shadow: 0 0 0 3px rgba(217, 207, 180, 0.18), 0 14px 34px rgba(0, 0, 0, 0.38);
+}
+
+.pub-search-icon {
+  flex-shrink: 0;
+  color: var(--p-muted);
+}
+
+.pub-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--p-text);
+  font-size: 15px;
+}
+
+.pub-search-input::placeholder {
+  color: var(--p-muted);
+}
+
+.pub-search-input:focus-visible {
+  outline: none;
+}
+
+.pub-search-btn {
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 12px;
+  background: var(--p-burgundy-soft);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.pub-search-btn:hover {
+  background: #b92044;
+}
+
+.pub-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.pub-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--p-border-strong);
+  background: transparent;
+  color: var(--p-sec);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.pub-chip:hover {
+  border-color: var(--p-cream);
+  color: var(--p-text);
+}
+
+.pub-chip[aria-current="true"],
+.pub-chip[aria-pressed="true"] {
+  background: var(--p-burgundy);
+  border-color: var(--p-burgundy);
+  color: #fff;
+}
+
+/* ---------- Sport art ---------- */
+.pub-art {
+  position: relative;
+  overflow: hidden;
+  background-color: #1a1816;
+}
+
+.pub-art-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pub-art-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(13, 13, 13, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+/* ---------- Hero spotlight ---------- */
+.pub-spotlight {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--p-border);
+  background: var(--p-surface);
+}
+
+.pub-spotlight .pub-art {
+  height: 196px;
+  flex-shrink: 0;
+}
+
+.pub-spotlight-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px 20px;
+  flex: 1;
+}
+
+.pub-spotlight-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--p-muted);
+}
+
+.pub-spotlight-name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--p-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pub-spotlight-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 13px;
+  color: var(--p-muted);
+}
+
+.pub-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pub-spotlight-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--p-border);
+}
+
+.pub-price {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.pub-price-label {
+  font-size: 11.5px;
+  color: var(--p-muted);
+}
+
+.pub-price strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--p-text);
+  white-space: nowrap;
+}
+
+.pub-price em {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--p-muted);
+}
+
+.pub-spotlight-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.pub-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  border: 1px solid var(--p-border-strong);
+  background: transparent;
+  color: var(--p-text);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pub-btn:hover {
+  border-color: var(--p-cream);
+}
+
+.pub-btn-primary {
+  background: var(--p-burgundy-soft);
+  border-color: var(--p-burgundy-soft);
+  color: #fff;
+}
+
+.pub-btn-primary:hover {
+  background: #b92044;
+  border-color: #b92044;
+}
+
+/* ---------- Sections ---------- */
+.pub-section {
+  margin-bottom: 34px;
+}
+
+.pub-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.pub-h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.pub-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--p-cream);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pub-more:hover {
+  color: var(--p-text);
+}
+
+/* ---------- Sport tiles ---------- */
+.pub-sports {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pub-sport-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 116px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  text-decoration: none;
+  color: #fff;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.pub-sport-tile .pub-art {
+  position: absolute;
+  inset: 0;
+}
+
+.pub-sport-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 28%, rgba(0, 0, 0, 0.62) 100%);
+  pointer-events: none;
+}
+
+.pub-sport-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.pub-sport-tile-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pub-sport-name {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.pub-sport-count {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* ---------- Venue cards ---------- */
+.pub-venues {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.pub-venue-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--p-border);
+  background: var(--p-surface);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.pub-venue-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--p-border-strong);
+}
+
+.pub-venue-card .pub-art {
+  height: 132px;
+  flex-shrink: 0;
+}
+
+.pub-venue-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+  padding: 14px 16px 16px;
+}
+
+.pub-venue-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--p-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pub-venue-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 12.5px;
+  color: var(--p-muted);
+}
+
+.pub-venue-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.pub-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(165, 26, 58, 0.16);
+  color: #f0a9b8;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.pub-venue-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 11px;
+  border-top: 1px solid var(--p-border);
+}
+
+.pub-venue-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--p-cream);
+  white-space: nowrap;
+}
+
+/* ---------- Steps ---------- */
+.pub-steps {
+  list-style: none;
+  margin: 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--p-border);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.pub-step-num {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--p-accent-ink);
+  margin-bottom: 8px;
+}
+
+.pub-step h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--p-text);
+}
+
+.pub-step p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--p-muted);
+}
+
+/* ---------- Venues page controls ---------- */
+.pub-toolbar {
+  margin-bottom: 14px;
+}
+
+.pub-toolbar .pub-search {
+  max-width: 640px;
+}
+
+.pub-count {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  color: var(--p-muted);
+}
+
+.pub-count strong {
+  color: var(--p-sec);
+  font-weight: 700;
+}
+
+.pub-empty {
+  padding: 36px 20px;
+  border-radius: 18px;
+  border: 1px dashed var(--p-border-strong);
+  background: var(--p-panel);
+  text-align: center;
+}
+
+.pub-empty h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.pub-empty p {
+  margin: 0 auto 16px;
+  max-width: 42ch;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--p-muted);
+}
+
+.pub-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pub-skeleton {
+  height: 232px;
+  border-radius: 18px;
+  border: 1px solid var(--p-border);
+  background: linear-gradient(90deg, #171513 25%, #211e1a 37%, #171513 63%);
+  background-size: 400% 100%;
+  animation: pub-shimmer 1.4s ease infinite;
+}
+
+@keyframes pub-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+/* ---------- Focus ---------- */
+.pub a:focus-visible,
+.pub button:focus-visible {
+  outline: 2px solid var(--p-cream);
+  outline-offset: 2px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .pub-hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .pub-spotlight .pub-art {
+    height: 184px;
+  }
+
+  .pub-sports {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pub-venues {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .pub-h1 {
+    font-size: 34px;
+  }
+
+  .pub-search {
+    padding: 6px 6px 6px 13px;
+  }
+
+  .pub-search-btn {
+    padding: 0 14px;
+    height: 42px;
+  }
+
+  .pub-sports {
+    display: flex;
+    gap: 10px;
+    margin: 0 -16px;
+    padding: 0 16px 4px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .pub-sports::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pub-sport-tile {
+    flex: 0 0 148px;
+    min-height: 104px;
+    scroll-snap-align: start;
+  }
+
+  .pub-venues {
+    display: flex;
+    gap: 12px;
+    margin: 0 -16px;
+    padding: 0 16px 6px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .pub-venues::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pub-venue-card {
+    flex: 0 0 78%;
+    scroll-snap-align: start;
+  }
+
+  .pub-venue-card .pub-art {
+    height: 124px;
+  }
+
+  .pub-steps {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .pub-spotlight-foot {
+    flex-wrap: wrap;
+  }
+}
+
+/* Directory page mobile: 2-col grid instead of a horizontal rail so all results are scannable. */
+@media (max-width: 640px) {
+  .pub-venues.pub-venues--dense {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .pub-venues--dense .pub-venue-card {
+    flex: initial;
+  }
+
+  .pub-venues--dense .pub-venue-card .pub-art {
+    height: 92px;
+  }
+
+  .pub-venues--dense .pub-art-tag {
+    top: 6px;
+    left: 6px;
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+
+  .pub-venues--dense .pub-venue-body {
+    padding: 10px 11px 12px;
+    gap: 5px;
+  }
+
+  .pub-venues--dense .pub-venue-name {
+    font-size: 13px;
+  }
+
+  .pub-venues--dense .pub-venue-meta {
+    font-size: 11px;
+    gap: 2px 6px;
+  }
+
+  .pub-venues--dense .pub-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+
+  .pub-venues--dense .pub-price-label {
+    font-size: 10.5px;
+  }
+
+  .pub-venues--dense .pub-price strong {
+    font-size: 13px;
+  }
+
+  .pub-venues--dense .pub-venue-go {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pub-sport-tile,
+  .pub-venue-card,
+  .pub-search,
+  .pub-btn,
+  .pub-search-btn {
+    transition: none;
+  }
+
+  .pub-sport-tile:hover,
+  .pub-venue-card:hover {
+    transform: none;
+  }
+
+  .pub-skeleton {
+    animation: none;
+  }
+}
