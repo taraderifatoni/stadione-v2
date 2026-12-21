@@ -11,6 +11,7 @@ import {
   X,
   LayoutDashboard,
   LibraryBig,
+  LineChart,
   LogOut,
   Search,
   ShieldCheck,
@@ -23,12 +24,14 @@ const NAV = [
   { href: "/juara", label: "Ruang Direksi", icon: LayoutDashboard },
   { href: "/juara/vision", label: "Owner Vision", icon: Compass },
   { href: "/juara/playbooks", label: "Playbook", icon: LibraryBig },
+  { href: "/juara/projection", label: "Proyeksi Bulanan", icon: LineChart },
 ]
 
 const TITLES: Record<string, { title: string; sub: string }> = {
   "/juara": { title: "Ruang Direksi", sub: "Keputusan yang perlu perhatian klub" },
   "/juara/vision": { title: "Owner Vision", sub: "Susun arah klub dan generate playbook" },
   "/juara/playbooks": { title: "Playbook", sub: "Arsip keputusan klub Anda" },
+  "/juara/projection": { title: "Proyeksi Bulanan", sub: "Pratinjau arus kas, pengakuan, dan SCR (W08)" },
   "/juara/review/shell": { title: "Ruang Direksi — review", sub: "Klub contoh · Musim 2026/27 · data sintetis" },
 }
 
