@@ -152,9 +152,9 @@
 
 .pub-chip[aria-current="true"],
 .pub-chip[aria-pressed="true"] {
-  background: var(--p-burgundy);
-  border-color: var(--p-burgundy);
-  color: #fff;
+  background: #F8F7F4;
+  border-color: #F8F7F4;
+  color: #101010; /* kit 05b: di panel gelap pakai Paper + Ink, bukan maroon */
 }
 
 /* ---------- Sport art ---------- */

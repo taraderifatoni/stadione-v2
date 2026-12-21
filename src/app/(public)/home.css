@@ -76,3 +76,6 @@
 .bk-card .bk-h3{min-height:calc(2 * 1.03em);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bk-card .bk-btn-ink{margin-top:auto}
 .bk-price{margin-bottom:14px}
+
+.bk-search-wrap{margin-top:-53px;position:relative}
+@media(max-width:767px){.bk-search-wrap{margin-top:-34px}}

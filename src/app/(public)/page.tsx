@@ -1,6 +1,7 @@
 import Link from "next/link"
-import { Search, MapPin } from "lucide-react"
+import { MapPin } from "lucide-react"
 import "./home.css"
+import { VenueFilterBar } from "@/components/public/VenueFilterBar"
 import { TopBar } from "@/components/shared/TopBar"
 import { SPORTS, formatRupiah, type SportKey } from "@/lib/sport-art"
 import { getVenueDirectory, matchesDirectoryQuery } from "@/lib/venue-directory"
@@ -47,16 +48,9 @@ export default async function HomePage() {
       </section>
 
       <div className="bk-wrap">
-        <form className="bk-search" action="/venues" method="get" role="search">
-          <label className="bk-field">
-            <span>Cari venue atau cabang</span>
-            <span className="bk-input-wrap">
-              <Search size={18} aria-hidden="true" />
-              <input name="q" type="search" placeholder="Futsal, basket, nama venue" autoComplete="off" />
-            </span>
-          </label>
-          <button className="bk-btn bk-btn-primary" type="submit">Cari lapangan &rsaquo;</button>
-        </form>
+        <div className="bk-search-wrap">
+          <VenueFilterBar cities={directory.cities} values={{ q: "", city: "", sport: "", service: "", max: 0, sort: "" }} id="home" />
+        </div>
         <div className="bk-chips" aria-label="Pencarian populer">
           {SPORT_TILES.map((item) => (
             <Link key={item.key} className="bk-chip" href={item.href}>
