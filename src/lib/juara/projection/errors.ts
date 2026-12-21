@@ -1,0 +1,32 @@
+/**
+ * W08 projection error/issues contract. Pure, no dependencies.
+ * Every rejection uses an explicit stable code; no silent defaults.
+ */
+
+export const PROJECTION_CODES = {
+  INVALID_SCHEMA: "INVALID_SCHEMA",
+  UNSUPPORTED_POLICY_VERSION: "UNSUPPORTED_POLICY_VERSION",
+  UNSUPPORTED_MODEL_VERSION: "UNSUPPORTED_MODEL_VERSION",
+  INVALID_AS_OF_MONTH_END: "INVALID_AS_OF_MONTH_END",
+  INVALID_HORIZON: "INVALID_HORIZON",
+  UNKNOWN_TREATMENT: "UNKNOWN_TREATMENT",
+  INVALID_TREATMENT_MATRIX: "INVALID_TREATMENT_MATRIX",
+  INVALID_SCR_POLICY: "INVALID_SCR_POLICY",
+  NO_OPENING_NBV: "NO_OPENING_NBV",
+  SUPERSEDES_UNSUPPORTED: "SUPERSEDES_UNSUPPORTED",
+  DUPLICATE_IDENTITY: "DUPLICATE_IDENTITY",
+  CONFLICTING_IDENTITY: "CONFLICTING_IDENTITY",
+  CROSS_CONTEXT_EVENT: "CROSS_CONTEXT_EVENT",
+  OUT_OF_HORIZON_INCLUDED: "OUT_OF_HORIZON_INCLUDED",
+  UNSUPPORTED_ROLE: "UNSUPPORTED_ROLE",
+} as const
+
+export interface ProjectionIssue {
+  code: string
+  path: string
+  message: string
+}
+
+export function issue(code: string, path: string, message: string): ProjectionIssue {
+  return { code, path, message }
+}
