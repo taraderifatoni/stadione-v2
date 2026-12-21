@@ -8,6 +8,7 @@ import { C, S } from "@/lib/design"
 import { SideDrawer } from "./SideDrawer"
 import { UserAvatar } from "./UserAvatar"
 import { NotificationBell } from "./NotificationBell"
+import { ProfileMenu } from "./ProfileMenu"
 import type { User as SupaUser } from "@supabase/supabase-js"
 
 export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLight, brand, hideTitleOnDesktop = false, mobileOnly = false, className }: {
@@ -24,9 +25,13 @@ export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLi
   const defaultRight = (
     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
       <NotificationBell user={user} accent={accent} color={S.textSec} />
-      <button type="button" aria-label="Profil" onClick={() => router.push("/profile")} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex" }}>
-        <UserAvatar user={user} size={32} accent={accent} />
-      </button>
+      {user ? (
+        <ProfileMenu user={user} accent={accent} compact />
+      ) : (
+        <button type="button" aria-label="Masuk" onClick={() => router.push("/profile")} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex" }}>
+          <UserAvatar user={null} size={32} accent={accent} />
+        </button>
+      )}
     </div>
   )
 

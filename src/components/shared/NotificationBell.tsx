@@ -11,7 +11,7 @@ type Notif = { id: string; type?: string; title: string; body?: string; is_read:
 const ICONS: Record<string, string> = { booking: "📅", payment: "💳", membership: "👤", raport: "📊", shift: "🏪", default: "🔔" }
 
 /** Bel notifikasi: klik membuka panel pop-up berisi notifikasi terbaru. */
-export function NotificationBell({ user, accent = "#FF304F", color = "#C9C8CE" }: { user: SupaUser | null; accent?: string; color?: string }) {
+export function NotificationBell({ user, accent = "#FF304F", color = "#C9C8CE", anchor = "fixed" }: { user: SupaUser | null; accent?: string; color?: string; anchor?: "fixed" | "absolute" }) {
   const [open, setOpen] = useState(false)
   const [items, setItems] = useState<Notif[]>([])
   const [loaded, setLoaded] = useState(false)
@@ -67,7 +67,7 @@ export function NotificationBell({ user, accent = "#FF304F", color = "#C9C8CE" }
       </button>
 
       {open && (
-        <div role="dialog" aria-label="Notifikasi" style={{ position: "fixed", top: 58, right: 12, width: "min(92vw, 380px)", maxHeight: "70vh", display: "flex", flexDirection: "column", background: "#1B1B1E", border: "1px solid #3A3A3E", borderRadius: 16, boxShadow: "0 16px 48px rgba(0,0,0,.55)", zIndex: 80, overflow: "hidden" }}>
+        <div role="dialog" aria-label="Notifikasi" style={{ ...(anchor === "fixed" ? { position: "fixed", top: 58, right: 12 } : { position: "absolute", top: "calc(100% + 12px)", right: -60 }), width: "min(92vw, 380px)", maxHeight: "70vh", display: "flex", flexDirection: "column", background: "#1B1B1E", border: "1px solid #3A3A3E", borderRadius: 16, boxShadow: "0 16px 48px rgba(0,0,0,.55)", zIndex: 80, overflow: "hidden" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", borderBottom: "1px solid #3A3A3E" }}>
             <strong style={{ fontSize: 16, color: "#F8F7F4" }}>Notifikasi</strong>
             {user && unread > 0 && <button type="button" onClick={markAll} style={{ background: "none", border: "none", color: "#F8F7F4", fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 6 }}>Tandai semua</button>}

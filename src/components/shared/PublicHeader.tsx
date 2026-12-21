@@ -5,8 +5,9 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { S, ACCENTS } from "@/lib/design"
-import { UserAvatar } from "./UserAvatar"
 import { NotificationBell } from "./NotificationBell"
+import { ProfileMenu } from "./ProfileMenu"
+import { Search } from "lucide-react"
 import type { User as SupaUser } from "@supabase/supabase-js"
 
 const NAV = [
@@ -101,11 +102,12 @@ export function PublicHeader({
           >
             Booking
           </Link>
-          {user && <NotificationBell user={user} accent={accent} />}
+          <Link href="/venues" aria-label="Cari venue" className="pub-header-icon">
+            <Search size={20} aria-hidden="true" />
+          </Link>
+          {user && <NotificationBell user={user} accent={accent} anchor="absolute" />}
           {user ? (
-            <Link href="/profile" aria-label="Profil" className="pub-header-avatar">
-              <UserAvatar user={user} size={36} accent={accent} />
-            </Link>
+            <ProfileMenu user={user} accent={accent} anchor="absolute" />
           ) : (
             <Link href="/profile" className="pub-header-cta" style={{ background: ctaBg ?? "#F8F7F4", color: ctaInk }}>
               Masuk
