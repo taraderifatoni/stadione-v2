@@ -101,7 +101,7 @@ export function DokuPaymentModal({
           {paymentUrl ? (
             <div className="text-center space-y-4">
               <CheckCircle2 className="h-12 w-12 text-green-500 mx-auto" />
-              <p className="text-sm text-[#B5AC8A]">
+              <p className="text-sm text-[#C9C8CE]">
                 Halaman pembayaran DOKU telah dibuka di tab baru.
                 {polling && " Menunggu pembayaran..."}
               </p>
@@ -114,7 +114,7 @@ export function DokuPaymentModal({
                 Buka Lagi
               </Button>
               {polling && (
-                <div className="flex items-center justify-center gap-2 text-sm text-[#B5AC8A]">
+                <div className="flex items-center justify-center gap-2 text-sm text-[#C9C8CE]">
                   <Loader2 className="h-3 w-3 animate-spin" />
                   Menunggu konfirmasi pembayaran...
                 </div>
@@ -122,10 +122,10 @@ export function DokuPaymentModal({
             </div>
           ) : (
             <>
-              <p className="text-sm text-[#B5AC8A]">
+              <p className="text-sm text-[#C9C8CE]">
                 Anda akan diarahkan ke halaman pembayaran DOKU untuk menyelesaikan transaksi.
               </p>
-              <p className="text-xs text-[#6B6558]">
+              <p className="text-xs text-[#9A99A1]">
                 Pembayaran dapat dilakukan via Virtual Account, QRIS, kartu kredit/debit, dan gerai retail.
               </p>
               <Button

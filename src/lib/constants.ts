@@ -37,5 +37,5 @@ export const SEMANTIC = {
   success: { bg: "#1B3A1D", text: "#4CAF50" },
   warning: { bg: "#3A2200", text: "#FFB300" },
   danger: { bg: "#3A1515", text: "#C62828" },
-  info: { bg: "#1A1816", text: "#6B6558" },
+  info: { bg: "#1B1B1E", text: "#9A99A1" },
 } as const

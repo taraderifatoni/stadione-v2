@@ -116,7 +116,7 @@ export default function StoreDetailPage() {
               <div className="m-product-art">
                 <KitPreview spec={{
                   product: p.product, template: Number(p.template) || 0,
-                  colors: Array.isArray(p.colors) && p.colors.length === 3 ? p.colors : ["#0a0a0a", "#ffffff", "#ccfa37"],
+                  colors: Array.isArray(p.colors) && p.colors.length === 3 ? p.colors : ["#0a0a0a", "#ffffff", "#E5FF38"],
                   font: 0, collar: "Bulat", sleeve: "Pendek", name: "", number: "", position: 0,
                 }} />
               </div>

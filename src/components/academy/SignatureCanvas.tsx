@@ -30,7 +30,7 @@ export function SignatureCanvas({ onSave }: { onSave: (dataUrl: string) => void 
     const x = ("touches" in e ? e.touches[0].clientX : e.clientX) - rect.left
     const y = ("touches" in e ? e.touches[0].clientY : e.clientY) - rect.top
     ctx.lineWidth = 2
-    ctx.strokeStyle = "#F5F0E8"
+    ctx.strokeStyle = "#F8F7F4"
     ctx.lineTo(x, y)
     ctx.stroke()
   }
@@ -54,7 +54,7 @@ export function SignatureCanvas({ onSave }: { onSave: (dataUrl: string) => void 
         ref={canvasRef}
         width={300}
         height={100}
-        className="border border-[#2E2C28] rounded-lg w-full touch-none bg-[#1A1816]"
+        className="border border-[#3A3A3E] rounded-lg w-full touch-none bg-[#1B1B1E]"
         onMouseDown={startDraw}
         onMouseMove={draw}
         onMouseUp={stopDraw}

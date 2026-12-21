@@ -129,7 +129,7 @@ type View =
   "pipeline" | "matrix" | "references" | "calendar" | "history" | "settings";
 
 const STATUS: Record<string, { label: string; cls: string }> = {
-  DRAFT: { label: "Draft", cls: "border-white/10 bg-white/5 text-[#B5AC8A]" },
+  DRAFT: { label: "Draft", cls: "border-white/10 bg-white/5 text-[#C9C8CE]" },
   PENDING_REVIEW: {
     label: "Perlu review",
     cls: "border-amber-500/30 bg-amber-500/10 text-amber-300",
@@ -144,7 +144,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   },
   ARCHIVED: {
     label: "Arsip",
-    cls: "border-white/10 bg-black/20 text-[#6B6558]",
+    cls: "border-white/10 bg-black/20 text-[#9A99A1]",
   },
   REJECTED: {
     label: "Ditolak",
@@ -367,18 +367,18 @@ export function ContentWorkspace() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0D0D0D] text-[#F5F0E8]">
-      <header className="sticky top-0 z-40 border-b border-[#2E2C28] bg-[#0D0D0D]/95 backdrop-blur-xl">
+    <div className="min-h-screen bg-[#101010] text-[#F8F7F4]">
+      <header className="sticky top-0 z-40 border-b border-[#3A3A3E] bg-[#101010]/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/admin/dashboard"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#2E2C28] bg-[#1A1816] text-[#B5AC8A] hover:border-[#84102D]"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#3A3A3E] bg-[#1B1B1E] text-[#C9C8CE] hover:border-[#84102D]"
             >
               <ArrowLeft size={18} />
             </Link>
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-[#B5AC8A]">
+              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-[#C9C8CE]">
                 <Trophy size={12} /> Stadione Sports Desk
               </div>
               <h1 className="truncate text-xl font-bold tracking-[-.03em] sm:text-2xl">
@@ -389,7 +389,7 @@ export function ContentWorkspace() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setManualOpen(true)}
-              className="hidden h-10 items-center gap-2 rounded-xl border border-[#2E2C28] bg-[#1A1816] px-4 text-xs font-bold hover:border-[#B5AC8A]/50 sm:inline-flex"
+              className="hidden h-10 items-center gap-2 rounded-xl border border-[#3A3A3E] bg-[#1B1B1E] px-4 text-xs font-bold hover:border-[#C9C8CE]/50 sm:inline-flex"
             >
               <Plus size={16} /> Buat manual
             </button>
@@ -451,14 +451,14 @@ export function ContentWorkspace() {
               setView("pipeline");
             }}
           />
-          <div className="rounded-2xl border border-[#2E2C28] bg-[#1A1816] p-4">
-            <div className="flex items-center justify-between text-[11px] font-bold text-[#B5AC8A]">
+          <div className="rounded-2xl border border-[#3A3A3E] bg-[#1B1B1E] p-4">
+            <div className="flex items-center justify-between text-[11px] font-bold text-[#C9C8CE]">
               <span>SerpApi bulan ini</span>
               <span>
                 {usage.used}/{usage.limit}
               </span>
             </div>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#242220]">
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#26262A]">
               <div
                 className="h-full rounded-full bg-[#84102D]"
                 style={{
@@ -466,7 +466,7 @@ export function ContentWorkspace() {
                 }}
               />
             </div>
-            <div className="mt-2 text-[10px] text-[#6B6558]">
+            <div className="mt-2 text-[10px] text-[#9A99A1]">
               Batas otomatis {usage.automatedLimit}. Cadangan{" "}
               {usage.limit - usage.automatedLimit} request.
             </div>
@@ -474,7 +474,7 @@ export function ContentWorkspace() {
         </section>
 
         <div className="mt-5 grid gap-5 xl:grid-cols-[250px_minmax(0,1fr)]">
-          <aside className="h-fit rounded-2xl border border-[#2E2C28] bg-[#1A1816] p-2 xl:sticky xl:top-24">
+          <aside className="h-fit rounded-2xl border border-[#3A3A3E] bg-[#1B1B1E] p-2 xl:sticky xl:top-24">
             <NavButton
               active={view === "pipeline"}
               icon={Newspaper}
@@ -511,14 +511,14 @@ export function ContentWorkspace() {
               label="Engine & koneksi"
               onClick={() => setView("settings")}
             />
-            <div className="mx-2 my-3 border-t border-[#2E2C28]" />
-            <div className="px-3 pb-3 text-[10px] leading-5 text-[#6B6558]">
+            <div className="mx-2 my-3 border-t border-[#3A3A3E]" />
+            <div className="px-3 pb-3 text-[10px] leading-5 text-[#9A99A1]">
               Tone editorial: data-first, energik, dekat dengan komunitas, dan
               anti-clickbait.
             </div>
           </aside>
 
-          <section className="min-w-0 rounded-2xl border border-[#2E2C28] bg-[#1A1816]">
+          <section className="min-w-0 rounded-2xl border border-[#3A3A3E] bg-[#1B1B1E]">
             {view === "pipeline" && (
               <Pipeline
                 items={filtered}
@@ -625,7 +625,7 @@ function Kpi({
   label,
   value,
   icon: Icon,
-  accent = "#B5AC8A",
+  accent = "#C9C8CE",
   onClick,
 }: {
   label: string;
@@ -637,10 +637,10 @@ function Kpi({
   return (
     <button
       onClick={onClick}
-      className="rounded-2xl border border-[#2E2C28] bg-[#1A1816] p-4 text-left transition hover:-translate-y-0.5 hover:border-[#84102D]"
+      className="rounded-2xl border border-[#3A3A3E] bg-[#1B1B1E] p-4 text-left transition hover:-translate-y-0.5 hover:border-[#84102D]"
     >
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold text-[#6B6558]">{label}</span>
+        <span className="text-[11px] font-bold text-[#9A99A1]">{label}</span>
         <Icon size={16} style={{ color: accent }} />
       </div>
       <div className="mt-3 text-2xl font-bold">{value}</div>
@@ -662,7 +662,7 @@ function NavButton({
   return (
     <button
       onClick={onClick}
-      className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-bold transition ${active ? "bg-[#84102D] text-white" : "text-[#B5AC8A] hover:bg-[#242220] hover:text-[#F5F0E8]"}`}
+      className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-bold transition ${active ? "bg-[#84102D] text-white" : "text-[#C9C8CE] hover:bg-[#26262A] hover:text-[#F8F7F4]"}`}
     >
       <Icon size={17} /> {label}
     </button>
@@ -752,24 +752,24 @@ function Pipeline({
   }
   return (
     <>
-      <div className="border-b border-[#2E2C28] p-4 sm:p-5">
+      <div className="border-b border-[#3A3A3E] p-4 sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
             <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6558]"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9A99A1]"
               size={16}
             />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari judul, kategori, sumber..."
-              className="h-11 w-full rounded-xl border border-[#2E2C28] bg-[#0D0D0D] pl-10 pr-3 text-xs outline-none focus:border-[#84102D]"
+              className="h-11 w-full rounded-xl border border-[#3A3A3E] bg-[#101010] pl-10 pr-3 text-xs outline-none focus:border-[#84102D]"
             />
           </div>
           <select
             value={kind}
             onChange={(e) => setKind(e.target.value)}
-            className="h-11 rounded-xl border border-[#2E2C28] bg-[#0D0D0D] px-3 text-xs font-bold"
+            className="h-11 rounded-xl border border-[#3A3A3E] bg-[#101010] px-3 text-xs font-bold"
           >
             <option value="ALL">Semua jenis</option>
             <option value="ARTICLE">Artikel</option>
@@ -778,7 +778,7 @@ function Pipeline({
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
-            className="h-11 rounded-xl border border-[#2E2C28] bg-[#0D0D0D] px-3 text-xs font-bold"
+            className="h-11 rounded-xl border border-[#3A3A3E] bg-[#101010] px-3 text-xs font-bold"
           >
             <option value="ALL">Semua status</option>
             {Object.entries(STATUS).map(([value, x]) => (
@@ -789,7 +789,7 @@ function Pipeline({
           </select>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <label className="inline-flex items-center gap-2 text-[11px] font-bold text-[#B5AC8A]">
+          <label className="inline-flex items-center gap-2 text-[11px] font-bold text-[#C9C8CE]">
             <input
               type="checkbox"
               checked={
@@ -805,14 +805,14 @@ function Pipeline({
             />
             Pilih semua
           </label>
-          <span className="text-[10px] text-[#6B6558]">
+          <span className="text-[10px] text-[#9A99A1]">
             {selectedIds.length} dipilih
           </span>
           <span className="text-[10px] text-[#8A8375]">Performa Instagram tersedia pada setiap posting yang tayang.</span>
           <select
             value={bulkAction}
             onChange={(e) => setBulkAction(e.target.value)}
-            className="ml-auto h-9 rounded-lg border border-[#2E2C28] bg-[#0D0D0D] px-3 text-[11px] font-bold"
+            className="ml-auto h-9 rounded-lg border border-[#3A3A3E] bg-[#101010] px-3 text-[11px] font-bold"
           >
             <option value="archive">Arsip CMS</option>
             <option value="delete">Hapus Instagram/Facebook + CMS</option>
@@ -826,7 +826,7 @@ function Pipeline({
           </button>
         </div>
       </div>
-      <div className="divide-y divide-[#2E2C28]">
+      <div className="divide-y divide-[#3A3A3E]">
         {loading ? (
           <Empty icon={LoaderCircle} text="Memuat workspace..." spin />
         ) : items.length ? (
@@ -875,7 +875,7 @@ function ContentRow({
     item.status,
   );
   return (
-    <div className="grid w-full grid-cols-[24px_56px_minmax(0,1fr)] gap-3 p-4 text-left transition hover:bg-[#242220]/60 sm:grid-cols-[24px_70px_minmax(0,1fr)_135px_100px_170px] sm:items-center sm:p-5">
+    <div className="grid w-full grid-cols-[24px_56px_minmax(0,1fr)] gap-3 p-4 text-left transition hover:bg-[#26262A]/60 sm:grid-cols-[24px_70px_minmax(0,1fr)_135px_100px_170px] sm:items-center sm:p-5">
       <input
         type="checkbox"
         checked={selected}
@@ -885,7 +885,7 @@ function ContentRow({
         className="accent-[#84102D] disabled:opacity-25"
       />
       <button onClick={onEdit} className="contents">
-        <div className="grid h-14 w-14 place-items-center overflow-hidden rounded-xl border border-[#2E2C28] bg-[#0D0D0D] sm:h-[70px] sm:w-[70px]">
+        <div className="grid h-14 w-14 place-items-center overflow-hidden rounded-xl border border-[#3A3A3E] bg-[#101010] sm:h-[70px] sm:w-[70px]">
           {cover ? (
             <img
               src={cover.image_url || cover.url || ""}
@@ -893,14 +893,14 @@ function ContentRow({
               className="h-full w-full object-cover"
             />
           ) : item.kind === "ARTICLE" ? (
-            <FileText size={22} className="text-[#B5AC8A]" />
+            <FileText size={22} className="text-[#C9C8CE]" />
           ) : (
-            <Video size={22} className="text-[#B5AC8A]" />
+            <Video size={22} className="text-[#C9C8CE]" />
           )}
         </div>
         <div className="min-w-0">
           <div className="mb-1 flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-[.12em] text-[#B5AC8A]">
+            <span className="text-[10px] font-bold uppercase tracking-[.12em] text-[#C9C8CE]">
               {item.kind === "ARTICLE"
                 ? "Artikel"
                 : `${item.platforms?.join(", ")} · ${item.format}`}
@@ -909,19 +909,19 @@ function ContentRow({
               <StatusBadge value={item.status} />
             </span>
           </div>
-          <h3 className="line-clamp-2 text-sm font-bold leading-5 text-[#F5F0E8]">
+          <h3 className="line-clamp-2 text-sm font-bold leading-5 text-[#F8F7F4]">
             {item.title}
           </h3>
-          <div className="mt-1 truncate text-[10px] text-[#6B6558]">
+          <div className="mt-1 truncate text-[10px] text-[#9A99A1]">
             {item.source_name || "Manual"} ·{" "}
             {item.category || "Belum dikategorikan"}
           </div>
         </div>
         <div className="hidden sm:block">
-          <div className="text-[10px] text-[#6B6558]">
+          <div className="text-[10px] text-[#9A99A1]">
             {item.status === "SCHEDULED" ? "Jadwal tayang" : "Terakhir diubah"}
           </div>
-          <div className="mt-1 text-xs font-semibold text-[#B5AC8A]">
+          <div className="mt-1 text-xs font-semibold text-[#C9C8CE]">
             {formatDate(
               item.status === "SCHEDULED" ? item.scheduled_at : item.updated_at,
             )}
@@ -972,14 +972,14 @@ function CalendarView({
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h2 className="text-lg font-bold">Kalender editorial</h2>
-          <p className="mt-1 text-xs text-[#6B6558]">
+          <p className="mt-1 text-xs text-[#9A99A1]">
             Artikel dan konten sosial dalam satu jadwal.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setCursor(new Date(year, month - 1, 1))}
-            className="grid h-9 w-9 place-items-center rounded-xl border border-[#2E2C28]"
+            className="grid h-9 w-9 place-items-center rounded-xl border border-[#3A3A3E]"
           >
             <ChevronLeft size={16} />
           </button>
@@ -991,17 +991,17 @@ function CalendarView({
           </div>
           <button
             onClick={() => setCursor(new Date(year, month + 1, 1))}
-            className="grid h-9 w-9 place-items-center rounded-xl border border-[#2E2C28]"
+            className="grid h-9 w-9 place-items-center rounded-xl border border-[#3A3A3E]"
           >
             <ChevronRight size={16} />
           </button>
         </div>
       </div>
-      <div className="grid grid-cols-7 overflow-hidden rounded-xl border border-[#2E2C28]">
+      <div className="grid grid-cols-7 overflow-hidden rounded-xl border border-[#3A3A3E]">
         {["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map((d) => (
           <div
             key={d}
-            className="border-b border-[#2E2C28] bg-[#242220] p-2 text-center text-[10px] font-bold text-[#B5AC8A]"
+            className="border-b border-[#3A3A3E] bg-[#26262A] p-2 text-center text-[10px] font-bold text-[#C9C8CE]"
           >
             {d}
           </div>
@@ -1009,14 +1009,14 @@ function CalendarView({
         {days.map((day) => (
           <div
             key={day.toISOString()}
-            className={`min-h-24 border-b border-r border-[#2E2C28] p-1.5 ${day.getMonth() === month ? "bg-[#0D0D0D]" : "bg-black/30 text-[#6B6558]"}`}
+            className={`min-h-24 border-b border-r border-[#3A3A3E] p-1.5 ${day.getMonth() === month ? "bg-[#101010]" : "bg-black/30 text-[#9A99A1]"}`}
           >
             <div className="mb-1 text-[10px] font-bold">{day.getDate()}</div>
             {(byDay.get(key(day)) || []).slice(0, 3).map((item) => (
               <button
                 key={item.id}
                 onClick={() => onEdit(item)}
-                className={`mb-1 block w-full truncate rounded px-1.5 py-1 text-left text-[9px] font-bold ${item.kind === "ARTICLE" ? "bg-[#84102D] text-white" : "bg-[#B5AC8A] text-[#0D0D0D]"}`}
+                className={`mb-1 block w-full truncate rounded px-1.5 py-1 text-left text-[9px] font-bold ${item.kind === "ARTICLE" ? "bg-[#84102D] text-white" : "bg-[#C9C8CE] text-[#101010]"}`}
               >
                 {item.title}
               </button>
@@ -1044,11 +1044,11 @@ function MatrixView({
   return (
     <div className="p-4 sm:p-6">
       <div className="mb-5">
-        <div className="text-[10px] font-bold uppercase tracking-[.18em] text-[#B5AC8A]">
+        <div className="text-[10px] font-bold uppercase tracking-[.18em] text-[#C9C8CE]">
           Ritme publikasi · WIB
         </div>
         <h2 className="mt-1 text-xl font-bold">Matriks jadwal mingguan</h2>
-        <p className="mt-1 max-w-3xl text-xs leading-5 text-[#6B6558]">
+        <p className="mt-1 max-w-3xl text-xs leading-5 text-[#9A99A1]">
           Slot adalah panduan editorial yang bisa dijadikan draft. Jadwal
           pertandingan aktual mengubah tema; hasil, starting XI, dan live update
           perlu verifikasi sumber terkini.
@@ -1059,16 +1059,16 @@ function MatrixView({
         {columns.map((column) => (
           <div
             key={column}
-            className="hidden rounded-xl bg-[#242220] px-3 py-3 text-[11px] font-bold text-[#B5AC8A] lg:block"
+            className="hidden rounded-xl bg-[#26262A] px-3 py-3 text-[11px] font-bold text-[#C9C8CE] lg:block"
           >
             {column}
           </div>
         ))}
         {times.map((time) => (
           <Fragment key={time.value}>
-            <div className="flex items-center gap-3 rounded-xl border border-[#2E2C28] bg-[#0D0D0D] p-3 lg:block">
+            <div className="flex items-center gap-3 rounded-xl border border-[#3A3A3E] bg-[#101010] p-3 lg:block">
               <div className="text-sm font-bold">{time.label}</div>
-              <div className="text-[10px] text-[#6B6558]">{time.window}</div>
+              <div className="text-[10px] text-[#9A99A1]">{time.window}</div>
             </div>
             {columns.map((column) => {
               const group =
@@ -1085,13 +1085,13 @@ function MatrixView({
                   key={`${time.value}-${column}`}
                   onClick={() => onCreate(slot)}
                   disabled={pending}
-                  className="rounded-xl border border-[#2E2C28] bg-[#0D0D0D] p-3 text-left transition hover:border-[#84102D] disabled:opacity-50"
+                  className="rounded-xl border border-[#3A3A3E] bg-[#101010] p-3 text-left transition hover:border-[#84102D] disabled:opacity-50"
                 >
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <span className="text-[9px] font-bold uppercase tracking-[.1em] text-[#A51A3A]">
                       {column} · {slot.time} WIB
                     </span>
-                    <Plus size={14} className="shrink-0 text-[#B5AC8A]" />
+                    <Plus size={14} className="shrink-0 text-[#C9C8CE]" />
                   </div>
                   <div className="text-xs font-bold leading-5">
                     {slot.label}
@@ -1100,7 +1100,7 @@ function MatrixView({
                     {slot.theme}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    <span className="inline-flex rounded-full border border-[#2E2C28] px-2 py-1 text-[9px] text-[#B5AC8A]">
+                    <span className="inline-flex rounded-full border border-[#3A3A3E] px-2 py-1 text-[9px] text-[#C9C8CE]">
                       {slot.pillar}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full border border-[#84102D]/40 bg-[#84102D]/10 px-2 py-1 text-[9px] text-[#D58A9D]">
@@ -1118,8 +1118,8 @@ function MatrixView({
           </Fragment>
         ))}
       </div>
-      <div className="mt-5 rounded-xl border border-[#2E2C28] bg-[#0D0D0D] p-4 text-[10px] leading-5 text-[#8A8375]">
-        <strong className="text-[#B5AC8A]">Panduan visual cover:</strong> satu
+      <div className="mt-5 rounded-xl border border-[#3A3A3E] bg-[#101010] p-4 text-[10px] leading-5 text-[#8A8375]">
+        <strong className="text-[#C9C8CE]">Panduan visual cover:</strong> satu
         foto asli berizin sebagai fokus, judul 3–7 kata, crop dengan
         wajah/subjek tetap utuh, grading kontras dan grain tipis, aksen
         burgundy/charcoal/cream. Thumbnail SerpApi, Pinterest, dan video TikTok
@@ -1230,27 +1230,27 @@ function MonthlyReferences() {
     <div className="p-4 sm:p-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-[.18em] text-[#B5AC8A]">
+          <div className="text-[10px] font-bold uppercase tracking-[.18em] text-[#C9C8CE]">
             Pustaka acuan desain
           </div>
           <h2 className="mt-1 text-xl font-bold">Referensi visual bulanan</h2>
-          <p className="mt-1 max-w-3xl text-xs leading-5 text-[#6B6558]">
+          <p className="mt-1 max-w-3xl text-xs leading-5 text-[#9A99A1]">
             Simpan maksimal lima acuan untuk kebutuhan berbeda. Gunakan link
             HTTPS dari situs mana pun atau upload gambar; acuan tidak otomatis
             menjadi izin publikasi.
           </p>
         </div>
-        <label className="text-[10px] font-bold text-[#B5AC8A]">
+        <label className="text-[10px] font-bold text-[#C9C8CE]">
           Bulan
           <input
             type="month"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="mt-1 block h-10 rounded-xl border border-[#2E2C28] bg-[#0D0D0D] px-3 text-xs text-[#F5F0E8]"
+            className="mt-1 block h-10 rounded-xl border border-[#3A3A3E] bg-[#101010] px-3 text-xs text-[#F8F7F4]"
           />
         </label>
       </div>
-      <div className="mb-5 rounded-2xl border border-[#2E2C28] bg-[#0D0D0D] p-4 sm:p-5">
+      <div className="mb-5 rounded-2xl border border-[#3A3A3E] bg-[#101010] p-4 sm:p-5">
         <div className="text-xs font-bold">Tambah acuan {month}</div>
         <form onSubmit={addReference} className="mt-3 grid gap-3">
           <Field label="Kegunaan">
@@ -1280,7 +1280,7 @@ function MonthlyReferences() {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => setFile(e.target.files?.[0] || null)}
-              className="block w-full text-[10px] text-[#B5AC8A] file:mr-2 file:rounded-lg file:border-0 file:bg-[#84102D] file:px-3 file:py-2 file:text-white"
+              className="block w-full text-[10px] text-[#C9C8CE] file:mr-2 file:rounded-lg file:border-0 file:bg-[#84102D] file:px-3 file:py-2 file:text-white"
             />
           </Field>
           <Field label="Catatan yang perlu diikuti">
@@ -1300,7 +1300,7 @@ function MonthlyReferences() {
           </button>
         </form>
       </div>
-      <div className="mb-3 text-xs font-bold text-[#B5AC8A]">
+      <div className="mb-3 text-xs font-bold text-[#C9C8CE]">
         {items.length}/5 referensi · {month}
       </div>
       {loadedMonth !== month ? (
@@ -1310,7 +1310,7 @@ function MonthlyReferences() {
           {items.map((item) => (
             <article
               key={item.id}
-              className="rounded-xl border border-[#2E2C28] bg-[#0D0D0D] p-4"
+              className="rounded-xl border border-[#3A3A3E] bg-[#101010] p-4"
             >
               <div className="mb-3 flex items-center justify-between gap-3">
                 <span className="rounded-full bg-[#84102D]/20 px-2.5 py-1 text-[9px] font-bold text-[#D58A9D]">
@@ -1319,7 +1319,7 @@ function MonthlyReferences() {
                 <button
                   onClick={() => void removeReference(item.id)}
                   aria-label="Hapus referensi"
-                  className="rounded-lg border border-[#2E2C28] p-2 text-[#8A8375] hover:text-red-300"
+                  className="rounded-lg border border-[#3A3A3E] p-2 text-[#8A8375] hover:text-red-300"
                 >
                   <Trash2 size={14} />
                 </button>
@@ -1328,7 +1328,7 @@ function MonthlyReferences() {
                 href={item.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-w-0 items-center gap-2 break-all text-xs font-bold text-[#F5F0E8] hover:text-[#B5AC8A]"
+                className="inline-flex min-w-0 items-center gap-2 break-all text-xs font-bold text-[#F8F7F4] hover:text-[#C9C8CE]"
               >
                 <ExternalLink size={14} className="shrink-0" />
                 {item.source_platform === "UPLOAD"
@@ -1336,18 +1336,18 @@ function MonthlyReferences() {
                   : item.url}
               </a>
               {item.note && (
-                <p className="mt-3 whitespace-pre-wrap text-[11px] leading-5 text-[#B5AC8A]">
+                <p className="mt-3 whitespace-pre-wrap text-[11px] leading-5 text-[#C9C8CE]">
                   {item.note}
                 </p>
               )}
-              <div className="mt-3 text-[9px] text-[#6B6558]">
+              <div className="mt-3 text-[9px] text-[#9A99A1]">
                 Ditambahkan {formatDate(item.created_at)}
               </div>
             </article>
           ))}
         </div>
       ) : (
-        <div className="rounded-xl border border-dashed border-[#3A3732] px-5 py-12 text-center text-xs text-[#6B6558]">
+        <div className="rounded-xl border border-dashed border-[#3A3732] px-5 py-12 text-center text-xs text-[#9A99A1]">
           Belum ada acuan desain untuk bulan ini.
         </div>
       )}
@@ -1365,13 +1365,13 @@ function HistoryView({
   const names = new Map(items.map((item) => [item.id, item.title]));
   return (
     <div>
-      <div className="border-b border-[#2E2C28] p-5">
+      <div className="border-b border-[#3A3A3E] p-5">
         <h2 className="text-lg font-bold">Riwayat aktivitas</h2>
-        <p className="mt-1 text-xs text-[#6B6558]">
+        <p className="mt-1 text-xs text-[#9A99A1]">
           Jejak perubahan status untuk kebutuhan kontrol redaksi.
         </p>
       </div>
-      <div className="divide-y divide-[#2E2C28]">
+      <div className="divide-y divide-[#3A3A3E]">
         {activities.length ? (
           activities.map((a) => (
             <div key={a.id} className="flex gap-3 p-4 sm:p-5">
@@ -1382,7 +1382,7 @@ function HistoryView({
                 <div className="truncate text-xs font-bold">
                   {names.get(a.content_id) || "Konten"}
                 </div>
-                <div className="mt-1 text-[10px] text-[#6B6558]">
+                <div className="mt-1 text-[10px] text-[#9A99A1]">
                   {a.action.replaceAll("_", " ")} · {a.from_status || "baru"} →{" "}
                   {a.to_status || "tetap"} · {formatDate(a.created_at)}
                 </div>
@@ -1432,17 +1432,17 @@ function SettingsView({
   return (
     <div className="p-4 sm:p-6">
       <h2 className="text-lg font-bold">Engine & koneksi</h2>
-      <p className="mt-1 text-xs text-[#6B6558]">
+      <p className="mt-1 text-xs text-[#9A99A1]">
         SerpApi menyediakan Google News, Google Trends, dan pencarian video
         pendek. Pencarian video dapat memuat tautan TikTok, bukan feed tren
         TikTok native.
       </p>
       <div className="mt-5 grid gap-3 lg:grid-cols-2">
-        <div className="rounded-2xl border border-[#2E2C28] bg-[#0D0D0D] p-4">
+        <div className="rounded-2xl border border-[#3A3A3E] bg-[#101010] p-4">
           <div className="flex items-center justify-between">
             <div>
               <div className="text-xs font-bold">SerpApi</div>
-              <div className="mt-1 text-[10px] text-[#6B6558]">
+              <div className="mt-1 text-[10px] text-[#9A99A1]">
                 {usage.configured
                   ? "Kunci API terpasang di server"
                   : "Kunci API belum terpasang"}
@@ -1452,25 +1452,25 @@ function SettingsView({
               className={`h-2.5 w-2.5 rounded-full ${usage.configured ? "bg-emerald-400" : "bg-amber-400"}`}
             />
           </div>
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#242220]">
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#26262A]">
             <div
               className="h-full bg-[#84102D]"
               style={{ width: `${Math.min(100, usage.used)}%` }}
             />
           </div>
-          <div className="mt-2 flex justify-between text-[10px] text-[#6B6558]">
+          <div className="mt-2 flex justify-between text-[10px] text-[#9A99A1]">
             <span>{usage.used} terpakai</span>
             <span>{usage.limit - usage.used} tersisa</span>
           </div>
-          <p className="mt-3 text-[10px] leading-4 text-[#6B6558]">
+          <p className="mt-3 text-[10px] leading-4 text-[#9A99A1]">
             Rencana hemat: 2 pencarian harian (News + Sports Trends), video
             pendek mingguan; sekitar 67 request/bulan. Hard stop otomatis: 93
             dari 100.
           </p>
         </div>
-        <div className="rounded-2xl border border-[#2E2C28] bg-[#0D0D0D] p-4">
+        <div className="rounded-2xl border border-[#3A3A3E] bg-[#101010] p-4">
           <div className="text-xs font-bold">Meta API</div>
-          <div className="mt-1 text-[10px] leading-5 text-[#6B6558]">
+          <div className="mt-1 text-[10px] leading-5 text-[#9A99A1]">
             Publikasi Instagram menggunakan Graph API. Facebook belum tersedia.{" "}
             {schedulerEnabled
               ? "Penjadwalan otomatis aktif."
@@ -1489,15 +1489,15 @@ function SettingsView({
         {sources.map(([label, description, key]) => (
           <div
             key={key}
-            className="flex items-center justify-between rounded-xl border border-[#2E2C28] bg-[#0D0D0D] p-3"
+            className="flex items-center justify-between rounded-xl border border-[#3A3A3E] bg-[#101010] p-3"
           >
             <div>
               <div className="text-xs font-bold">{label}</div>
-              <div className="mt-1 text-[10px] text-[#6B6558]">
+              <div className="mt-1 text-[10px] text-[#9A99A1]">
                 {description}
               </div>
             </div>
-            <span className="text-[10px] font-bold text-[#B5AC8A]">
+            <span className="text-[10px] font-bold text-[#C9C8CE]">
               {pool?.sources?.[key]
                 ? `${pool.sources[key].items.length} item`
                 : "Belum diambil"}
@@ -1576,16 +1576,16 @@ function TrendModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="max-h-[94vh] w-full max-w-5xl overflow-hidden rounded-t-3xl border border-[#2E2C28] bg-[#1A1816] sm:rounded-3xl">
-        <div className="flex items-start justify-between border-b border-[#2E2C28] p-5">
+      <div className="max-h-[94vh] w-full max-w-5xl overflow-hidden rounded-t-3xl border border-[#3A3A3E] bg-[#1B1B1E] sm:rounded-3xl">
+        <div className="flex items-start justify-between border-b border-[#3A3A3E] p-5">
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-[.18em] text-[#B5AC8A]">
+            <div className="text-[10px] font-bold uppercase tracking-[.18em] text-[#C9C8CE]">
               Suggest berita viral
             </div>
             <h2 className="mt-1 text-xl font-bold">
               Kandidat untuk posting manual
             </h2>
-            <p className="mt-1 text-[11px] text-[#6B6558]">
+            <p className="mt-1 text-[11px] text-[#9A99A1]">
               Buka sumber lalu buat draf Artikel + Carousel, Reels, atau
               keduanya. Nama portal disimpan untuk pemeriksaan internal dan
               tidak dimasukkan ke naskah publik.
@@ -1593,17 +1593,17 @@ function TrendModal({
           </div>
           <button
             onClick={onClose}
-            className="grid h-9 w-9 place-items-center rounded-xl bg-[#242220]"
+            className="grid h-9 w-9 place-items-center rounded-xl bg-[#26262A]"
           >
             <X size={16} />
           </button>
         </div>
-        <div className="flex gap-2 overflow-x-auto border-b border-[#2E2C28] p-3">
+        <div className="flex gap-2 overflow-x-auto border-b border-[#3A3A3E] p-3">
           {options.map((o) => (
             <button
               key={o.key}
               onClick={() => setSource(o.key)}
-              className={`shrink-0 rounded-xl px-3 py-2 text-xs font-bold ${source === o.key ? "bg-[#84102D] text-white" : "bg-[#242220] text-[#B5AC8A]"}`}
+              className={`shrink-0 rounded-xl px-3 py-2 text-xs font-bold ${source === o.key ? "bg-[#84102D] text-white" : "bg-[#26262A] text-[#C9C8CE]"}`}
             >
               {o.label}{" "}
               <span className="ml-1 opacity-60">
@@ -1614,7 +1614,7 @@ function TrendModal({
           <button
             onClick={onRefresh}
             disabled={pending}
-            className="ml-auto shrink-0 rounded-xl border border-[#2E2C28] px-3 py-2 text-xs font-bold text-[#B5AC8A]"
+            className="ml-auto shrink-0 rounded-xl border border-[#3A3A3E] px-3 py-2 text-xs font-bold text-[#C9C8CE]"
           >
             Refresh cache
           </button>
@@ -1626,7 +1626,7 @@ function TrendModal({
               return (
                 <div
                   key={candidate.id || `${source}-${index}`}
-                  className="overflow-hidden rounded-2xl border border-[#2E2C28] bg-[#0D0D0D]"
+                  className="overflow-hidden rounded-2xl border border-[#3A3A3E] bg-[#101010]"
                 >
                   <div className="flex gap-3 p-3">
                     {candidate.imageUrl ? (
@@ -1636,13 +1636,13 @@ function TrendModal({
                         className="h-20 w-24 shrink-0 rounded-xl object-cover"
                       />
                     ) : (
-                      <div className="grid h-20 w-24 shrink-0 place-items-center rounded-xl bg-[#242220]">
+                      <div className="grid h-20 w-24 shrink-0 place-items-center rounded-xl bg-[#26262A]">
                         <Trophy size={20} />
                       </div>
                     )}
                     <div className="min-w-0">
                       <div className="flex flex-wrap gap-2">
-                        <span className="text-[9px] font-bold uppercase text-[#B5AC8A]">
+                        <span className="text-[9px] font-bold uppercase text-[#C9C8CE]">
                           {candidate.source || source}
                         </span>
                         <span className="rounded bg-[#84102D]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#D58A9D]">
@@ -1659,10 +1659,10 @@ function TrendModal({
                       {candidate.snippet}
                     </p>
                   )}
-                  <p className="px-3 pb-3 text-[10px] text-[#B5AC8A]">
+                  <p className="px-3 pb-3 text-[10px] text-[#C9C8CE]">
                     {viral.reason}
                   </p>
-                  <div className="flex items-center justify-between border-y border-[#2E2C28] px-3 py-2">
+                  <div className="flex items-center justify-between border-y border-[#3A3A3E] px-3 py-2">
                     {candidate.sourceUrl ? (
                       <a
                         href={candidate.sourceUrl}
@@ -1677,7 +1677,7 @@ function TrendModal({
                         Link sumber belum tersedia
                       </span>
                     )}
-                    <span className="text-[9px] text-[#6B6558]">
+                    <span className="text-[9px] text-[#9A99A1]">
                       Mode manual · tidak autopost
                     </span>
                   </div>
@@ -1706,7 +1706,7 @@ function TrendModal({
                     <button
                       disabled={pending}
                       onClick={() => onCreate(candidate, "REJECT")}
-                      className="rounded-lg border border-[#2E2C28] px-2 py-2 text-[10px] font-bold text-[#8A8375]"
+                      className="rounded-lg border border-[#3A3A3E] px-2 py-2 text-[10px] font-bold text-[#8A8375]"
                     >
                       Lewati
                     </button>
@@ -1757,26 +1757,26 @@ function ManualModal({
   }
   return (
     <SimpleModal title="Buat draf manual" onClose={onClose}>
-      <label className="text-[11px] font-bold text-[#B5AC8A]">
+      <label className="text-[11px] font-bold text-[#C9C8CE]">
         Jenis konten
       </label>
       <select
         value={kind}
         onChange={(e) => setKind(e.target.value)}
-        className="mt-2 h-11 w-full rounded-xl border border-[#2E2C28] bg-[#0D0D0D] px-3 text-xs"
+        className="mt-2 h-11 w-full rounded-xl border border-[#3A3A3E] bg-[#101010] px-3 text-xs"
       >
         <option value="ARTICLE">Artikel website</option>
         <option value="SOCIAL">Konten Instagram</option>
       </select>
       {kind === "SOCIAL" && (
         <>
-          <label className="mt-4 block text-[11px] font-bold text-[#B5AC8A]">
+          <label className="mt-4 block text-[11px] font-bold text-[#C9C8CE]">
             Format sosial
           </label>
           <select
             value={format}
             onChange={(e) => setFormat(e.target.value)}
-            className="mt-2 h-11 w-full rounded-xl border border-[#2E2C28] bg-[#0D0D0D] px-3 text-xs"
+            className="mt-2 h-11 w-full rounded-xl border border-[#3A3A3E] bg-[#101010] px-3 text-xs"
           >
             <option value="SINGLE_IMAGE">Gambar tunggal</option>
             <option value="CAROUSEL">Carousel</option>
@@ -1784,13 +1784,13 @@ function ManualModal({
           </select>
         </>
       )}
-      <label className="mt-4 block text-[11px] font-bold text-[#B5AC8A]">
+      <label className="mt-4 block text-[11px] font-bold text-[#C9C8CE]">
         Judul kerja
       </label>
       <input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        className="mt-2 h-11 w-full rounded-xl border border-[#2E2C28] bg-[#0D0D0D] px-3 text-xs outline-none focus:border-[#84102D]"
+        className="mt-2 h-11 w-full rounded-xl border border-[#3A3A3E] bg-[#101010] px-3 text-xs outline-none focus:border-[#84102D]"
         placeholder="Tulis judul konten..."
       />
       <button
@@ -2059,10 +2059,10 @@ function EditorModal({
           if (e.target === e.currentTarget) onClose();
         }}
       >
-        <div className="h-full w-full max-w-3xl overflow-y-auto border-l border-[#2E2C28] bg-[#1A1816]">
-          <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#2E2C28] bg-[#1A1816]/95 p-5 backdrop-blur">
+        <div className="h-full w-full max-w-3xl overflow-y-auto border-l border-[#3A3A3E] bg-[#1B1B1E]">
+          <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#3A3A3E] bg-[#1B1B1E]/95 p-5 backdrop-blur">
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-[.16em] text-[#B5AC8A]">
+              <div className="text-[10px] font-bold uppercase tracking-[.16em] text-[#C9C8CE]">
                 {item.kind === "ARTICLE"
                   ? "Article editor"
                   : `${item.platforms?.join(", ")} · ${item.format}`}
@@ -2071,13 +2071,13 @@ function EditorModal({
             </div>
             <button
               onClick={onClose}
-              className="grid h-9 w-9 place-items-center rounded-xl bg-[#242220]"
+              className="grid h-9 w-9 place-items-center rounded-xl bg-[#26262A]"
             >
               <X size={16} />
             </button>
           </div>
           <div className="space-y-4 p-5">
-            {postedInstagram && <div className="rounded-xl border border-[#2E2C28] p-4 text-xs leading-relaxed text-[#B5AC8A]">Posting ini telah diterbitkan. Gunakan Aksi untuk hapus Instagram + CMS atau arsip. Artikel pasangan dikelola terpisah. {meta.archive_scope === "CMS_ONLY" ? "Arsip saat ini hanya di CMS; Instagram tetap tayang." : meta.archive_scope === "INSTAGRAM_REPORTED" ? "Arsip Instagram dicatat berdasarkan konfirmasi pengguna." : ""}</div>}
+            {postedInstagram && <div className="rounded-xl border border-[#3A3A3E] p-4 text-xs leading-relaxed text-[#C9C8CE]">Posting ini telah diterbitkan. Gunakan Aksi untuk hapus Instagram + CMS atau arsip. Artikel pasangan dikelola terpisah. {meta.archive_scope === "CMS_ONLY" ? "Arsip saat ini hanya di CMS; Instagram tetap tayang." : meta.archive_scope === "INSTAGRAM_REPORTED" ? "Arsip Instagram dicatat berdasarkan konfirmasi pengguna." : ""}</div>}
             {item.kind === "SOCIAL" &&
               ["DRAFT", "PENDING_REVIEW"].includes(item.status) && (
                 <div className="rounded-xl border border-[#84102D]/50 bg-[#84102D]/10 p-4 text-xs">
@@ -2106,7 +2106,7 @@ function EditorModal({
               )}
             {item.format === "REEL" && ["DRAFT", "PENDING_REVIEW"].includes(item.status) && <div className="space-y-3 rounded-xl border border-[#514237] p-4 text-xs">
               <p className="font-bold">Narasi dan musik Reels ilustrasi</p>
-              <p className="text-[#B5AC8A]">Isi naskah setiap adegan di packet. Narasi AI otomatis menyesuaikan durasi. Unggah atau pilih musik berizin dan masukkan URL publik; narasi tetap dominan.</p>
+              <p className="text-[#C9C8CE]">Isi naskah setiap adegan di packet. Narasi AI otomatis menyesuaikan durasi. Unggah atau pilih musik berizin dan masukkan URL publik; narasi tetap dominan.</p>
               {illustratedAudio && <label className="block">Gerak visual
                 <select aria-label="Gerak visual Reels" className="input mt-1" value={illustratedAudio.motion || "static"} onChange={e=>selectReelMotion(e.target.value as "static" | "photo-pan")}>
                   <option value="static">Ilustrasi tetap</option><option value="photo-pan">Foto bergerak halus</option>
@@ -2200,7 +2200,7 @@ function EditorModal({
               <>
                 <button
                   onClick={() => setCoverOpen(true)}
-                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#84102D]/50 bg-[#84102D]/10 px-3 text-[11px] font-bold text-[#F5F0E8]"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#84102D]/50 bg-[#84102D]/10 px-3 text-[11px] font-bold text-[#F8F7F4]"
                 >
                   <Sparkles size={14} />
                   Buat cover film dari foto asli
@@ -2240,13 +2240,13 @@ function EditorModal({
                     placeholder="https://.../media.jpg"
                   />
                 </Field>
-                {item.format === "REEL" && <div className="space-y-2 rounded-xl border border-[#2E2C28] p-3"><p className="font-bold">Cover Reels</p><input className="input" value={reelCoverUrl} onChange={e=>setReelCoverUrl(e.target.value)} placeholder="URL JPEG cover publik (HTTPS)"/><input className="input" value={reelCoverSha} onChange={e=>setReelCoverSha(e.target.value)} placeholder="SHA-256 berkas cover"/><p className="text-xs text-[#8A8375]">Cover dipakai saat membuat kontainer Meta; checksum wajib cocok.</p>{reelCoverUrl && <img src={reelCoverUrl} alt="Preview cover Reels" className="max-h-72 rounded-lg" />}</div>}
+                {item.format === "REEL" && <div className="space-y-2 rounded-xl border border-[#3A3A3E] p-3"><p className="font-bold">Cover Reels</p><input className="input" value={reelCoverUrl} onChange={e=>setReelCoverUrl(e.target.value)} placeholder="URL JPEG cover publik (HTTPS)"/><input className="input" value={reelCoverSha} onChange={e=>setReelCoverSha(e.target.value)} placeholder="SHA-256 berkas cover"/><p className="text-xs text-[#8A8375]">Cover dipakai saat membuat kontainer Meta; checksum wajib cocok.</p>{reelCoverUrl && <img src={reelCoverUrl} alt="Preview cover Reels" className="max-h-72 rounded-lg" />}</div>}
                 {item.format === "REEL" && item.assets?.[0]?.video_url && (
                   <video controls playsInline className="max-h-[600px] rounded-xl" src={item.assets[0].video_url} />
                 )}
                 {item.format === "CAROUSEL" && (
                   <div>
-                    <div className="mb-2 text-[11px] font-bold text-[#B5AC8A]">
+                    <div className="mb-2 text-[11px] font-bold text-[#C9C8CE]">
                       Preview struktur carousel
                     </div>
                     <div className="flex gap-3 overflow-x-auto pb-2">
@@ -2258,8 +2258,8 @@ function EditorModal({
                 )}
               </>
             )}
-            <div className="space-y-2 rounded-xl border border-[#2E2C28] bg-[#0D0D0D] p-3 text-[10px] leading-5">
-              <div className="text-[#B5AC8A]">
+            <div className="space-y-2 rounded-xl border border-[#3A3A3E] bg-[#101010] p-3 text-[10px] leading-5">
+              <div className="text-[#C9C8CE]">
                 Gate publikasi · perlu fakta dan aset yang lolos pengecekan
               </div>
               <label className="flex items-start gap-2 text-[#8A8375]">
@@ -2287,15 +2287,15 @@ function EditorModal({
                   href={item.source_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-block text-[#B5AC8A] underline"
+                  className="inline-block text-[#C9C8CE] underline"
                 >
                   Buka sumber
                 </a>
               )}
             </div>
-            <div className="flex items-center justify-between gap-3 border-t border-[#2E2C28] pt-4">
+            <div className="flex items-center justify-between gap-3 border-t border-[#3A3A3E] pt-4">
               {attempt && (
-                <span className="text-[10px] text-[#B5AC8A]">
+                <span className="text-[10px] text-[#C9C8CE]">
                   Meta: {attempt.state}
                   {attempt.error_message ? ` · ${attempt.error_message}` : ""}
                 </span>
@@ -2304,7 +2304,7 @@ function EditorModal({
                 <summary className="flex h-11 cursor-pointer list-none items-center gap-2 rounded-xl bg-[#84102D] px-5 text-xs font-bold text-white">
                   Aksi <ChevronDown size={15} />
                 </summary>
-                <div className="absolute bottom-12 right-0 z-20 grid min-w-64 gap-1 rounded-xl border border-[#2E2C28] bg-[#0D0D0D] p-2 shadow-2xl">
+                <div className="absolute bottom-12 right-0 z-20 grid min-w-64 gap-1 rounded-xl border border-[#3A3A3E] bg-[#101010] p-2 shadow-2xl">
                   {!editingLocked && <>
                   <Action
                     label="Simpan draf"
@@ -2384,7 +2384,7 @@ function EditorModal({
         </div>
       </div>
       {remoteAction && <SimpleModal title={remoteAction === "archive" ? "Arsip posting Instagram" : "Konfirmasi posting sudah dihapus"} onClose={() => setRemoteAction(null)}>
-        <p className="text-xs leading-relaxed text-[#B5AC8A]">{remoteAction === "archive" ? "Instagram belum menyediakan arsip lewat API. Buka posting di aplikasi Instagram, pilih menu titik tiga lalu Arsipkan. Setelah selesai, centang konfirmasi untuk mencatat arsip di CMS." : "Gunakan ini hanya jika kamu sudah menghapus posting lewat Instagram. Konfirmasi ini dicatat sebagai laporan kamu, bukan verifikasi otomatis dari Meta."}</p>
+        <p className="text-xs leading-relaxed text-[#C9C8CE]">{remoteAction === "archive" ? "Instagram belum menyediakan arsip lewat API. Buka posting di aplikasi Instagram, pilih menu titik tiga lalu Arsipkan. Setelah selesai, centang konfirmasi untuk mencatat arsip di CMS." : "Gunakan ini hanya jika kamu sudah menghapus posting lewat Instagram. Konfirmasi ini dicatat sebagai laporan kamu, bukan verifikasi otomatis dari Meta."}</p>
         <a href={item.external_url || "https://www.instagram.com/stadione.id/"} target="_blank" rel="noreferrer" className="my-4 inline-block text-xs font-bold underline">Buka Instagram</a>
         <label className="flex gap-2 text-xs"><input type="checkbox" checked={remoteConfirmed} onChange={e => setRemoteConfirmed(e.target.checked)} className="accent-[#84102D]" />Saya sudah {remoteAction === "archive" ? "mengarsipkan" : "menghapus"} posting ini di Instagram.</label>
         <button disabled={!remoteConfirmed || managementBusy} onClick={() => remoteAction === "archive" ? void manageArchive("archive", true) : void deleteItem(true)} className="mt-5 rounded-xl bg-[#84102D] px-4 py-3 text-xs font-bold disabled:opacity-40">{managementBusy ? "Memproses…" : remoteAction === "archive" ? "Catat arsip Instagram" : "Hapus dari CMS"}</button>
@@ -2423,7 +2423,7 @@ function SlidePreview({ asset, index }: { asset: Asset; index: number }) {
         disabled={!previewUrl}
         aria-label={`Perbesar slide ${index + 1}`}
         title={previewUrl ? "Klik untuk memperbesar" : undefined}
-        className={`relative aspect-[4/5] w-44 shrink-0 overflow-hidden rounded-2xl border border-[#2E2C28] bg-[#eee9dd] text-[#191714] ${renderedUrl ? "" : "p-4"}`}
+        className={`relative aspect-[4/5] w-44 shrink-0 overflow-hidden rounded-2xl border border-[#3A3A3E] bg-[#eee9dd] text-[#191714] ${renderedUrl ? "" : "p-4"}`}
       >
         {renderedUrl ? (
           <img
@@ -2532,7 +2532,7 @@ function CoverModal({
       canvas.height = height;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      ctx.fillStyle = "#0d0d0d";
+      ctx.fillStyle = "#101010";
       ctx.fillRect(0, 0, width, height);
       const scale = Math.max(width / img.width, height / img.height),
         drawW = img.width * scale,
@@ -2578,9 +2578,9 @@ function CoverModal({
       vignette.addColorStop(1, "rgba(0,0,0,.28)");
       ctx.fillStyle = vignette;
       ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = "#B5AC8A";
+      ctx.fillStyle = "#C9C8CE";
       ctx.fillRect(74, 82, 5, 74);
-      ctx.fillStyle = "#F5F0E8";
+      ctx.fillStyle = "#F8F7F4";
       ctx.font = "700 25px Arial, sans-serif";
       ctx.letterSpacing = "7px";
       ctx.fillText("STADIONE  /  SPORTS DESK", 99, 111);
@@ -2601,7 +2601,7 @@ function CoverModal({
       });
       if (line) lines.push(line);
       let y = Math.min(1010, 930 + Math.max(0, 3 - lines.length) * 46);
-      ctx.fillStyle = "#F5F0E8";
+      ctx.fillStyle = "#F8F7F4";
       ctx.font = "700 86px Georgia, serif";
       lines.slice(0, 4).forEach((text) => {
         ctx.fillText(text, 78, y);
@@ -2686,10 +2686,10 @@ function CoverModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="max-h-[96vh] w-full max-w-5xl overflow-y-auto rounded-t-3xl border border-[#2E2C28] bg-[#1A1816] p-4 sm:rounded-3xl sm:p-6">
+      <div className="max-h-[96vh] w-full max-w-5xl overflow-y-auto rounded-t-3xl border border-[#3A3A3E] bg-[#1B1B1E] p-4 sm:rounded-3xl sm:p-6">
         <div className="flex items-start justify-between">
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-[.18em] text-[#B5AC8A]">
+            <div className="text-[10px] font-bold uppercase tracking-[.18em] text-[#C9C8CE]">
               Photo-led cover · 4:5
             </div>
             <h2 className="mt-1 text-xl font-bold">
@@ -2702,20 +2702,20 @@ function CoverModal({
           </div>
           <button
             onClick={onClose}
-            className="grid h-9 w-9 place-items-center rounded-xl bg-[#242220]"
+            className="grid h-9 w-9 place-items-center rounded-xl bg-[#26262A]"
           >
             <X size={16} />
           </button>
         </div>
         <div className="mt-5 grid gap-5 md:grid-cols-[minmax(0,1fr)_280px]">
-          <div className="flex min-h-64 items-center justify-center rounded-2xl border border-[#2E2C28] bg-[#0D0D0D] p-3">
+          <div className="flex min-h-64 items-center justify-center rounded-2xl border border-[#3A3A3E] bg-[#101010] p-3">
             {file ? (
               <canvas
                 ref={canvasRef}
                 className="max-h-[58vh] w-auto max-w-full rounded-lg object-contain"
               />
             ) : (
-              <div className="text-center text-xs text-[#6B6558]">
+              <div className="text-center text-xs text-[#9A99A1]">
                 Pilih foto asli untuk melihat preview cover
               </div>
             )}
@@ -2730,7 +2730,7 @@ function CoverModal({
                   setFile(next);
                   setObjectUrl(next ? URL.createObjectURL(next) : "");
                 }}
-                className="block w-full text-[10px] text-[#B5AC8A] file:mr-2 file:rounded-lg file:border-0 file:bg-[#84102D] file:px-3 file:py-2 file:text-[10px] file:font-bold file:text-white"
+                className="block w-full text-[10px] text-[#C9C8CE] file:mr-2 file:rounded-lg file:border-0 file:bg-[#84102D] file:px-3 file:py-2 file:text-[10px] file:font-bold file:text-white"
               />
             </Field>
             <Field label="Judul cover">
@@ -2808,7 +2808,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-[11px] font-bold text-[#B5AC8A]">
+      <span className="mb-2 block text-[11px] font-bold text-[#C9C8CE]">
         {label}
       </span>
       {children}
@@ -2834,7 +2834,7 @@ function Action({
     <button
       onClick={onClick}
       disabled={pending || disabled}
-      className={`inline-flex h-10 items-center gap-2 rounded-xl px-3 text-[11px] font-bold disabled:opacity-35 ${primary ? "bg-[#84102D] text-white" : "border border-[#2E2C28] bg-[#0D0D0D] text-[#B5AC8A]"}`}
+      className={`inline-flex h-10 items-center gap-2 rounded-xl px-3 text-[11px] font-bold disabled:opacity-35 ${primary ? "bg-[#84102D] text-white" : "border border-[#3A3A3E] bg-[#101010] text-[#C9C8CE]"}`}
     >
       <Icon size={14} /> {label}
     </button>
@@ -2853,9 +2853,9 @@ function Empty({
     <div className="px-5 py-16 text-center">
       <Icon
         size={24}
-        className={`mx-auto text-[#6B6558] ${spin ? "animate-spin" : ""}`}
+        className={`mx-auto text-[#9A99A1] ${spin ? "animate-spin" : ""}`}
       />
-      <p className="mt-3 text-xs font-bold text-[#6B6558]">{text}</p>
+      <p className="mt-3 text-xs font-bold text-[#9A99A1]">{text}</p>
     </div>
   );
 }
@@ -2877,12 +2877,12 @@ function SimpleModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div role="dialog" aria-modal="true" aria-label={title} className={`w-full max-h-[90dvh] overflow-y-auto ${wide ? "max-w-2xl" : "max-w-md"} rounded-t-3xl border border-[#2E2C28] bg-[#1A1816] p-5 sm:rounded-3xl`}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={`w-full max-h-[90dvh] overflow-y-auto ${wide ? "max-w-2xl" : "max-w-md"} rounded-t-3xl border border-[#3A3A3E] bg-[#1B1B1E] p-5 sm:rounded-3xl`}>
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">{title}</h2>
           <button
             onClick={onClose}
-            className="grid h-9 w-9 place-items-center rounded-xl bg-[#242220]"
+            className="grid h-9 w-9 place-items-center rounded-xl bg-[#26262A]"
           >
             <X size={16} />
           </button>

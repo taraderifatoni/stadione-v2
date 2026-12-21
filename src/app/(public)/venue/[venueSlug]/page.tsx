@@ -57,7 +57,7 @@ export default function VenuePublicPage() {
             </button>
           )}
           {hasMembership && (
-            <button onClick={() => router.push(`/fitness`)} style={{ flex: 1, padding: "12px 20px", borderRadius: 10, border: "none", background: C.accent, color: "#0D0D0D", fontSize: 14, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+            <button onClick={() => router.push(`/fitness`)} style={{ flex: 1, padding: "12px 20px", borderRadius: 10, border: "none", background: C.accent, color: "#101010", fontSize: 14, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
               <Dumbbell size={16} />Membership
             </button>
           )}

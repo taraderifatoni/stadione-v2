@@ -34,11 +34,11 @@ export function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { color: string; bg: string; label: string }> = {
     active: { color: SEMANTIC.success.text, bg: SEMANTIC.success.bg, label: "Aktif" },
     confirmed: { color: SEMANTIC.success.text, bg: SEMANTIC.success.bg, label: "Dikonfirmasi" },
-    paid: { color: "#B5AC8A", bg: "#1A1816", label: "Dibayar" },
+    paid: { color: "#C9C8CE", bg: "#1B1B1E", label: "Dibayar" },
     pending: { color: SEMANTIC.warning.text, bg: SEMANTIC.warning.bg, label: "Pending" },
     expired: { color: SEMANTIC.danger.text, bg: SEMANTIC.danger.bg, label: "Expired" },
     cancelled: { color: SEMANTIC.danger.text, bg: SEMANTIC.danger.bg, label: "Dibatalkan" },
-    draft: { color: "#6B6558", bg: "#1A1816", label: "Draft" },
+    draft: { color: "#9A99A1", bg: "#1B1B1E", label: "Draft" },
     published: { color: SEMANTIC.success.text, bg: SEMANTIC.success.bg, label: "Published" },
   }
   const s = map[status] || map.active

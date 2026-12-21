@@ -1,0 +1,50 @@
+/* Beranda publik mengikuti Brand Kit v3 (web/style.css, panduan 05b, 06, 09). */
+.bk-home{background:var(--paper);color:var(--ink);font-family:var(--font-brand);font-size:17px;line-height:1.45;min-height:60vh}
+.bk-wrap{max-width:1260px;margin:0 auto;padding-inline:max(20px,4%)}
+.bk-hero{background:linear-gradient(90deg,rgba(8,8,8,.91),transparent 90%),url(/photos/hero.jpg) center 8%/cover;color:#fff;padding-block:64px 100px}
+.bk-kicker{font-weight:700;font-size:14px;letter-spacing:2px;text-transform:uppercase;margin:0}
+.bk-kicker:before{content:"";display:inline-block;width:24px;height:4px;vertical-align:middle;background:var(--crimson);margin-right:10px}
+.bk-h1{font-family:var(--font-display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:clamp(50px,7.9vw,126px);line-height:.91;margin:20px 0 15px}
+.bk-h1 span{color:var(--crimson)}
+.bk-sub{margin:0;max-width:34ch;font-size:18px}
+.bk-search{display:flex;align-items:end;gap:22px;background:#fff;border-radius:16px;padding:24px;margin-top:-53px;position:relative;box-shadow:0 12px 34px rgba(19,10,33,.09)}
+.bk-field{display:grid;gap:5px;flex:1;min-width:0;font-weight:700;font-size:14px;color:var(--muted-ink)}
+.bk-input-wrap{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border-radius:9px;background:#F4F4F5;color:var(--ink)}
+.bk-input-wrap input{flex:1;min-width:0;border:0;background:transparent;font:700 17px var(--font-brand);color:var(--ink);padding:10px 0}
+.bk-input-wrap input:focus-visible{outline:none}
+.bk-input-wrap:focus-within{outline:3px solid var(--crimson);outline-offset:2px}
+/* Maroon + putih 10.0:1 di latar terang (kit 05b) */
+.bk-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 20px;border-radius:9px;border:0;font:700 16px var(--font-brand);text-decoration:none;cursor:pointer;white-space:nowrap}
+.bk-btn-primary{background:var(--maroon);color:#fff}
+.bk-btn-ink{background:#161616;color:#fff;width:100%;margin-top:14px}
+.bk-btn:hover{filter:brightness(.88)}
+.bk-chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.bk-chip{display:inline-flex;align-items:baseline;gap:8px;min-height:44px;padding:10px 16px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:700;color:var(--ink);text-decoration:none}
+.bk-chip small{font:400 14px var(--font-brand);color:var(--muted-ink)}
+.bk-chip:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bk-chip:hover small{color:#D4D3D9}
+.bk-section{margin-top:56px}
+.bk-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.bk-h2{font-family:var(--font-display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:clamp(36px,4vw,64px);line-height:.95;margin:0}
+.bk-h3{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:30px;line-height:1.03;margin:0 0 10px}
+.bk-more{font-weight:700;color:var(--maroon);text-decoration:none}
+.bk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.bk-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 25px rgba(21,18,26,.04)}
+.bk-card img{display:block;width:100%;aspect-ratio:1.8;object-fit:cover;filter:grayscale(1)}
+.bk-card-body{padding:22px}
+.bk-meta{display:flex;align-items:center;gap:6px;margin:0;color:var(--muted-ink)}
+.bk-price{margin:12px 0 0;color:var(--muted-ink)}
+.bk-price strong{font-family:var(--font-display);font-weight:800;font-size:28px;color:var(--ink)}
+.bk-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.bk-steps li{background:#fff;border-radius:16px;padding:24px}
+.bk-steps b{font-family:var(--font-display);font-weight:800;font-size:22px;color:var(--crimson-text)}
+.bk-steps p{margin:0;color:var(--muted-ink)}
+@media(max-width:980px){.bk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-steps{grid-template-columns:1fr}.bk-hero{padding-block:65px 92px}}
+@media(max-width:620px){
+  .bk-home{font-size:16px}
+  .bk-grid{grid-template-columns:1fr}
+  .bk-hero{background-position:70% 8%;padding-block:52px 78px}
+  .bk-h1{font-size:13vw}.bk-sub{max-width:74%}
+  .bk-search{display:grid;padding:16px;gap:12px;margin-top:-40px}
+  .bk-btn-primary{width:100%}
+}

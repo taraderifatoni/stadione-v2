@@ -16,9 +16,9 @@ export default function MerchLayout({ children }: { children: React.ReactNode })
   return (
     <div className="merch-root flex min-h-screen flex-col" data-merch-shell="v1" style={{ background: S.bg }}>
       <PublicHeader
+        merch
         accent={ACCENTS.merch.accent}
-        brandBg={ACCENTS.merch.strong}
-        brandInk={ACCENTS.merch.ink}
+        ctaBg={ACCENTS.merch.accent}
         ctaInk={ACCENTS.merch.ink}
       />
       <div className="flex min-w-0 flex-1 flex-col">
@@ -26,14 +26,13 @@ export default function MerchLayout({ children }: { children: React.ReactNode })
           title="Stadione Merch"
           className="merch-topbar"
           accent={ACCENTS.merch.accent}
-          brandBg={ACCENTS.merch.strong}
-          brandInk={ACCENTS.merch.ink}
+          brand="merch"
         />
         <MerchSubnav />
-        <main className="flex-1 pb-20 md:pb-0">{children}</main>
+        <main id="isi" tabIndex={-1} className="flex-1 pb-20 md:pb-0">{children}</main>
         <footer className="m-footer">
           <div className="m-footer-inner">
-            <span>© {new Date().getFullYear()} Stadione Merch — identitas hitam / putih / lime #CCFA37.</span>
+            <span>© {new Date().getFullYear()} Stadione Merch — identitas hitam / putih / lime #E5FF38.</span>
             <span>Harga akhir dihitung server saat penawaran; kapasitas dan vendor dapat berubah.</span>
           </div>
         </footer>

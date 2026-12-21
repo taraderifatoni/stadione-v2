@@ -5,35 +5,35 @@ import { useAuth } from "@/hooks/useAuth"
 import { estimateSettlementDate, settlementStatus } from "@/lib/doku/refund"
 
 const S = {
-  page: { minHeight: "100vh", background: "#0D0D0D", color: "#F5F0E8" } as React.CSSProperties,
+  page: { minHeight: "100vh", background: "#101010", color: "#F8F7F4" } as React.CSSProperties,
   header: { background: "#84102D", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" } as React.CSSProperties,
   headerTitle: { fontSize: 16, fontWeight: 800, color: "#fff", letterSpacing: 2 } as React.CSSProperties,
   container: { maxWidth: 520, margin: "0 auto", padding: "16px" } as React.CSSProperties,
-  card: { background: "#1A1816", border: "1px solid #2E2C28", borderRadius: 12, padding: 16, marginBottom: 12 } as React.CSSProperties,
-  input: { width: "100%", padding: "10px 12px", background: "#242220", border: "1px solid #2E2C28", borderRadius: 10, color: "#F5F0E8", fontSize: 14, outline: "none", boxSizing: "border-box" as any, marginBottom: 8 } as React.CSSProperties,
-  select: { width: "100%", padding: "10px 12px", background: "#242220", border: "1px solid #2E2C28", borderRadius: 10, color: "#F5F0E8", fontSize: 14, outline: "none", boxSizing: "border-box" as any } as React.CSSProperties,
+  card: { background: "#1B1B1E", border: "1px solid #3A3A3E", borderRadius: 12, padding: 16, marginBottom: 12 } as React.CSSProperties,
+  input: { width: "100%", padding: "10px 12px", background: "#26262A", border: "1px solid #3A3A3E", borderRadius: 10, color: "#F8F7F4", fontSize: 14, outline: "none", boxSizing: "border-box" as any, marginBottom: 8 } as React.CSSProperties,
+  select: { width: "100%", padding: "10px 12px", background: "#26262A", border: "1px solid #3A3A3E", borderRadius: 10, color: "#F8F7F4", fontSize: 14, outline: "none", boxSizing: "border-box" as any } as React.CSSProperties,
   btn: { width: "100%", padding: "12px", borderRadius: 10, border: "none", background: "#84102D", color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" } as React.CSSProperties,
   btnSm: { padding: "8px 16px", borderRadius: 8, border: "none", background: "#84102D", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer" } as React.CSSProperties,
-  btnOutline: { padding: "6px 14px", borderRadius: 8, border: "1px solid #2E2C28", background: "transparent", color: "#B5AC8A", fontSize: 13, cursor: "pointer" } as React.CSSProperties,
+  btnOutline: { padding: "6px 14px", borderRadius: 8, border: "1px solid #3A3A3E", background: "transparent", color: "#C9C8CE", fontSize: 13, cursor: "pointer" } as React.CSSProperties,
   btnDanger: { padding: "8px 16px", borderRadius: 8, border: "1px solid #C6282844", background: "transparent", color: "#C62828", fontSize: 13, cursor: "pointer" } as React.CSSProperties,
-  label: { fontSize: 13, fontWeight: 600, color: "#B5AC8A", marginBottom: 6, display: "block" } as React.CSSProperties,
-  value: { fontSize: 14, color: "#F5F0E8" } as React.CSSProperties,
-  muted: { fontSize: 12, color: "#6B6558" } as React.CSSProperties,
+  label: { fontSize: 13, fontWeight: 600, color: "#C9C8CE", marginBottom: 6, display: "block" } as React.CSSProperties,
+  value: { fontSize: 14, color: "#F8F7F4" } as React.CSSProperties,
+  muted: { fontSize: 12, color: "#9A99A1" } as React.CSSProperties,
   tag: (bg: string) => ({ padding: "3px 8px", borderRadius: 5, fontSize: 11, fontWeight: 700, background: bg, color: "#fff", display: "inline-block" } as React.CSSProperties),
   flexRow: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 } as React.CSSProperties,
   flexCenter: { display: "flex", alignItems: "center", gap: 8 } as React.CSSProperties,
   error: { fontSize: 12, color: "#C62828", marginBottom: 8, textAlign: "center" as any } as React.CSSProperties,
   success: { fontSize: 14, color: "#4CAF50", textAlign: "center" as any, padding: 8 } as React.CSSProperties,
   tabRow: { display: "flex", gap: 4, marginBottom: 16, background: "#141210", borderRadius: 10, padding: 4 } as React.CSSProperties,
-  tab: (active: boolean) => ({ flex: 1, padding: "10px 8px", borderRadius: 8, border: "none", background: active ? "#84102D" : "transparent", color: active ? "#fff" : "#6B6558", fontSize: 13, fontWeight: 700, cursor: "pointer", textAlign: "center" as any }) as React.CSSProperties,
+  tab: (active: boolean) => ({ flex: 1, padding: "10px 8px", borderRadius: 8, border: "none", background: active ? "#84102D" : "transparent", color: active ? "#fff" : "#9A99A1", fontSize: 13, fontWeight: 700, cursor: "pointer", textAlign: "center" as any }) as React.CSSProperties,
   slotGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(100px, 1fr))", gap: 8 } as React.CSSProperties,
-  slot: (active: boolean) => ({ padding: "10px 8px", borderRadius: 8, border: active ? "2px solid #84102D" : "1px solid #2E2C28", background: active ? "#84102D22" : "#242220", color: active ? "#F5F0E8" : "#6B6558", fontSize: 12, cursor: "pointer", textAlign: "center" as any }) as React.CSSProperties,
+  slot: (active: boolean) => ({ padding: "10px 8px", borderRadius: 8, border: active ? "2px solid #84102D" : "1px solid #3A3A3E", background: active ? "#84102D22" : "#26262A", color: active ? "#F8F7F4" : "#9A99A1", fontSize: 12, cursor: "pointer", textAlign: "center" as any }) as React.CSSProperties,
   slotBooked: { padding: "10px 8px", borderRadius: 8, border: "1px solid #C6282844", background: "#C6282811", color: "#C62828", fontSize: 12, cursor: "not-allowed", textAlign: "center" as any, textDecoration: "line-through" } as React.CSSProperties,
-  paymentBtn: (active: boolean) => ({ padding: "6px 12px", borderRadius: 8, border: active ? "1px solid #84102D" : "1px solid #2E2C28", background: active ? "#84102D" : "transparent", color: active ? "#fff" : "#B5AC8A", fontSize: 12, cursor: "pointer" }) as React.CSSProperties,
+  paymentBtn: (active: boolean) => ({ padding: "6px 12px", borderRadius: 8, border: active ? "1px solid #84102D" : "1px solid #3A3A3E", background: active ? "#84102D" : "transparent", color: active ? "#fff" : "#C9C8CE", fontSize: 12, cursor: "pointer" }) as React.CSSProperties,
   invoice: { background: "#fff", color: "#111", borderRadius: 8, padding: 20, fontSize: 13, lineHeight: 1.6 } as React.CSSProperties,
-  divider: { border: "none", borderTop: "1px solid #2E2C28", margin: "12px 0" } as React.CSSProperties,
+  divider: { border: "none", borderTop: "1px solid #3A3A3E", margin: "12px 0" } as React.CSSProperties,
   modalOverlay: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 16 } as React.CSSProperties,
-  modalBox: { background: "#1A1816", border: "1px solid #2E2C28", borderRadius: 16, padding: 24, maxWidth: 400, width: "100%", maxHeight: "80vh", overflow: "auto" } as React.CSSProperties,
+  modalBox: { background: "#1B1B1E", border: "1px solid #3A3A3E", borderRadius: 16, padding: 24, maxWidth: 400, width: "100%", maxHeight: "80vh", overflow: "auto" } as React.CSSProperties,
 }
 
 const PAYMENT_METHODS = ["cash", "qris", "transfer", "debit", "doku", "split"]
@@ -73,7 +73,7 @@ function PaymentSection({ total, paymentMethod, splitPayments, referenceNo, onCh
       {total > 0 && (
         <div style={{ ...S.flexRow, marginBottom: 8 }}>
           <span style={S.value}>Total</span>
-          <span style={{ fontSize: 16, fontWeight: 700, color: "#B5AC8A" }}>Rp {total.toLocaleString("id-ID")}</span>
+          <span style={{ fontSize: 16, fontWeight: 700, color: "#C9C8CE" }}>Rp {total.toLocaleString("id-ID")}</span>
         </div>
       )}
       <div style={{ ...S.flexCenter, marginBottom: 10, flexWrap: "wrap" }}>
@@ -84,7 +84,7 @@ function PaymentSection({ total, paymentMethod, splitPayments, referenceNo, onCh
       </div>
 
       {paymentMethod === "doku" && !isSplit && (
-        <div style={{ fontSize: 12, color: "#B5AC8A", marginBottom: 8, padding: "8px 12px", background: "#1565C022", borderRadius: 8 }}>
+        <div style={{ fontSize: 12, color: "#C9C8CE", marginBottom: 8, padding: "8px 12px", background: "#1565C022", borderRadius: 8 }}>
           Payment link DOKU akan digenerate. Customer bisa bayar via QRIS, VA, atau kartu.
         </div>
       )}
@@ -436,7 +436,7 @@ export default function PosPage() {
       <div style={S.header}><span style={S.headerTitle}>STADIONE POS</span></div>
       <div style={{ maxWidth: 400, margin: "40px auto", padding: 24 }}>
         <div style={{ textAlign: "center", marginBottom: 24 }}>
-          <div style={{ fontSize: 22, fontWeight: 800, color: "#F5F0E8" }}>Masuk POS</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: "#F8F7F4" }}>Masuk POS</div>
           <div style={S.muted}>Login untuk akses kasir</div>
         </div>
         <form onSubmit={async (e) => {
@@ -466,8 +466,8 @@ export default function PosPage() {
   const METHOD_BREAKDOWN = [
     ["Cash", cashTotal, "#2E7D32"],
     ["QRIS", qrisTotal, "#1565C0"],
-    ["Transfer", transferTotal, "#B5AC8A"],
-    ["Debit", debitTotal, "#B5AC8A"],
+    ["Transfer", transferTotal, "#C9C8CE"],
+    ["Debit", debitTotal, "#C9C8CE"],
     ["DOKU", dokuTotal, "#6A1B9A"],
   ].filter(([, v]) => (v as number) > 0) as [string, number, string][]
 
@@ -512,7 +512,7 @@ export default function PosPage() {
           </div>
         )}
 
-        {!shift && !shiftResult && <div style={{ textAlign: "center", padding: 40, color: "#6B6558", fontSize: 14 }}>Buka shift untuk memulai</div>}
+        {!shift && !shiftResult && <div style={{ textAlign: "center", padding: 40, color: "#9A99A1", fontSize: 14 }}>Buka shift untuk memulai</div>}
 
         {/* TABS */}
         {shift && (
@@ -550,7 +550,7 @@ export default function PosPage() {
                           <button key={s.id} onClick={() => setSelectedSlot(isSelected ? null : s)} style={S.slot(isSelected)}>
                             <div style={{ fontSize: 11 }}>{s.start_time?.substring(0, 5)}</div>
                             <div style={{ fontSize: 11, marginTop: 2 }}>{s.end_time?.substring(0, 5)}</div>
-                            {s.price !== null && <div style={{ fontSize: 10, marginTop: 2, color: "#B5AC8A" }}>Rp {Number(s.price).toLocaleString("id-ID")}</div>}
+                            {s.price !== null && <div style={{ fontSize: 10, marginTop: 2, color: "#C9C8CE" }}>Rp {Number(s.price).toLocaleString("id-ID")}</div>}
                           </button>
                         )
                       })}
@@ -606,8 +606,8 @@ export default function PosPage() {
                   </div>
                   {foundMember && (
                     <div style={{ padding: "10px 12px", background: "#1B5E2011", borderRadius: 8, marginBottom: 8 }}>
-                      <div style={{ fontSize: 13, color: "#F5F0E8", fontWeight: 600 }}>{foundMember.users?.email}</div>
-                      <div style={{ fontSize: 11, color: "#6B6558" }}>{foundMember.membership_plans?.name || "Member"} · Aktif</div>
+                      <div style={{ fontSize: 13, color: "#F8F7F4", fontWeight: 600 }}>{foundMember.users?.email}</div>
+                      <div style={{ fontSize: 11, color: "#9A99A1" }}>{foundMember.membership_plans?.name || "Member"} · Aktif</div>
                       <button onClick={memberCheckIn} disabled={loading} style={{ ...S.btn, marginTop: 8 }}>Check-in Member</button>
                     </div>
                   )}
@@ -636,7 +636,7 @@ export default function PosPage() {
                     </div>
                   ))}
                   <hr style={S.divider} />
-                  <div style={{ ...S.flexRow, marginBottom: 12 }}><span style={{ fontSize: 15, fontWeight: 700 }}>TOTAL</span><span style={{ fontSize: 18, fontWeight: 700, color: "#B5AC8A" }}>Rp {shiftTotal.toLocaleString("id-ID")}</span></div>
+                  <div style={{ ...S.flexRow, marginBottom: 12 }}><span style={{ fontSize: 15, fontWeight: 700 }}>TOTAL</span><span style={{ fontSize: 18, fontWeight: 700, color: "#C9C8CE" }}>Rp {shiftTotal.toLocaleString("id-ID")}</span></div>
 
                   <div style={S.label}>Saldo Akhir</div>
                   <input type="number" value={closingBalance} onChange={e => setClosingBalance(e.target.value)} placeholder="Hitung uang di laci..." style={S.input} />
@@ -651,17 +651,17 @@ export default function PosPage() {
                       const settDate = t.payment_method !== "cash" ? estimateSettlementDate(t.payment_method, new Date(t.created_at)) : null
                       const settStat = settDate ? settlementStatus(settDate) : null
                       return (
-                      <div key={t.id} style={{ padding: "6px 0", borderBottom: "1px solid #2E2C2822" }}>
+                      <div key={t.id} style={{ padding: "6px 0", borderBottom: "1px solid #3A3A3E22" }}>
                         <div style={S.flexRow}>
                           <div style={{ flex: 1 }}>
-                            <div style={{ fontSize: 12, color: "#F5F0E8" }}>
+                            <div style={{ fontSize: 12, color: "#F8F7F4" }}>
                               {t.reference_type === "booking" ? "BK Slot" : t.reference_type === "checkin" ? "Check-in" : "Walk-in"}
                               {t.payment_method === "doku" && t.status === "pending" && <span style={{ color: "#E65100", fontSize: 10, marginLeft: 6 }}>PENDING</span>}
                             </div>
-                            <div style={{ fontSize: 10, color: "#6B6558" }}>{new Date(t.created_at).toLocaleTimeString("id-ID")}</div>
+                            <div style={{ fontSize: 10, color: "#9A99A1" }}>{new Date(t.created_at).toLocaleTimeString("id-ID")}</div>
                           </div>
                           <div style={{ textAlign: "right" }}>
-                            <div style={{ fontSize: 13, fontWeight: 600, color: t.status === "refunded" ? "#C62828" : t.payment_method === "doku" && t.status === "pending" ? "#E65100" : "#F5F0E8" }}>
+                            <div style={{ fontSize: 13, fontWeight: 600, color: t.status === "refunded" ? "#C62828" : t.payment_method === "doku" && t.status === "pending" ? "#E65100" : "#F8F7F4" }}>
                               {t.status === "refunded" && "VOID "}Rp {Number(t.amount).toLocaleString("id-ID")}
                             </div>
                             <div style={S.flexCenter}>
@@ -691,8 +691,8 @@ export default function PosPage() {
       {refundModal && (
         <div style={S.modalOverlay} onClick={() => setRefundModal(null)}>
           <div style={S.modalBox} onClick={e => e.stopPropagation()}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: "#F5F0E8", marginBottom: 4 }}>Konfirmasi Refund</div>
-            <div style={{ fontSize: 13, color: "#6B6558", marginBottom: 12 }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: "#F8F7F4", marginBottom: 4 }}>Konfirmasi Refund</div>
+            <div style={{ fontSize: 13, color: "#9A99A1", marginBottom: 12 }}>
               Rp {Number(refundModal.txn.amount).toLocaleString("id-ID")} · {refundModal.txn.payment_method.toUpperCase()}
             </div>
 
@@ -701,7 +701,7 @@ export default function PosPage() {
 
             {["qris", "transfer", "debit", "doku"].includes(refundModal.txn.payment_method) && (
               <div style={{ padding: "10px 12px", background: "#141210", borderRadius: 10, marginBottom: 12 }}>
-                <div style={{ fontSize: 11, color: "#B5AC8A", marginBottom: 8 }}>Refund via bank (opsional — kosongkan untuk refund non-direct):</div>
+                <div style={{ fontSize: 11, color: "#C9C8CE", marginBottom: 8 }}>Refund via bank (opsional — kosongkan untuk refund non-direct):</div>
                 <select value={refundBankCode} onChange={e => setRefundBankCode(e.target.value)} style={{ ...S.select, fontSize: 12, marginBottom: 6 }}>
                   <option value="014">BCA (014)</option>
                   <option value="008">Mandiri (008)</option>
@@ -714,7 +714,7 @@ export default function PosPage() {
             )}
 
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => setRefundModal(null)} style={{ ...S.btn, background: "transparent", border: "1px solid #2E2C28", color: "#B5AC8A", width: "auto", flex: 1 }}>Batal</button>
+              <button onClick={() => setRefundModal(null)} style={{ ...S.btn, background: "transparent", border: "1px solid #3A3A3E", color: "#C9C8CE", width: "auto", flex: 1 }}>Batal</button>
               <button onClick={confirmRefund} disabled={loading} style={{ ...S.btn, background: "#C62828", width: "auto", flex: 1 }}>{loading ? "..." : "Konfirmasi Refund"}</button>
             </div>
           </div>
