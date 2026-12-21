@@ -1,16 +1,32 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createDokuRefund } from "@/lib/doku/refund"
+import { getRequestUser } from "@/lib/booking/server-booking"
 
 export async function POST(request: NextRequest) {
+  const caller = await getRequestUser(request)
+  if (!caller) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   const supabase = createAdminClient()
 
   try {
     const { transactionId, reason, customerBankCode, customerBankAccount, customerBankName } = await request.json()
 
     // Find the POS transaction
-    const { data: txn } = await supabase.from("pos_transactions").select("*, bookings(user_id, booking_date, start_time, end_time)").eq("id", transactionId).single()
+    const { data: txn } = await supabase.from("pos_transactions").select("*, bookings(user_id, venue_id, booking_date, start_time, end_time)").eq("id", transactionId).single()
     if (!txn) return NextResponse.json({ error: "Transaction not found" }, { status: 404 })
+
+    // Only venue owner/manager of this booking's venue may refund
+    const venueId = txn.bookings?.venue_id
+    const { data: role } = venueId
+      ? await supabase.from("venue_roles").select("role").eq("venue_id", venueId).eq("user_id", caller.id).in("role", ["owner", "manager"]).limit(1)
+      : { data: null }
+    if (!role?.length) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+
+    // Real DOKU invoice for this booking (stored at payment creation)
+    const { data: payRec } = txn.booking_id
+      ? await supabase.from("payment_records").select("doku_invoice_id").eq("reference_type", "booking").eq("reference_id", txn.booking_id).eq("status", "paid").limit(1).maybeSingle()
+      : { data: null }
+    const originalInvoice = payRec?.doku_invoice_id || `INV-${transactionId.slice(0, 8)}`
 
     // Find customer email
     let customerEmail = ""
@@ -30,7 +46,7 @@ export async function POST(request: NextRequest) {
       try {
         if (hasBankDetails) {
           refundResult = await createDokuRefund({
-            originalInvoiceNumber: `INV-${transactionId.slice(0, 8)}`,
+            originalInvoiceNumber: originalInvoice,
             amount: Number(txn.amount),
             reason: reason || "Refund from POS",
             customerName,
@@ -41,7 +57,7 @@ export async function POST(request: NextRequest) {
           })
         } else {
           refundResult = await createDokuRefund({
-            originalInvoiceNumber: `INV-${transactionId.slice(0, 8)}`,
+            originalInvoiceNumber: originalInvoice,
             amount: Number(txn.amount),
             reason: reason || "Refund from POS",
             customerName,
@@ -51,7 +67,8 @@ export async function POST(request: NextRequest) {
         }
       } catch (e: any) {
         console.error("DOKU refund failed:", e.message)
-        // Continue with local refund even if DOKU fails
+        // Fail closed: do not mark money as refunded when DOKU refused
+        return NextResponse.json({ error: "Refund DOKU gagal, transaksi tidak diubah" }, { status: 502 })
       }
     }
 

@@ -1,9 +1,21 @@
 /**
- * DOKU Checkout API client — production
- * Covers: Payment, Check Status, Signature (POST & GET)
+ * DOKU Checkout API client
+ * Covers: Payment, Check Status, Signature (POST & GET), Notification verification
+ *
+ * Environment: DOKU_ENVIRONMENT=sandbox|production (default sandbox, fail-safe).
  */
 
-const DOKU_API_BASE = "https://api.doku.com"
+export const DOKU_NOTIFICATION_PATH = "/api/payment/callback"
+
+export function getDokuApiBase(): string {
+  return process.env.DOKU_ENVIRONMENT === "production"
+    ? "https://api.doku.com"
+    : "https://api-sandbox.doku.com"
+}
+
+export function getAppPublicUrl(): string {
+  return (process.env.NEXT_PUBLIC_APP_URL_PUBLIC || "https://stadione.pro").replace(/\/$/, "")
+}
 
 // --- Helpers ---
 
@@ -95,8 +107,8 @@ export async function createDokuPayment(input: {
       amount: input.amount,
       invoice_number: input.invoiceNumber,
       currency: "IDR",
-      callback_url: input.callbackUrl || "https://stadione.pro/my-bookings",
-      callback_url_result: input.callbackUrl || "https://stadione.pro/my-bookings",
+      callback_url: input.callbackUrl || `${getAppPublicUrl()}/my-bookings`,
+      callback_url_result: input.callbackUrl || `${getAppPublicUrl()}/my-bookings`,
       language: "ID",
       auto_redirect: false,
       line_items: [
@@ -194,7 +206,7 @@ async function fetchWithRetry(
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const response = await fetch(`${DOKU_API_BASE}${path}`, {
+      const response = await fetch(`${getDokuApiBase()}${path}`, {
         method,
         headers: {
           ...(method === "POST" ? { "Content-Type": "application/json" } : {}),
@@ -223,30 +235,48 @@ async function fetchWithRetry(
 }
 
 /**
- * Validate DOKU notification signature (for webhook callbacks)
- * Merchants should validate incoming notifications to prevent spoofing
+ * Validate DOKU notification signature (for webhook callbacks).
+ * Fails closed: any missing header, missing secret or mismatch returns false.
+ * `body` must be the raw request text, `path` the Request-Target DOKU signed
+ * (the notification URL path configured in the DOKU dashboard).
  */
-export async function validateDokuNotification(headers: Record<string, string>, body: string): Promise<boolean> {
+export async function validateDokuNotification(
+  headers: Record<string, string>,
+  body: string,
+  path: string = DOKU_NOTIFICATION_PATH
+): Promise<boolean> {
   try {
+    if (!process.env.DOKU_SECRET_KEY || !process.env.DOKU_CLIENT_ID) return false
     const clientId = headers["client-id"] || ""
     const requestId = headers["request-id"] || ""
     const timestamp = headers["request-timestamp"] || ""
-    const expectedSig = headers["signature"] || ""
+    const received = headers["signature"] || ""
+    if (!clientId || !requestId || !timestamp || !received) return false
+    if (clientId !== process.env.DOKU_CLIENT_ID) return false
+
+    // Reject stale notifications (replay protection): 15 minute window
+    const ts = Date.parse(timestamp)
+    if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > 15 * 60 * 1000) return false
 
     const digest = await sha256Base64(body)
-    const notificationPath = "/payments/notifications" // default; can be customized
-
     const components = [
       `Client-Id:${clientId}`,
       `Request-Id:${requestId}`,
       `Request-Timestamp:${timestamp}`,
-      `Request-Target:${notificationPath}`,
+      `Request-Target:${path}`,
       `Digest:${digest}`,
     ].join("\n")
 
-    const computedSig = `HMACSHA256=${await hmacSign(components)}`
-    return computedSig === expectedSig
+    const computed = `HMACSHA256=${await hmacSign(components)}`
+    return timingSafeEqual(computed, received)
   } catch {
     return false
   }
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false
+  let diff = 0
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return diff === 0
 }

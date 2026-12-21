@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { TopBar } from "@/components/shared/TopBar"
 import { C } from "@/lib/design"
-import { makeBookingCode } from "@/lib/constants"
-import { notifyBookingConfirmed } from "@/lib/notification/triggers"
 import { validatePromo, applyPromo } from "@/lib/booking/promo"
 import { Search, Calendar, MapPin, ChevronRight, Ticket, ArrowLeft } from "lucide-react"
 
@@ -74,61 +72,45 @@ export default function BookingPage() {
     setStep("book")
   }
 
-  async function loadSlots(courtId: string) {
-    setSlots([]); setBookedSlotIds(new Set()); setSelectedSlot(null)
-    const day = new Date(bookingDate).getDay()
-    const dayType = (day === 0 || day === 6) ? "weekend" : "weekday"
+  async function loadSlots(courtId: string, date = bookingDate, h = hours) {
+    setSlots([]); setBookedSlotIds(new Set()); setSelectedSlot(null); setPromoDiscount(0); setMsg("")
+    const res = await fetch(`/api/booking/availability?courtId=${courtId}&date=${date}&hours=${h}`)
+    if (!res.ok) { setMsg("Gagal memuat slot"); return }
+    const { slots: list } = await res.json()
+    // server decides availability and price; unavailable slots are shown as taken
+    setSlots(list.map((s: any) => ({ id: s.start_time, start_time: s.start_time, price: s.price, available: s.available })))
+    setBookedSlotIds(new Set(list.filter((s: any) => !s.available).map((s: any) => s.start_time)))
+  }
 
-    const { data: allSlots } = await supabase.from("court_slots").select("id, start_time, end_time").eq("court_id", courtId).order("start_time")
-    if (!allSlots) return
-
-    const { data: bookings } = await supabase.from("bookings").select("court_slot_id").eq("booking_date", bookingDate).in("status", ["confirmed", "ongoing", "paid"])
-    const booked = new Set((bookings || []).map((b: any) => b.court_slot_id))
-
-    const { data: pricing } = await supabase.from("pricing_rules").select("base_price, member_discount_pct").eq("court_id", courtId).eq("is_active", true).eq("day_type", dayType).order("priority", { ascending: false }).limit(1)
-    const rate = pricing?.[0]?.base_price ?? null
-
-    setSlots(allSlots.map((s: any) => ({ ...s, price: rate ? Number(rate) : null })))
-    setBookedSlotIds(booked)
+  function endTimeOf(start: string, h: number) {
+    return `${String(parseInt(start.slice(0, 2)) + h).padStart(2, "0")}:00`
   }
 
   function selectSlot(s: any) {
-    if (!s || !s.price) return
+    if (!s || !s.price || !s.available) return
     setSelectedSlot(s)
-    setPrice(s.price * hours)
+    setPromoDiscount(0)
+    setPrice(s.price)
   }
 
   async function handleConfirm() {
     if (!selectedVenue || !selectedCourt || !selectedSlot) return
     if (!user) { router.push("/login?redirect=/booking"); return }
+    setMsg("Membuat booking...")
 
-    const slot = slots.find((s: any) => s.id === selectedSlot.id)
-    if (!slot) return
-
-    const { data: seq } = await supabase.rpc("next_counter", { p_venue_id: selectedVenue.id, p_kind: "booking" })
-    const code = makeBookingCode(seq || 1)
-
-    const { data: booking, error: be } = await supabase.from("bookings").insert({
-      venue_id: selectedVenue.id, court_slot_id: slot.id, user_id: user.id,
-      booking_date: bookingDate, start_time: slot.start_time, end_time: slot.end_time,
-      total_hours: hours, base_price: price / hours, discount_amount: promoDiscount, final_price: price, status: "pending",
-    }).select().single()
-
-    if (be || !booking) { setMsg("Gagal membuat booking"); return }
-
-    // DOKU payment
-    try {
-      const res = await fetch("/api/payment/create", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bookingId: booking.id, amount: price, itemName: `${selectedCourt.name} - ${slot.start_time?.substring(0, 5)}`, userName: user.user_metadata?.name || user.email, userEmail: user.email }),
-      })
-      const doku = await res.json()
-      if (doku.payment_url) window.open(doku.payment_url, "_blank")
-      setMsg(`Booking dibuat! Kode: ${code}. Lanjutkan pembayaran di tab baru.`)
-      notifyBookingConfirmed(user.id, selectedCourt.name, bookingDate, `${slot.start_time?.substring(0, 5)}-${slot.end_time?.substring(0, 5)}`)
-    } catch {
-      setMsg(`Booking dibuat! Kode: ${code}.`)
+    // Server computes price and picks the court slot; the client only sends intent.
+    const res = await fetch("/api/booking/create", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ courtId: selectedCourt.id, date: bookingDate, startTime: selectedSlot.start_time, hours, promoCode: promoDiscount > 0 ? promoCode : undefined }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok || !data.payment_url) {
+      setMsg(data.error || "Gagal membuat booking")
+      loadSlots(selectedCourt.id)
+      return
     }
+    setMsg("Mengalihkan ke pembayaran DOKU...")
+    window.location.href = data.payment_url
   }
 
   const formatTime = (t: string) => t?.substring(0, 5) || ""
@@ -204,10 +186,10 @@ export default function BookingPage() {
 
             <div style={{ background: C.surface, borderRadius: 14, padding: 16, border: `1px solid ${C.border}`, marginBottom: 12 }}>
               <div style={{ fontSize: 13, fontWeight: 600, color: C.textSec, marginBottom: 8 }}>Tanggal</div>
-              <input type="date" value={bookingDate} onChange={e => { setBookingDate(e.target.value); loadSlots(selectedCourt.id) }} style={{ width: "100%", padding: "10px 12px", background: C.elevated, border: `1px solid ${C.border}`, borderRadius: 10, color: C.text, fontSize: 14, outline: "none", boxSizing: "border-box", marginBottom: 10 }} />
+              <input type="date" value={bookingDate} onChange={e => { setBookingDate(e.target.value); loadSlots(selectedCourt.id, e.target.value, hours) }} style={{ width: "100%", padding: "10px 12px", background: C.elevated, border: `1px solid ${C.border}`, borderRadius: 10, color: C.text, fontSize: 14, outline: "none", boxSizing: "border-box", marginBottom: 10 }} />
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <span style={{ fontSize: 12, color: C.textMuted }}>Durasi: {hours} jam</span>
-                <input type="range" min={1} max={4} value={hours} onChange={e => { setHours(Number(e.target.value)); if (selectedSlot) setPrice((selectedSlot.price || 0) * Number(e.target.value)) }} style={{ flex: 1 }} />
+                <input type="range" min={1} max={4} value={hours} onChange={e => { setHours(Number(e.target.value)); loadSlots(selectedCourt.id, bookingDate, Number(e.target.value)) }} style={{ flex: 1 }} />
               </div>
             </div>
 
@@ -217,7 +199,7 @@ export default function BookingPage() {
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(90px, 1fr))", gap: 8 }}>
                 {slots.map((s: any) => {
                   const isBooked = bookedSlotIds.has(s.id)
-                  const priceDisplay = s.price ? s.price * hours : null
+                  const priceDisplay = s.price || null
                   if (isBooked) return <div key={s.id} style={{ padding: "10px 6px", borderRadius: 8, border: "1px solid #C6282844", background: "#C6282811", color: "#C62828", fontSize: 11, textAlign: "center", textDecoration: "line-through" }}>{formatTime(s.start_time)}</div>
                   return (
                     <button key={s.id} onClick={() => selectSlot(s)} style={{ padding: "10px 6px", borderRadius: 8, border: selectedSlot?.id === s.id ? `2px solid ${C.primary}` : `1px solid ${C.border}`, background: selectedSlot?.id === s.id ? C.primary + "22" : C.elevated, color: selectedSlot?.id === s.id ? C.text : C.textMuted, fontSize: 11, cursor: "pointer", textAlign: "center" }}>
@@ -237,7 +219,7 @@ export default function BookingPage() {
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
                   <span style={{ color: C.textMuted, fontSize: 12 }}>Tanggal · Jam</span>
-                  <span style={{ color: C.text, fontSize: 12 }}>{bookingDate} · {formatTime(selectedSlot.start_time)}-{formatTime(selectedSlot.end_time)} ({hours}j)</span>
+                  <span style={{ color: C.text, fontSize: 12 }}>{bookingDate} · {formatTime(selectedSlot.start_time)}-{endTimeOf(selectedSlot.start_time, hours)} ({hours}j)</span>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", paddingTop: 8, borderTop: `1px solid ${C.border}` }}>
                   <span style={{ fontWeight: 600, color: C.text }}>Total</span>
@@ -254,7 +236,7 @@ export default function BookingPage() {
                     if (!selectedVenue || !promoCode) return
                     const result = await validatePromo(selectedVenue.id, promoCode, hours)
                     if (!result.valid) { setPromoError(result.error || "Invalid promo"); return }
-                    const applied = applyPromo(price, result.promo!)
+                    const applied = applyPromo(selectedSlot.price, result.promo!)
                     setPromoDiscount(applied.discount)
                     setPrice(applied.finalPrice)
                     setPromoError("")
