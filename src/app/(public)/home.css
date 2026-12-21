@@ -30,7 +30,7 @@
 .bk-more{font-weight:700;color:var(--maroon);text-decoration:none}
 .bk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .bk-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 25px rgba(21,18,26,.04)}
-.bk-card img{display:block;width:100%;aspect-ratio:1.8;object-fit:cover;filter:grayscale(1)}
+.bk-card img{display:block;width:100%;aspect-ratio:1.8;object-fit:cover}
 .bk-card-body{padding:22px}
 .bk-meta{display:flex;align-items:center;gap:6px;margin:0;color:var(--muted-ink)}
 .bk-price{margin:12px 0 0;color:var(--muted-ink)}
