@@ -3,7 +3,9 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { canManageVenue, getSessionUser } from "@/lib/require-platform-admin"
 
 export async function POST(request: NextRequest) {
-  const { email, venueId, role } = await request.json()
+  const user = await getSessionUser()
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  const { email, venueId, role } = await request.json().catch(() => ({}))
   if (!email || !venueId || !role) {
     return NextResponse.json({ error: "email, venueId, role required" }, { status: 400 })
   }
@@ -14,8 +16,6 @@ export async function POST(request: NextRequest) {
   if (typeof email !== "string" || !/^[^\s@<>]+@[^\s@<>]+$/.test(email)) {
     return NextResponse.json({ error: "Invalid email" }, { status: 400 })
   }
-  const user = await getSessionUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   if (!(await canManageVenue(user.id, venueId))) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   const invitedBy = user.id
 
