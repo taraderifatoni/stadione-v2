@@ -213,3 +213,22 @@
   .m-btn { padding: 10px 14px; }
   .m-h1 { letter-spacing: -0.015em; }
 }
+
+/* Desktop: global PublicHeader carries the brand; keep the mobile mark in TopBar. */
+@media (min-width: 768px) {
+  .merch-root .tb-brand-mark { display: none !important; }
+
+  /* Align desktop header and page bar with MerchSubnav / .m-wrap. */
+  .merch-root .pub-header-inner {
+    max-width: 1240px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .merch-root .merch-topbar {
+    --tb-pad-x: 24px;
+    --tb-margin-x: auto;
+    width: 100%;
+    max-width: 1240px;
+  }
+}

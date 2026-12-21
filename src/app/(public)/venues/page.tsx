@@ -29,9 +29,20 @@ export default async function VenuesPage({
 
   return (
     <div className="pub">
-      <TopBar title="Semua venue" sub={`${directory.totalVenues} venue aktif · ${directory.totalCourts} lapangan`} />
+      <TopBar
+        title="Semua venue"
+        sub={`${directory.totalVenues} venue aktif · ${directory.totalCourts} lapangan`}
+        mobileOnly
+      />
 
       <div className="pub-page">
+        <div className="pub-page-head hidden md:block">
+          <h1 className="pub-page-title">Semua venue</h1>
+          <p className="pub-page-sub">
+            {directory.totalVenues} venue aktif · {directory.totalCourts} lapangan
+          </p>
+        </div>
+
         <div className="pub-toolbar">
           <form className="pub-search" action="/venues" method="get" role="search">
             <Search size={18} className="pub-search-icon" aria-hidden="true" />
