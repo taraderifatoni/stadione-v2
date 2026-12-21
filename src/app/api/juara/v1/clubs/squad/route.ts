@@ -1,3 +1,5 @@
+import type { JuaraRole } from "../../../../../../lib/juara/rbac.ts"
+import { redactedJson } from "../../../../../../lib/juara/server/redacted-json.ts"
 import { requireCapability, authzResponse } from "../../../../../../lib/juara/server/authz.ts"
 import { buildSquadView, type SquadPlayer } from "../../../../../../lib/juara/w06/squad-view.ts"
 
@@ -91,7 +93,7 @@ export function makeSquadGET(deps: SquadDeps) {
     const target = horizonYears === 1 && pb?.target_sporting_outcome === "CHAMPION" ? "CHAMPION_1Y" : "SUSTAINABLE_3Y"
     const view = buildSquadView(rows as SquadPlayer[], { horizonYears, target,
       filters: { role: filters.role, depth: filters.depth, source: filters.source } })
-    return Response.json({
+    return redactedJson({
       ok: true, ...view,
       truncated,
       limit: SQUAD_LIMIT,
@@ -99,7 +101,7 @@ export function makeSquadGET(deps: SquadDeps) {
       season: { source: "W05_COMMITTED_ROWS_UNVERIFIED_SEASON", verified: false, clubId: auth.clubId,
         note: "Musim tidak diverifikasi: hanya baris hasil commit yang dibaca; tidak ada join ke juara_seasons." },
       sourceNote: "Hanya baris dengan imported_at (hasil commit) yang ditampilkan; preview tidak masuk roster.",
-    })
+    }, auth.role as JuaraRole)
   }
 }
 

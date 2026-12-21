@@ -1,3 +1,4 @@
+import { redactedJson } from "../../../../../../lib/juara/server/redacted-json.ts"
 import { requireCapability } from "../../../../../../lib/juara/server/authz.ts"
 import { authzResponse } from "../../../../../../lib/juara/server/authz.ts"
 
@@ -9,5 +10,5 @@ export async function GET() {
   const { data, error } = await supabase.from("juara_seasons")
     .select("id,label,start_date,end_date").eq("club_id", auth.clubId).order("label")
   if (error) return Response.json({ error: "Gagal membaca musim klub" }, { status: 500 })
-  return Response.json({ ok: true, seasons: data ?? [] })
+  return redactedJson({ ok: true, seasons: data ?? [] }, auth.role)
 }

@@ -1,3 +1,4 @@
+import { redactedJson } from "../../../../../../lib/juara/server/redacted-json.ts"
 import { requireCapability, authzResponse } from "../../../../../../lib/juara/server/authz.ts"
 
 export async function GET() {
@@ -9,5 +10,5 @@ export async function GET() {
     .select("id,full_name,date_of_birth,birth_quarter,source_label,source_row,imported_at")
     .eq("club_id", auth.clubId).order("imported_at", { ascending: false }).limit(50)
   if (error) return Response.json({ error: "Gagal membaca daftar pemain tersimpan" }, { status: 500 })
-  return Response.json({ ok: true, players: data ?? [] })
+  return redactedJson({ ok: true, players: data ?? [] }, auth.role)
 }
