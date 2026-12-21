@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { S, ACCENTS } from "@/lib/design"
-import { AppSidebar } from "@/components/shared/AppSidebar"
+import { PublicHeader } from "@/components/shared/PublicHeader"
 import { TopBar } from "@/components/shared/TopBar"
 import { MerchSubnav } from "@/components/shared/MerchSubnav"
 import { BottomNav } from "@/components/shared/BottomNav"
@@ -14,15 +14,17 @@ export const metadata: Metadata = {
 
 export default function MerchLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="merch-root flex min-h-screen" data-merch-shell="v1" style={{ background: S.bg }}>
-      <AppSidebar
+    <div className="merch-root flex min-h-screen flex-col" data-merch-shell="v1" style={{ background: S.bg }}>
+      <PublicHeader
         accent={ACCENTS.merch.accent}
         brandBg={ACCENTS.merch.strong}
         brandInk={ACCENTS.merch.ink}
+        ctaInk={ACCENTS.merch.ink}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
           title="Stadione Merch"
+          className="merch-topbar"
           accent={ACCENTS.merch.accent}
           brandBg={ACCENTS.merch.strong}
           brandInk={ACCENTS.merch.ink}

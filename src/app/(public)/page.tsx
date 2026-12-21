@@ -34,7 +34,7 @@ export default async function HomePage() {
 
   return (
     <div className="pub">
-      <TopBar title="Stadione" hideTitleOnDesktop />
+      <TopBar title="Stadione" mobileOnly />
 
       <div className="pub-page">
         {/* HERO: search tool + featured venue */}

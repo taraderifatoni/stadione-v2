@@ -552,6 +552,24 @@
 }
 
 /* ---------- Venues page controls ---------- */
+.pub-page-head {
+  margin-bottom: 16px;
+}
+
+.pub-page-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--p-text);
+}
+
+.pub-page-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--p-muted);
+}
+
 .pub-toolbar {
   margin-bottom: 14px;
 }
@@ -775,7 +793,8 @@
   .pub-venue-card,
   .pub-search,
   .pub-btn,
-  .pub-search-btn {
+  .pub-search-btn,
+  .pub-header-link {
     transition: none;
   }
 
