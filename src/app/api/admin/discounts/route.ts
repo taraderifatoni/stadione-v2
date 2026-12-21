@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { requirePlatformAdmin } from "@/lib/require-platform-admin"
 
 export async function GET() {
+  const auth = await requirePlatformAdmin()
+  if ("response" in auth) return auth.response
   const supabase = createAdminClient()
   const { data, error } = await supabase.from("platform_discounts").select("*").order("created_at", { ascending: false })
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
@@ -9,6 +12,8 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requirePlatformAdmin()
+  if ("response" in auth) return auth.response
   const { code, discount_value, valid_until, max_usage } = await request.json()
   const supabase = createAdminClient()
   const { data, error } = await supabase.from("platform_discounts").insert({

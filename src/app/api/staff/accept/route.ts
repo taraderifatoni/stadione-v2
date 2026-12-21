@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { getSessionUser } from "@/lib/require-platform-admin"
 
 export async function POST(request: NextRequest) {
   const { token, userId } = await request.json()
   if (!token || !userId) return NextResponse.json({ error: "token and userId required" }, { status: 400 })
+  const user = await getSessionUser()
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (user.id !== userId) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
 
   const supabase = createAdminClient()
   const { data: invite } = await supabase.from("staff_invites").select("*").eq("token", token).eq("status", "pending").single()

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { isJuaraProtected, resolveJuaraPath } from "./lib/juara/routing"
+import { classifyHost, guardPublicHost } from "./lib/host-routing"
 
 const SKIP = ["/_next/", "/api/", "/favicon", "/manifest", "/sw.js", "/.well-known", "/404"]
 
@@ -7,7 +8,7 @@ function shouldSkip(pathname: string) {
   return SKIP.some(p => pathname === p || pathname.startsWith(p))
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const hostname = request.headers.get("host") || ""
   const url = request.nextUrl.clone()
 
@@ -29,18 +30,16 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  const isPos = hostname.startsWith("pos.")
-  const isAdmin = hostname.startsWith("admin.")
-  const isPublic = !isPos && !isAdmin
+  const kind = classifyHost(hostname)
+  const isPos = kind === "pos"
+  const isAdmin = kind === "admin"
 
-  // Public host trying to access admin/pos → redirect to correct subdomain
-  if (isPublic && url.pathname.startsWith("/admin")) {
-    const redirect = new URL(url.pathname + url.search, `https://admin.stadione.pro`)
-    return NextResponse.redirect(redirect)
-  }
-  if (isPublic && url.pathname.startsWith("/pos")) {
-    const redirect = new URL(url.pathname + url.search, `https://pos.stadione.pro`)
-    return NextResponse.redirect(redirect)
+  // Public host trying to access admin/pos: known public domains redirect to
+  // the right subdomain; anything else (raw IP, :3000, spoofed Host) gets 404.
+  if (kind === "public") {
+    const guard = guardPublicHost(hostname, url.pathname, url.search)
+    if (guard.action === "redirect") return NextResponse.redirect(guard.location)
+    if (guard.action === "not_found") return new NextResponse("Not Found", { status: 404 })
   }
 
   // Subdomain rewrite — so admin.stadione.pro shows /admin routes, etc.
