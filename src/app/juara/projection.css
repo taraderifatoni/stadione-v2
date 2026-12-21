@@ -1,0 +1,1049 @@
+/* Stadione Brand Kit v3 tokens + W08 Monthly Projection UI styles.
+ * Source of truth: Stadione/web/tokens.json & Stadione/web/tokens.css (v3.0).
+ * Brand rule (Owner correction):
+ * - Monochrome + single color highlight applies ONLY to the branding hero banner.
+ * - Functional components (KPI cards, tables, status badges, buttons, alerts,
+ *   horizon indicators) use vibrant, semantic Brand Kit v3 + juara.css colors.
+ * - Exact token values are preserved verbatim.
+ */
+
+@font-face {
+  font-family: "stadione-r";
+  src: url("/fonts/stadione/barlow-Barlow-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "stadione-b";
+  src: url("/fonts/stadione/barlow-Barlow-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "stadione-d";
+  src: url("/fonts/stadione/barlowcondensed-BarlowCondensed-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "stadione-i";
+  src: url("/fonts/stadione/BarlowCondensed-ExtraBoldItalic.ttf") format("truetype");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow";
+  src: url("/fonts/stadione/barlow-Barlow-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow";
+  src: url("/fonts/stadione/barlow-Barlow-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/stadione/barlowcondensed-BarlowCondensed-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/stadione/BarlowCondensed-ExtraBoldItalic.ttf") format("truetype");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+.ju-proj {
+  /* Stadione Brand Kit v3 exact token values (do not alter) */
+  --ink: #101010;
+  --graphite: #1B1B1E;
+  --paper: #F8F7F4;
+  --white: #FFFFFF;
+  --maroon: #84102D;
+  --crimson: #FF304F;
+  --lime: #E5FF38;
+
+  --muted: #59585F;
+  --line: #E5E3DE;
+  --line-dark: #3A3A3E;
+  --crimson-text: #D91A3C;
+
+  --success: #16794A;
+  --warning: #9A5B00;
+  --danger: #C8102E;
+  --info: #2557A7;
+
+  --focus: 0 0 0 3px var(--paper), 0 0 0 6px var(--crimson);
+
+  --r-sm: 9px;
+  --r-md: 16px;
+  --r-lg: 20px;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* JUARA action rules: onLight maroon/white; onDark paper/ink */
+  --action: var(--maroon);
+  --fg: var(--white);
+  --action-dark-bg: var(--paper);
+  --action-dark-fg: var(--ink);
+
+  /* Vibrant semantic surface tints for functional components (WCAG AA checked) */
+  --tint-info: #EDF4FF;
+  --tint-info-border: #8FB4F2;
+  --tint-success: #EAF7F0;
+  --tint-success-border: #6CC296;
+  --tint-warning: #FFF6E5;
+  --tint-warning-border: #E0A84B;
+  --tint-danger: #FFF0F2;
+  --tint-danger-border: #EE8898;
+  --tint-maroon: #FCF0F3;
+  --tint-maroon-border: #D98FA1;
+  --table-head-bg: #1B2A44;
+  --table-zebra: #F5F8FF;
+  --table-hover: #EBF2FF;
+
+  font-family: "Barlow", "stadione-r", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: var(--r-lg);
+  padding: var(--s-5);
+  display: grid;
+  gap: var(--s-5);
+  min-width: 0;
+}
+
+.ju-proj *,
+.ju-proj *::before,
+.ju-proj *::after {
+  box-sizing: border-box;
+}
+
+.ju-proj :focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+/* ============================================================================
+ * BRANDING BANNER ONLY — monochrome dark surface + single Crimson highlight
+ * Uses onDark action rule: paper (#F8F7F4) bg + ink (#101010) fg.
+ * ========================================================================== */
+.ju-proj-hero {
+  background: linear-gradient(125deg, var(--ink) 0%, var(--graphite) 100%);
+  color: var(--white);
+  border-radius: var(--r-lg);
+  padding: var(--s-5);
+  border: 1px solid var(--line-dark);
+  border-top: 4px solid var(--crimson);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--s-4);
+}
+
+.ju-proj-hero-copy {
+  max-width: 720px;
+  min-width: 0;
+}
+
+.ju-proj-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: "Barlow", "stadione-b", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper);
+  margin: 0 0 var(--s-2);
+}
+
+.ju-proj-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 4px;
+  background: var(--crimson);
+  border-radius: 2px;
+  flex: none;
+}
+
+.ju-proj-title {
+  font-family: "Barlow Condensed", "stadione-i", Arial, sans-serif;
+  font-size: clamp(34px, 4.4vw, 50px);
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1.02;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  margin: 0 0 var(--s-2);
+  color: var(--white);
+}
+
+.ju-proj-subtitle {
+  margin: 0;
+  font-size: 16px;
+  color: var(--paper);
+  line-height: 1.5;
+}
+
+.ju-proj-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  align-items: center;
+}
+
+.ju-proj-hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--crimson);
+  background: var(--ink);
+  color: var(--white);
+  font-family: "Barlow", "stadione-b", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* ============================================================================
+ * FUNCTIONAL PANELS — vibrant semantic accents on crisp light surfaces
+ * ========================================================================== */
+.ju-proj-panel {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--info);
+  border-radius: var(--r-md);
+  padding: var(--s-5);
+  box-shadow: 0 2px 10px rgba(16, 24, 39, 0.05);
+  min-width: 0;
+}
+
+.ju-proj-panel[data-accent="maroon"] {
+  border-top-color: var(--maroon);
+}
+
+.ju-proj-panel[data-accent="info"] {
+  border-top-color: var(--info);
+}
+
+.ju-proj-panel[data-accent="success"] {
+  border-top-color: var(--success);
+}
+
+.ju-proj-panel[data-accent="warning"] {
+  border-top-color: var(--warning);
+}
+
+.ju-proj-panel[data-accent="danger"] {
+  border-top-color: var(--danger);
+}
+
+.ju-proj-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+}
+
+.ju-proj-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: "Barlow Condensed", "stadione-d", Arial, sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.08;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.ju-proj-heading-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  color: var(--white);
+  background: var(--info);
+  flex: none;
+}
+
+.ju-proj-heading-icon[data-tone="maroon"] {
+  background: var(--maroon);
+}
+
+.ju-proj-heading-icon[data-tone="success"] {
+  background: var(--success);
+}
+
+.ju-proj-heading-icon[data-tone="warning"] {
+  background: var(--warning);
+}
+
+.ju-proj-heading-icon[data-tone="danger"] {
+  background: var(--danger);
+}
+
+.ju-proj-muted {
+  color: var(--muted);
+  font-size: 16px;
+  margin: 0;
+}
+
+/* Live horizon summary pill */
+.ju-proj-horizon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--tint-info);
+  border: 1.5px solid var(--info);
+  color: var(--info);
+  font-family: "Barlow", "stadione-b", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ju-proj-horizon-pill[data-tone="warning"] {
+  background: var(--tint-warning);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+/* ============================================================================
+ * FORM CONTROLS
+ * ========================================================================== */
+.ju-proj-form {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.ju-proj-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+.ju-proj-field {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+  align-content: start;
+}
+
+.ju-proj-label {
+  font-family: "Barlow", "stadione-b", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ju-proj-hint {
+  font-size: 16px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.ju-proj-input,
+.ju-proj-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-family: "Barlow", "stadione-r", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--white);
+  border: 1.5px solid var(--info);
+  border-radius: var(--r-sm);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ju-proj-input:hover,
+.ju-proj-textarea:hover {
+  border-color: var(--maroon);
+}
+
+.ju-proj-textarea {
+  min-height: 240px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 16px;
+  line-height: 1.45;
+  background: var(--paper);
+}
+
+.ju-proj-preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  align-items: center;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-sm);
+  background: var(--tint-info);
+  border: 1px solid var(--tint-info-border);
+}
+
+.ju-proj-preset-label {
+  font-family: "Barlow", "stadione-b", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--info);
+}
+
+.ju-proj-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  align-items: center;
+}
+
+/* ============================================================================
+ * BUTTONS — strict onLight / onDark action rules & >=44px touch targets
+ * ========================================================================== */
+.ju-proj-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 20px;
+  font-family: "Barlow", "stadione-b", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  border-radius: var(--r-sm);
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: filter 0.15s ease, transform 0.05s ease, background-color 0.15s ease;
+}
+
+.ju-proj-btn:hover:not(:disabled) {
+  filter: brightness(0.93);
+}
+
+.ju-proj-btn:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.ju-proj-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* JUARA primary onLight: Maroon #84102D + White #FFFFFF (10.02:1) */
+.ju-proj-btn-primary {
+  background: var(--action);
+  color: var(--fg);
+  border-color: var(--action);
+}
+
+/* JUARA action onDark: Paper #F8F7F4 + Ink #101010 (17.87:1) */
+.ju-proj-btn-on-dark {
+  background: var(--action-dark-bg);
+  color: var(--action-dark-fg);
+  border-color: var(--action-dark-bg);
+}
+
+/* Vibrant semantic functional buttons on light */
+.ju-proj-btn-info {
+  background: var(--white);
+  color: var(--info);
+  border-color: var(--info);
+}
+
+.ju-proj-btn-success {
+  background: var(--tint-success);
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.ju-proj-btn-warning {
+  background: var(--tint-warning);
+  color: var(--warning);
+  border-color: var(--warning);
+}
+
+.ju-proj-btn-danger {
+  background: var(--tint-danger);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.ju-proj-btn-maroon-outline {
+  background: var(--tint-maroon);
+  color: var(--maroon);
+  border-color: var(--maroon);
+}
+
+/* ============================================================================
+ * STATUS PILLS & ALERTS — vibrant semantic colors + explicit words
+ * ========================================================================== */
+.ju-proj-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-family: "Barlow", "stadione-b", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--white);
+}
+
+.ju-proj-status-pill[data-tone="success"] {
+  background: var(--success);
+}
+
+.ju-proj-status-pill[data-tone="warning"] {
+  background: var(--warning);
+}
+
+.ju-proj-status-pill[data-tone="danger"] {
+  background: var(--danger);
+}
+
+.ju-proj-status-pill[data-tone="info"] {
+  background: var(--info);
+}
+
+.ju-proj-status-pill[data-tone="maroon"] {
+  background: var(--maroon);
+}
+
+.ju-proj-alert {
+  border-radius: var(--r-md);
+  padding: var(--s-4);
+  border: 2px solid var(--info);
+  border-left-width: 6px;
+  background: var(--tint-info);
+  display: grid;
+  gap: var(--s-2);
+}
+
+.ju-proj-alert[data-tone="danger"] {
+  border-color: var(--danger);
+  background: var(--tint-danger);
+}
+
+.ju-proj-alert[data-tone="warning"] {
+  border-color: var(--warning);
+  background: var(--tint-warning);
+}
+
+.ju-proj-alert[data-tone="success"] {
+  border-color: var(--success);
+  background: var(--tint-success);
+}
+
+.ju-proj-alert-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: "Barlow", "stadione-b", Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--info);
+}
+
+.ju-proj-alert[data-tone="danger"] .ju-proj-alert-title {
+  color: var(--danger);
+}
+
+.ju-proj-alert[data-tone="warning"] .ju-proj-alert-title {
+  color: var(--warning);
+}
+
+.ju-proj-alert[data-tone="success"] .ju-proj-alert-title {
+  color: var(--success);
+}
+
+.ju-proj-code {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--maroon);
+  background: var(--white);
+  border: 1.5px solid var(--maroon);
+  border-radius: var(--r-sm);
+  padding: 2px 10px;
+}
+
+.ju-proj-issue-list {
+  margin: var(--s-2) 0 0;
+  padding-left: 22px;
+  display: grid;
+  gap: var(--s-2);
+  font-size: 16px;
+  color: var(--ink);
+}
+
+/* ============================================================================
+ * KPI SUMMARY CARDS — color-coded functional cards (never dull grey)
+ * ========================================================================== */
+.ju-proj-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+.ju-proj-kpi {
+  background: var(--white);
+  border: 1.5px solid var(--tint-info-border);
+  border-left: 5px solid var(--info);
+  border-radius: var(--r-md);
+  padding: var(--s-4);
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+  min-width: 0;
+}
+
+.ju-proj-kpi[data-tone="info"] {
+  background: var(--tint-info);
+  border-color: var(--tint-info-border);
+  border-left-color: var(--info);
+}
+
+.ju-proj-kpi[data-tone="success"] {
+  background: var(--tint-success);
+  border-color: var(--tint-success-border);
+  border-left-color: var(--success);
+}
+
+.ju-proj-kpi[data-tone="maroon"] {
+  background: var(--tint-maroon);
+  border-color: var(--tint-maroon-border);
+  border-left-color: var(--maroon);
+}
+
+.ju-proj-kpi[data-tone="warning"] {
+  background: var(--tint-warning);
+  border-color: var(--tint-warning-border);
+  border-left-color: var(--warning);
+}
+
+.ju-proj-kpi[data-tone="danger"] {
+  background: var(--tint-danger);
+  border-color: var(--tint-danger-border);
+  border-left-color: var(--danger);
+}
+
+.ju-proj-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.ju-proj-kpi-label {
+  font-family: "Barlow", "stadione-b", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--info);
+}
+
+.ju-proj-kpi[data-tone="success"] .ju-proj-kpi-label {
+  color: var(--success);
+}
+
+.ju-proj-kpi[data-tone="maroon"] .ju-proj-kpi-label {
+  color: var(--maroon);
+}
+
+.ju-proj-kpi[data-tone="warning"] .ju-proj-kpi-label {
+  color: var(--warning);
+}
+
+.ju-proj-kpi[data-tone="danger"] .ju-proj-kpi-label {
+  color: var(--danger);
+}
+
+.ju-proj-kpi-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  color: var(--white);
+  background: var(--info);
+  flex: none;
+}
+
+.ju-proj-kpi[data-tone="success"] .ju-proj-kpi-icon {
+  background: var(--success);
+}
+
+.ju-proj-kpi[data-tone="maroon"] .ju-proj-kpi-icon {
+  background: var(--maroon);
+}
+
+.ju-proj-kpi[data-tone="warning"] .ju-proj-kpi-icon {
+  background: var(--warning);
+}
+
+.ju-proj-kpi[data-tone="danger"] .ju-proj-kpi-icon {
+  background: var(--danger);
+}
+
+.ju-proj-kpi-value {
+  font-family: "Barlow Condensed", "stadione-d", Arial, sans-serif;
+  font-size: clamp(24px, 2vw, 30px);
+  font-weight: 800;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.ju-proj-kpi-foot {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+/* ============================================================================
+ * SCR DETAIL BAR & INDICATOR
+ * ========================================================================== */
+.ju-proj-scr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: start;
+}
+
+.ju-proj-scr-card {
+  border-radius: var(--r-md);
+  padding: var(--s-4);
+  border: 1.5px solid var(--tint-success-border);
+  background: var(--tint-success);
+  display: grid;
+  gap: var(--s-3);
+}
+
+.ju-proj-scr-card[data-tone="warning"] {
+  border-color: var(--tint-warning-border);
+  background: var(--tint-warning);
+}
+
+.ju-proj-scr-card[data-tone="danger"] {
+  border-color: var(--tint-danger-border);
+  background: var(--tint-danger);
+}
+
+.ju-proj-scr-bar-track {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--white);
+  border: 1.5px solid var(--line);
+  overflow: hidden;
+}
+
+.ju-proj-scr-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--success);
+  transition: width 0.25s ease;
+}
+
+.ju-proj-scr-bar-fill[data-tone="warning"] {
+  background: var(--warning);
+}
+
+.ju-proj-scr-bar-fill[data-tone="danger"] {
+  background: var(--danger);
+}
+
+.ju-proj-scr-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+.ju-proj-stat-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: var(--s-3);
+  display: grid;
+  gap: var(--s-1);
+}
+
+.ju-proj-stat-box span {
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.ju-proj-stat-box strong {
+  font-family: "Barlow Condensed", "stadione-d", Arial, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+ * MONTHLY TABLE — deep JUARA navy header, vibrant numeric accents, totals bar
+ * ========================================================================== */
+.ju-proj-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1.5px solid var(--tint-info-border);
+  border-radius: var(--r-sm);
+  background: var(--white);
+}
+
+.ju-proj-table {
+  width: 100%;
+  min-width: 880px;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+.ju-proj-table thead th {
+  text-align: left;
+  font-family: "Barlow", "stadione-b", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--white);
+  background: var(--table-head-bg);
+  padding: 14px;
+  border-bottom: 3px solid var(--ju-accent, #3859D6);
+  white-space: nowrap;
+}
+
+.ju-proj-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+.ju-proj-table tbody tr:nth-child(even) td {
+  background: var(--table-zebra);
+}
+
+.ju-proj-table tbody tr:hover td {
+  background: var(--table-hover);
+}
+
+.ju-proj-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ju-proj-table tfoot td {
+  font-family: "Barlow", "stadione-b", Arial, sans-serif;
+  font-weight: 700;
+  background: var(--tint-info);
+  border-top: 2px solid var(--info);
+  color: var(--ink);
+  padding: 14px;
+}
+
+.ju-proj-period-chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--tint-maroon);
+  border: 1px solid var(--tint-maroon-border);
+  color: var(--maroon);
+  font-family: "Barlow Condensed", "stadione-d", Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ju-proj-num {
+  text-align: right;
+  font-family: "Barlow Condensed", "stadione-d", Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ju-proj-table td.ju-proj-num-inflow {
+  color: var(--success);
+}
+
+.ju-proj-table td.ju-proj-num-outflow {
+  color: var(--crimson-text);
+}
+
+.ju-proj-table td.ju-proj-num-closing {
+  color: var(--info);
+}
+
+.ju-proj-th-num {
+  text-align: right;
+}
+
+/* ============================================================================
+ * META & COMPLETENESS GRID (restricted role & excluded/amortization details)
+ * ========================================================================== */
+.ju-proj-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+.ju-proj-meta-item {
+  background: var(--tint-info);
+  border: 1px solid var(--tint-info-border);
+  border-radius: var(--r-sm);
+  padding: var(--s-3) var(--s-4);
+  display: grid;
+  gap: var(--s-1);
+}
+
+.ju-proj-meta-item > span {
+  font-family: "Barlow", "stadione-b", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--info);
+}
+
+.ju-proj-meta-item > strong {
+  font-family: "Barlow Condensed", "stadione-d", Arial, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.ju-proj-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ju-proj-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-sm);
+  background: var(--white);
+  border: 1.5px solid var(--info);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.ju-proj-chip code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+  color: var(--maroon);
+  white-space: nowrap;
+}
+
+.ju-proj-chip[data-tone="warning"] {
+  border-color: var(--warning);
+  background: var(--tint-warning);
+}
+
+/* ============================================================================
+ * RESPONSIVE BREAKPOINTS: 1440, 1024, 768, 390 — zero document overflow
+ * ========================================================================== */
+@media (max-width: 1120px) {
+  .ju-proj-controls-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ju-proj-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ju-proj-scr-grid {
+    grid-template-columns: 1fr;
+  }
+  .ju-proj-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .ju-proj {
+    padding: var(--s-4);
+    gap: var(--s-4);
+  }
+  .ju-proj-hero,
+  .ju-proj-panel {
+    padding: var(--s-4);
+  }
+  .ju-proj-controls-grid {
+    grid-template-columns: 1fr;
+  }
+  .ju-proj-scr-stats {
+    grid-template-columns: 1fr;
+  }
+  .ju-proj-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .ju-proj {
+    padding: var(--s-3);
+    border-radius: var(--r-md);
+  }
+  .ju-proj-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .ju-proj-btn {
+    width: 100%;
+  }
+  .ju-proj-hero-actions,
+  .ju-proj-actions,
+  .ju-proj-preset-bar {
+    width: 100%;
+  }
+}
