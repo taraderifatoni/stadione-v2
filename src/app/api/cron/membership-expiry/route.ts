@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server"
+import { requireWorkerSecret } from "@/lib/worker-auth"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { sendNotification } from "@/lib/notification/notify"
 
-export async function GET() {
+export async function GET(request: Request) {
+  const denied = requireWorkerSecret(request)
+  if (denied) return denied
   const supabase = createAdminClient()
   const days = [7, 3, 1]
   let reminded = 0

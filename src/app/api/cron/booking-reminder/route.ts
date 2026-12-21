@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server"
+import { requireWorkerSecret } from "@/lib/worker-auth"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { sendNotification } from "@/lib/notification/notify"
 
-export async function GET() {
+export async function GET(request: Request) {
+  const denied = requireWorkerSecret(request)
+  if (denied) return denied
   const supabase = createAdminClient()
   const { data: bookings } = await supabase.from("bookings").select("user_id, booking_date, start_time, end_time").eq("status", "confirmed").eq("booking_date", new Date(Date.now() + 86400000).toISOString().split("T")[0])
 
