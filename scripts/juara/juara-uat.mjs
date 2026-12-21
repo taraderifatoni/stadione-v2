@@ -88,6 +88,10 @@ async function run() {
   record("2. B tidak bisa membaca baris klub A", rc.ok && Array.isArray(rc.json) && rc.json.length === 0, `status ${rc.status}`)
   const rm = await api(`/rest/v1/juara_club_members?club_id=eq.${A.club}&select=user_id`, { token: B.token })
   record("2. B tidak bisa membaca anggota klub A", rm.ok && Array.isArray(rm.json) && rm.json.length === 0, `status ${rm.status}`)
+  for (const t of ["juara_players", "juara_seasons"]) {
+    const rt = await api(`/rest/v1/${t}?club_id=eq.${A.club}&select=id`, { token: B.token })
+    record(`2. B tidak bisa membaca ${t} klub A (0 baris; klub uji belum punya data, jadi ini cek kebijakan akses dasar)`, rt.ok && Array.isArray(rt.json) && rt.json.length === 0, `status ${rt.status}`)
+  }
   const wx = await api("/rest/v1/rpc/juara_insert_playbook", { method: "POST", token: B.token, body: playbookArgs(crypto.randomUUID(), A.club) })
   record("2. B tidak bisa menulis playbook ke klub A (RPC)", !wx.ok, `status ${wx.status}`)
   const wd = await api("/rest/v1/juara_playbooks", { method: "POST", token: B.token, headers: { Prefer: "return=minimal" },
