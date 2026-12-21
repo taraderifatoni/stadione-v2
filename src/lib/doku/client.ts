@@ -3,8 +3,15 @@
  * Covers: Payment, Check Status, Signature (POST & GET)
  */
 
-function dokuApiBase() {
-  return process.env.DOKU_API_BASE || "https://api.doku.com"
+/** DOKU_API_BASE overrides; else DOKU_ENVIRONMENT=sandbox → sandbox; unset/production → live (unchanged behavior). */
+export function getDokuApiBase(): string {
+  if (process.env.DOKU_API_BASE) return process.env.DOKU_API_BASE
+  return process.env.DOKU_ENVIRONMENT === "sandbox" ? "https://api-sandbox.doku.com" : "https://api.doku.com"
+}
+const dokuApiBase = getDokuApiBase
+
+export function getAppPublicUrl(): string {
+  return (process.env.NEXT_PUBLIC_APP_URL_PUBLIC || "https://stadione.pro").replace(/\/$/, "")
 }
 
 // --- Helpers ---

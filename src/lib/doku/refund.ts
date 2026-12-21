@@ -9,7 +9,7 @@
  * Limits: IDR 10,000 - IDR 25,000,000 per transaction
  */
 
-const DOKU_API_BASE = "https://api.doku.com"
+import { getDokuApiBase } from "./client"
 
 export interface DokuRefundResult {
   refund_id: string
@@ -92,7 +92,7 @@ export async function createDokuRefund(input: DokuRefundInput): Promise<DokuRefu
   const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(canonical))
   const signature = btoa(String.fromCharCode(...new Uint8Array(sig)))
 
-  const response = await fetch(`${DOKU_API_BASE}/payouts/v1/refund`, {
+  const response = await fetch(`${getDokuApiBase()}/payouts/v1/refund`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

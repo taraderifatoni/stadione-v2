@@ -108,10 +108,19 @@ export async function POST(request: NextRequest) {
 
   // Isolated effects: only the reference type recorded on this payment.
   if (ourStatus === "paid" && payment.reference_type === "booking") {
-    await supabase.from("bookings").update({
+    const { data: bk } = await supabase.from("bookings").update({
       status: "confirmed",
       updated_at: new Date().toISOString(),
-    }).eq("id", payment.reference_id)
+    }).eq("id", payment.reference_id).eq("status", "pending").select("promo_id").maybeSingle()
+    if (bk?.promo_id) {
+      const { data: promo } = await supabase.from("promos").select("current_usage").eq("id", bk.promo_id).maybeSingle()
+      if (promo) await supabase.from("promos").update({ current_usage: (promo.current_usage || 0) + 1 }).eq("id", bk.promo_id)
+    }
+  }
+  if ((ourStatus === "failed" || ourStatus === "expired") && payment.reference_type === "booking") {
+    // free the slot held by an unpaid booking
+    await supabase.from("bookings").update({ status: "cancelled", updated_at: new Date().toISOString() })
+      .eq("id", payment.reference_id).eq("status", "pending")
   }
   if (ourStatus === "paid" && payment.reference_type === "membership") {
     await supabase.from("members").update({ status: "active" }).eq("id", payment.reference_id)
@@ -123,7 +132,7 @@ export async function POST(request: NextRequest) {
       .select("id,payment_details")
       .eq("payment_method", "doku")
       .eq("status", "pending")
-      .filter("payment_details->>invoice", "eq", invoiceNumber)
+      .or(`payment_details->>invoice.eq.${invoiceNumber}${payment.reference_type === "booking" ? `,booking_id.eq.${payment.reference_id}` : ""}`)
     for (const txn of posTxns || []) {
       await supabase.from("pos_transactions").update({
         status: ourStatus === "paid" ? "completed" : "failed",
