@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { S, ACCENTS } from "@/lib/design"
+import { UserAvatar } from "./UserAvatar"
 import type { User as SupaUser } from "@supabase/supabase-js"
 
 const NAV = [
@@ -99,13 +100,15 @@ export function PublicHeader({
           >
             Booking
           </Link>
-          <Link
-            href="/profile"
-            className="pub-header-cta"
-            style={{ background: ctaBg ?? "#F8F7F4", color: ctaInk }}
-          >
-            {user ? "Profil" : "Masuk"}
-          </Link>
+          {user ? (
+            <Link href="/profile" aria-label="Profil" className="pub-header-avatar">
+              <UserAvatar user={user} size={36} accent={accent} />
+            </Link>
+          ) : (
+            <Link href="/profile" className="pub-header-cta" style={{ background: ctaBg ?? "#F8F7F4", color: ctaInk }}>
+              Masuk
+            </Link>
+          )}
         </div>
       </div>
     </header>

@@ -286,3 +286,4 @@ textarea:focus-visible, summary:focus-visible, [role="button"]:focus-visible, [t
   .pub-footer { display: none; }
 }
 @media (display-mode: standalone) { body { user-select: none; -webkit-user-select: none; } input, textarea { user-select: text; -webkit-user-select: text; } }
+.pub-header-avatar{display:inline-flex;border-radius:50%}

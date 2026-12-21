@@ -3,9 +3,10 @@
 import { useState, useEffect, type ReactNode } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
-import { Bell, Menu, User } from "lucide-react"
+import { Bell, Menu } from "lucide-react"
 import { C, S } from "@/lib/design"
 import { SideDrawer } from "./SideDrawer"
+import { UserAvatar } from "./UserAvatar"
 import type { User as SupaUser } from "@supabase/supabase-js"
 
 export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLight, brand, hideTitleOnDesktop = false, mobileOnly = false, className }: {
@@ -25,12 +26,9 @@ export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLi
         <Bell size={20} color={S.textSec} />
         <span style={{ position: "absolute", top: -2, right: -2, width: 8, height: 8, borderRadius: 4, background: accent }} />
       </div>
-      <div
-        onClick={() => router.push("/profile")}
-        style={{ width: 30, height: 30, borderRadius: 12, background: `${accent}2E`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
-      >
-        <User size={14} color={accent} />
-      </div>
+      <button type="button" aria-label="Profil" onClick={() => router.push("/profile")} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex" }}>
+        <UserAvatar user={user} size={32} accent={accent} />
+      </button>
     </div>
   )
 
