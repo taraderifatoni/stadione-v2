@@ -10,12 +10,21 @@ Body: `{"genre":"DEEP","article":{"title","dek","paragraphs":[{"heading","text",
 Server mengambil sendiri teks tiap sumber (robots.txt dicek, `antaranews.com` ditolak) lalu menjalankan aturan yang sama dengan jalur otomatis. Balasan 422 berisi `issues` yang harus diperbaiki.
 
 ## Aturan genre DEEP (`text-article-policy.ts`)
-6-20 paragraf, 700-2800 kata, minimal 3 sumber yang benar-benar dirujuk, ada sepasang sumber independen; angka dan kutipan harus ada di sumber; tidak menyalin 12 kata berurutan; klaim sensitif tentang orang/lembaga (diduga, korupsi, tersangka, dst.) butuh dua sumber independen atau sumber resmi.
+6-20 paragraf, 700-2800 kata, minimal 3 sumber yang benar-benar dirujuk. Angka dan kutipan langsung harus ada di sumber atau merupakan hasil `calculations`. Tidak menyalin 12 kata berurutan. Teks artikel TIDAK boleh menyebut nama media sebagai rujukan ("menurut detik", "dikutip dari Liputan6", dst.); kutipan tetap menyebut orangnya. Klaim sensitif (diduga, korupsi, tersangka, dst.) butuh dua sumber independen atau sumber resmi. Sumber disimpan di `editorial_meta.sources_full` untuk pemeriksaan fakta, tidak ditampilkan di halaman.
+
+Body tambahan: `calculations: [{"label","inputs":[{"name","value","source_id"}],"formula":"W/G*100","result":46.8,"unit":"%"}]` (minimal 2; tiap masukan harus muncul di teks sumbernya, rumus dihitung ulang server, hasilnya harus muncul di artikel) dan `fact_check.derived` (minimal 3). Paragraf boleh membawa `table: {caption, header, rows}`.
+
+## Gaya: berangkat dari pertanyaan kritis (standar Tara, 2026-12-22)
+Artikel bukan rangkuman berita. Mulai dari pertanyaan yang diperdebatkan penggemar ("kenapa Arema selalu pilih pelatih Brasil? terbukti berhasil atau gagal? berapa win rate pelatihnya?"), jawab dengan data kita sendiri (tabel, win rate, perbandingan, riwayat), ambil sikap yang didukung angka, atau katakan terus terang bahwa data belum cukup. Pembaca harus sampai pada "ohh, ternyata begitu". Artikel harus abadi (tanpa "kemarin", "minggu ini") dan menawarkan sudut pandang lain. Contoh: `/mnt/project-files/pr16/contoh-artikel-mendalam-v2.md`.
 
 ## Prompt rutinitas (ringkas)
-1. Ambil 3-6 judul teratas dari feed Liga Indonesia (lihat `football-feeds.ts`), pilih satu tokoh/isu yang punya minimal 4 halaman independen: situs resmi klub/PSSI, Wikipedia, dan 2+ media berbeda. Jangan pakai antaranews.com.
-2. Baca halaman utuh, tulis artikel dengan kalimat sendiri; kutipan persis; bila sumber berbeda pendapat, tulis perbedaannya.
-3. Kirim ke endpoint dengan `dry_run:true`; perbaiki sampai `issues` kosong; kirim lagi tanpa `dry_run`.
-4. Satu artikel per run; jangan menulis topik yang sudah ada (judul mirip dalam 14 hari).
-5. **Pass pemeriksaan fakta terpisah** (wajib, setelah menulis): baca ulang artikel dari awal dan bandingkan SETIAP angka, tanggal, hitungan, urutan, selisih dan peringkat dengan sumber dan dengan bagian lain artikel itu sendiri. Perhatikan angka turunan (mis. skor 3-6 berarti kebobolan enam, bukan sembilan; urutan Santos-Caldas-Souza berarti Souza ketiga) dan bilangan yang ditulis dengan kata. Hasilnya dikirim sebagai `fact_check.derived: [{"claim":"...","basis":"dihitung dari sumber s4: 3-6"}]` (minimal 3 untuk DEEP); server menolak bila kosong. Validator juga menolak bilangan-kata yang tidak ada di sumber, tetapi tidak bisa menangkap salah hitung; pass ini yang menangkapnya.
+1. Pilih satu pertanyaan kritis yang diperdebatkan penggemar Liga Indonesia (boleh dipicu judul di feed, lihat `football-feeds.ts`, tetapi artikelnya tentang pertanyaan itu, bukan beritanya).
+2. Kumpulkan data terstruktur dari halaman primer/publik (Wikipedia, situs resmi klub dan liga, tabel klasemen). Catat setiap angka mentah beserta sumbernya. Data yang tidak lengkap tidak diisi; tulis bahwa datanya belum lengkap atau tinggalkan. Jangan pakai antaranews.com.
+3. Hitung sendiri (win rate, rata-rata, porsi) dan simpan masukan, rumus, hasil di `calculations`.
+4. Tulis dengan kalimat sendiri, ambil sikap yang didukung angka. Tanpa nama media di dalam teks.
+5. Kirim ke endpoint dengan `dry_run:true`; perbaiki sampai `issues` kosong; kirim lagi tanpa `dry_run`.
+6. Satu artikel per run; jangan menulis topik yang judulnya mirip dalam 14 hari.
+7. **Pass pemeriksaan fakta terpisah** (wajib): baca ulang dari awal dan bandingkan SETIAP angka, tanggal, hitungan, urutan, selisih, peringkat, dan klaim "terbanyak/terbaik ke-N" dengan sumber dan bagian lain artikel. Jangan menyimpulkan sebab dari data yang tidak menautkan keduanya (mis. tidak ada data siapa pelatih saat gelar tertentu). Hasil masuk `fact_check.derived`.
+8. Baca ulang seperti Tara: apakah menjawab pertanyaan yang diperdebatkan fans, apakah ada sikap, apakah abadi?
+
 Ritme usulan: 2 artikel per minggu, draf saja.
