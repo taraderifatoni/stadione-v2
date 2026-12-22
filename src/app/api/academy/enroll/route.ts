@@ -28,12 +28,6 @@ export async function POST(request: NextRequest) {
   const venueId = (program as any).academies?.venue_id as string | undefined
   if (!venueId) return NextResponse.json({ error: "Akademi tidak valid" }, { status: 404 })
 
-  if (program.max_students) {
-    const { count } = await admin.from("enrollments").select("id", { count: "exact", head: true })
-      .eq("program_id", program.id).in("status", ["unpaid", "paid", "active"])
-    if ((count || 0) >= program.max_students) return NextResponse.json({ error: "Kuota program penuh" }, { status: 409 })
-  }
-
   // Anak yang sama (nama + tanggal lahir) milik orang tua ini dipakai ulang, bukan diduplikasi.
   const { data: links } = await admin.from("student_parents").select("student_id").eq("parent_user_id", user.id)
   const ids = (links || []).map((l: any) => l.student_id)
@@ -60,6 +54,13 @@ export async function POST(request: NextRequest) {
   const { data: dup } = await admin.from("enrollments").select("id, status").eq("student_id", studentId).eq("program_id", program.id)
     .in("status", ["unpaid", "paid", "active"]).maybeSingle()
   if (dup && dup.status !== "unpaid") return NextResponse.json({ error: "Anak sudah terdaftar di program ini" }, { status: 409 })
+
+  // Kuota hanya dicek untuk pendaftaran baru (bukan untuk melanjutkan pembayaran yang sudah ada).
+  if (!dup && program.max_students) {
+    const { count } = await admin.from("enrollments").select("id", { count: "exact", head: true })
+      .eq("program_id", program.id).in("status", ["unpaid", "paid", "active"])
+    if ((count || 0) >= program.max_students) return NextResponse.json({ error: "Kuota program penuh" }, { status: 409 })
+  }
 
   const amount = Number(program.price)
   const free = !(amount > 0)
