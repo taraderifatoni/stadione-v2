@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
+import { STADIONE_NOTIFICATION_TYPES } from "@/lib/notification/scope"
 import { TopBar } from "@/components/shared/TopBar"
 import { C } from "@/lib/design"
 import { ChevronLeft } from "lucide-react"
@@ -19,18 +20,18 @@ export default function NotificationsPage() {
     supabase.auth.getUser().then(({ data }) => {
       if (!data.user) return
       setUser(data.user)
-      supabase.from("notifications").select("*").eq("user_id", data.user.id).order("created_at", { ascending: false }).limit(50).then(({ data: n }: any) => setNotifs(n || []))
+      supabase.from("notifications").select("*").eq("user_id", data.user.id).in("type", [...STADIONE_NOTIFICATION_TYPES]).order("created_at", { ascending: false }).limit(50).then(({ data: n }: any) => setNotifs(n || []))
     })
   }, [])
 
   async function markRead(id: string) {
-    await supabase.from("notifications").update({ is_read: true }).eq("id", id)
+    await supabase.from("notifications").update({ is_read: true }).eq("id", id).in("type", [...STADIONE_NOTIFICATION_TYPES])
     setNotifs(notifs.map(n => n.id === id ? { ...n, is_read: true } : n))
   }
 
   async function markAllRead() {
     if (!user) return
-    await supabase.from("notifications").update({ is_read: true }).eq("user_id", user.id).eq("is_read", false)
+    await supabase.from("notifications").update({ is_read: true }).eq("user_id", user.id).in("type", [...STADIONE_NOTIFICATION_TYPES]).eq("is_read", false)
     setNotifs(notifs.map(n => ({ ...n, is_read: true })))
   }
 
