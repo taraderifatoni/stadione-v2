@@ -9,7 +9,7 @@ import { PublicHeader } from "./PublicHeader"
 export function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/"
   const isHome = pathname === "/"
-  const isWide = pathname === "/venues"
+  const isWide = pathname === "/venues" || pathname === "/news"
 
   return (
     <div className="flex min-h-screen w-full" style={{ background: isHome ? "#F8F7F4" : C.bg }}>
@@ -31,6 +31,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               <a href="/merch">Merch</a>
               <a href="/fitness">Fitness</a>
               <a href="/academy">Akademi</a>
+              <a href="/news">Berita</a>
               <a href="/profile">Profil</a>
             </nav>
             <small>&copy; {new Date().getFullYear()} Stadione. Saatnya ikut main.</small>
