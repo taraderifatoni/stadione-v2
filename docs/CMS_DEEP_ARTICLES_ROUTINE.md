@@ -17,4 +17,5 @@ Server mengambil sendiri teks tiap sumber (robots.txt dicek, `antaranews.com` di
 2. Baca halaman utuh, tulis artikel dengan kalimat sendiri; kutipan persis; bila sumber berbeda pendapat, tulis perbedaannya.
 3. Kirim ke endpoint dengan `dry_run:true`; perbaiki sampai `issues` kosong; kirim lagi tanpa `dry_run`.
 4. Satu artikel per run; jangan menulis topik yang sudah ada (judul mirip dalam 14 hari).
-Ritme usulan: 2-3 artikel per minggu.
+5. **Pass pemeriksaan fakta terpisah** (wajib, setelah menulis): baca ulang artikel dari awal dan bandingkan SETIAP angka, tanggal, hitungan, urutan, selisih dan peringkat dengan sumber dan dengan bagian lain artikel itu sendiri. Perhatikan angka turunan (mis. skor 3-6 berarti kebobolan enam, bukan sembilan; urutan Santos-Caldas-Souza berarti Souza ketiga) dan bilangan yang ditulis dengan kata. Hasilnya dikirim sebagai `fact_check.derived: [{"claim":"...","basis":"dihitung dari sumber s4: 3-6"}]` (minimal 3 untuk DEEP); server menolak bila kosong. Validator juga menolak bilangan-kata yang tidak ada di sumber, tetapi tidak bisa menangkap salah hitung; pass ini yang menangkapnya.
+Ritme usulan: 2 artikel per minggu, draf saja.

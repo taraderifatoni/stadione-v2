@@ -100,3 +100,7 @@ test("klaim sensitif satu sumber ditolak, dua independen atau resmi lolos", () =
   art.paragraphs[0].source_ids = ["s1", "s2"]
   assert.ok(!textArticleIssues(art, sources).some((e) => /sensitif/.test(e)))
 })
+test("bilangan dalam kata yang tidak ada di sumber ditolak", () => {
+  const bad = structuredClone(good); bad.paragraphs[0].text += " Tim itu kebobolan sembilan gol."
+  assert.ok(textArticleIssues(bad, sources).some((e) => /sembilan/.test(e)))
+})

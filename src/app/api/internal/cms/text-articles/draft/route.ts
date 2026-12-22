@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
   if (!expected || Buffer.byteLength(expected) !== Buffer.byteLength(actual) || !timingSafeEqual(Buffer.from(expected), Buffer.from(actual))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
-  const input = await request.json().catch(() => null) as { genre?: string; article?: TextArticle; sources?: { id: string; url: string; title?: string }[]; dry_run?: boolean } | null
+  const input = await request.json().catch(() => null) as { genre?: string; article?: TextArticle; sources?: { id: string; url: string; title?: string }[]; fact_check?: { derived?: { claim?: string; basis?: string }[] }; dry_run?: boolean } | null
   const genre: TextGenre = input?.genre === "NEWS" ? "NEWS" : "DEEP"
   const article = input?.article
   const given = Array.isArray(input?.sources) ? input!.sources!.slice(0, 12) : []
@@ -39,6 +39,8 @@ export async function POST(request: NextRequest) {
     else unreadable.push(String(s.url))
   }
   const issues = textArticleIssues(article, fetched, genre)
+  const derived = (input?.fact_check?.derived || []).filter((d) => d?.claim && d?.basis)
+  if (genre === "DEEP" && derived.length < 3) issues.push("Lampirkan fact_check.derived: minimal 3 klaim turunan (hitungan, urutan, selisih, peringkat) beserta dasar hitungnya dari sumber.")
   if (unreadable.length) issues.push(`Sumber tidak bisa dibaca/diizinkan: ${unreadable.join(", ")}`)
   if (issues.length) return NextResponse.json({ saved: false, issues }, { status: 422 })
 
@@ -46,6 +48,6 @@ export async function POST(request: NextRequest) {
   const { data: dup } = await admin.from("stadione_content_items").select("id").eq("kind", "ARTICLE").contains("editorial_meta", { text_article_key: key }).limit(1)
   if (dup?.length) return NextResponse.json({ saved: false, issues: ["Draf yang sama sudah ada."], id: dup[0].id }, { status: 409 })
   if (input?.dry_run) return NextResponse.json({ saved: false, dry_run: true, issues: [], html: textArticleHtml(article, fetched) })
-  const id = await saveTextArticle(admin, { article, sources: fetched, html: textArticleHtml(article, fetched), mode: "draft", key, genre })
+  const id = await saveTextArticle(admin, { article, sources: fetched, html: textArticleHtml(article, fetched), mode: "draft", key, genre, factCheck: derived })
   return NextResponse.json({ saved: true, id, status: "DRAFT" })
 }

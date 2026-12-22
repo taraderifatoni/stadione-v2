@@ -73,6 +73,7 @@ const ngrams = (words: string[], n: number) => {
 
 export type TextGenre = "NEWS" | "DEEP"
 const LIMITS = { NEWS: { paragraphs: [3, 8], words: [150, 650] }, DEEP: { paragraphs: [6, 20], words: [700, 2800] } } as const
+const NUMBER_WORDS: [string, string][] = [["dua", "2"], ["tiga", "3"], ["empat", "4"], ["lima", "5"], ["enam", "6"], ["tujuh", "7"], ["delapan", "8"], ["sembilan", "9"], ["sepuluh", "10"], ["sebelas", "11"]]
 const SENSITIVE = /diduga|dituduh|tuduhan|korupsi|penipuan|pelecehan|skandal|menggelapkan|pidana|tersangka|terlibat|dipecat|suap|pengaturan skor|match fixing|doping|rasis/i
 
 export function textArticleIssues(article: TextArticle | undefined, sources: TextSource[], genre: TextGenre = "NEWS"): string[] {
@@ -115,6 +116,10 @@ export function textArticleIssues(article: TextArticle | undefined, sources: Tex
     for (const num of new Set(text.match(/\d[\d.,]*/g) || [])) {
       const n = norm(num.replace(/[.,]+$/, ""))
       if (n && !evidence.includes(n)) errors.push(`${label}: angka "${num}" tidak ada pada sumber yang dirujuk.`)
+    }
+    // Numbers written as words ("enam gol") must also appear, as word or digit, in a cited source.
+    for (const [word, digit] of NUMBER_WORDS) {
+      if (new RegExp(`\\b${word}\\b`, "i").test(text) && !new RegExp(`\\b${word}\\b|\\b${digit}\\b`, "i").test(evidence)) errors.push(`${label}: bilangan "${word}" tidak ada pada sumber yang dirujuk; periksa angka turunan.`)
     }
     // Direct quotes must be verbatim from a cited source.
     for (const m of text.matchAll(/["“]([^"”]{12,})["”]/g)) {
