@@ -140,7 +140,10 @@ export default function WorkspaceAcademy() {
                 <div style={{ fontSize: 13, fontWeight: 500, color: C.text }}>{s.name}</div>
                 <div style={{ fontSize: 11, color: C.textMuted }}>{s.age_group || "Semua umur"}</div>
               </div>
-              <span style={{ fontSize: 11, fontWeight: 600, padding: "4px 10px", borderRadius: 6, background: s.status === "active" ? "#1B3A1D" : "#3A1515", color: s.status === "active" ? "#4CAF50" : "#C62828" }}>{s.status}</span>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <a href={`/admin/w/${slug}/academy/report?student=${s.id}`} style={{ fontSize: 11, fontWeight: 600, padding: "4px 10px", borderRadius: 6, border: `1px solid ${C.border}`, color: C.text, textDecoration: "none" }}>Raport</a>
+                <span style={{ fontSize: 11, fontWeight: 600, padding: "4px 10px", borderRadius: 6, background: s.status === "active" ? "#1B3A1D" : "#3A1515", color: s.status === "active" ? "#4CAF50" : "#C62828" }}>{s.status}</span>
+              </div>
             </div>
           )))}
         </>
