@@ -37,7 +37,7 @@ export default function LoginPage() {
       router.refresh()
     } else {
       const redirectTo = searchParams.get("redirect")
-      const allowed = ["/", "/booking", "/my-bookings", "/fitness", "/academy", "/profile", "/notifications"]
+      const allowed = ["/", "/booking", "/my-bookings", "/fitness", "/academy", "/profile", "/notifications", "/mitra"]
       const safe = redirectTo === "/merch"
         ? "/merch"
         : redirectTo && allowed.some(a => redirectTo === a || redirectTo.startsWith(a + "/")) ? redirectTo : "/"
