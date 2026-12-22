@@ -34,6 +34,11 @@ export async function POST(request: NextRequest) {
     }
     results.push({ id: item.id, status: response.status, state: result.state || null })
   }
+  // Text-only articles (no Instagram pair) that the owner scheduled go live on their date.
+  const { data: dueText } = await admin.from("stadione_content_items")
+    .update({ status: "PUBLISHED", published_at: new Date().toISOString(), scheduled_at: null })
+    .eq("kind", "ARTICLE").eq("status", "SCHEDULED").contains("editorial_meta", { origin: "TEXT_ARTICLE_V1" })
+    .lte("scheduled_at", new Date().toISOString()).select("id")
   const mirrors = await publishDueMirrors().catch(error => ({results: [], error: error instanceof Error ? error.message : "Mirroring gagal."}))
-  return NextResponse.json({ checked_at: new Date().toISOString(), results, mirrors })
+  return NextResponse.json({ checked_at: new Date().toISOString(), results, text_articles_published: (dueText || []).length, mirrors })
 }

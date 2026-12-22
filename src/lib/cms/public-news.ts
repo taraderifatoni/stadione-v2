@@ -16,6 +16,8 @@ export type PublicArticle = {
 export type ArticleBlock =
   | { type: "heading" | "paragraph"; text: string }
   | { type: "instagram"; url: string; embedUrl: string }
+  | { type: "sources"; items: { label: string; url: string }[] }
+  | { type: "table"; caption: string; header: string[]; rows: string[][] }
 
 const articleFields = "id,title,slug,excerpt,body,category,assets,published_at"
 
@@ -32,6 +34,24 @@ export async function getPublishedArticles(limit = 20) {
 
   if (error) throw new Error("Berita belum dapat dimuat.")
   return (data || []) as PublicArticle[]
+}
+
+export const NEWS_PAGE_SIZE = 24
+
+export async function getPublishedArticlesPage(page: number, size = NEWS_PAGE_SIZE) {
+  const admin = createAdminClient()
+  const from = (Math.max(1, page) - 1) * size
+  const { data, error, count } = await admin
+    .from("stadione_content_items")
+    .select(articleFields, { count: "exact" })
+    .eq("kind", "ARTICLE")
+    .eq("status", "PUBLISHED")
+    .not("slug", "is", null)
+    .order("published_at", { ascending: false })
+    .range(from, from + size - 1)
+
+  if (error) throw new Error("Berita belum dapat dimuat.")
+  return { items: (data || []) as unknown as PublicArticle[], total: count || 0, pages: Math.max(1, Math.ceil((count || 0) / size)) }
 }
 
 export async function getPublishedArticle(slug: string) {
@@ -87,10 +107,24 @@ export function articleBlocks(body: string | null): ArticleBlock[] {
   if (!body) return []
   const safe = body.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, "")
   const blocks: ArticleBlock[] = []
-  const pattern = /<(h[2-4]|p)\b[^>]*>([\s\S]*?)<\/\1>|<instagram-reel\b[^>]*\burl=["']([^"']+)["'][^>]*\/?\s*>/gi
+  const pattern = /<(h[2-4]|p)\b[^>]*>([\s\S]*?)<\/\1>|<ul\b[^>]*>([\s\S]*?)<\/ul>|<table\b[^>]*>([\s\S]*?)<\/table>|<instagram-reel\b[^>]*\burl=["']([^"']+)["'][^>]*\/?\s*>/gi
   for (const match of safe.matchAll(pattern)) {
-    if (match[3]) {
-      const url = decodeEntities(match[3])
+    if (match[3] !== undefined) {
+      const items = [...match[3].matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)]
+        .map((m) => ({ url: decodeEntities(m[1]), label: plainText(m[2]) }))
+        .filter((i) => /^https:\/\//.test(i.url) && i.label)
+      if (items.length) blocks.push({ type: "sources", items })
+      continue
+    }
+    if (match[4] !== undefined) {
+      const cells = (row: string, tag: string) => [...row.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, "gi"))].map((c) => plainText(c[1]))
+      const header = cells(match[4].match(/<thead\b[\s\S]*?<\/thead>/i)?.[0] || "", "th")
+      const rows = [...(match[4].match(/<tbody\b[\s\S]*?<\/tbody>/i)?.[0] || "").matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map((r) => cells(r[1], "td")).filter((r) => r.length)
+      if (header.length && rows.length) blocks.push({ type: "table", caption: plainText(match[4].match(/<caption[^>]*>([\s\S]*?)<\/caption>/i)?.[1] || ""), header, rows })
+      continue
+    }
+    if (match[5]) {
+      const url = decodeEntities(match[5])
       const embedUrl = instagramEmbed(url)
       if (embedUrl) blocks.push({ type: "instagram", url, embedUrl })
       continue
