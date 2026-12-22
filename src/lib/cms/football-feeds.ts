@@ -24,16 +24,16 @@ export async function robotsAllows(url: string, forAi = false): Promise<boolean>
   let txt = ""
   try { txt = (await sourceBytes(`${u.origin}/robots.txt`, 200_000)).toString("utf8") } catch { return false }
   const rules: { agent: string; allow: boolean; path: string }[] = []
-  let agents: string[] = []
+  let current: string[] = []
   let lastWasAgent = false
   for (const raw of txt.split(/\r?\n/)) {
     const line = raw.replace(/#.*/, "").trim()
     const m = line.match(/^([A-Za-z-]+)\s*:\s*(.*)$/)
     if (!m) continue
     const key = m[1].toLowerCase(), val = m[2].trim()
-    if (key === "user-agent") { if (!lastWasAgent) agents = []; agents.push(val.toLowerCase()); lastWasAgent = true; continue }
+    if (key === "user-agent") { if (!lastWasAgent) current = []; current.push(val.toLowerCase()); lastWasAgent = true; continue }
     lastWasAgent = false
-    if (key === "allow" || key === "disallow") for (const a of agents) rules.push({ agent: a, allow: key === "allow", path: val })
+    if (key === "allow" || key === "disallow") for (const a of current) rules.push({ agent: a, allow: key === "allow", path: val })
   }
   const path = u.pathname + u.search
   const allowedFor = (agent: string) => {
