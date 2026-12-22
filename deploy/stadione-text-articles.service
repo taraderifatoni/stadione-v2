@@ -1,0 +1,14 @@
+[Unit]
+Description=Write and store Stadione text-only articles (mode set by CMS_TEXT_ARTICLES, default off)
+After=stadione.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/stadione/.env.production
+ExecStartPre=/opt/stadione-current/scripts/ops/verify-release.sh /opt/stadione-current
+ExecStart=/usr/bin/python3 /opt/stadione-current/scripts/cms-text-articles.py
+TimeoutStartSec=300
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

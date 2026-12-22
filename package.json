@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:cms": "node --test tests/text-article-policy.test.ts",
+    "verify:release": "bash scripts/ops/verify-release.sh ."
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",

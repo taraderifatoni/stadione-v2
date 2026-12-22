@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Stadione text article path every 3 hours
+
+[Timer]
+OnBootSec=300
+OnUnitActiveSec=3h
+Unit=stadione-text-articles.service
+
+[Install]
+WantedBy=timers.target

@@ -5,6 +5,7 @@ After=stadione.service
 [Service]
 Type=oneshot
 EnvironmentFile=/opt/stadione/.env.production
+ExecStartPre=/opt/stadione-current/scripts/ops/verify-release.sh /opt/stadione-current
 ExecStart=/usr/bin/python3 /opt/stadione-current/scripts/cms-publish-due.py
 TimeoutStartSec=180
 NoNewPrivileges=true
