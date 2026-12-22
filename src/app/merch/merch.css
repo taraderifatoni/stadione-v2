@@ -233,6 +233,28 @@
   .m-motif-row .m-choice { width: auto; min-width: 0; }
   .m-section { margin-top: 32px; }
   .m-section-head .m-btn { width: 100%; justify-content: center; }
+
+  /* Templates page */
+  .m-cat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .m-cat-row .m-choice { width: 100% !important; justify-content: center; padding: 9px 4px !important; }
+  .m-grid-templates { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .m-grid-templates > .m-card { padding: 8px !important; gap: 8px !important; }
+  .m-tpl-foot { flex-direction: column; align-items: stretch !important; gap: 8px; }
+  .m-tpl-foot .m-btn { width: 100%; justify-content: center; }
+  .m-tpl-num { display: none; }
+  .m-tpl-filter { flex-direction: column; align-items: stretch !important; }
+  .m-tpl-toggle { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .m-tpl-toggle .m-choice { width: 100% !important; justify-content: center; }
+
+  /* Studio page */
+  .m-motif-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .m-motif-pick .m-choice { padding: 6px; }
+  .m-qty-controls { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px !important; align-items: stretch; }
+  .m-qty-controls .m-label { grid-column: 1 / -1; }
+  .m-qty-controls .m-choice { width: 100% !important; justify-content: center; padding: 8px 2px !important; }
+  .m-studio-actions { display: grid; grid-template-columns: 1fr; }
+  .m-studio-actions .m-btn { width: 100%; justify-content: center; }
+  .m-studio-actions .m-btn-primary { grid-column: 1 / -1; }
 }
 
 /* Desktop: global PublicHeader carries the brand; keep the mobile mark in TopBar. */
