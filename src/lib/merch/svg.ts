@@ -28,7 +28,8 @@ const ink = (h: string) => (luminance(h) > 0.27 ? "#11131b" : "#ffffff")
 const FONT_STACKS = ["Arial, sans-serif", "Impact, sans-serif", "Georgia, serif", "monospace"]
 let index = 0
 
-export function drawKit(s: KitSpec, back = false, angleDeg = 0): string {
+/** `flat` = full-bleed print layout (colour + motif + name/number/logo only), used as the 3D fabric texture. */
+export function drawKit(s: KitSpec, back = false, angleDeg = 0, flat = false): string {
   const [a, b, c] = (s.colors?.length === 3 ? s.colors : ["#14224d", "#4893ff", "#ffffff"]).map(clean)
   const n = Number(s.template) || 0
   const id = "kt" + ++index + "_"
@@ -109,7 +110,7 @@ export function drawKit(s: KitSpec, back = false, angleDeg = 0): string {
           (s.collar === "Polo" && !back ? mirror(path("M150 35L129 81L174 73L200 104L190 77Z", c)) : "")
   const position = ["253 115", "200 123", "147 115"][Number(s.position) || 0] || "253 115"
   const art = back && !isMerchCap(s)
-    ? label(String(s.name || "").slice(0, 16).toUpperCase(), 140, Math.min(25, 273 / (String(s.name || "").length || 1))) +
+    ? label(String(s.name || "").slice(0, 16).toUpperCase(), 140, Math.min(25, (flat ? 196 : 273) / (String(s.name || "").length || 1))) +
       label(String(s.number ?? "").slice(0, 3), 267, 99)
     : '<g transform="translate(' +
       (bag ? "200 236) scale(2.5)" : cap ? "200 162) scale(1.8)" : position + ") scale(.87)") + '">' + mark + "</g>" +
@@ -124,6 +125,15 @@ export function drawKit(s: KitSpec, back = false, angleDeg = 0): string {
     : '<g transform="translate(200 205) scale(' + Math.max(0.18, Math.abs(cx)).toFixed(4) + ' 1) translate(-200 -205)">' +
       motif + art + "</g>" +
       '<rect x="0" y="0" width="400" height="410" fill="#000" opacity="' + (Math.abs(Math.sin(rad)) * 0.22).toFixed(3) + '"/>'
+  if (flat) {
+    return (
+      '<svg viewBox="0 0 400 410" width="400" height="410" xmlns="http://www.w3.org/2000/svg"><defs>' +
+      '<linearGradient id="' + id + 'fade" x2="0%" y2="100%"><stop stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs>' +
+      rect(0, 0, 400, 410, a) +
+      (n >= 15 ? '<g transform="rotate(42 200 205) translate(-100 -103) scale(1.5)">' + motif + "</g>" + line("M0 362L400 158", c, 7) : motif) +
+      art + "</svg>"
+    )
+  }
   return (
     '<svg viewBox="0 0 400 410" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' +
     esc(s.product) + (back ? " belakang" : " depan") + '"><defs>' +
