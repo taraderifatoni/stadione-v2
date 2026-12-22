@@ -32,7 +32,7 @@ export default function TemplatesPage() {
       <div className="m-card m-stack" style={{ marginBottom: 18 }}>
         <div>
           <div className="m-label" style={{ marginBottom: 8 }}>Kategori produk</div>
-          <div className="m-btn-row">
+          <div className="m-btn-row m-cat-row">
             {PRODUCTS.map(p => (
               <button key={p} type="button" className="m-choice" data-active={product === p} style={{ width: "auto", padding: "8px 13px", flexDirection: "row" }}
                 onClick={() => setProduct(p)} aria-pressed={product === p}>{p}</button>
@@ -41,18 +41,18 @@ export default function TemplatesPage() {
         </div>
         <div>
           <div className="m-label" style={{ marginBottom: 8 }}>Palet warna ({palette + 1}/10)</div>
-          <div className="m-row" style={{ gap: 8 }}>
+          <div className="m-row m-palette-row" style={{ gap: 8 }}>
             {PALETTES.map((p, i) => (
-              <button key={i} type="button" aria-label={`Palet ${i + 1}`} aria-pressed={palette === i} className="m-swatch"
+              <button key={i} type="button" aria-label={`Palet ${i + 1}`} aria-pressed={palette === i} className="m-swatch m-swatch-btn"
                 onClick={() => setPalette(i)}
-                style={{ width: 52, height: 30, padding: 0, cursor: "pointer", outline: palette === i ? "2px solid var(--m-lime)" : "none", outlineOffset: 2 }}>
+                style={{ height: 30, padding: 0, cursor: "pointer", outline: palette === i ? "2px solid var(--m-lime)" : "none", outlineOffset: 2 }}>
                 {(p as readonly string[]).map((c, j) => <span key={j} style={{ background: c }} />)}
               </button>
             ))}
           </div>
         </div>
-        <div className="m-row-between">
-          <div className="m-btn-row">
+        <div className="m-row-between m-tpl-filter">
+          <div className="m-btn-row m-tpl-toggle">
             <button type="button" className="m-choice" data-active={onlyBase} style={{ width: "auto", padding: "8px 13px", flexDirection: "row" }} onClick={() => setOnlyBase(true)}>15 pola dasar</button>
             <button type="button" className="m-choice" data-active={!onlyBase} style={{ width: "auto", padding: "8px 13px", flexDirection: "row" }} onClick={() => setOnlyBase(false)}>Semua 30 motif</button>
           </div>
@@ -72,10 +72,10 @@ export default function TemplatesPage() {
             <div className="m-choice-art" style={{ marginBottom: 0 }}>
               <KitPreview spec={{ product, template: i, colors: paletteOf(palette), font: i % 4, collar: "Bulat", sleeve: "Pendek" }} />
             </div>
-            <div className="m-row-between">
+            <div className="m-row-between m-tpl-foot">
               <div>
                 <strong className="m-small" style={{ display: "block" }}>{MOTIF_NAMES[i]}</strong>
-                <span className="m-small m-muted">Motif {String(i + 1).padStart(2, "0")}</span>
+                <span className="m-small m-muted m-tpl-num">Motif {String(i + 1).padStart(2, "0")}</span>
               </div>
               <Link
                 href={`/merch/studio/new?product=${encodeURIComponent(product)}&template=${i}&palette=${palette}`}

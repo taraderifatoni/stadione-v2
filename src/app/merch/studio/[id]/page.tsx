@@ -391,7 +391,7 @@ export default function StudioPage() {
                 <h2 className="m-h3">2. Motif</h2>
                 <span className="m-small m-muted">Motif aktif: <strong>{template + 1}</strong></span>
               </div>
-              <div className="m-choice-grid">
+              <div className="m-choice-grid m-motif-pick">
                 {Array.from({ length: 30 }, (_, i) => (
                   <button key={i} type="button" className="m-choice" data-active={template === i} onClick={() => setTemplate(i)} aria-label={`Motif ${i + 1}`} aria-pressed={template === i}>
                     <div className="m-choice-art" style={{ width: "100%" }}>
@@ -519,7 +519,7 @@ export default function StudioPage() {
 
             <div className="m-card m-stack">
               <h2 className="m-h3" style={{ margin: 0 }}>6. Jumlah, ukuran &amp; pengiriman</h2>
-              <div className="m-row" style={{ gap: 8 }}>
+              <div className="m-row m-qty-controls" style={{ gap: 8 }}>
                 <span className="m-label">Jumlah</span>
                 <button type="button" className="m-btn m-btn-sm" aria-label="Kurangi jumlah" onClick={() => setQty(q => Math.max(1, q - 1))}>−</button>
                 <span className="m-pill m-pill-lime" aria-live="polite">{qty} pcs</span>
@@ -579,7 +579,7 @@ export default function StudioPage() {
             </div>
 
             <div className="m-card m-stack">
-              <div className="m-btn-row">
+              <div className="m-btn-row m-studio-actions">
                 <button type="button" className="m-btn m-btn-primary m-btn-lg" disabled={quoting || saving} onClick={handleQuote}>
                   {quoting || saving ? "Menghitung harga…" : "Harga resmi & Pesan"}
                 </button>
