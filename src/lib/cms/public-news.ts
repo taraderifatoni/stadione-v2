@@ -16,6 +16,7 @@ export type PublicArticle = {
 export type ArticleBlock =
   | { type: "heading" | "paragraph"; text: string }
   | { type: "instagram"; url: string; embedUrl: string }
+  | { type: "sources"; items: { label: string; url: string }[] }
 
 const articleFields = "id,title,slug,excerpt,body,category,assets,published_at"
 
@@ -87,10 +88,17 @@ export function articleBlocks(body: string | null): ArticleBlock[] {
   if (!body) return []
   const safe = body.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, "")
   const blocks: ArticleBlock[] = []
-  const pattern = /<(h[2-4]|p)\b[^>]*>([\s\S]*?)<\/\1>|<instagram-reel\b[^>]*\burl=["']([^"']+)["'][^>]*\/?\s*>/gi
+  const pattern = /<(h[2-4]|p)\b[^>]*>([\s\S]*?)<\/\1>|<ul\b[^>]*>([\s\S]*?)<\/ul>|<instagram-reel\b[^>]*\burl=["']([^"']+)["'][^>]*\/?\s*>/gi
   for (const match of safe.matchAll(pattern)) {
-    if (match[3]) {
-      const url = decodeEntities(match[3])
+    if (match[3] !== undefined) {
+      const items = [...match[3].matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)]
+        .map((m) => ({ url: decodeEntities(m[1]), label: plainText(m[2]) }))
+        .filter((i) => /^https:\/\//.test(i.url) && i.label)
+      if (items.length) blocks.push({ type: "sources", items })
+      continue
+    }
+    if (match[4]) {
+      const url = decodeEntities(match[4])
       const embedUrl = instagramEmbed(url)
       if (embedUrl) blocks.push({ type: "instagram", url, embedUrl })
       continue

@@ -24,6 +24,38 @@ export function publisherOf(url: string): string {
   return parts.slice(-keep).join(".")
 }
 
+/** Government/official domains. An official source plus an outlet's own reporting is accepted. */
+export const isOfficialSource = (url: string) => /\.go\.id$/.test(publisherOf(url)) || OFFICIAL_DOMAINS.includes(publisherOf(url))
+const OFFICIAL_DOMAINS = ["pssi.org", "ligaindonesiabaru.com", "pssi.or.id", "persib.co.id", "persija.id", "koni.or.id", "noc-indonesia.or.id"]
+
+const BRAND_ALIASES: Record<string, string[]> = { "antaranews.com": ["antara"], "kompas.com": ["kompas"], "detik.com": ["detik"], "liputan6.com": ["liputan6"], "jawapos.com": ["jawa pos"] }
+const brandsOf = (url: string) => { const pub = publisherOf(url); const label = pub.split(".")[0]; return [label, ...(BRAND_ALIASES[pub] || [])] }
+const withoutQuotes = (t: string) => t.replace(/["“][^"”]{12,}["”]/g, " ")
+const ATTRIBUTION = (brand: string) => new RegExp(`(dikutip dari|mengutip|dilansir dari|diberitakan|menurut|laporan|via|sumber:?)\\s+(?:media\\s+|situs\\s+|kantor berita\\s+)?${brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i")
+const attributes = (a: TextSource, b: TextSource) => brandsOf(b.url).some((brand) => brand.length > 2 && ATTRIBUTION(brand).test(a.text))
+const copies = (a: TextSource, b: TextSource) => {
+  const x = ngrams(norm(withoutQuotes(a.text)).split(" "), 8)
+  const y = ngrams(norm(withoutQuotes(b.text)).split(" "), 8)
+  let shared = 0
+  for (const g of x) if (y.has(g) && ++shared >= 3) return true
+  return false
+}
+/** True when `a` repeats `b`: it names b as its origin, or shares long runs of b's wording outside quotes. */
+export const derivedFrom = (a: TextSource, b: TextSource) => attributes(a, b) || copies(a, b)
+/** Independent = different outlets and neither repeats the other. Official source + an outlet's own reporting is allowed. */
+export function independent(a: TextSource, b: TextSource): boolean {
+  if (publisherOf(a.url) === publisherOf(b.url)) return false
+  if (!derivedFrom(a, b) && !derivedFrom(b, a)) return true
+  for (const [official, outlet] of [[a, b], [b, a]]) {
+    if (isOfficialSource(official.url) && !isOfficialSource(outlet.url) && attributes(outlet, official) && !copies(outlet, official) && !derivedFrom(official, outlet)) return true
+  }
+  return false
+}
+export function hasIndependentPair(list: TextSource[]): boolean {
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (independent(list[i], list[j])) return true
+  return false
+}
+
 const norm = (s: string) => s.toLocaleLowerCase("id-ID").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim()
 const editorialLabel = /analisis\s+stadione\s*:|brief redaksi|review wajib|redaksi perlu melengkapi|informasi ini sedang menjadi perhatian publik/i
 const filler = /tidak ada kemenangan yang lahir hanya dari ucapan|bukan (?:kepastian|jaminan) (?:tentang )?hasil|permainan di lapangan yang akan menentukan hasil/i
@@ -43,8 +75,7 @@ export function textArticleIssues(article: TextArticle | undefined, sources: Tex
   if (!article) return ["Naskah kosong."]
   const errors: string[] = []
   const byId = new Map(sources.map((s) => [s.id, s]))
-  const publishers = new Set(sources.map((s) => publisherOf(s.url)).filter(Boolean))
-  if (publishers.size < 2) errors.push("Butuh minimal dua sumber dari penerbit independen.")
+  if (!hasIndependentPair(sources)) errors.push("Butuh minimal dua sumber independen (penerbit berbeda dan tidak saling mengulang; sumber resmi + liputan sendiri satu media boleh).")
 
   if (!article.title?.trim() || article.title.length > 96) errors.push("Judul wajib ada dan maksimal 96 karakter.")
   if (processHeadline.test(article.title || "")) errors.push("Judul harus menyampaikan isi berita.")
@@ -84,7 +115,7 @@ export function textArticleIssues(article: TextArticle | undefined, sources: Tex
     if (ids.some((id) => longestSharedRun(mine, sourceNgrams.get(id) || new Set(), 12))) errors.push(`${label}: terlalu mirip teks sumber; tulis ulang dengan kalimat sendiri.`)
     void sourceRaw
   })
-  if (new Set([...cited].map((id) => publisherOf(byId.get(id)!.url))).size < 2) errors.push("Isi artikel harus bertumpu pada dua penerbit berbeda.")
+  if (!hasIndependentPair([...cited].map((id) => byId.get(id)!))) errors.push("Isi artikel harus bertumpu pada dua sumber independen.")
   if (editorialLabel.test(`${article.title} ${article.dek}`)) errors.push("Judul/dek mengandung label proses redaksi.")
   return [...new Set(errors)]
 }
@@ -99,8 +130,8 @@ export function textArticleHtml(article: TextArticle, sources: TextSource[]): st
     return `${h}<p>${esc(p.text)}</p>`
   }).join("")
   const used = new Set(article.paragraphs.flatMap((p) => p.source_ids))
-  const list = sources.filter((s) => used.has(s.id)).map((s) => `${s.title ? s.title + " - " : ""}${publisherOf(s.url)}: ${s.url}`)
-  return `${body}<h2>Sumber</h2>${list.map((l) => `<p>${esc(l)}</p>`).join("")}`
+  const list = sources.filter((s) => used.has(s.id) && /^https:\/\//.test(s.url))
+  return `${body}<h2>Sumber</h2><ul>${list.map((s) => `<li><a href="${esc(s.url)}" rel="noopener nofollow">${esc((s.title ? s.title + " - " : "") + publisherOf(s.url))}</a></li>`).join("")}</ul>`
 }
 
 export function slugFor(title: string, key: string) {

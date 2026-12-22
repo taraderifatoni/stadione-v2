@@ -28,3 +28,6 @@
 .pub-related-item img{width:96px;height:80px;object-fit:cover;border-radius:8px;flex-shrink:0}
 .pub-related-item h3{margin:4px 0 0;font-size:16px;line-height:1.35}
 @media (max-width:900px){.pub-news-grid{grid-template-columns:1fr}.pub-news-card--lead img{aspect-ratio:1.8}.pub-news-card--lead .pub-news-title{font-size:22px}.pub-article iframe{height:600px}}
+
+.pub-sources{margin:0 0 18px;padding-left:20px;font-size:14px;line-height:1.7;color:var(--p-sec)}
+.pub-sources a{color:var(--p-cream);overflow-wrap:anywhere}

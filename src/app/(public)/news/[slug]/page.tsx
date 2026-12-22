@@ -94,6 +94,12 @@ export default async function NewsDetailPage({ params }: Props) {
                   <a href={block.url} target="_blank" rel="noreferrer">Tonton langsung di Instagram <ExternalLink size={13} aria-hidden="true" style={{ verticalAlign: "-2px" }} /></a>
                 </figcaption>
               </figure>
+            ) : block.type === "sources" ? (
+              <ul key={index} className="pub-sources">
+                {block.items.map((item) => (
+                  <li key={item.url}><a href={item.url} target="_blank" rel="noopener nofollow">{item.label}</a></li>
+                ))}
+              </ul>
             ) : (
               <p key={index}>{block.text}</p>
             ),

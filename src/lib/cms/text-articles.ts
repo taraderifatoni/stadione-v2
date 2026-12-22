@@ -2,6 +2,7 @@ import "server-only"
 import { createHash, randomUUID } from "node:crypto"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { sourceBytes } from "./engine-media"
+import { footballCandidates, robotsAllows } from "./football-feeds"
 import {
   BRAND_FALLBACK_IMAGE, TEXT_ARTICLE_STANDARD, publisherOf, slugFor, textArticleHtml, textArticleIssues, textArticleMode,
   type TextArticle, type TextSource,
@@ -54,6 +55,7 @@ async function gatherSources(candidate: Candidate, others: Candidate[]): Promise
     const pub = publisherOf(url)
     if (!pub || seen.has(pub) || out.length >= 3) continue
     try {
+      if (!(await robotsAllows(url))) continue
       const html = (await sourceBytes(url, 2_000_000)).toString("utf8")
       const text = plain(html).slice(0, 20000)
       if (text.length < 600) continue
@@ -80,7 +82,10 @@ export async function runTextArticles(opts: { dryRun?: boolean; limit?: number }
 
   const { data: run } = await admin.from("stadione_editorial_runs").select("pool").eq("status", "COMPLETED").order("created_at", { ascending: false }).limit(10)
   const pool = run?.find((r) => r.pool?.sources)?.pool
-  const news = ((pool?.sources?.google_news?.items || []) as Candidate[]).filter((c) => c.title && c.sourceUrl && relevant(String(c.title)))
+  const poolNews = ((pool?.sources?.google_news?.items || []) as Candidate[]).filter((c) => c.title && c.sourceUrl && relevant(String(c.title)))
+  // Indonesian football (Liga, Timnas) comes from feeds that allow automated reading; the pool has little of it.
+  const feedNews = (await footballCandidates()) as unknown as Candidate[]
+  const news = [...feedNews, ...poolNews]
   const { data: recent } = await admin.from("stadione_content_items").select("title,editorial_meta").eq("kind", "ARTICLE").gte("created_at", new Date(Date.now() - 7 * 86400000).toISOString()).limit(300)
   const usedKeys = new Set((recent || []).map((r) => r.editorial_meta?.text_article_key).filter(Boolean))
   const recentTitles = (recent || []).map((r) => tokens(String(r.title || "")))

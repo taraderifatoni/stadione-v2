@@ -50,7 +50,7 @@ test("mode default off", () => {
 })
 test("html memuat daftar sumber dengan URL", () => {
   const html = textArticleHtml(good, sources)
-  assert.match(html, /<h2>Sumber<\/h2>/); assert.match(html, /https:\/\/www\.antaranews\.com\/berita\/1/)
+  assert.match(html, /<h2>Sumber<\/h2>/); assert.match(html, /antaranews\.com\/berita\/1/)
 })
 test("kutipan panjang verbatim tidak dianggap salinan", () => {
   const long = "kami bermain dengan kepala dingin sampai peluit akhir dalam konferensi pers setelah laga"
@@ -58,4 +58,36 @@ test("kutipan panjang verbatim tidak dianggap salinan", () => {
   const art = structuredClone(good); art.paragraphs[2].text = "Pelatih berkata \"" + long + "\" setelah laga. " + art.paragraphs[2].text.split(". ").slice(1).join(". ")
   art.paragraphs[2].source_ids = ["s1"]
   assert.ok(!textArticleIssues(art, src).some((e) => /mirip|kutipan/.test(e)))
+})
+import { independent, hasIndependentPair } from "../src/lib/cms/text-article-policy.ts"
+const mk = (id: string, url: string, text: string): TextSource => ({ id, url, text })
+const base = "Persib mengalahkan Persija dua gol tanpa balas dalam laga yang berlangsung ketat di Stadion Si Jalak Harupat pada Minggu sore dengan penonton memadati tribun sejak siang hari."
+test("media yang mengutip media lain dihitung satu sumber", () => {
+  const a = mk("s1", "https://www.antaranews.com/b/1", base)
+  const b = mk("s2", "https://pontianakpost.jawapos.com/o/2", "Pelatih mengatakan sesuatu, dikutip dari Antara, Minggu. " + base.slice(0, 40))
+  assert.equal(independent(a, b), false)
+  assert.equal(hasIndependentPair([a, b]), false)
+})
+test("dua media menyalin teks yang sama dihitung satu sumber", () => {
+  const a = mk("s1", "https://a.com/1", base + " Tambahan kalimat satu.")
+  const b = mk("s2", "https://b.com/2", base + " Tambahan kalimat dua.")
+  assert.equal(independent(a, b), false)
+})
+test("dua media dengan liputan sendiri independen", () => {
+  const a = mk("s1", "https://a.com/1", base)
+  const b = mk("s2", "https://b.com/2", "Skuad Maung Bandung menutup pekan dengan kemenangan meyakinkan atas rival abadinya, sementara tim tamu gagal menciptakan peluang berbahaya sepanjang babak kedua.")
+  assert.equal(independent(a, b), true)
+})
+test("sumber resmi + media yang mengutipnya dengan liputan sendiri boleh", () => {
+  const official = mk("s1", "https://www.kemenpora.go.id/d/1", "Menpora membuka kejuaraan nasional di Tangerang pada hari Senin dan meminta cabang baru dikembangkan menjadi industri olahraga yang mandiri.")
+  const outlet = mk("s2", "https://www.antaranews.com/b/2", "Dikutip dari Kemenpora, Senin, pembukaan dilakukan di Tangerang. Pengurus besar federasi baru dideklarasikan bulan lalu dengan kepengurusan di puluhan provinsi dan sedang menyiapkan keanggotaan KONI.")
+  assert.equal(independent(official, outlet), true)
+})
+test("media yang menyalin siaran resmi ditolak", () => {
+  const official = mk("s1", "https://www.kemenpora.go.id/d/1", base)
+  const outlet = mk("s2", "https://www.antaranews.com/b/2", "Dikutip dari Kemenpora. " + base)
+  assert.equal(independent(official, outlet), false)
+})
+test("daftar sumber berupa tautan yang bisa diklik", () => {
+  assert.match(textArticleHtml(good, sources), /<ul><li><a href="https:\/\/www\.antaranews\.com\/berita\/1" rel="noopener nofollow">/)
 })
