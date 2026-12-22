@@ -8,9 +8,11 @@ ALTER TABLE public.students ADD CONSTRAINT students_gender_check CHECK (gender I
 
 -- 2) Data anak tidak boleh terbaca publik (sebelumnya SELECT USING (true))
 DROP POLICY IF EXISTS "Staff view students" ON public.students;
+DROP POLICY IF EXISTS "Parents view own students" ON public.students;
 CREATE POLICY "Parents view own students" ON public.students FOR SELECT USING (
   EXISTS (SELECT 1 FROM public.student_parents sp WHERE sp.student_id = students.id AND sp.parent_user_id = auth.uid())
 );
+DROP POLICY IF EXISTS "Venue staff view students" ON public.students;
 CREATE POLICY "Venue staff view students" ON public.students FOR SELECT USING (
   EXISTS (SELECT 1 FROM public.academies a JOIN public.venue_roles vr ON vr.venue_id = a.venue_id
           WHERE a.id = students.academy_id AND vr.user_id = auth.uid() AND vr.role IN ('owner', 'manager', 'staff', 'coach', 'platform_admin'))
@@ -18,9 +20,11 @@ CREATE POLICY "Venue staff view students" ON public.students FOR SELECT USING (
 
 -- 3) Pendaftaran (enrollments) hanya terlihat oleh orang tua dan staf venue
 DROP POLICY IF EXISTS "Admins view enrollments" ON public.enrollments;
+DROP POLICY IF EXISTS "Parents view own enrollments" ON public.enrollments;
 CREATE POLICY "Parents view own enrollments" ON public.enrollments FOR SELECT USING (
   EXISTS (SELECT 1 FROM public.student_parents sp WHERE sp.student_id = enrollments.student_id AND sp.parent_user_id = auth.uid())
 );
+DROP POLICY IF EXISTS "Venue staff view enrollments" ON public.enrollments;
 CREATE POLICY "Venue staff view enrollments" ON public.enrollments FOR SELECT USING (
   EXISTS (SELECT 1 FROM public.students s JOIN public.academies a ON a.id = s.academy_id
           JOIN public.venue_roles vr ON vr.venue_id = a.venue_id
