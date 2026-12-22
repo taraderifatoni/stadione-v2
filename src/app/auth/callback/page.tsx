@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
+import { needsOnboarding } from "@/lib/profile"
 
 export default function AuthCallbackPage() {
   const router = useRouter()
@@ -21,7 +22,9 @@ export default function AuthCallbackPage() {
         wantsMerch = window.sessionStorage.getItem("stadione_oauth_merch") === "1"
         window.sessionStorage.removeItem("stadione_oauth_merch")
       } catch { /* storage unavailable → default home */ }
-      router.replace(wantsMerch ? "/merch" : "/")
+      supabase.auth.getUser().then(({ data }) => {
+        router.replace(needsOnboarding(data.user) ? "/onboarding" : wantsMerch ? "/merch" : "/")
+      })
     }
 
     const failLogin = () => {

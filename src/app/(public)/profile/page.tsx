@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { CreditCard, Calendar, Users, Bell, Settings, Shield, LogOut, ChevronRight } from "lucide-react"
 import { C } from "@/lib/design"
+import { needsOnboarding } from "@/lib/profile"
 import { TopBar } from "@/components/shared/TopBar"
 
 const Card = ({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) => (
@@ -77,9 +78,17 @@ export default function ProfilePage() {
       <div style={{ padding: "0 16px 16px" }}>
         <div style={{ textAlign: "center", padding: "20px 0" }}>
           <div style={{ width: 72, height: 72, borderRadius: 24, background: C.primary, margin: "0 auto 12px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, fontWeight: 800, color: "#fff" }}>{initial}</div>
-          <div style={{ fontSize: 18, fontWeight: 700, color: C.text }}>{user?.user_metadata?.name || user?.email?.split("@")[0] || "User"}</div>
+          <div style={{ fontSize: 18, fontWeight: 700, color: C.text }}>{user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split("@")[0] || "User"}</div>
           <div style={{ fontSize: 13, color: C.textMuted }}>{user?.email || ""}</div>
         </div>
+
+        {needsOnboarding(user) && (
+          <Card style={{ marginBottom: 16, borderColor: C.primaryLight + "66" }}>
+            <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>Lengkapi profil Anda</div>
+            <div style={{ fontSize: 12, color: C.textMuted, margin: "2px 0 10px" }}>Isi nama lengkap, tanggal lahir, dan jenis kelamin.</div>
+            <Btn onClick={() => router.push("/onboarding")} style={{ minHeight: 44 }}>Lengkapi sekarang</Btn>
+          </Card>
+        )}
 
         <Card style={{ marginBottom: 16 }}>
           <div style={{ display: "flex", justifyContent: "space-around", textAlign: "center" }}>
@@ -90,9 +99,9 @@ export default function ProfilePage() {
         </Card>
 
         <ListItem icon={Calendar} title="Booking Saya" subtitle="Lihat riwayat & batalkan" onClick={() => router.push("/my-bookings")} />
-        <ListItem icon={CreditCard} title="Riwayat pembayaran" />
+        <ListItem icon={CreditCard} title="Riwayat pembayaran" onClick={() => router.push("/profile/payments")} />
         <ListItem icon={Bell} title="Pengaturan notifikasi" onClick={() => router.push("/notifications")} />
-        <ListItem icon={Settings} title="Pengaturan akun" />
+        <ListItem icon={Settings} title="Pengaturan akun" subtitle="Nama, data diri, alamat, kata sandi" onClick={() => router.push("/profile/account")} />
 
         <div style={{ marginTop: 16 }}>
           <Btn full onClick={handleLogout} style={{ color: C.danger, borderColor: C.danger + "44" }}><LogOut size={16} />Keluar</Btn>

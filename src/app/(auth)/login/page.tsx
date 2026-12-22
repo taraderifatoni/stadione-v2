@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useAuth } from "@/hooks/useAuth"
 import { createClient } from "@/lib/supabase/client"
 import { C } from "@/lib/design"
+import { needsOnboarding } from "@/lib/profile"
 import { Mail, Lock } from "lucide-react"
 import Link from "next/link"
 
@@ -29,9 +30,12 @@ export default function LoginPage() {
     setError("")
     setLoading(true)
     clearMerchFlag()
-    const { error: err } = await signIn(email, password)
+    const { data: signInData, error: err } = await signIn(email, password)
     if (err) setError("Email atau kata sandi salah")
-    else {
+    else if (needsOnboarding(signInData.user)) {
+      router.push("/onboarding")
+      router.refresh()
+    } else {
       const redirectTo = searchParams.get("redirect")
       const allowed = ["/", "/booking", "/my-bookings", "/fitness", "/academy", "/profile", "/notifications"]
       const safe = redirectTo === "/merch"
