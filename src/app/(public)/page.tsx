@@ -4,6 +4,7 @@ import "./home.css"
 import { VenueFilterBar } from "@/components/public/VenueFilterBar"
 import { TopBar } from "@/components/shared/TopBar"
 import { SPORTS, formatRupiah, type SportKey } from "@/lib/sport-art"
+import { articleImage, formatNewsDate, getPublishedArticles } from "@/lib/cms/public-news"
 import { getVenueDirectory, matchesDirectoryQuery } from "@/lib/venue-directory"
 
 export const dynamic = "force-dynamic"
@@ -21,6 +22,7 @@ export default async function HomePage() {
   const { venues, totalVenues, totalCourts, topCities, membershipCount, academyCount } = directory
 
   const topVenues = venues.slice(0, 6)
+  const news = await getPublishedArticles(3).catch(() => [])
 
   const cityLabel = topCities.length ? `${topCities.join(", ")} dan sekitarnya` : "seluruh Indonesia"
 
@@ -99,6 +101,30 @@ export default async function HomePage() {
                   </div>
                 </article>
               ))}
+            </div>
+          </section>
+        )}
+
+        {news.length > 0 && (
+          <section className="bk-section" aria-labelledby="bk-news-title">
+            <div className="bk-head">
+              <h2 id="bk-news-title" className="bk-h2">Berita</h2>
+              <Link className="bk-more" href="/news">Semua berita</Link>
+            </div>
+            <div className="bk-grid">
+              {news.map((article) => {
+                const image = articleImage(article)
+                return (
+                  <article key={article.id} className="bk-card">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {image ? <img src={image} alt="" loading="lazy" /> : null}
+                    <div className="bk-card-body">
+                      <h3 className="bk-h3"><Link href={`/news/${article.slug}`} style={{ color: "inherit", textDecoration: "none" }}>{article.title}</Link></h3>
+                      <p>{formatNewsDate(article.published_at)}</p>
+                    </div>
+                  </article>
+                )
+              })}
             </div>
           </section>
         )}
