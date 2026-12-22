@@ -21,3 +21,12 @@ textarea.mt-input{min-height:84px;resize:vertical}
 .mt-apps div{padding:4px 0}
 .mt-link{color:var(--maroon);font-weight:700}
 @media(max-width:767px){.mt-form{padding:18px;margin-top:-34px;border-radius:18px}.mt-grid2{grid-template-columns:1fr}.mt-input{min-height:52px;border-radius:14px}.mt-submit{border-radius:14px}}
+
+.mt-layout{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:28px;align-items:start}
+.mt-layout .mt-form{max-width:none}
+.mt-aside{margin-top:24px;background:#fff;border-radius:16px;padding:28px;box-shadow:0 6px 25px rgba(21,18,26,.04)}
+.mt-steps{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.mt-steps li{display:grid;grid-template-columns:40px 1fr;gap:10px;color:var(--muted-ink)}
+.mt-steps b{font-family:var(--font-display);font-weight:800;font-size:22px;color:var(--crimson-text)}
+@media(max-width:980px){.mt-layout{grid-template-columns:1fr;gap:0}.mt-aside{margin-top:16px}}
+@media(max-width:767px){.mt-aside{padding:20px;border-radius:18px}}

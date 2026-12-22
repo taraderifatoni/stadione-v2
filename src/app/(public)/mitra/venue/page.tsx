@@ -57,6 +57,7 @@ export default function VenuePartnerPage() {
         </div>
       </section>
       <div className="bk-wrap" style={{ paddingBottom: 56 }}>
+        <div className="mt-layout">
         <div className="mt-form">
           {user === undefined && <p>Memuat…</p>}
           {user === null && (
@@ -127,6 +128,15 @@ export default function VenuePartnerPage() {
               </form>
             </>
           )}
+        </div>
+        <aside className="mt-aside" aria-labelledby="mt-next">
+          <h2 id="mt-next" className="bk-h3">Setelah kamu daftar</h2>
+          <ol className="mt-steps">
+            <li><b>01</b><span>Tim Stadione meninjau data venue kamu dan menghubungi lewat WhatsApp.</span></li>
+            <li><b>02</b><span>Setelah disetujui, venue tampil di Stadione dan akunmu menjadi pengelola.</span></li>
+            <li><b>03</b><span>Atur lapangan, jam, dan harga di dashboard pengelola. Booking dibayar lewat DOKU.</span></li>
+          </ol>
+        </aside>
         </div>
       </div>
     </div>
