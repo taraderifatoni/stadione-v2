@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
   const { data: links } = await admin.from("student_parents").select("student_id").eq("parent_user_id", user.id)
   const ids = (links || []).map((l: any) => l.student_id)
   let studentId: string | null = null
+  let createdNow = false
   if (ids.length) {
     const { data: existing } = await admin.from("students").select("id")
       .in("id", ids).eq("academy_id", program.academy_id).eq("birth_date", input.birthDate)
@@ -45,6 +46,7 @@ export async function POST(request: NextRequest) {
     }).select("id").single()
     if (se || !s) return NextResponse.json({ error: "Gagal menyimpan data anak" }, { status: 500 })
     studentId = s.id
+    createdNow = true
     const { error: le } = await admin.from("student_parents").insert({
       student_id: studentId, parent_user_id: user.id, relationship: input.relationship, is_primary: true,
     })
@@ -59,7 +61,10 @@ export async function POST(request: NextRequest) {
   if (!dup && program.max_students) {
     const { count } = await admin.from("enrollments").select("id", { count: "exact", head: true })
       .eq("program_id", program.id).in("status", ["unpaid", "paid", "active"])
-    if ((count || 0) >= program.max_students) return NextResponse.json({ error: "Kuota program penuh" }, { status: 409 })
+    if ((count || 0) >= program.max_students) {
+      if (createdNow) await admin.from("students").delete().eq("id", studentId) // jangan tinggalkan data anak tanpa pendaftaran
+      return NextResponse.json({ error: "Kuota program penuh" }, { status: 409 })
+    }
   }
 
   const amount = Number(program.price)
