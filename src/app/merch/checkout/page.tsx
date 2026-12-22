@@ -95,7 +95,7 @@ export default function CheckoutPage() {
         show("ok", "Link pembayaran siap. Mengarahkan…")
         try { window.location.assign(r.data.url) } catch { /* popup blocker in test env */ }
       } else {
-        show("ok", "Porsi pembayaran sudah lunas.")
+        show("ok", "Bagian pembayaran sudah lunas.")
         await loadOrder(orderId || order.id)
       }
     } finally { setPayingPart("") }
@@ -209,7 +209,7 @@ export default function CheckoutPage() {
 
               <div className="m-card m-stack">
                 <div className="m-panel-title">
-                  <h2 className="m-h3">Porsi pembayaran</h2>
+                  <h2 className="m-h3">Pembayaran</h2>
                   <span className="m-pill">Bayar bagianmu: QRIS, e-wallet, atau transfer</span>
                 </div>
                 <p className="m-small m-muted" style={{ margin: 0 }}>

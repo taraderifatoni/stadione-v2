@@ -59,7 +59,7 @@ export default function OrderDetailPage() {
         show("ok", "Link pembayaran siap. Mengarahkan…")
         try { window.location.assign(r.data.url) } catch { /* ignore */ }
       } else {
-        show("ok", "Porsi pembayaran sudah lunas.")
+        show("ok", "Bagian pembayaran sudah lunas.")
         await load()
       }
     } finally { setBusy("") }
@@ -193,7 +193,7 @@ export default function OrderDetailPage() {
 
           <div className="m-card m-stack">
             <div className="m-panel-title">
-              <h2 className="m-h3">Porsi pembayaran</h2>
+              <h2 className="m-h3">Pembayaran</h2>
             </div>
             {!isBuyer && <Alert kind="info">Kamu melihat pesanan ini sebagai pembayar bagian tertentu; rincian bagian lain disembunyikan.</Alert>}
             {(order.parts || []).map((p: any) => (
@@ -221,10 +221,10 @@ export default function OrderDetailPage() {
         <div className="m-stack">
           <div className="m-card m-stack">
             <div className="m-panel-title">
-              <h2 className="m-h3">Proof, produksi &amp; pengiriman</h2>
+              <h2 className="m-h3">Contoh, produksi &amp; pengiriman</h2>
               {fulf?.production_state && <StatePill state={fulf.production_state} />}
             </div>
-            {!order.fulfillment && <div className="m-empty">Fulfillment belum dibuat. Vendor membuatnya setelah pembayaran lunas penuh.</div>}
+            {!order.fulfillment && <div className="m-empty">Produksi dimulai setelah semua pembayaran lunas.</div>}
             {fulf && (
               <div className="m-summary">
                 <div className="m-summary-row"><span>Status produksi</span><span>{fulf.production_state || "-"}</span></div>

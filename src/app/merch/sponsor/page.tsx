@@ -197,7 +197,7 @@ export default function SponsorPage() {
             </div>
 
             <div className="m-card m-stack">
-              <h2 className="m-h3" style={{ margin: 0 }}>Porsi pembayaran sponsor</h2>
+              <h2 className="m-h3" style={{ margin: 0 }}>Pembayaran sponsor</h2>
               {parts.length === 0 ? <div className="m-empty">Belum ada porsi pembayaran yang ditautkan ke akun sponsor ini.</div> : parts.map((p: any) => {
                 const o = orders.find((x: any) => x.id === p.order_id)
                 return (
