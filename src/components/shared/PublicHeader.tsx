@@ -15,6 +15,7 @@ const NAV = [
   { href: "/merch", label: "Merch" },
   { href: "/fitness", label: "Fitness" },
   { href: "/academy", label: "Akademi" },
+  { href: "/news", label: "Berita" },
 ]
 
 function isActive(pathname: string, href: string): boolean {
