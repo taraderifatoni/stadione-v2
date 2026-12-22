@@ -17,6 +17,13 @@ Body tambahan: `calculations: [{"label","inputs":[{"name","value","source_id"}],
 ## Gaya: berangkat dari pertanyaan kritis (standar Tara, 2026-12-22)
 Artikel bukan rangkuman berita. Mulai dari pertanyaan yang diperdebatkan penggemar ("kenapa Arema selalu pilih pelatih Brasil? terbukti berhasil atau gagal? berapa win rate pelatihnya?"), jawab dengan data kita sendiri (tabel, win rate, perbandingan, riwayat), ambil sikap yang didukung angka, atau katakan terus terang bahwa data belum cukup. Pembaca harus sampai pada "ohh, ternyata begitu". Artikel harus abadi (tanpa "kemarin", "minggu ini") dan menawarkan sudut pandang lain. Contoh: `/mnt/project-files/pr16/contoh-artikel-mendalam-v2.md`.
 
+## Aturan narasi (Tara, 2026-12-22, setelah versi 3)
+- Cerita, bukan laporan. Pilih satu benang merah yang menarik pembaca (mis. "Arema mencari Robert Alberts berikutnya"), buka dengan adegan atau kontras yang mencolok, tiap bagian memunculkan pertanyaan yang dijawab bagian berikutnya, tutup dengan kalimat yang tertinggal. Angka mendukung kalimat, bukan didaftar.
+- Jangan menceritakan keterbatasan data di artikel ("tidak tersedia", "kami tidak menemukan", "datanya timpang", "itu hanya dugaan"). Catatan itu masuk lampiran pemeriksaan fakta. Bila celah membuat klaim menyesatkan, persempit klaim ke yang data tutup penuh atau buang; cari dulu datanya bila penting bagi cerita.
+- Maksimal 2 tabel, hanya bila pembaca ingin membandingkan. Buang bagian yang keluar dari benang merah.
+- Ambil sikap tegas di mana angka mendukung; jangan melindungi diri di setiap paragraf.
+- Bacakan keras seperti suporter: kalimat yang terdengar seperti catatan metodologi dibuang. Contoh: `/mnt/project-files/pr16/contoh-artikel-mendalam-v4.md`.
+
 ## Prompt rutinitas (ringkas)
 1. Pilih satu pertanyaan kritis yang diperdebatkan penggemar Liga Indonesia (boleh dipicu judul di feed, lihat `football-feeds.ts`, tetapi artikelnya tentang pertanyaan itu, bukan beritanya).
 2. Kumpulkan data terstruktur dari halaman primer/publik (Wikipedia, situs resmi klub dan liga, tabel klasemen). Catat setiap angka mentah beserta sumbernya. Data yang tidak lengkap tidak diisi; tulis bahwa datanya belum lengkap atau tinggalkan. Jangan pakai antaranews.com.
