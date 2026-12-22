@@ -9,7 +9,7 @@ import { PublicHeader } from "./PublicHeader"
 export function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/"
   const isHome = pathname === "/"
-  const isWide = pathname === "/venues" || pathname === "/news"
+  const isWide = pathname === "/venues" || pathname === "/news" || pathname.startsWith("/mitra")
 
   return (
     <div className="flex min-h-screen w-full" style={{ background: isHome ? "#F8F7F4" : C.bg }}>

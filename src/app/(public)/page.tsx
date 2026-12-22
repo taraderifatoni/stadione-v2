@@ -129,6 +129,22 @@ export default async function HomePage() {
           </section>
         )}
 
+        <section className="bk-section" aria-labelledby="bk-mitra-title">
+          <h2 id="bk-mitra-title" className="bk-h2">Gabung jadi mitra</h2>
+          <div className="bk-cta">
+            <article className="bk-cta-card">
+              <h3 className="bk-h3">Punya lapangan atau gym?</h3>
+              <p>Belum punya sistem booking? Daftarkan venue kamu gratis dan terima booking online lewat Stadione.</p>
+              <Link className="bk-btn bk-btn-primary" href="/mitra/venue">Daftarkan venue</Link>
+            </article>
+            <article className="bk-cta-card">
+              <h3 className="bk-h3">Pembuat jersey?</h3>
+              <p>Jadi mitra produksi StadioneMerch: terima pesanan jersey tim dari komunitas olahraga di seluruh Indonesia.</p>
+              <Link className="bk-btn bk-btn-primary" href="/merch/partner">Daftar mitra jersey</Link>
+            </article>
+          </div>
+        </section>
+
         <section className="bk-section" aria-labelledby="bk-steps-title">
           <h2 id="bk-steps-title" className="bk-h2">Cara booking</h2>
           <ol className="bk-steps">

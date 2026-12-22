@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   let venueId: string | null = null
   if (decision === "approved") {
     const base = slugify(app.venue_name)
-    let venue: any = null
+    let venue: { id: string } | null = null
     for (let i = 0; i < 5 && !venue; i++) {
       const slug = i === 0 ? base : `${base}-${Math.random().toString(36).slice(2, 6)}`
       const { data, error } = await db.from("venues").insert({

@@ -32,11 +32,11 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ error: "Masuk terlebih dahulu" }, { status: 401 })
   if (!user.email_confirmed_at) return NextResponse.json({ error: "Verifikasi email Anda dulu sebelum mendaftar sebagai pengelola" }, { status: 403 })
 
-  let b: any
+  let b: Record<string, unknown>
   try { b = await req.json() } catch { return NextResponse.json({ error: "JSON tidak valid" }, { status: 400 }) }
 
   const name = String(b.venue_name || "").trim()
-  const sports = Array.isArray(b.sports) ? b.sports.filter((s: unknown) => typeof s === "string" && VENUE_SPORTS.includes(s)) : []
+  const sports = Array.isArray(b.sports) ? (b.sports as unknown[]).filter((s): s is string => typeof s === "string" && VENUE_SPORTS.includes(s)) : []
   const province = PROVINCES.find(p => p.name === b.province)
   const city = String(b.city || "")
   const phone = String(b.contact_phone || "").replace(/[^0-9+]/g, "")

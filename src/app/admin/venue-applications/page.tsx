@@ -2,20 +2,36 @@
 
 import { useEffect, useState } from "react"
 
+interface VenueApplication {
+  id: string
+  venue_name: string
+  city: string
+  province: string
+  sports: string[] | null
+  contact_phone: string
+  has_booking_system: boolean
+  status: string
+}
+
+async function fetchApps(): Promise<{ apps: VenueApplication[]; error: string }> {
+  const r = await fetch("/api/admin/venue-applications")
+  if (!r.ok) return { apps: [], error: r.status === 403 ? "Khusus platform admin" : "Gagal memuat" }
+  return { apps: (await r.json()).applications || [], error: "" }
+}
+
 export default function VenueApplicationsAdmin() {
-  const [apps, setApps] = useState<any[]>([])
+  const [apps, setApps] = useState<VenueApplication[]>([])
   const [error, setError] = useState("")
-  async function load() {
-    const r = await fetch("/api/admin/venue-applications")
-    if (!r.ok) { setError(r.status === 403 ? "Khusus platform admin" : "Gagal memuat"); return }
-    setApps((await r.json()).applications || [])
-  }
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    let live = true
+    fetchApps().then(r => { if (live) { setApps(r.apps); setError(r.error) } })
+    return () => { live = false }
+  }, [])
   async function decide(id: string, decision: "approved" | "rejected") {
-    setError("")
     const r = await fetch("/api/admin/venue-applications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, decision }) })
-    if (!r.ok) setError((await r.json().catch(() => ({}))).error || "Gagal")
-    load()
+    const failure = r.ok ? "" : (await r.json().catch(() => ({}))).error || "Gagal"
+    const next = await fetchApps()
+    setApps(next.apps); setError(failure || next.error)
   }
   return (
     <main style={{ maxWidth: 720, margin: "0 auto", padding: 16, color: "#fff" }}>

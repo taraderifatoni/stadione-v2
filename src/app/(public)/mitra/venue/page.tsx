@@ -4,14 +4,13 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
 import { PROVINCES, REGENCIES } from "@/lib/indonesia-regions"
+import "../../home.css"
+import "./mitra.css"
 
 const SPORTS = ["Futsal", "Sepak bola", "Mini soccer", "Badminton", "Basket", "Voli", "Tenis", "Padel", "Renang", "Gym / fitness", "Lainnya"]
-const field: React.CSSProperties = { width: "100%", padding: "12px 14px", borderRadius: 10, border: "1px solid #d0d5dd", fontSize: 16, boxSizing: "border-box" }
-const label: React.CSSProperties = { display: "block", fontSize: 13, fontWeight: 600, margin: "14px 0 6px" }
-
 export default function VenuePartnerPage() {
-  const [user, setUser] = useState<any>(undefined)
-  const [apps, setApps] = useState<any[]>([])
+  const [user, setUser] = useState<{ id: string } | null | undefined>(undefined)
+  const [apps, setApps] = useState<{ id: string; venue_name: string; city: string; status: string }[]>([])
   const [sports, setSports] = useState<string[]>([])
   const [province, setProvince] = useState("")
   const [city, setCity] = useState("")
@@ -49,61 +48,87 @@ export default function VenuePartnerPage() {
   }
 
   return (
-    <main style={{ maxWidth: 560, margin: "0 auto", padding: "24px 16px 80px" }}>
-      <h1 style={{ fontSize: 26, margin: "0 0 6px" }}>Daftarkan venue Anda</h1>
-      <p style={{ color: "#555", margin: "0 0 18px" }}>Pengelola lapangan atau gym yang belum punya sistem booking: daftar gratis, tim kami meninjau lalu akun pengelola Anda aktif.</p>
-
-      {user === undefined && <p>Memuat…</p>}
-      {user === null && (
-        <p><Link href="/login?redirect=/mitra/venue">Masuk</Link> atau <Link href="/register">buat akun</Link> dulu untuk mendaftarkan venue.</p>
-      )}
-      {user && (
-        <>
-          {apps.length > 0 && (
-            <div style={{ marginBottom: 18 }}>
-              <strong>Pengajuan Anda</strong>
-              {apps.map(a => <div key={a.id} style={{ fontSize: 14, padding: "6px 0" }}>{a.venue_name} ({a.city}): {a.status === "pending" ? "menunggu tinjauan" : a.status === "approved" ? "disetujui" : "belum disetujui"}</div>)}
-            </div>
+    <div className="bk-home">
+      <section className="bk-hero" aria-labelledby="mt-h1">
+        <div className="bk-wrap">
+          <p className="bk-kicker">Mitra / Pengelola venue</p>
+          <h1 id="mt-h1" className="bk-h1">Buka<br />lapanganmu<span aria-hidden="true">.</span></h1>
+          <p className="bk-sub">Belum punya sistem booking? Daftar gratis, tim kami meninjau lalu akun pengelola aktif.</p>
+        </div>
+      </section>
+      <div className="bk-wrap" style={{ paddingBottom: 56 }}>
+        <div className="mt-form">
+          {user === undefined && <p>Memuat…</p>}
+          {user === null && (
+            <p className="mt-lead"><Link className="mt-link" href="/login?redirect=/mitra/venue">Masuk</Link> atau <Link className="mt-link" href="/register">buat akun</Link> dulu untuk mendaftarkan venue.</p>
           )}
-          <form onSubmit={submit}>
-            <label style={label} htmlFor="vn">Nama venue</label>
-            <input id="vn" style={field} required minLength={2} maxLength={120} value={venueName} onChange={e => setVenueName(e.target.value)} />
-            <span style={label}>Olahraga yang tersedia</span>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              {SPORTS.map(s => (
-                <label key={s} style={{ border: "1px solid #d0d5dd", borderRadius: 999, padding: "8px 14px", fontSize: 14, background: sports.includes(s) ? "#111" : "#fff", color: sports.includes(s) ? "#fff" : "#111" }}>
-                  <input type="checkbox" hidden checked={sports.includes(s)} onChange={() => setSports(sports.includes(s) ? sports.filter(x => x !== s) : [...sports, s])} />{s}
+          {user && (
+            <>
+              {apps.length > 0 && (
+                <div className="mt-apps">
+                  <strong>Pengajuan Anda</strong>
+                  {apps.map(a => <div key={a.id}>{a.venue_name} ({a.city}): {a.status === "pending" ? "menunggu tinjauan" : a.status === "approved" ? "disetujui" : "belum disetujui"}</div>)}
+                </div>
+              )}
+              <form onSubmit={submit}>
+                <div className="mt-field">
+                  <label htmlFor="vn">Nama venue</label>
+                  <input id="vn" className="mt-input" required minLength={2} maxLength={120} value={venueName} onChange={e => setVenueName(e.target.value)} />
+                </div>
+                <div className="mt-field">
+                  <span>Olahraga yang tersedia</span>
+                  <div className="mt-chips">
+                    {SPORTS.map(s => (
+                      <label key={s} data-on={sports.includes(s)}>
+                        <input type="checkbox" checked={sports.includes(s)} onChange={() => setSports(sports.includes(s) ? sports.filter(x => x !== s) : [...sports, s])} />{s}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-grid2">
+                  <div className="mt-field">
+                    <label htmlFor="pv">Provinsi</label>
+                    <select id="pv" className="mt-input" required value={province} onChange={e => { setProvince(e.target.value); setCity("") }}>
+                      <option value="">Pilih provinsi</option>
+                      {PROVINCES.map(p => <option key={p.code}>{p.name}</option>)}
+                    </select>
+                  </div>
+                  <div className="mt-field">
+                    <label htmlFor="ct">Kota / kabupaten</label>
+                    <select id="ct" className="mt-input" required value={city} onChange={e => setCity(e.target.value)} disabled={!cities.length}>
+                      <option value="">Pilih kota</option>
+                      {cities.map(c => <option key={c}>{c}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div className="mt-grid2">
+                  <div className="mt-field">
+                    <label htmlFor="ph">Nomor WhatsApp pengelola</label>
+                    <input id="ph" className="mt-input" required inputMode="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="08xxxxxxxxxx" />
+                  </div>
+                  <div className="mt-field">
+                    <label htmlFor="cc">Jumlah lapangan (opsional)</label>
+                    <select id="cc" className="mt-input" value={courts} onChange={e => setCourts(e.target.value)}>
+                      <option value="">Tidak tahu / lewati</option>
+                      {[1, 2, 3, 4, 5, 6, 8, 10, 15, 20].map(n => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <label className="mt-check">
+                  <input type="checkbox" checked={hasSystem} onChange={e => setHasSystem(e.target.checked)} /> Saya sudah punya sistem booking lain
                 </label>
-              ))}
-            </div>
-            <label style={label} htmlFor="pv">Provinsi</label>
-            <select id="pv" style={field} required value={province} onChange={e => { setProvince(e.target.value); setCity("") }}>
-              <option value="">Pilih provinsi</option>
-              {PROVINCES.map(p => <option key={p.code}>{p.name}</option>)}
-            </select>
-            <label style={label} htmlFor="ct">Kota / kabupaten</label>
-            <select id="ct" style={field} required value={city} onChange={e => setCity(e.target.value)} disabled={!cities.length}>
-              <option value="">Pilih kota</option>
-              {cities.map(c => <option key={c}>{c}</option>)}
-            </select>
-            <label style={label} htmlFor="ph">Nomor WhatsApp pengelola</label>
-            <input id="ph" style={field} required inputMode="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="08xxxxxxxxxx" />
-            <label style={label} htmlFor="cc">Jumlah lapangan (opsional)</label>
-            <select id="cc" style={field} value={courts} onChange={e => setCourts(e.target.value)}>
-              <option value="">Tidak tahu / lewati</option>
-              {[1, 2, 3, 4, 5, 6, 8, 10, 15, 20].map(n => <option key={n} value={n}>{n}</option>)}
-            </select>
-            <label style={{ ...label, display: "flex", gap: 8, alignItems: "center" }}>
-              <input type="checkbox" checked={hasSystem} onChange={e => setHasSystem(e.target.checked)} /> Saya sudah punya sistem booking lain
-            </label>
-            <label style={label} htmlFor="ad">Alamat (opsional)</label>
-            <textarea id="ad" style={field} maxLength={300} rows={2} value={address} onChange={e => setAddress(e.target.value)} />
-            {error && <p role="alert" style={{ color: "#b42318" }}>{error}</p>}
-            {msg && <p role="status" style={{ color: "#067647" }}>{msg}</p>}
-            <button type="submit" disabled={busy || !sports.length} style={{ marginTop: 18, width: "100%", padding: 14, borderRadius: 12, background: "#111", color: "#fff", border: 0, fontSize: 16, fontWeight: 700 }}>{busy ? "Mengirim…" : "Kirim pengajuan"}</button>
-          </form>
-        </>
-      )}
-    </main>
+                <div className="mt-field">
+                  <label htmlFor="ad">Alamat (opsional)</label>
+                  <textarea id="ad" className="mt-input" maxLength={300} rows={2} value={address} onChange={e => setAddress(e.target.value)} />
+                </div>
+                {error && <p role="alert" className="mt-err">{error}</p>}
+                {msg && <p role="status" className="mt-ok">{msg}</p>}
+                <button type="submit" className="mt-submit" disabled={busy || !sports.length}>{busy ? "Mengirim…" : "Kirim pengajuan"}</button>
+              </form>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
   )
 }
