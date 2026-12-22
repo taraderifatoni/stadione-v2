@@ -134,7 +134,7 @@ export default function MerchHomePage() {
                 <span className="m-small m-muted">{PRODUCT_HINTS[product]}</span>
                 <div className="m-row-between" style={{ marginTop: "auto" }}>
                   <span className="m-price">{fmtIdr(estimateUnitIdr({ product, qty }))}<span className="m-muted m-small"> /pcs</span></span>
-                  <span className="m-small" style={{ color: "var(--m-lime)", fontWeight: 800 }}>Desain →</span>
+                  <span className="m-small" style={{ color: "var(--maroon)", fontWeight: 800 }}>Desain →</span>
                 </div>
                 <span className="m-small m-muted">Mulai {fmtIdr(basePriceOf(product))}</span>
               </div>
