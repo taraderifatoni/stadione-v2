@@ -40,11 +40,11 @@ export default function MerchHomePage() {
           <div className="m-hero-copy">
             <div className="m-hero-intro">
               <div className="m-kicker">Stadione Merch · Studio komunitas</div>
-              <h1 className="m-h1">Desain jersey tim.<br />Harga jelas.<br /><span style={{ color: "var(--m-lime)" }}>Produksi terverifikasi.</span></h1>
+              <h1 className="m-h1">Desain jersey tim.<br />Harga jelas.<br /><span style={{ color: "var(--m-lime)" }}>Produksi terpercaya.</span></h1>
             </div>
             <p className="m-lead">
               12 kategori, 30 motif siap pakai, dan 10 palet warna. Mulai dari satu potong atau kumpulkan roster tim —
-              harga dihitung server dari slot vendor nyata sebelum checkout DOKU.
+              harga lengkap kamu lihat sebelum bayar.
             </p>
             <div className="m-hero-actions">
               <div className="m-btn-row m-hero-cta" style={{ marginTop: 20 }}>
@@ -162,13 +162,13 @@ export default function MerchHomePage() {
       </section>
 
       <section className="m-section">
-        <SectionHead kicker="Alur" title="Dari desain ke produksi dalam 4 langkah" />
+        <SectionHead kicker="Alur" title="Dari desain sampai jersey di tanganmu" />
         <div className="m-step-grid">
           {[
             ["Desain", "Pilih kategori, motif, palet, font, dan logo. Simpan revisi agar tim bisa memesan ulang."],
-            ["Tim & harga", "Undang anggota lewat tautan acak, kunci roster, persetujuan ketua, lalu hitung penawaran server."],
-            ["Bayar terpisah", "Setiap porsi pembayaran punya invoice DOKU sendiri. Ketua, anggota, atau sponsor membayar bagiannya."],
-            ["Produksi & QC", "Vendor unggah proof, Anda setujui, checklist QC, resi, dan paket produksi terverifikasi."],
+            ["Tim & harga", "Ajak anggota lewat tautan, kunci daftar pemain, ketua menyetujui, lalu kamu terima penawaran harga."],
+            ["Bayar praktis", "Tiap orang membayar bagiannya sendiri: ketua, anggota, atau sponsor. Lewat QRIS, e-wallet, atau transfer bank."],
+            ["Produksi & kirim", "Kamu setujui contoh dari pembuat, lalu pesanan diproduksi, dicek kualitasnya, dan dikirim dengan nomor resi."],
           ].map(([title, desc], i) => (
             <div key={title} className="m-step">
               <span className="m-step-num">{i + 1}</span>

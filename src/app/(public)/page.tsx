@@ -160,8 +160,8 @@ export default async function HomePage() {
             </li>
             <li>
               <b>03</b>
-              <h3 className="bk-h3">Bayar lewat DOKU</h3>
-              <p>VA, QRIS, e-wallet, atau transfer bank. Booking aktif setelah pembayaran terkonfirmasi.</p>
+              <h3 className="bk-h3">Bayar praktis</h3>
+              <p>QRIS, e-wallet, atau transfer bank. Booking aktif setelah pembayaran terkonfirmasi.</p>
             </li>
           </ol>
         </section>

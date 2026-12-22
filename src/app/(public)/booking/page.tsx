@@ -109,7 +109,7 @@ export default function BookingPage() {
       loadSlots(selectedCourt.id)
       return
     }
-    setMsg("Mengalihkan ke pembayaran DOKU...")
+    setMsg("Mengalihkan ke halaman pembayaran...")
     window.location.href = data.payment_url
   }
 

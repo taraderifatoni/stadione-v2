@@ -76,7 +76,7 @@ export default function StorePage() {
       <div className="m-kicker">Official Store</div>
       <h1 className="m-h2" style={{ margin: "6px 0 8px" }}>Toko resmi komunitas &amp; kreator</h1>
       <p className="m-lead" style={{ fontSize: 14 }}>
-        Toko hanya tayang setelah lolos moderasi admin. Harga jual mengikuti harga dasar + margin; pembelian memakai penawaran server dan pembayaran DOKU.
+        Toko hanya tayang setelah lolos moderasi admin. Harga jual mengikuti harga dasar + margin; harga lengkap kamu lihat sebelum bayar.
       </p>
       <NoticeView notice={notice} />
       {error && <div style={{ marginTop: 12 }}><Alert kind="error">{error}</Alert></div>}

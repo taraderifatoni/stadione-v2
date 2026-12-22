@@ -134,7 +134,7 @@ export default function VenuePartnerPage() {
           <ol className="mt-steps">
             <li><b>01</b><span>Tim Stadione meninjau data venue kamu dan menghubungi lewat WhatsApp.</span></li>
             <li><b>02</b><span>Setelah disetujui, venue tampil di Stadione dan akunmu menjadi pengelola.</span></li>
-            <li><b>03</b><span>Atur lapangan, jam, dan harga di dashboard pengelola. Booking dibayar lewat DOKU.</span></li>
+            <li><b>03</b><span>Atur lapangan, jam, dan harga di dashboard pengelola. Pemain bayar online lewat QRIS, e-wallet, atau transfer bank.</span></li>
           </ol>
         </aside>
         </div>

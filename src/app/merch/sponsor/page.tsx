@@ -66,9 +66,9 @@ export default function SponsorPage() {
     setPaying(part.id); setError("")
     try {
       const r = await postJson("/api/merch/checkout", { orderId: part.order_id, partId: part.id })
-      if (!r.ok) { setError(r.data?.error || "Checkout DOKU belum dapat dimulai"); return }
+      if (!r.ok) { setError(r.data?.error || "Pembayaran belum bisa dimulai. Coba lagi sebentar."); return }
       if (r.data.url) {
-        show("ok", "Tautan pembayaran DOKU siap. Mengarahkan…")
+        show("ok", "Link pembayaran siap. Mengarahkan…")
         try { window.location.assign(r.data.url) } catch { /* ignore */ }
       } else {
         show("ok", "Porsi sponsor sudah lunas.")
@@ -93,7 +93,7 @@ export default function SponsorPage() {
         <div>
           <div className="m-kicker">Portal sponsor</div>
           <h1 className="m-h2" style={{ margin: "6px 0 4px" }}>Subsidi tim &amp; pembayaran porsi</h1>
-          <p className="m-small m-muted" style={{ margin: 0 }}>Sponsor terverifikasi mengajukan penempatan logo &amp; subsidi; admin menyetujui. Porsi subsidi dibayar terpisah lewat DOKU dan tidak boleh mensubsidi pesanan sendiri.</p>
+          <p className="m-small m-muted" style={{ margin: 0 }}>Sponsor terverifikasi mengajukan penempatan logo &amp; subsidi; admin menyetujui. Bagian subsidi dibayar terpisah dan tidak boleh dipakai untuk pesanan sendiri.</p>
         </div>
         <div className="m-btn-row">
           <Link href="/merch/my" className="m-btn">Akun saya</Link>
@@ -211,7 +211,7 @@ export default function SponsorPage() {
                       {p.status === "pending" && (
                         <button type="button" className="m-btn m-btn-sm m-btn-primary" disabled={paying === p.id || o?.state === "expired"}
                           onClick={() => payPart(p)}>
-                          {paying === p.id ? "Menyiapkan…" : "Bayar via DOKU"}
+                          {paying === p.id ? "Menyiapkan…" : "Bayar sekarang"}
                         </button>
                       )}
                       <Link href={`/merch/orders/${p.order_id}`} className="m-btn m-btn-sm">Detail</Link>
