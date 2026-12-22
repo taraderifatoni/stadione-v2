@@ -109,9 +109,14 @@ export function drawKit(s: KitSpec, back = false, angleDeg = 0, flat = false): s
         : neck + path(cut + "Z", "#22262d") + line(cut, c, 11) +
           (s.collar === "Polo" && !back ? mirror(path("M150 35L129 81L174 73L200 104L190 77Z", c)) : "")
   const position = ["253 115", "200 123", "147 115"][Number(s.position) || 0] || "253 115"
+  const nameStr = String(s.name || "").slice(0, 16).toUpperCase()
+  const numStr = String(s.number ?? "").slice(0, 3)
   const art = back && !isMerchCap(s)
-    ? label(String(s.name || "").slice(0, 16).toUpperCase(), 140, Math.min(25, (flat ? 196 : 273) / (String(s.name || "").length || 1))) +
-      label(String(s.number ?? "").slice(0, 3), 267, 99)
+    ? flat
+      ? label(nameStr, 120, Math.min(24, 150 / (nameStr.length || 1) / 0.68)) +
+        label(numStr, 262, numStr.length > 2 ? 80 : 108)
+      : label(nameStr, 140, Math.min(25, 273 / (String(s.name || "").length || 1))) +
+        label(String(s.number ?? "").slice(0, 3), 267, 99)
     : '<g transform="translate(' +
       (bag ? "200 236) scale(2.5)" : cap ? "200 162) scale(1.8)" : position + ") scale(.87)") + '">' + mark + "</g>" +
       (isMerchCap(s) || Number(s.position) === 2

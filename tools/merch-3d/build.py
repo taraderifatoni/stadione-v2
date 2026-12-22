@@ -37,6 +37,7 @@ POSE={}
 for sd,sx in (('L',sgn),('R',-sgn)):
     POSE['upperarm01.'+sd]=((0,0,1),-sx*math.radians(24))
     POSE['lowerarm01.'+sd]=((1,0,0),math.radians(44))
+    POSE['upperleg01.'+sd]=((0,0,1),-sx*math.radians(6))
 Mats={}
 def mat_of(b):
     if b in Mats: return Mats[b]

@@ -173,12 +173,12 @@ export async function createKitScene(host: HTMLElement, spec: KitSpec, bottom: B
   const pmrem = new THREE.PMREMGenerator(renderer)
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
   scene.environment = env
-  scene.environmentIntensity = 0.6
-  const key = new THREE.DirectionalLight(0xffffff, 1.9)
+  scene.environmentIntensity = 0.7
+  const key = new THREE.DirectionalLight(0xffffff, 2.3)
   key.position.set(-2.2, 3.4, 3.2)
   const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5)
   fill.position.set(3, 1.2, 1.5)
-  const rim = new THREE.DirectionalLight(0xffffff, 1.0)
+  const rim = new THREE.DirectionalLight(0xffffff, 1.3)
   rim.position.set(0.5, 2.6, -3.5)
   scene.add(key, fill, rim)
 
@@ -232,6 +232,7 @@ export async function createKitScene(host: HTMLElement, spec: KitSpec, bottom: B
     const trim = () => new THREE.MeshStandardMaterial({ color: colors[2], roughness: 0.8 })
     style(part("trim_a"), trim())
     style(part("trim_b"), trim())
+    style(part("trim_c"), trim())
     const sleeves = hasSleeves(resolved)
     ;["sleeve"].forEach(n => { const m = part(n); if (m) m.visible = sleeves })
     const showBottom = b !== "none"
