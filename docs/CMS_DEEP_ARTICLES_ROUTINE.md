@@ -22,7 +22,9 @@ Artikel bukan rangkuman berita. Mulai dari pertanyaan yang diperdebatkan penggem
 - Jangan menceritakan keterbatasan data di artikel ("tidak tersedia", "kami tidak menemukan", "datanya timpang", "itu hanya dugaan"). Catatan itu masuk lampiran pemeriksaan fakta. Bila celah membuat klaim menyesatkan, persempit klaim ke yang data tutup penuh atau buang; cari dulu datanya bila penting bagi cerita.
 - Maksimal 2 tabel, hanya bila pembaca ingin membandingkan. Buang bagian yang keluar dari benang merah.
 - Ambil sikap tegas di mana angka mendukung; jangan melindungi diri di setiap paragraf.
-- Bacakan keras seperti suporter: kalimat yang terdengar seperti catatan metodologi dibuang. Contoh: `/mnt/project-files/pr16/contoh-artikel-mendalam-v4.md`.
+- Sebelum menjelaskan hasil sebuah periode, periksa peristiwa besar yang membentuk periode itu (bencana, sanksi, pandemi, kompetisi dihentikan). Bila sensitif atau di luar cakupan artikel, jangan jadikan periode itu bukti untuk klaim tentang pelatih/pemain; pilih periode lain.
+- Uji dulu benang merah dengan hitungan pembanding (mis. jumlah pergantian pelatih klub juara vs klub lain, aturan hitung yang sama) dan laporkan bila tidak terbukti.
+- Bacakan keras seperti suporter: kalimat yang terdengar seperti catatan metodologi dibuang. Contoh: `/mnt/project-files/pr16/contoh-artikel-mendalam-v5.md`.
 
 ## Prompt rutinitas (ringkas)
 1. Pilih satu pertanyaan kritis yang diperdebatkan penggemar Liga Indonesia (boleh dipicu judul di feed, lihat `football-feeds.ts`, tetapi artikelnya tentang pertanyaan itu, bukan beritanya).
