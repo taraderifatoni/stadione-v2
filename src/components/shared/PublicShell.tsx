@@ -8,7 +8,7 @@ import { PublicHeader } from "./PublicHeader"
 /** Responsive shell for the public Stadione site: top header on desktop, bottom tabs on mobile. */
 export function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/"
-  const isHome = pathname === "/"
+  const isHome = pathname === "/" || pathname.startsWith("/mitra")
   const isWide = pathname === "/venues" || pathname === "/news"
 
   return (

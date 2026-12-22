@@ -79,3 +79,10 @@
 
 .bk-search-wrap{margin-top:-53px;position:relative}
 @media(max-width:767px){.bk-search-wrap{margin-top:-34px}}
+
+/* Ajakan mitra (venue + vendor jersey) */
+.bk-cta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.bk-cta-card{background:#fff;border-radius:16px;padding:28px;display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 6px 25px rgba(21,18,26,.04)}
+.bk-cta-card p{margin:0 0 20px;color:var(--muted-ink)}
+.bk-cta-card .bk-btn{margin-top:auto}
+@media(max-width:767px){.bk-cta{grid-template-columns:1fr;gap:12px}.bk-cta-card{padding:20px;border-radius:18px}.bk-cta-card .bk-btn{width:100%}}
