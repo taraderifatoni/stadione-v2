@@ -24,6 +24,7 @@ Artikel bukan rangkuman berita. Mulai dari pertanyaan yang diperdebatkan penggem
 - Ambil sikap tegas di mana angka mendukung; jangan melindungi diri di setiap paragraf.
 - Sebelum menjelaskan hasil sebuah periode, periksa peristiwa besar yang membentuk periode itu (bencana, sanksi, pandemi, kompetisi dihentikan). Bila sensitif atau di luar cakupan artikel, jangan jadikan periode itu bukti untuk klaim tentang pelatih/pemain; pilih periode lain.
 - Uji dulu benang merah dengan hitungan pembanding (mis. jumlah pergantian pelatih klub juara vs klub lain, aturan hitung yang sama) dan laporkan bila tidak terbukti.
+- Nada: judul, pembuka, dan penutup tidak boleh terdengar mengejek atau menyalahkan klub, pemain, atau suporter (risiko dibenci/diboikot suporter). Pakai pertanyaan yang memancing rasa ingin tahu (mis. "Kapan Arema juara lagi?"), bukan vonis (mis. "Arema ganti pelatih terus, juara tidak"). Fakta dan data tidak berubah.
 - Bacakan keras seperti suporter: kalimat yang terdengar seperti catatan metodologi dibuang. Contoh: `/mnt/project-files/pr16/contoh-artikel-mendalam-v5.md`.
 
 ## Empat jenis artikel (rotasi)
