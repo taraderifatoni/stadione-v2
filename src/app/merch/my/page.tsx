@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import {
-  fmtIdr, fmtDate, Alert, useMe, LoginPrompt, StatePill, SectionHead, KitPreview, designToKit,
+  fmtIdr, fmtDate, Alert, useMe, LoginPrompt, StatePill, SectionHead, KitPreview, KitTurntable, designToKit,
 } from "../_ui"
 
 const PORTALS = [
@@ -83,12 +83,22 @@ export function MyView({ me, loading = false }: { me: any; loading?: boolean; si
 
       {isEmpty && (
         <section className="m-hero m-empty-hero" aria-labelledby="m-empty-h">
-          <div className="m-kicker">Mulai dari sini</div>
-          <h2 id="m-empty-h" className="m-h1">Bikin jersey<br />timmu<span style={{ color: "var(--crimson)" }}>.</span></h2>
-          <p className="m-lead">Pilih motif, atur warna dan nama pemain, lalu kirim ke tim. Harga langsung kelihatan sebelum kamu bayar.</p>
-          <div className="m-btn-row" style={{ marginTop: 18 }}>
-            <Link href="/merch/studio/new" className="m-btn m-btn-primary m-btn-lg">Mulai desain</Link>
-            <Link href="/merch/templates" className="m-btn m-btn-lg">Lihat motif</Link>
+          <div className="m-hero-grid">
+            <div className="m-hero-copy">
+              <div className="m-kicker">Mulai dari sini</div>
+              <h2 id="m-empty-h" className="m-h1">Bikin jersey<br />timmu<span style={{ color: "var(--crimson)" }}>.</span></h2>
+              <p className="m-lead">Pilih motif, atur warna dan nama pemain, lalu kirim ke tim. Harga langsung kelihatan sebelum kamu bayar.</p>
+              <div className="m-btn-row" style={{ marginTop: 18 }}>
+                <Link href="/merch/studio/new" className="m-btn m-btn-primary m-btn-lg">Mulai desain</Link>
+                <Link href="/merch/templates" className="m-btn m-btn-lg">Lihat motif</Link>
+              </div>
+            </div>
+            <div className="m-hero-art">
+              <div className="m-kit-stage" style={{ width: "100%", maxWidth: 380 }}>
+                <KitTurntable spec={{ product: "Bola", template: 3, colors: ["#84102D", "#F8F7F4", "#101010"], name: "TIMMU", number: "10" }} />
+                <span className="m-small m-muted" style={{ textAlign: "center" }}>Geser untuk memutar jersey</span>
+              </div>
+            </div>
           </div>
         </section>
       )}
