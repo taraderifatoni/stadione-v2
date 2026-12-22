@@ -1,8 +1,8 @@
 import Link from "next/link"
-import { Search } from "lucide-react"
 import { TopBar } from "@/components/shared/TopBar"
 import { PublicVenueCard } from "@/components/public/PublicVenueCard"
-import { getVenueDirectory, matchesDirectoryQuery } from "@/lib/venue-directory"
+import { VenueFilterBar } from "@/components/public/VenueFilterBar"
+import { getVenueDirectory, applyVenueFilters, parseVenueFilters } from "@/lib/venue-directory"
 
 export const dynamic = "force-dynamic"
 
@@ -21,11 +21,12 @@ export default async function VenuesPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const params = await searchParams
-  const raw = params.q
-  const q = (Array.isArray(raw) ? raw[0] : raw || "").trim()
+  const filters = parseVenueFilters(params)
+  const q = filters.q
+  const hasFilter = Boolean(q || filters.city || filters.sport || filters.service || filters.max || filters.sort)
 
   const directory = await getVenueDirectory()
-  const results = q ? directory.venues.filter((venue) => matchesDirectoryQuery(venue, q)) : directory.venues
+  const results = applyVenueFilters(directory.venues, filters)
 
   return (
     <div className="pub">
@@ -44,20 +45,7 @@ export default async function VenuesPage({
         </div>
 
         <div className="pub-toolbar">
-          <form className="pub-search" action="/venues" method="get" role="search">
-            <Search size={18} className="pub-search-icon" aria-hidden="true" />
-            <input
-              className="pub-search-input"
-              id="venues-search"
-              name="q"
-              type="search"
-              defaultValue={q}
-              placeholder="Cari venue atau kota"
-              aria-label="Cari venue olahraga"
-              autoComplete="off"
-            />
-            <button className="pub-search-btn" type="submit">Cari</button>
-          </form>
+          <VenueFilterBar cities={directory.cities} values={filters} variant="dark" id="venues" showSort />
 
           <div className="pub-filters pub-chips" aria-label="Saring cabang olahraga">
             {FILTERS.map((filter) => {
@@ -78,12 +66,12 @@ export default async function VenuesPage({
 
         <p className="pub-count" role="status">
           <strong>{results.length} venue</strong>
-          {q ? <> untuk &ldquo;{q}&rdquo;</> : <> siap dibooking</>}
-          {q && (
+          {hasFilter ? <> sesuai filter</> : <> siap dibooking</>}
+          {hasFilter && (
             <>
               {" · "}
               <Link href="/venues" className="pub-more" style={{ display: "inline-flex", verticalAlign: "baseline" }}>
-                Reset pencarian
+                Reset filter
               </Link>
             </>
           )}
@@ -97,8 +85,8 @@ export default async function VenuesPage({
           </div>
         ) : (
           <div className="pub-empty">
-            <h2>Tidak ada venue untuk &ldquo;{q}&rdquo;</h2>
-            <p>Coba nama venue, kota, atau pilih cabang olahraga di bawah ini.</p>
+            <h2>Tidak ada venue yang cocok</h2>
+            <p>Coba longgarkan filter: pilih semua kota, semua harga, atau cabang lain.</p>
             <div className="pub-empty-actions">
               <Link className="pub-btn pub-btn-primary" href="/venues">Lihat semua venue</Link>
               <Link className="pub-btn" href="/venues?q=futsal">Futsal</Link>

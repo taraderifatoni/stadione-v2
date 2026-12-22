@@ -11,13 +11,9 @@ import type { User as SupaUser } from "@supabase/supabase-js"
 
 export function AppSidebar({
   accent = ACCENTS.public.accent,
-  brandBg = ACCENTS.public.strong,
-  brandInk = ACCENTS.public.ink,
   loginHref = "/login",
 }: {
   accent?: string
-  brandBg?: string
-  brandInk?: string
   loginHref?: string
 }) {
   const pathname = usePathname()
@@ -43,8 +39,8 @@ export function AppSidebar({
       style={{ background: S.surface, borderColor: S.border }}
     >
       <Link href="/" className="flex items-center gap-2.5 px-5 py-4" style={{ borderBottom: `1px solid ${S.border}` }} aria-label="Stadione beranda">
-        <span style={{ width: 32, height: 32, borderRadius: 10, background: brandBg, color: brandInk, display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 15, letterSpacing: 0, flexShrink: 0 }}>S</span>
-        <span style={{ fontSize: 14, fontWeight: 900, letterSpacing: "0.12em", color: S.text }}>STADIONE</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/stadione-horizontal-white.svg" alt="Stadione" width={140} height={36} style={{ height: 30, width: "auto", display: "block" }} />
       </Link>
 
       <nav className="flex-1 overflow-y-auto py-3">

@@ -62,10 +62,10 @@ export default function AuthCallbackPage() {
   }, [router])
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0D0D0D", display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <div style={{ minHeight: "100vh", background: "#101010", display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ textAlign: "center" }}>
         <div style={{ width: 40, height: 40, borderRadius: 20, border: "3px solid #84102D", borderTopColor: "transparent", margin: "0 auto 16px", animation: "spin 1s linear infinite" }} />
-        <div style={{ fontSize: 14, color: "#B5AC8A" }}>{msg}</div>
+        <div style={{ fontSize: 14, color: "#C9C8CE" }}>{msg}</div>
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
       </div>
     </div>

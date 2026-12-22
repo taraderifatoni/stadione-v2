@@ -94,7 +94,7 @@ export function NotificationCenter({ userId }: { userId: string }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="relative inline-flex items-center justify-center rounded-lg p-2 hover:bg-[#242220] focus-visible:outline-none">
+      <DropdownMenuTrigger className="relative inline-flex items-center justify-center rounded-lg p-2 hover:bg-[#26262A] focus-visible:outline-none">
         <Bell className="h-5 w-5" />
         {unreadCount > 0 && (
           <span className="absolute -top-0.5 -right-0.5 h-4 min-w-4 flex items-center justify-center px-1 bg-[#84102D] text-white text-[10px] rounded-full">
@@ -113,7 +113,7 @@ export function NotificationCenter({ userId }: { userId: string }) {
         </div>
         <DropdownMenuSeparator />
         {notifications.length === 0 ? (
-          <div className="py-8 text-center text-sm text-[#B5AC8A]">
+          <div className="py-8 text-center text-sm text-[#C9C8CE]">
             Belum ada notifikasi
           </div>
         ) : (
@@ -128,11 +128,11 @@ export function NotificationCenter({ userId }: { userId: string }) {
                   <span className="h-2 w-2 rounded-full bg-[#84102D] shrink-0" />
                 )}
                 <span className="text-sm font-medium flex-1">{notif.title}</span>
-                <span className="text-xs text-[#6B6558] shrink-0">
+                <span className="text-xs text-[#9A99A1] shrink-0">
                   {formatTimeAgo(notif.created_at)}
                 </span>
               </div>
-              <p className="text-xs text-[#B5AC8A] line-clamp-2">{notif.body}</p>
+              <p className="text-xs text-[#C9C8CE] line-clamp-2">{notif.body}</p>
             </DropdownMenuItem>
           ))
         )}

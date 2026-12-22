@@ -1,14 +1,14 @@
 {
-  "name": "Stadione — Platform Olahraga Indonesia",
+  "name": "Stadione • Saatnya Ikut Main",
   "short_name": "Stadione",
-  "description": "Booking lapangan, membership gym, akademi olahraga",
+  "description": "Cari lapangan, pilih jam, ajak teman satu tim.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ff0000",
+  "background_color": "#101010",
+  "theme_color": "#101010",
   "orientation": "portrait-primary",
   "icons": [
-    { "src": "/stadione-logo.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]

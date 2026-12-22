@@ -21,8 +21,8 @@ export class ErrorBoundary extends Component<Props, State> {
             <span className="text-2xl">!</span>
           </div>
           <div>
-            <p className="font-semibold text-lg text-[#F5F0E8]">Terjadi Kesalahan</p>
-            <p className="text-sm text-[#B5AC8A] mt-1">Silakan muat ulang halaman</p>
+            <p className="font-semibold text-lg text-[#F8F7F4]">Terjadi Kesalahan</p>
+            <p className="text-sm text-[#C9C8CE] mt-1">Silakan muat ulang halaman</p>
           </div>
           <Button onClick={() => this.setState({ hasError: false })}>Coba Lagi</Button>
         </div>

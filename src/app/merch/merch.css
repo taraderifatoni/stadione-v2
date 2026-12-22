@@ -9,8 +9,8 @@
   --m-ink: var(--shell-text);
   --m-ink-2: var(--shell-text-sec);
   --m-muted: var(--shell-text-muted);
-  --m-lime: #ccfa37;
-  --m-lime-ink: #0a0a0a;
+  --m-lime: #E5FF38;
+  --m-lime-ink: #101010;
   --m-danger: #ff6b6b;
   --m-warn: #ffcc66;
   --m-ok: #8fe388;
@@ -70,7 +70,7 @@
 .m-btn:hover { background: #262626; }
 .m-btn:active { transform: translateY(1px); }
 .m-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.m-btn-primary { background: var(--m-lime); border-color: var(--m-lime); color: var(--m-lime-ink); }
+.m-btn-primary, .merch-root a.m-btn-primary { background: var(--m-lime); border-color: var(--m-lime); color: var(--m-lime-ink); } /* kit v3: Ink di atas Lime, 16.9:1 */
 .m-btn-primary:hover { background: #d9ff62; }
 .m-btn-danger { border-color: #5a2626; color: #ffb3b3; background: #201111; }
 .m-btn-danger:hover { background: #2c1515; }
@@ -151,7 +151,7 @@
 .m-alert-ok { border-color: #2f5a2c; background: #11200f; color: #b9f0b2; }
 .m-alert-info { border-color: #2f4a5a; background: #101a20; color: #b9dcf0; }
 
-.m-kit-stage { border: 1px solid var(--m-line); border-radius: var(--m-radius); background: #0d0d0d; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.m-kit-stage { border: 1px solid var(--m-line); border-radius: var(--m-radius); background: #101010; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .m-kit-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .kit-wrap { width: 100%; }
 .kit-wrap svg { display: block; width: 100%; height: auto; }

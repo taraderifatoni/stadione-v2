@@ -5,6 +5,9 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { S, ACCENTS } from "@/lib/design"
+import { NotificationBell } from "./NotificationBell"
+import { ProfileMenu } from "./ProfileMenu"
+import { Search } from "lucide-react"
 import type { User as SupaUser } from "@supabase/supabase-js"
 
 const NAV = [
@@ -22,13 +25,16 @@ function isActive(pathname: string, href: string): boolean {
 /** Desktop-only global navigation for the public site. Mobile keeps TopBar + BottomNav. */
 export function PublicHeader({
   accent = ACCENTS.public.accent,
-  brandBg = ACCENTS.public.strong,
-  brandInk = ACCENTS.public.ink,
-  ctaInk = "#FFFFFF",
+  merch = false,
+  ctaBg,
+  ctaInk = "#101010",
 }: {
   accent?: string
+  /** Pakai logo Stadione Merch (kode 11) alih-alih Stadione (kode 07). */
+  merch?: boolean
   brandBg?: string
   brandInk?: string
+  ctaBg?: string
   ctaInk?: string
 } = {}) {
   const pathname = usePathname() || ""
@@ -51,7 +57,7 @@ export function PublicHeader({
   }, [])
 
   const bookingActive = isActive(pathname, "/booking")
-  const activeStyle = { color: S.text, borderRadius: 0, boxShadow: `inset 0 -2px 0 ${accent}` }
+  const activeStyle = { color: S.text, borderRadius: 0, boxShadow: `inset 0 -4px 0 ${accent}` }
 
   return (
     <header
@@ -60,16 +66,14 @@ export function PublicHeader({
     >
       <div className="pub-header-inner">
         <Link href="/" className="pub-header-brand" aria-label="Stadione — Beranda">
-          <span
-            className="pub-header-mark"
-            aria-hidden="true"
-            style={{ background: brandBg, color: brandInk }}
-          >
-            S
-          </span>
-          <span className="pub-header-word" style={{ color: S.text }}>
-            STADIONE
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="pub-header-logo"
+            src={merch ? "/brand/merch-horizontal-white.svg" : "/brand/stadione-horizontal-white.svg"}
+            alt={merch ? "Stadione Merch" : "Stadione"}
+            width={154}
+            height={39}
+          />
         </Link>
 
         <nav aria-label="Navigasi utama" className="pub-header-nav">
@@ -98,13 +102,17 @@ export function PublicHeader({
           >
             Booking
           </Link>
-          <Link
-            href="/profile"
-            className="pub-header-cta"
-            style={{ background: accent, color: ctaInk }}
-          >
-            {user ? "Profil" : "Masuk"}
+          <Link href="/venues" aria-label="Cari venue" className="pub-header-icon">
+            <Search size={20} aria-hidden="true" />
           </Link>
+          {user && <NotificationBell user={user} accent={accent} anchor="absolute" />}
+          {user ? (
+            <ProfileMenu user={user} accent={accent} anchor="absolute" />
+          ) : (
+            <Link href="/profile" className="pub-header-cta" style={{ background: ctaBg ?? "#F8F7F4", color: ctaInk }}>
+              Masuk
+            </Link>
+          )}
         </div>
       </div>
     </header>

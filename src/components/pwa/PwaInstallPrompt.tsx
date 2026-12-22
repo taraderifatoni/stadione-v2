@@ -29,12 +29,12 @@ export function PwaInstallPrompt() {
   if (!show) return null
 
   return (
-    <div className="fixed bottom-20 left-4 right-4 z-50 bg-[#1A1816] border border-[#84102D] rounded-xl p-4 shadow-lg max-w-sm mx-auto">
+    <div className="fixed bottom-20 left-4 right-4 z-50 bg-[#1B1B1E] border border-[#84102D] rounded-xl p-4 shadow-lg max-w-sm mx-auto">
       <div className="flex items-center gap-3">
         <img src="/icon-192.png" alt="Stadione" className="h-10 w-10 rounded-lg" />
         <div className="flex-1">
           <p className="font-semibold text-sm">Install Stadione</p>
-          <p className="text-xs text-[#B5AC8A]">Akses cepat dari homescreen</p>
+          <p className="text-xs text-[#C9C8CE]">Akses cepat dari homescreen</p>
         </div>
         <Button size="sm" onClick={handleInstall}>
           <Download className="h-4 w-4 mr-1" />Install

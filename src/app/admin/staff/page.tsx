@@ -29,7 +29,7 @@ export default function AdminStaff() {
               <div style={{ fontSize: 13, fontWeight: 500, color: C.text }}>{s.auth_users?.raw_user_meta_data?.name || s.auth_users?.email || s.user_id?.substring(0, 8)}</div>
               <div style={{ fontSize: 11, color: C.textMuted }}>{s.venues?.name}</div>
             </div>
-            <span style={{ fontSize: 11, fontWeight: 600, padding: "4px 10px", borderRadius: 6, background: s.role === "owner" ? "#3A1515" : s.role === "manager" ? "#1B3A1D" : "#1A1816", color: s.role === "owner" ? "#C62828" : s.role === "manager" ? "#4CAF50" : C.accent }}>{s.role}</span>
+            <span style={{ fontSize: 11, fontWeight: 600, padding: "4px 10px", borderRadius: 6, background: s.role === "owner" ? "#3A1515" : s.role === "manager" ? "#1B3A1D" : "#1B1B1E", color: s.role === "owner" ? "#C62828" : s.role === "manager" ? "#4CAF50" : C.accent }}>{s.role}</span>
           </div>
         ))}
       </div>

@@ -17,6 +17,7 @@ export type VenueDirectory = {
   totalVenues: number
   totalCourts: number
   topCities: string[]
+  cities: string[]
   sportCounts: Record<string, number>
   membershipCount: number
   academyCount: number
@@ -119,6 +120,7 @@ export async function getVenueDirectory(): Promise<VenueDirectory> {
     venues,
     totalVenues: venues.length,
     totalCourts: courts.length,
+    cities: [...cityCounts.keys()].sort((a, b) => a.localeCompare(b, "id")),
     topCities: [...cityCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([city]) => city),
     sportCounts,
     membershipCount: venues.filter((v) => v.activeDomains.includes("membership")).length,
@@ -131,4 +133,27 @@ export function matchesDirectoryQuery(venue: VenueCardData, rawQuery: string): b
     { name: venue.name, city: venue.city, slug: venue.slug, active_domains: venue.activeDomains },
     rawQuery
   )
+}
+
+export type VenueFilters = { q: string; city: string; sport: string; service: string; max: number; sort: string }
+
+export function parseVenueFilters(params: Record<string, string | string[] | undefined>): VenueFilters {
+  const one = (key: string) => {
+    const raw = params[key]
+    return (Array.isArray(raw) ? raw[0] : raw || "").trim()
+  }
+  const max = Number(one("max"))
+  return { q: one("q"), city: one("city"), sport: one("sport"), service: one("service"), max: Number.isFinite(max) && max > 0 ? max : 0, sort: one("sort") }
+}
+
+export function applyVenueFilters(venues: VenueCardData[], f: VenueFilters): VenueCardData[] {
+  let out = venues
+  if (f.q) out = out.filter((v) => matchesDirectoryQuery(v, f.q))
+  if (f.city) out = out.filter((v) => (v.city || "").trim().toLowerCase() === f.city.toLowerCase())
+  if (f.sport) out = out.filter((v) => v.sport === f.sport)
+  if (f.service) out = out.filter((v) => v.activeDomains.includes(f.service))
+  if (f.max) out = out.filter((v) => v.minPrice !== undefined && v.minPrice <= f.max)
+  if (f.sort === "murah") out = [...out].sort((a, b) => (a.minPrice ?? Infinity) - (b.minPrice ?? Infinity))
+  else if (f.sort === "lapangan") out = [...out].sort((a, b) => b.courtCount - a.courtCount)
+  return out
 }

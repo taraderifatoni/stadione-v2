@@ -1,13 +1,13 @@
 /* Public marketplace surface (home + /venues). Scoped under `.pub` so module accents stay intact. */
 .pub {
-  --p-bg: #0d0d0d;
+  --p-bg: #101010;
   --p-panel: #141210;
-  --p-surface: #1a1816;
+  --p-surface: #1B1B1E;
   --p-elevated: #23201c;
   --p-border: #2b2722;
   --p-border-strong: #3b352d;
-  --p-text: #f5f0e8;
-  --p-sec: #c4bba5;
+  --p-text: #F8F7F4;
+  --p-sec: #C9C8CE;
   --p-muted: #9c9380;
   --p-cream: #d9cfb4;
   --p-burgundy: #84102d;
@@ -152,16 +152,16 @@
 
 .pub-chip[aria-current="true"],
 .pub-chip[aria-pressed="true"] {
-  background: var(--p-burgundy);
-  border-color: var(--p-burgundy);
-  color: #fff;
+  background: #F8F7F4;
+  border-color: #F8F7F4;
+  color: #101010; /* kit 05b: di panel gelap pakai Paper + Ink, bukan maroon */
 }
 
 /* ---------- Sport art ---------- */
 .pub-art {
   position: relative;
   overflow: hidden;
-  background-color: #1a1816;
+  background-color: #1B1B1E;
 }
 
 .pub-art-svg {
