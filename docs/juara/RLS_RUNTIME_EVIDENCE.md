@@ -53,3 +53,40 @@ kunci/secret yang dicetak.
 - Produksi **belum** "fully verified" untuk semua aspek (SSO, pen-test, notifikasi,
   data klub riil masih tertunda), tetapi **UAT RLS runtime** yang diminta CTO
   sudah selesai dan dibuktikan.
+
+---
+
+## D. Authenticated RLS UAT di produksi — 21 Desember 2026
+
+Disetujui Owner dengan pesan persis "jalankan UAT JUARA di produksi dengan akun uji sementara".
+Script: `scripts/juara/juara-uat.mjs` (dijalankan di VPS dengan env dari `.env.production`, nilai tidak dicetak; file salinan sementara dihapus).
+
+### Anon — TERVERIFIKASI ulang (21 Des)
+- `GET /rest/v1/juara_playbooks` dengan anon key → HTTP 200, body `[]`.
+- Catatan: pemeriksaan anon 21 Des juga sudah dilakukan pada bagian A (23 Nov) di atas.
+
+### Authenticated — hasil per pemeriksaan
+| Pemeriksaan | Hasil |
+|---|---|
+| 3. bootstrap klub A via RPC `juara_bootstrap_club` | PASS (200) |
+| 3. bootstrap klub B via RPC | PASS (200) |
+| 1. A menulis playbook ke klub sendiri via RPC `juara_insert_playbook` | PASS (200) |
+| 1. A membaca playbook klubnya | PASS |
+| 2. B tidak bisa membaca playbook klub A | PASS (200, 0 baris) |
+| 2. B tidak bisa membaca baris klub A | PASS (200, 0 baris) |
+| 2. B tidak bisa membaca anggota klub A | PASS (200, 0 baris) |
+| 2. B tidak bisa menulis playbook ke klub A via RPC | PASS (400) |
+| 2. B tidak bisa INSERT langsung ke `juara_playbooks` klub A | PASS (403) |
+
+Hasil script: 9/9 PASS.
+
+### Cleanup
+- Akun uji `uat-a-*` dan `uat-b-*@example.invalid` terhapus lewat Auth admin API.
+- Cleanup via REST (service key) untuk tabel klub/playbook mengembalikan 403. Akibatnya dua klub `UAT Klub a/b` dan satu playbook UAT tertinggal.
+- Sisa dihapus manual lewat SQL (transaksi, hanya klub dengan nama `UAT Klub%` beserta playbook dan membership-nya).
+- Hitung ulang setelah cleanup: 0 user `uat-*@example.invalid`, 0 klub `UAT Klub%`, 0 playbook yatim.
+
+### Status
+- Authenticated isolasi lintas klub: TERVERIFIKASI di produksi (9/9 PASS) untuk pemeriksaan di atas.
+- Belum diuji: pemeriksaan `juara_players` lintas klub yang diminta di brief; script tidak mengujinya.
+- Perbaikan yang perlu: script cleanup harus memakai jalur yang diizinkan (403 dari service key untuk DELETE REST).
