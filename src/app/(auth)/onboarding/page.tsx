@@ -6,23 +6,25 @@ import { createClient } from "@/lib/supabase/client"
 import { C } from "@/lib/design"
 import { ProfileForm } from "@/components/profile/ProfileForm"
 import { PROVINCES } from "@/lib/indonesia-regions"
-import { readProfile, toMetadata, validateProfile, type ProfileData } from "@/lib/profile"
-
-const EMPTY: ProfileData = { fullName: "", birthDate: "", gender: "", provinceCode: "", city: "" }
+import { EMPTY_PROFILE, fetchProfile, saveProfile, skipOnboarding, toFormData, validateProfile, type ProfileData } from "@/lib/profile"
 
 export default function OnboardingPage() {
   const router = useRouter()
   const [supabase] = useState(() => createClient())
-  const [value, setValue] = useState<ProfileData>(EMPTY)
+  const [value, setValue] = useState<ProfileData>(EMPTY_PROFILE)
   const [ready, setReady] = useState(false)
+  const [userId, setUserId] = useState("")
   const [error, setError] = useState("")
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       if (!data.user) { router.replace("/login"); return }
-      setValue(readProfile(data.user))
-      setReady(true)
+      setUserId(data.user.id)
+      fetchProfile(supabase, data.user.id).then(({ row }) => {
+        setValue(toFormData(data.user, row))
+        setReady(true)
+      })
     })
   }, [supabase, router])
 
@@ -32,15 +34,15 @@ export default function OnboardingPage() {
     if (err) { setError(err); return }
     setSaving(true); setError("")
     const province = PROVINCES.find((p) => p.code === value.provinceCode)?.name || ""
-    const { error: upErr } = await supabase.auth.updateUser({ data: toMetadata(value, province) })
+    const ok = await saveProfile(supabase, userId, value, province)
     setSaving(false)
-    if (upErr) { setError("Gagal menyimpan. Coba lagi."); return }
+    if (!ok) { setError("Gagal menyimpan. Coba lagi."); return }
     router.replace("/")
     router.refresh()
   }
 
   async function skip() {
-    await supabase.auth.updateUser({ data: { onboarding_skipped: true } })
+    await skipOnboarding(supabase, userId)
     router.replace("/")
     router.refresh()
   }
@@ -54,8 +56,8 @@ export default function OnboardingPage() {
       <form onSubmit={save}>
         <ProfileForm value={value} onChange={setValue} />
         {error && <div role="alert" style={{ fontSize: 13, color: C.primaryLight, margin: "14px 0 0" }}>{error}</div>}
-        <button type="submit" disabled={saving} style={{ width: "100%", minHeight: 48, marginTop: 20, borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>{saving ? "Menyimpan..." : "Simpan dan lanjut"}</button>
-        <button type="button" onClick={skip} style={{ width: "100%", minHeight: 44, marginTop: 8, background: "none", border: "none", color: C.textMuted, fontSize: 14, cursor: "pointer" }}>Lewati dulu</button>
+        <button className="sd-field" type="submit" disabled={saving} style={{ width: "100%", minHeight: 48, marginTop: 20, borderRadius: 10, border: "none", background: C.text, color: C.bg, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>{saving ? "Menyimpan..." : "Simpan dan lanjut"}</button>
+        <button className="sd-field" type="button" onClick={skip} style={{ width: "100%", minHeight: 44, marginTop: 8, background: "none", border: "none", color: C.textMuted, fontSize: 14, cursor: "pointer" }}>Lewati dulu</button>
       </form>
     </div>
   )

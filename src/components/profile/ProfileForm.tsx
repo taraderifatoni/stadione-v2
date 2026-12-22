@@ -33,21 +33,21 @@ export function ProfileForm({ value, onChange }: { value: ProfileData; onChange:
     <div>
       <div style={{ marginBottom: 16 }}>
         <label htmlFor="pf-name" style={label}>Nama lengkap</label>
-        <input id="pf-name" autoComplete="name" value={value.fullName} onChange={(e) => onChange({ ...value, fullName: e.target.value })} placeholder="Nama sesuai identitas" style={field} />
+        <input id="pf-name" autoComplete="name" value={value.fullName} onChange={(e) => onChange({ ...value, fullName: e.target.value })} placeholder="Nama sesuai identitas" className="sd-field" style={field} />
       </div>
 
       <fieldset style={{ border: "none", padding: 0, margin: "0 0 16px" }}>
         <legend style={label}>Tanggal lahir</legend>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1.6fr 1.2fr", gap: 8 }}>
-          <select aria-label="Tanggal" value={d || ""} onChange={(e) => setDate(y || YEAR_NOW - 20, m || 1, Number(e.target.value))} style={field}>
+          <select aria-label="Tanggal" value={d || ""} onChange={(e) => setDate(y || YEAR_NOW - 20, m || 1, Number(e.target.value))} className="sd-field" style={field}>
             <option value="">Tgl</option>
             {Array.from({ length: dayMax }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
-          <select aria-label="Bulan" value={m || ""} onChange={(e) => setDate(y || YEAR_NOW - 20, Number(e.target.value), d || 1)} style={field}>
+          <select aria-label="Bulan" value={m || ""} onChange={(e) => setDate(y || YEAR_NOW - 20, Number(e.target.value), d || 1)} className="sd-field" style={field}>
             <option value="">Bulan</option>
             {MONTHS.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}
           </select>
-          <select aria-label="Tahun" value={y || ""} onChange={(e) => setDate(Number(e.target.value), m || 1, d || 1)} style={field}>
+          <select aria-label="Tahun" value={y || ""} onChange={(e) => setDate(Number(e.target.value), m || 1, d || 1)} className="sd-field" style={field}>
             <option value="">Tahun</option>
             {YEARS.map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
@@ -58,8 +58,8 @@ export function ProfileForm({ value, onChange }: { value: ProfileData; onChange:
         <legend style={label}>Jenis kelamin</legend>
         <div style={{ display: "grid", gap: 8 }}>
           {GENDER_OPTIONS.map((o) => (
-            <label key={o.value} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, padding: "0 12px", borderRadius: 10, border: `1px solid ${value.gender === o.value ? C.primaryLight : C.border}`, background: C.elevated, color: C.text, fontSize: 15, cursor: "pointer" }}>
-              <input type="radio" name="gender" checked={value.gender === o.value} onChange={() => onChange({ ...value, gender: o.value })} />
+            <label key={o.value} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, padding: "0 12px", borderRadius: 10, border: `1px solid ${value.gender === o.value ? C.text : C.border}`, background: C.elevated, color: C.text, fontSize: 15, cursor: "pointer" }}>
+              <input className="sd-field" type="radio" name="gender" style={{ accentColor: C.text }} checked={value.gender === o.value} onChange={() => onChange({ ...value, gender: o.value })} />
               {o.label}
             </label>
           ))}
@@ -70,11 +70,11 @@ export function ProfileForm({ value, onChange }: { value: ProfileData; onChange:
         <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>Alamat domisili <span style={{ fontWeight: 400, color: C.textMuted }}>(opsional)</span></div>
         <div style={{ fontSize: 12, color: C.textMuted, margin: "2px 0 12px" }}>Dipakai untuk rekomendasi venue terdekat.</div>
         <div style={{ display: "grid", gap: 10 }}>
-          <select aria-label="Provinsi" value={value.provinceCode} onChange={(e) => onChange({ ...value, provinceCode: e.target.value, city: "" })} style={field}>
+          <select aria-label="Provinsi" value={value.provinceCode} onChange={(e) => onChange({ ...value, provinceCode: e.target.value, city: "" })} className="sd-field" style={field}>
             <option value="">Pilih provinsi</option>
             {PROVINCES.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
           </select>
-          <select aria-label="Kabupaten atau kota" value={value.city} disabled={!value.provinceCode} onChange={(e) => onChange({ ...value, city: e.target.value })} style={{ ...field, opacity: value.provinceCode ? 1 : 0.5 }}>
+          <select aria-label="Kabupaten atau kota" value={value.city} disabled={!value.provinceCode} onChange={(e) => onChange({ ...value, city: e.target.value })} className="sd-field" style={{ ...field, opacity: value.provinceCode ? 1 : 0.5 }}>
             <option value="">Pilih kabupaten/kota</option>
             {cities.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>

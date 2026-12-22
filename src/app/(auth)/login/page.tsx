@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useAuth } from "@/hooks/useAuth"
 import { createClient } from "@/lib/supabase/client"
 import { C } from "@/lib/design"
-import { needsOnboarding } from "@/lib/profile"
+import { fetchProfile, needsOnboarding } from "@/lib/profile"
 import { Mail, Lock } from "lucide-react"
 import Link from "next/link"
 
@@ -32,7 +32,7 @@ export default function LoginPage() {
     clearMerchFlag()
     const { data: signInData, error: err } = await signIn(email, password)
     if (err) setError("Email atau kata sandi salah")
-    else if (needsOnboarding(signInData.user)) {
+    else if (signInData.user && needsOnboarding(await fetchProfile(supabase, signInData.user.id))) {
       router.push("/onboarding")
       router.refresh()
     } else {

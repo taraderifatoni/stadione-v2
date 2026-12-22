@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { CreditCard, Calendar, Users, Bell, Settings, Shield, LogOut, ChevronRight } from "lucide-react"
 import { C } from "@/lib/design"
-import { needsOnboarding } from "@/lib/profile"
+import { fetchProfile } from "@/lib/profile"
 import { TopBar } from "@/components/shared/TopBar"
 
 const Card = ({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) => (
@@ -33,12 +33,14 @@ export default function ProfilePage() {
   const router = useRouter()
   const supabase = createClient()
   const [user, setUser] = useState<any>(null)
+  const [incomplete, setIncomplete] = useState(false)
   const [stats, setStats] = useState({ bookings: 0, checkins: 0 })
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       if (data.user) {
         setUser(data.user)
+        fetchProfile(supabase, data.user.id).then((res) => setIncomplete(!res.error && !res.row?.onboarded_at))
         supabase.from("bookings").select("id", { count: "exact", head: true }).eq("user_id", data.user.id).then(({ count }) => setStats(s => ({ ...s, bookings: count || 0 })))
         supabase.from("members").select("id").eq("user_id", data.user.id).eq("status", "active").then(({ data: m }) => {
           if (m?.length) {
@@ -82,7 +84,7 @@ export default function ProfilePage() {
           <div style={{ fontSize: 13, color: C.textMuted }}>{user?.email || ""}</div>
         </div>
 
-        {needsOnboarding(user) && (
+        {incomplete && (
           <Card style={{ marginBottom: 16, borderColor: C.primaryLight + "66" }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>Lengkapi profil Anda</div>
             <div style={{ fontSize: 12, color: C.textMuted, margin: "2px 0 10px" }}>Isi nama lengkap, tanggal lahir, dan jenis kelamin.</div>

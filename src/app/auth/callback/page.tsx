@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
-import { needsOnboarding } from "@/lib/profile"
+import { fetchProfile, needsOnboarding } from "@/lib/profile"
 
 export default function AuthCallbackPage() {
   const router = useRouter()
@@ -22,8 +22,9 @@ export default function AuthCallbackPage() {
         wantsMerch = window.sessionStorage.getItem("stadione_oauth_merch") === "1"
         window.sessionStorage.removeItem("stadione_oauth_merch")
       } catch { /* storage unavailable → default home */ }
-      supabase.auth.getUser().then(({ data }) => {
-        router.replace(needsOnboarding(data.user) ? "/onboarding" : wantsMerch ? "/merch" : "/")
+      supabase.auth.getUser().then(async ({ data }) => {
+        const res = data.user ? await fetchProfile(supabase, data.user.id) : { row: null, error: true }
+        router.replace(needsOnboarding(res) ? "/onboarding" : wantsMerch ? "/merch" : "/")
       })
     }
 
