@@ -1,0 +1,244 @@
+{
+  "checked_at": "2026-12-22T00:01:42.480Z",
+  "phase": "BLOCKED_FOOTAGE_VERIFICATION",
+  "failure": {
+    "stage": "FOOTAGE_SOURCE_ACCESS_AND_MEDIA_RIGHTS",
+    "reason": "Three public YouTube source pages from three creators redirected to Google unusual-traffic verification. Actual footage/audio/context could not be inspected. API metadata uses standard YouTube license; redistribution and sound permissions remain unverified. No challenge bypass or download; no carousel fallback produced.",
+    "attempts": [
+      {
+        "page_url": "https://www.youtube.com/watch?v=-YzGLAOBH48",
+        "creator": "Rory Jennings",
+        "checked_at": "2026-12-21T23:58:35.457Z",
+        "result": "NOT_ACCESSIBLE",
+        "metadata": {
+          "published_at": "2026-12-21T22:38:03Z",
+          "license": "youtube",
+          "embeddable": true,
+          "duration_seconds": 1928
+        },
+        "rights_status": "PERMISSION_UNCONFIRMED",
+        "audio_status": "AUDIO_UNCLEARED",
+        "proof": {
+          "kind": "BROWSER_ANTI_BOT_PAGE",
+          "summary": "Chromium DOM shows unusual-traffic verification instead of the requested YouTube video; source-rory/browser-cdp-private.json retained privately."
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=9xiG2PYHnMQ",
+        "creator": "George Benson Football Chelsea",
+        "checked_at": "2026-12-21T23:58:48.757Z",
+        "result": "NOT_ACCESSIBLE",
+        "metadata": {
+          "published_at": "2026-12-21T22:27:32Z",
+          "license": "youtube",
+          "embeddable": true,
+          "duration_seconds": 1116
+        },
+        "rights_status": "PERMISSION_UNCONFIRMED",
+        "audio_status": "AUDIO_UNCLEARED",
+        "proof": {
+          "kind": "BROWSER_ANTI_BOT_PAGE",
+          "summary": "Chromium DOM shows unusual-traffic verification instead of the requested YouTube video; source-benson/browser-cdp-private.json retained privately."
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=PRgO9JTl24w",
+        "creator": "Footballia",
+        "checked_at": "2026-12-21T23:59:02.086Z",
+        "result": "NOT_ACCESSIBLE",
+        "metadata": {
+          "published_at": "2026-12-21T20:50:31Z",
+          "license": "youtube",
+          "embeddable": true,
+          "duration_seconds": 182
+        },
+        "rights_status": "PERMISSION_UNCONFIRMED",
+        "audio_status": "AUDIO_UNCLEARED",
+        "proof": {
+          "kind": "BROWSER_ANTI_BOT_PAGE",
+          "summary": "Chromium DOM shows unusual-traffic verification instead of the requested YouTube video; source-footballia/browser-cdp-private.json retained privately."
+        }
+      }
+    ]
+  },
+  "base_commit": "0132867b770e607bc3bfc530d8ee20df71f13514",
+  "window_utc": {
+    "start": "2026-12-22T00:01:24.832Z",
+    "end": "2026-12-22T02:01:24.832Z"
+  },
+  "target": {
+    "id": "a3ad7c55-f8da-45fb-adcf-c400aafb8ed2",
+    "status": "DRAFT",
+    "format": "REEL",
+    "plan_key": "2026-12-22:mid-am",
+    "pillar": "Sepak Bola Eropa",
+    "scheduled_at": "2026-12-22T01:00:00+00:00",
+    "time_wib": "22 Desember 2026 08.00 WIB",
+    "parent_id": null,
+    "archived_at": null,
+    "tombstone": null,
+    "attempts": 0
+  },
+  "calendar": {
+    "weekly_limit": 12,
+    "current_week_published_scheduled_routine": 0,
+    "allowed_tuesday_clocks_wib": [
+      "08:00"
+    ],
+    "serial_framework": "Cerita dari Tribun",
+    "existing_pillar_preserved": "Sepak Bola Eropa",
+    "illustration_required": false,
+    "note": "Existing European football pillar and REEL format retained. Serial is a framework; no fabricated community quote, permission or match fact."
+  },
+  "research": {
+    "pool_date": "2026-12-22",
+    "pool_fetched_at": "2026-12-21T23:57:09.148Z",
+    "pillar": "Sepak Bola Eropa",
+    "source_groups": {
+      "google_trends_trending_now": {
+        "cached": true,
+        "discovered": 12,
+        "eligible": 2
+      },
+      "google_news": {
+        "cached": true,
+        "discovered": 15,
+        "eligible": 0
+      },
+      "bing_videos": {
+        "cached": true,
+        "discovered": 20,
+        "eligible": 0
+      }
+    },
+    "video_queries": [
+      "Arsenal|Manchester United|Chelsea|Manchester City|Liverpool|Juventus|Inter Milan|AS Roma|Real Madrid|Barcelona|PSG|Bayern|Ajax",
+      "Chelsea Aston Villa"
+    ],
+    "video_providers": [
+      "YOUTUBE_DATA_API",
+      "YOUTUBE_DATA_API"
+    ],
+    "candidate_counts": [
+      18,
+      20
+    ],
+    "actual_source_pages_attempted": 3,
+    "full_reporting_sources_read": 0,
+    "primary_reporting_read": false,
+    "fact_verification": "NOT_COMPLETED; held at source/media access before canonical topic/article selection",
+    "rights_review": "Standard YouTube license is not evidence of Stadione redistribution permission; audio not auditioned or cleared",
+    "candidate_topic": "Chelsea Aston Villa search lead only; no score, quote, roster or event date claimed verified",
+    "cms_candidate_title_matches": [],
+    "instagram_duplicates": {
+      "checked_at": "2026-12-22T00:01:30.458Z",
+      "http": 200,
+      "inspected_count": 100,
+      "scope": "At most100 recent Instagram media; only candidate topic terms, not completed event identity or semantic duplicate review",
+      "matching_recent_ids": [],
+      "error": null
+    },
+    "fallback_carousel": false,
+    "narration_or_illustration_input_prepared": false
+  },
+  "runtime": {
+    "active_root": "/opt/stadione-releases/1035019",
+    "missing_paths": [],
+    "publisher_timer": {
+      "LastTriggerUSec": "Tue 2026-12-22 00:01:12 UTC",
+      "ActiveState": "active",
+      "SubState": "waiting"
+    },
+    "publisher_service": {
+      "Result": "success",
+      "ExecMainExitTimestamp": "Tue 2026-12-22 00:01:12 UTC",
+      "ExecMainStatus": "0"
+    },
+    "note": "Runtime and source pool available. Service exit status does not establish target publication."
+  },
+  "references": {
+    "entries": 68,
+    "latest_read_at": "2026-12-21T00:21:13.000Z",
+    "age_hours": 23.669953333333332,
+    "fresh_at_check": true,
+    "fresh_at_slot": true,
+    "expires_at": "2026-12-22T12:21:13.000Z",
+    "sha256": "d3546a442b7fbb4cb03cebb60ee8b9d1014ee50bb2ccc836ac079f1d449cf2c6",
+    "runtime_identical_committed": true,
+    "issues": [],
+    "active_consumer_verified": false
+  },
+  "instagram_readonly": {
+    "checked_at": "2026-12-22T00:01:24.953Z",
+    "account": "stadione.id",
+    "http": 200,
+    "media_count": 5,
+    "latest": [
+      {
+        "id": "18494198578117474",
+        "published_at": "2026-12-02T12:01:11+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 110,
+          "reach": 100,
+          "likes": 0,
+          "comments": 0,
+          "saved": 1,
+          "shares": 0,
+          "total_interactions": 1
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18124000057748232",
+        "published_at": "2026-12-01T12:01:43+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 194,
+          "reach": 162,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18134864785827013",
+        "published_at": "2026-11-30T12:01:08+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 37,
+          "reach": 32,
+          "likes": 1,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 1
+        },
+        "unavailable": null
+      }
+    ],
+    "error": null,
+    "count_scope": "At most five latest items; not total account media count"
+  },
+  "verification": {
+    "cms_rows": 368,
+    "all_cms_rows_identical": true,
+    "target_attempts_identical": true,
+    "cms_mutations": 0,
+    "render": "NOT_RUN",
+    "audio": "NOT_PRODUCED_OR_AUDITIONED",
+    "article_pair": "NOT_CREATED",
+    "publication": "NOT_ATTEMPTED",
+    "production_idempotence": "NOT_RUN; no production call and CMS/attempts unchanged",
+    "target_metrics": null,
+    "metric_limit": "Actual historical Instagram snapshots have differing ages; unavailable is not zero. No24h/7d, retention or nonfollower assumptions."
+  },
+  "protected": "No edits to13WIB/additional/SCHEDULED/PUBLISHED/archive/tombstone/other drafts; no slot creation or rescheduling, renderer/credential/code/symlink/service changes or restart.",
+  "remaining": "Obtain accessible, fact-checked sources and explicitly permitted footage/audio or licensed original narration before producing a still-eligible slot; do not resurrect elapsed slots."
+}
