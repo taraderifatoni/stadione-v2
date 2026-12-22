@@ -1,0 +1,43 @@
+{
+  "01-arema-deep": {
+    "saved": false,
+    "issues": [
+      "Paragraf 1: kutipan langsung tidak ditemukan pada sumber.",
+      "Paragraf 6: kutipan langsung tidak ditemukan pada sumber."
+    ]
+  },
+  "03-komparatif-pelatih-timnas": {
+    "saved": false,
+    "issues": [
+      "Paragraf 2: wajib merujuk sumber yang valid.",
+      "Paragraf 8: wajib merujuk sumber yang valid.",
+      "Sumber tidak bisa dibaca/diizinkan: https://tirto.id/perbandingan-statistik-kluivert-vs-sty-sebagai-pelatih-timnas-indonesia-hjLy"
+    ]
+  },
+  "05-deep-badminton": {
+    "saved": false,
+    "issues": [
+      "Paragraf 2: wajib merujuk sumber yang valid.",
+      "Perhitungan 4 (Emas Dunia+Olimpiade ganda putra): nilai 10 untuk w tidak ditemukan pada sumber s2.",
+      "Perhitungan 5 (Rasio emas Dunia+Olimpiade ganda vs tunggal): nilai 10 untuk a tidak ditemukan pada sumber s2.",
+      "Sumber tidak bisa dibaca/diizinkan: https://tirto.id/daftar-juara-all-england-berapa-kali-indonesia-juara-ganda-putra-gpSF"
+    ]
+  },
+  "06-komparatif-striker-asing": {
+    "saved": false,
+    "issues": [
+      "Paragraf 2: wajib merujuk sumber yang valid.",
+      "Paragraf 3: wajib merujuk sumber yang valid.",
+      "Paragraf 4: wajib merujuk sumber yang valid.",
+      "Paragraf 5: wajib merujuk sumber yang valid.",
+      "Paragraf 6: wajib merujuk sumber yang valid.",
+      "Perhitungan 5 (Gol per laga Simic 2 musim): input g tanpa sumber valid.",
+      "Perhitungan 5 (Gol per laga Simic 2 musim): input l tanpa sumber valid.",
+      "Perhitungan 5 (Gol per laga Simic 2 musim): variabel g tidak ada di inputs.",
+      "Perhitungan 7 (Gol per 90 menit da Silva 2023/24): input g tanpa sumber valid.",
+      "Perhitungan 7 (Gol per 90 menit da Silva 2023/24): input m tanpa sumber valid.",
+      "Perhitungan 7 (Gol per 90 menit da Silva 2023/24): variabel g tidak ada di inputs.",
+      "Sumber tidak bisa dibaca/diizinkan: https://tirto.id/liga-1-2019-marko-simic-top-skor-renan-silva-pemain-terbaik-eotP, https://persib.co.id/article-details/5-pemain-persib-dengan-menit-bermain-terlama-1, https://en.wikipedia.org/wiki/List_of_Liga_1_top_scorers"
+    ]
+  }
+}
