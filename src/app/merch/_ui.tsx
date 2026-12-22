@@ -144,9 +144,16 @@ const STATE_TONE: Record<string, "lime" | "ok" | "warn" | "danger" | ""> = {
   expired: "danger", rejected: "danger", failed: "danger", cancelled: "danger", refunded: "danger", suspended: "danger", qc_failed: "danger",
 }
 
+const STATE_LABEL: Record<string, string> = {
+  paid: "Lunas", processed: "Diproses", approved: "Disetujui", delivered: "Terkirim", accepted: "Diterima", verified: "Terverifikasi", published: "Tayang",
+  pending: "Menunggu", creating: "Disiapkan", quoted: "Sudah ditawar", submitted: "Diajukan", requested: "Diminta", qc: "Cek kualitas",
+  in_production: "Diproduksi", shipped: "Dikirim", open: "Terbuka", saved: "Tersimpan", draft: "Draf",
+  expired: "Kedaluwarsa", rejected: "Ditolak", failed: "Gagal", cancelled: "Dibatalkan", refunded: "Dikembalikan", suspended: "Ditangguhkan", qc_failed: "Gagal cek kualitas",
+}
+
 export function StatePill({ state }: { state: unknown }) {
   const s = String(state || "-")
-  return <Pill tone={STATE_TONE[s] ?? ""}>{s}</Pill>
+  return <Pill tone={STATE_TONE[s] ?? ""}>{STATE_LABEL[s] ?? s}</Pill>
 }
 
 export function LoginPrompt({ text = "Masuk untuk melanjutkan" }: { text?: string }) {
