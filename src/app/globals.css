@@ -288,3 +288,6 @@ textarea:focus-visible, summary:focus-visible, [role="button"]:focus-visible, [t
 @media (display-mode: standalone) { body { user-select: none; -webkit-user-select: none; } input, textarea { user-select: text; -webkit-user-select: text; } }
 .pub-header-avatar{display:inline-flex;border-radius:50%}
 .pub-header-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;color:#C9C8CE}.pub-header-icon:hover{color:#fff;background:rgba(255,255,255,.08)}
+
+/* Cincin fokus brand kit v3 untuk kolom dan tombol formulir profil */
+.sd-field:focus-visible { outline: 2px solid #F8F7F4; outline-offset: 2px; }

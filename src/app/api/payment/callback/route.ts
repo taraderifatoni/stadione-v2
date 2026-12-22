@@ -122,6 +122,10 @@ export async function POST(request: NextRequest) {
     await supabase.from("bookings").update({ status: "cancelled", updated_at: new Date().toISOString() })
       .eq("id", payment.reference_id).eq("status", "pending")
   }
+  if (ourStatus === "paid" && payment.reference_type === "enrollment") {
+    await supabase.from("enrollments").update({ status: "active", payment_status: "paid" })
+      .eq("id", payment.reference_id).eq("status", "unpaid")
+  }
   if (ourStatus === "paid" && payment.reference_type === "membership") {
     await supabase.from("members").update({ status: "active" }).eq("id", payment.reference_id)
   }

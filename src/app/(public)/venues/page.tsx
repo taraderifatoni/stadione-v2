@@ -2,7 +2,7 @@ import Link from "next/link"
 import { TopBar } from "@/components/shared/TopBar"
 import { PublicVenueCard } from "@/components/public/PublicVenueCard"
 import { VenueFilterBar } from "@/components/public/VenueFilterBar"
-import { getVenueDirectory, applyVenueFilters, parseVenueFilters } from "@/lib/venue-directory"
+import { getVenueDirectory, applyVenueFilters, parseVenueFilters, getAvailableVenueIds } from "@/lib/venue-directory"
 
 export const dynamic = "force-dynamic"
 
@@ -23,10 +23,22 @@ export default async function VenuesPage({
   const params = await searchParams
   const filters = parseVenueFilters(params)
   const q = filters.q
-  const hasFilter = Boolean(q || filters.city || filters.sport || filters.service || filters.max || filters.sort)
+  const hasFilter = Boolean(q || filters.city || filters.sport || filters.service || filters.max || filters.sort || filters.date || filters.time)
 
   const directory = await getVenueDirectory()
-  const results = applyVenueFilters(directory.venues, filters)
+  let results = applyVenueFilters(directory.venues, filters)
+  let availabilityNote: string | null = null
+  if (filters.date && filters.time) {
+    const avail = await getAvailableVenueIds(filters.date, filters.time)
+    if (avail.error) {
+      availabilityNote = avail.error
+      results = []
+    } else {
+      results = results.filter((v) => avail.ids.has(v.id))
+    }
+  } else if (filters.date || filters.time) {
+    availabilityNote = "Pilih tanggal dan jam sekaligus untuk melihat lapangan yang kosong."
+  }
 
   return (
     <div className="pub">
@@ -45,7 +57,7 @@ export default async function VenuesPage({
         </div>
 
         <div className="pub-toolbar">
-          <VenueFilterBar cities={directory.cities} values={filters} variant="dark" id="venues" showSort />
+          <VenueFilterBar cities={directory.cities} values={filters} variant="dark" id="venues" showSort showMore />
 
           <div className="pub-filters pub-chips" aria-label="Saring cabang olahraga">
             {FILTERS.map((filter) => {
@@ -64,9 +76,10 @@ export default async function VenuesPage({
           </div>
         </div>
 
+        {availabilityNote && <p className="pub-count" role="status" style={{ color: "#FFB3BE" }}>{availabilityNote}</p>}
         <p className="pub-count" role="status">
           <strong>{results.length} venue</strong>
-          {hasFilter ? <> sesuai filter</> : <> siap dibooking</>}
+          {filters.date && filters.time && !availabilityNote ? <> kosong pada {filters.date} pukul {filters.time}</> : hasFilter ? <> sesuai filter</> : <> siap dibooking</>}
           {hasFilter && (
             <>
               {" · "}

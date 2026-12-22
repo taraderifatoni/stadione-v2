@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin"
+import { findFreeSlotIds, validateRequest } from "@/lib/booking/server-booking"
 import { classifyVenue, matchesVenueQuery, type SportKey } from "@/lib/sport-art"
 
 export type VenueCardData = {
@@ -135,7 +136,7 @@ export function matchesDirectoryQuery(venue: VenueCardData, rawQuery: string): b
   )
 }
 
-export type VenueFilters = { q: string; city: string; sport: string; service: string; max: number; sort: string }
+export type VenueFilters = { q: string; city: string; sport: string; service: string; max: number; sort: string; date: string; time: string }
 
 export function parseVenueFilters(params: Record<string, string | string[] | undefined>): VenueFilters {
   const one = (key: string) => {
@@ -143,7 +144,7 @@ export function parseVenueFilters(params: Record<string, string | string[] | und
     return (Array.isArray(raw) ? raw[0] : raw || "").trim()
   }
   const max = Number(one("max"))
-  return { q: one("q"), city: one("city"), sport: one("sport"), service: one("service"), max: Number.isFinite(max) && max > 0 ? max : 0, sort: one("sort") }
+  return { q: one("q"), city: one("city"), sport: one("sport"), service: one("service"), max: Number.isFinite(max) && max > 0 ? max : 0, sort: one("sort"), date: one("date"), time: one("time") }
 }
 
 export function applyVenueFilters(venues: VenueCardData[], f: VenueFilters): VenueCardData[] {
@@ -156,4 +157,32 @@ export function applyVenueFilters(venues: VenueCardData[], f: VenueFilters): Ven
   if (f.sort === "murah") out = [...out].sort((a, b) => (a.minPrice ?? Infinity) - (b.minPrice ?? Infinity))
   else if (f.sort === "lapangan") out = [...out].sort((a, b) => b.courtCount - a.courtCount)
   return out
+}
+
+/**
+ * Venue yang punya minimal satu lapangan kosong pada tanggal dan jam mulai tertentu (durasi 1 jam).
+ * Memakai aturan yang sama dengan API booking (findFreeSlotIds, validateRequest).
+ * Mengembalikan error jika tanggal/jam tidak valid atau sudah lewat.
+ */
+export async function getAvailableVenueIds(date: string, time: string): Promise<{ ids: Set<string>; error?: string }> {
+  const startTime = /^\d{2}:00$/.test(time) ? `${time}:00` : time
+  const invalid = validateRequest(date, startTime, 1)
+  if (invalid) return { ids: new Set(), error: invalid }
+
+  const admin = createAdminClient()
+  const { data } = await admin.from("courts").select("id, venue_id").eq("is_active", true).limit(500)
+  const courts = (data || []) as { id: string; venue_id: string }[]
+  const ids = new Set<string>()
+  for (let i = 0; i < courts.length; i += 20) {
+    const batch = courts.slice(i, i + 20)
+    const results = await Promise.all(batch.map((c) => findFreeSlotIds(admin, c.id, date, startTime, 1).catch(() => [] as string[])))
+    results.forEach((free, idx) => { if (free.length > 0) ids.add(batch[idx].venue_id) })
+  }
+  return { ids }
+}
+
+/** Tanggal hari ini (WIB) dan batas 60 hari ke depan, format YYYY-MM-DD, untuk input tanggal. */
+export function wibDateRange(): { today: string; maxDate: string } {
+  const wib = Date.now() + 7 * 3600_000
+  return { today: new Date(wib).toISOString().slice(0, 10), maxDate: new Date(wib + 60 * 86400_000).toISOString().slice(0, 10) }
 }

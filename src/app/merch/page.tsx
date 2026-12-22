@@ -47,12 +47,12 @@ export default function MerchHomePage() {
               harga dihitung server dari slot vendor nyata sebelum checkout DOKU.
             </p>
             <div className="m-hero-actions">
-              <div className="m-btn-row" style={{ marginTop: 20 }}>
+              <div className="m-btn-row m-hero-cta" style={{ marginTop: 20 }}>
                 <Link href={`/merch/studio/new?palette=${palette}`} className="m-btn m-btn-primary m-btn-lg">Mulai desain</Link>
                 <Link href="/merch/templates" className="m-btn m-btn-lg">Lihat 30 motif</Link>
                 <Link href={randomLink} className="m-btn m-btn-lg">Acak desain</Link>
               </div>
-              <div className="m-row" style={{ marginTop: 22, gap: 8 }}>
+              <div className="m-row m-palette-row" style={{ marginTop: 22, gap: 8 }}>
                 {PALETTES.map((p, i) => (
                   <button
                     key={i}
@@ -60,8 +60,8 @@ export default function MerchHomePage() {
                     aria-label={`Paket warna ${i + 1}`}
                     aria-pressed={palette === i}
                     onClick={() => setPalette(i)}
-                    className="m-swatch"
-                    style={{ width: 42, height: 28, outline: palette === i ? "2px solid var(--m-lime)" : "none", outlineOffset: 2, cursor: "pointer", padding: 0 }}
+                    className="m-swatch m-swatch-btn"
+                    style={{ height: 28, outline: palette === i ? "2px solid var(--m-lime)" : "none", outlineOffset: 2, cursor: "pointer", padding: 0 }}
                   >
                     {(p as readonly string[]).map((c, j) => <span key={j} style={{ background: c }} />)}
                   </button>
@@ -93,9 +93,9 @@ export default function MerchHomePage() {
               Estimasi mengikuti tangga diskon; harga final mengikuti layanan vendor dan slot yang dipilih saat penawaran.
             </p>
           </div>
-          <div className="m-btn-row">
+          <div className="m-btn-row m-qty-row">
             {QTY_OPTIONS.map(q => (
-              <button key={q} type="button" className="m-choice" data-active={qty === q} style={{ width: 74, alignItems: "center", padding: "8px 10px" }}
+              <button key={q} type="button" className="m-choice" data-active={qty === q} style={{ alignItems: "center", padding: "8px 10px" }}
                 onClick={() => setQty(q)} aria-pressed={qty === q}>
                 {q} pcs
                 <small>{discountPctFor(q) > 0 ? `-${discountPctFor(q)}%` : "harga dasar"}</small>
@@ -145,17 +145,17 @@ export default function MerchHomePage() {
 
       <section className="m-section">
         <SectionHead kicker="30 motif" title="Motif siap pakai, bukan template kosong" desc="15 pola dasar dan 15 varian transformasi. Ganti motif tanpa mengetik apa pun." />
-        <div className="m-row" style={{ gap: 10 }}>
-          {MOTIF_NAMES.slice(0, 10).map((m, i) => (
-            <Link key={m} href={`/merch/studio/new?product=Bola&template=${i}&palette=${palette}`} className="m-choice" style={{ width: 112, alignItems: "center" }}>
+        <div className="m-motif-row">
+          {MOTIF_NAMES.slice(0, 11).map((m, i) => (
+            <Link key={m} href={`/merch/studio/new?product=Bola&template=${i}&palette=${palette}`} className="m-choice" style={{ alignItems: "center" }}>
               <div className="m-choice-art" style={{ width: "100%" }}>
                 <KitPreview spec={{ product: "Bola", template: i, colors: paletteOf(palette), font: 0 }} />
               </div>
               <span>{m}</span>
             </Link>
           ))}
-          <Link href="/merch/templates" className="m-choice" style={{ width: 112, alignItems: "center", justifyContent: "center" }}>
-            <strong>+20 motif</strong>
+          <Link href="/merch/templates" className="m-choice" style={{ alignItems: "center", justifyContent: "center" }}>
+            <strong>+19 motif</strong>
             <small>Lihat semua</small>
           </Link>
         </div>
