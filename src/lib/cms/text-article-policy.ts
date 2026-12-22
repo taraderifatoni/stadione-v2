@@ -11,7 +11,10 @@ export function textArticleMode(env: NodeJS.ProcessEnv = process.env): TextArtic
 }
 
 export type TextSource = { id: string; url: string; text: string; title?: string; published_at?: string }
-export type TextParagraph = { heading: string; text: string; source_ids: string[] }
+export type ArticleTable = { caption?: string; header: string[]; rows: string[][] }
+export type TextParagraph = { heading: string; text: string; source_ids: string[]; table?: ArticleTable }
+/** A figure the article computed itself (win rate, difference...). Inputs are kept with the draft so it can be re-checked. */
+export type Calculation = { label: string; inputs: { name: string; value: number; source_id: string }[]; formula: string; result: number; unit?: string }
 export type TextArticle = { title: string; dek: string; paragraphs: TextParagraph[] }
 
 const MULTI_PART_TLD = /\.(co|com|or|go|ac|web|my)\.id$/i
@@ -73,10 +76,11 @@ const ngrams = (words: string[], n: number) => {
 
 export type TextGenre = "NEWS" | "DEEP"
 const LIMITS = { NEWS: { paragraphs: [3, 8], words: [150, 650] }, DEEP: { paragraphs: [6, 20], words: [700, 2800] } } as const
+const OUTLET_ATTRIBUTION = /\b(menurut|dikutip dari|mengutip|dilansir|dilaporkan oleh|tulis|ditulis|kata|catat|mencatat|menilai|menyebut)\s+(?:media\s+|situs\s+|laporan\s+)?(detik(?:sport)?|liputan6|cnn indonesia|kompas|antara|tribun|wikipedia|transfermarkt|bola\.com|suara\.com)\b/i
 const NUMBER_WORDS: [string, string][] = [["dua", "2"], ["tiga", "3"], ["empat", "4"], ["lima", "5"], ["enam", "6"], ["tujuh", "7"], ["delapan", "8"], ["sembilan", "9"], ["sepuluh", "10"], ["sebelas", "11"]]
 const SENSITIVE = /diduga|dituduh|tuduhan|korupsi|penipuan|pelecehan|skandal|menggelapkan|pidana|tersangka|terlibat|dipecat|suap|pengaturan skor|match fixing|doping|rasis/i
 
-export function textArticleIssues(article: TextArticle | undefined, sources: TextSource[], genre: TextGenre = "NEWS"): string[] {
+export function textArticleIssues(article: TextArticle | undefined, sources: TextSource[], genre: TextGenre = "NEWS", calcs: Calculation[] = []): string[] {
   if (!article) return ["Naskah kosong."]
   const errors: string[] = []
   const byId = new Map(sources.map((s) => [s.id, s]))
@@ -94,6 +98,9 @@ export function textArticleIssues(article: TextArticle | undefined, sources: Tex
   if (words < lim.words[0] || words > lim.words[1]) errors.push(`Panjang naskah ${words} kata; harus ${lim.words[0]}-${lim.words[1]}.`)
   if (genre === "DEEP" && sources.length < 3) errors.push("Artikel mendalam butuh minimal tiga sumber.")
 
+  // Figures the article computed itself are verified through calculationIssues, not by looking them up in a source.
+  const derivedNums = new Set<string>()
+  for (const c of calcs) if (Number.isFinite(c?.result)) for (const d of [0, 1, 2]) { derivedNums.add(norm(c.result.toFixed(d))); derivedNums.add(norm(c.result.toFixed(d).replace(".", ","))) }
   const cited = new Set<string>()
   const sourceNgrams = new Map(sources.map((s) => [s.id, ngrams(norm(s.text).split(" "), 12)]))
   const sourceNorm = new Map(sources.map((s) => [s.id, norm(s.text)]))
@@ -115,12 +122,21 @@ export function textArticleIssues(article: TextArticle | undefined, sources: Tex
     const evidence = ids.map((id) => sourceNorm.get(id) || "").join(" ")
     for (const num of new Set(text.match(/\d[\d.,]*/g) || [])) {
       const n = norm(num.replace(/[.,]+$/, ""))
-      if (n && !evidence.includes(n)) errors.push(`${label}: angka "${num}" tidak ada pada sumber yang dirujuk.`)
+      if (n && !evidence.includes(n) && !derivedNums.has(n)) errors.push(`${label}: angka "${num}" tidak ada pada sumber yang dirujuk.`)
     }
     // Numbers written as words ("enam gol") must also appear, as word or digit, in a cited source.
     for (const [word, digit] of NUMBER_WORDS) {
       if (new RegExp(`\\b${word}\\b`, "i").test(text) && !new RegExp(`\\b${word}\\b|\\b${digit}\\b`, "i").test(evidence)) errors.push(`${label}: bilangan "${word}" tidak ada pada sumber yang dirujuk; periksa angka turunan.`)
     }
+    if (p.table) {
+      const t = p.table
+      if (!Array.isArray(t.header) || !t.header.length || !Array.isArray(t.rows) || !t.rows.length || t.rows.some((r) => r.length !== t.header.length)) errors.push(`${label}: tabel tidak rapi (header/baris tidak sama panjang).`)
+      else for (const cell of t.rows.flat()) for (const num of new Set(String(cell).match(/\d[\d.,]*/g) || [])) {
+        const n = norm(num.replace(/[.,]+$/, ""))
+        if (n && !evidence.includes(n) && !derivedNums.has(n)) errors.push(`${label}: angka "${num}" di tabel tidak ada pada sumber atau perhitungan.`)
+      }
+    }
+    if (genre === "DEEP" && OUTLET_ATTRIBUTION.test(text)) errors.push(`${label}: artikel mendalam tidak menyebut nama media sebagai rujukan di dalam teks; sumber disimpan terpisah, kutipan tetap menyebut orangnya.`)
     // Direct quotes must be verbatim from a cited source.
     for (const m of text.matchAll(/["“]([^"”]{12,})["”]/g)) {
       const q = norm(m[1])
@@ -139,17 +155,69 @@ export function textArticleIssues(article: TextArticle | undefined, sources: Tex
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!))
-/** HTML body for stadione_content_items.body. Sources are listed at the end with their URLs. */
-export function textArticleHtml(article: TextArticle, sources: TextSource[]): string {
+const tableHtml = (t: ArticleTable) => `<table>${t.caption ? `<caption>${esc(t.caption)}</caption>` : ""}<thead><tr>${t.header.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+/** HTML body for stadione_content_items.body. News lists its sources with links at the end; deep articles keep sources in editorial_meta instead. */
+export function textArticleHtml(article: TextArticle, sources: TextSource[], opts: { showSources?: boolean } = { showSources: true }): string {
   let heading = ""
   const body = article.paragraphs.map((p) => {
     const h = p.heading !== heading ? `<h2>${esc(p.heading)}</h2>` : ""
     heading = p.heading
-    return `${h}<p>${esc(p.text)}</p>`
+    return `${h}<p>${esc(p.text)}</p>${p.table ? tableHtml(p.table) : ""}`
   }).join("")
+  if (!opts.showSources) return body
   const used = new Set(article.paragraphs.flatMap((p) => p.source_ids))
   const list = sources.filter((s) => used.has(s.id) && /^https:\/\//.test(s.url))
   return `${body}<h2>Sumber</h2><ul>${list.map((s) => `<li><a href="${esc(s.url)}" rel="noopener nofollow">${esc((s.title ? s.title + " - " : "") + publisherOf(s.url))}</a></li>`).join("")}</ul>`
+}
+
+// ---- Calculations: safe arithmetic over named inputs.
+function evalFormula(formula: string, vars: Record<string, number>): number {
+  const tokens = formula.match(/\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*|[()+\-*/]/g) || []
+  if (tokens.join("") !== formula.replace(/\s+/g, "")) throw new Error("rumus memuat karakter tidak diizinkan")
+  let i = 0
+  const peek = () => tokens[i], next = () => tokens[i++]
+  function primary(): number {
+    const t = next()
+    if (t === undefined) throw new Error("rumus tidak lengkap")
+    if (t === "(") { const v = expr(); if (next() !== ")") throw new Error("kurung tidak seimbang"); return v }
+    if (t === "-") return -primary()
+    if (/^\d/.test(t)) return Number(t)
+    if (t in vars) return vars[t]
+    throw new Error(`variabel ${t} tidak ada di inputs`)
+  }
+  function term(): number { let v = primary(); while (peek() === "*" || peek() === "/") { const op = next(); const r = primary(); v = op === "*" ? v * r : v / r } return v }
+  function expr(): number { let v = term(); while (peek() === "+" || peek() === "-") { const op = next(); const r = term(); v = op === "+" ? v + r : v - r } return v }
+  const out = expr()
+  if (i !== tokens.length) throw new Error("rumus tidak valid")
+  return out
+}
+const fmt = (n: number, d: number, comma: boolean) => { const x = n.toFixed(d); return comma ? x.replace(".", ",") : x }
+/** Every calculation must be reproducible from saved inputs that occur in their source, and its result must appear in the article. */
+export function calculationIssues(calcs: Calculation[] | undefined, article: TextArticle, sources: TextSource[]): string[] {
+  const errors: string[] = []
+  const list = Array.isArray(calcs) ? calcs : []
+  if (list.length < 2) errors.push("Artikel mendalam butuh minimal 2 perhitungan (calculations) beserta input dan rumusnya.")
+  const byId = new Map(sources.map((s) => [s.id, s]))
+  const text = article.paragraphs.map((p) => p.text + " " + (p.table ? [...p.table.header, ...p.table.rows.flat()].join(" ") : "")).join(" ")
+  list.forEach((c, i) => {
+    const label = `Perhitungan ${i + 1} (${c?.label || "?"})`
+    try {
+      if (!c?.label || !Array.isArray(c.inputs) || !c.inputs.length || typeof c.formula !== "string" || !Number.isFinite(c.result)) { errors.push(`${label}: lengkapi label, inputs, formula, result.`); return }
+      const vars: Record<string, number> = {}
+      for (const inp of c.inputs) {
+        const src = byId.get(inp.source_id)
+        if (!inp.name || !Number.isFinite(inp.value) || !src) { errors.push(`${label}: input ${inp.name || "?"} tanpa sumber valid.`); continue }
+        const digits = String(inp.value).replace(".", "[.,]")
+        if (!new RegExp(`(^|[^\\d])${digits}($|[^\\d])`).test(src.text)) errors.push(`${label}: nilai ${inp.value} untuk ${inp.name} tidak ditemukan pada sumber ${inp.source_id}.`)
+        vars[inp.name] = inp.value
+      }
+      const got = evalFormula(c.formula, vars)
+      if (!Number.isFinite(got) || Math.abs(got - c.result) > Math.max(0.051, Math.abs(c.result) * 0.002)) errors.push(`${label}: rumus menghasilkan ${Number.isFinite(got) ? got.toFixed(3) : "tak hingga"}, bukan ${c.result}.`)
+      const shown = [0, 1, 2].flatMap((d) => [fmt(c.result, d, true), fmt(c.result, d, false)])
+      if (!shown.some((x) => new RegExp(`(^|[^\\d])${x.replace(".", "\\.")}($|[^\\d])`).test(text))) errors.push(`${label}: hasil ${c.result} tidak tampil di artikel.`)
+    } catch (e) { errors.push(`${label}: ${e instanceof Error ? e.message : "gagal dihitung"}.`) }
+  })
+  return errors
 }
 
 export function slugFor(title: string, key: string) {

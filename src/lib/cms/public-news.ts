@@ -17,6 +17,7 @@ export type ArticleBlock =
   | { type: "heading" | "paragraph"; text: string }
   | { type: "instagram"; url: string; embedUrl: string }
   | { type: "sources"; items: { label: string; url: string }[] }
+  | { type: "table"; caption: string; header: string[]; rows: string[][] }
 
 const articleFields = "id,title,slug,excerpt,body,category,assets,published_at"
 
@@ -88,7 +89,7 @@ export function articleBlocks(body: string | null): ArticleBlock[] {
   if (!body) return []
   const safe = body.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, "")
   const blocks: ArticleBlock[] = []
-  const pattern = /<(h[2-4]|p)\b[^>]*>([\s\S]*?)<\/\1>|<ul\b[^>]*>([\s\S]*?)<\/ul>|<instagram-reel\b[^>]*\burl=["']([^"']+)["'][^>]*\/?\s*>/gi
+  const pattern = /<(h[2-4]|p)\b[^>]*>([\s\S]*?)<\/\1>|<ul\b[^>]*>([\s\S]*?)<\/ul>|<table\b[^>]*>([\s\S]*?)<\/table>|<instagram-reel\b[^>]*\burl=["']([^"']+)["'][^>]*\/?\s*>/gi
   for (const match of safe.matchAll(pattern)) {
     if (match[3] !== undefined) {
       const items = [...match[3].matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)]
@@ -97,8 +98,15 @@ export function articleBlocks(body: string | null): ArticleBlock[] {
       if (items.length) blocks.push({ type: "sources", items })
       continue
     }
-    if (match[4]) {
-      const url = decodeEntities(match[4])
+    if (match[4] !== undefined) {
+      const cells = (row: string, tag: string) => [...row.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, "gi"))].map((c) => plainText(c[1]))
+      const header = cells(match[4].match(/<thead\b[\s\S]*?<\/thead>/i)?.[0] || "", "th")
+      const rows = [...(match[4].match(/<tbody\b[\s\S]*?<\/tbody>/i)?.[0] || "").matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map((r) => cells(r[1], "td")).filter((r) => r.length)
+      if (header.length && rows.length) blocks.push({ type: "table", caption: plainText(match[4].match(/<caption[^>]*>([\s\S]*?)<\/caption>/i)?.[1] || ""), header, rows })
+      continue
+    }
+    if (match[5]) {
+      const url = decodeEntities(match[5])
       const embedUrl = instagramEmbed(url)
       if (embedUrl) blocks.push({ type: "instagram", url, embedUrl })
       continue

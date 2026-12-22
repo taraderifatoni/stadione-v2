@@ -104,3 +104,27 @@ test("bilangan dalam kata yang tidak ada di sumber ditolak", () => {
   const bad = structuredClone(good); bad.paragraphs[0].text += " Tim itu kebobolan sembilan gol."
   assert.ok(textArticleIssues(bad, sources).some((e) => /sembilan/.test(e)))
 })
+import { calculationIssues, type Calculation } from "../src/lib/cms/text-article-policy.ts"
+const calcSrc: TextSource[] = [{ id: "s1", url: "https://a.com/1", text: "Mauricio Souza: main 40, menang 22, seri 8, kalah 10 bersama klub." }]
+const calcArt = (txt: string): TextArticle => ({ ...good, paragraphs: [{ heading: "h", text: txt, source_ids: ["s1"] }] })
+const winRate: Calculation = { label: "win rate", inputs: [{ name: "W", value: 22, source_id: "s1" }, { name: "P", value: 40, source_id: "s1" }], formula: "W/P*100", result: 55, unit: "%" }
+const second: Calculation = { label: "poin", inputs: [{ name: "W", value: 22, source_id: "s1" }, { name: "D", value: 8, source_id: "s1" }], formula: "W*3+D", result: 74 }
+test("perhitungan yang benar dan tampil di artikel lolos", () => {
+  assert.deepEqual(calculationIssues([winRate, second], calcArt("Win rate 55% dan 74 poin."), calcSrc), [])
+})
+test("hasil yang salah ditolak", () => {
+  const bad = { ...winRate, result: 60 }
+  assert.ok(calculationIssues([bad, second], calcArt("Win rate 60% dan 74 poin."), calcSrc).some((e) => /rumus menghasilkan/.test(e)))
+})
+test("input yang tidak ada di sumber ditolak", () => {
+  const bad = { ...winRate, inputs: [{ name: "W", value: 25, source_id: "s1" }, { name: "P", value: 40, source_id: "s1" }], formula: "W/P*100", result: 62.5 }
+  assert.ok(calculationIssues([bad, second], calcArt("Win rate 62,5% dan 74 poin."), calcSrc).some((e) => /tidak ditemukan pada sumber/.test(e)))
+})
+test("hasil yang tidak tampil di artikel ditolak, angka hasil hitung tidak dianggap tanpa sumber", () => {
+  assert.ok(calculationIssues([winRate, second], calcArt("Tanpa angka itu."), calcSrc).some((e) => /tidak tampil/.test(e)))
+  assert.ok(!textArticleIssues(calcArt("Win rate 55% dan 74 poin dalam laga itu."), calcSrc, "NEWS", [winRate, second]).some((e) => /angka "55/.test(e)))
+})
+test("DEEP melarang menyebut nama media sebagai rujukan di teks", () => {
+  const art = structuredClone(good); art.paragraphs[0].text = "Menurut detik, Indonesia menang. " + art.paragraphs[0].text
+  assert.ok(textArticleIssues(art, sources, "DEEP").some((e) => /nama media/.test(e)))
+})
