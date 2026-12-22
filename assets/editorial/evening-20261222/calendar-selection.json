@@ -1,0 +1,93 @@
+{
+  "checked_at": "2026-12-22T11:59:47.171Z",
+  "phase": "SKIPPED_NO_ELIGIBLE_ROUTINE_SLOT",
+  "stage": "CALENDAR_SELECTION",
+  "base_commit": "0559918f70249c0e28d8876199cf92e31db67931",
+  "window_utc": {
+    "start": "2026-12-22T11:59:46.120Z",
+    "end": "2026-12-22T13:59:46.120Z"
+  },
+  "calendar": {
+    "source": "scripts/cms-seed-editorial-plan.py SLOTS and STADIONE_GROWTH_PLAN.md",
+    "weekly_limit": 12,
+    "matrix_slots_per_week": 12,
+    "today_wib": "2026-12-22",
+    "allowed_clocks_wib": [
+      "08:00"
+    ],
+    "eligible_count": 0,
+    "existing_window_rows": [
+      {
+        "id": "08114f86-091e-4897-b01e-e57c27b347a0",
+        "plan_key": "2026-12-22:mid-pm",
+        "status": "DRAFT",
+        "format": "REEL",
+        "pillar": "Sepak Bola Indonesia",
+        "scheduled_at": "2026-12-22T13:00:00+00:00",
+        "clock_wib": "20:00",
+        "in_new_calendar": false,
+        "reason": "CLOCK_OUTSIDE_NEW_WEEKLY_CALENDAR"
+      }
+    ],
+    "next_existing_slot_outside_window": {
+      "id": "cb3833d8-786c-4a66-9379-38e324836560",
+      "plan_key": "2026-12-23:mid-am",
+      "status": "DRAFT",
+      "format": "REEL",
+      "pillar": "Sepak Bola Eropa",
+      "scheduled_at": "2026-12-23T01:00:00+00:00",
+      "clock_wib": "08:00",
+      "in_new_calendar": true,
+      "reason": "OUTSIDE_PRODUCTION_WINDOW"
+    }
+  },
+  "references": {
+    "entries": 69,
+    "latest_read_at": "2026-12-22T00:16:21.000Z",
+    "age_hours": 11.723644444444444,
+    "fresh_at_check": true,
+    "expires_at": "2026-12-23T12:16:21.000Z",
+    "sha256": "8a51429e05d14c763057beb7fb2529a1a9e97243c489e94df9782eab67f45390",
+    "runtime_identical_committed": true,
+    "issues": []
+  },
+  "runtime_observation": {
+    "active_root": "/opt/stadione-releases/2a5d27b",
+    "paths": [
+      {
+        "path": "/opt/stadione-releases/2a5d27b/scripts/cms-load.cjs",
+        "exists": true
+      },
+      {
+        "path": "/opt/stadione-releases/2a5d27b/scripts/cms-produce-slot.cjs",
+        "exists": true
+      },
+      {
+        "path": "/opt/stadione-releases/2a5d27b/scripts/cms-publish-due.py",
+        "exists": true
+      },
+      {
+        "path": "/opt/stadione-releases/2a5d27b/src/lib/cms/writing-references.ts",
+        "exists": true
+      },
+      {
+        "path": "/opt/stadione-releases/2a5d27b/src/lib/cms/news-writing.ts",
+        "exists": true
+      }
+    ],
+    "note": "Active editorial paths were inventoried read-only; production gate was calendar selection and source pool was not requested."
+  },
+  "verification": {
+    "cms_rows": 374,
+    "all_cms_rows_identical": true,
+    "window_attempts_identical": true,
+    "cms_mutations": 0,
+    "article_pair": "NOT_CREATED",
+    "render": "NOT_RUN",
+    "audio": "NOT_PRODUCED",
+    "publication": "NOT_ATTEMPTED",
+    "target_metrics": null,
+    "production_idempotence": "NOT_RUN; no production call, before/after CMS and attempts identical"
+  },
+  "protected": "Legacy Tuesday20 row preserved. No slot creation/deletion/reschedule, no13WIB/additional/SCHEDULED/PUBLISHED/archive/tombstone/other draft edits, no credentials/code/services/symlink/restart changes."
+}
