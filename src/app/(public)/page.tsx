@@ -49,7 +49,7 @@ export default async function HomePage() {
 
       <div className="bk-wrap">
         <div className="bk-search-wrap">
-          <VenueFilterBar cities={directory.cities} values={{ q: "", city: "", sport: "", service: "", max: 0, sort: "" }} id="home" />
+          <VenueFilterBar cities={directory.cities} values={{ q: "", city: "", sport: "", service: "", max: 0, sort: "", date: "", time: "" }} id="home" />
         </div>
         <div className="bk-chips" aria-label="Pencarian populer">
           {SPORT_TILES.map((item) => (

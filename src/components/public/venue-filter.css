@@ -1,7 +1,7 @@
-.vf{display:grid;grid-template-columns:1.5fr repeat(4,1fr) auto;gap:14px 16px;align-items:end;border-radius:16px;padding:22px 24px;font-family:var(--font-brand)}
+.vf{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.05fr) auto;gap:14px 16px;align-items:end;border-radius:16px;padding:22px 24px;font-family:var(--font-brand)}
 .vf-field{display:grid;gap:5px;min-width:0;font-weight:700;font-size:14px}
 .vf-field--wide{grid-column:span 1}
-.vf-field select,.vf-input{min-height:48px;border-radius:10px;padding:0 10px;font:700 15px var(--font-brand);width:100%;border:0}
+.vf-field select,.vf-plain,.vf-input{min-height:48px;border-radius:10px;padding:0 8px;font:700 15px var(--font-brand);width:100%;border:0}
 .vf-input{display:flex;align-items:center;gap:10px}
 .vf-input input{flex:1;min-width:0;border:0;background:transparent;font:700 16px var(--font-brand);color:inherit;padding:10px 0}
 .vf-input input:focus-visible{outline:none}
@@ -10,12 +10,20 @@
 .vf-submit:hover{filter:brightness(.9)}
 /* terang: panel putih, tombol maroon+putih (kit 05b) */
 .vf--light{background:#fff;color:#59585F;box-shadow:0 12px 34px rgba(19,10,33,.09)}
-.vf--light select,.vf--light .vf-input{background:#F4F4F5;color:#101010}
+.vf--light select,.vf--light .vf-plain,.vf--light .vf-input{background:#F4F4F5;color:#101010}
 .vf--light .vf-submit{background:var(--maroon);color:#fff}
 /* gelap: panel graphite, tombol Paper+Ink (maroon tidak dipakai di latar gelap) */
 .vf--dark{background:#1B1B1E;color:#C9C8CE;border:1px solid #3A3A3E}
-.vf--dark select,.vf--dark .vf-input{background:#26262A;color:#F8F7F4}
+.vf--dark select,.vf--dark .vf-plain,.vf--dark .vf-input{background:#26262A;color:#F8F7F4}
 .vf--dark .vf-submit{background:#F8F7F4;color:#101010}
-@media(max-width:1100px){.vf,.vf--sort{grid-template-columns:repeat(3,minmax(0,1fr))}.vf-field--wide{grid-column:span 3}.vf-submit{grid-column:span 3}}
-@media(max-width:620px){.vf,.vf--sort{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px;border-radius:18px}.vf-field--wide,.vf-submit{grid-column:span 2}.vf-submit{min-height:52px;border-radius:14px}}
-.vf--sort{grid-template-columns:1.2fr repeat(5,minmax(0,1fr)) auto}.vf--sort .vf-field select{font-size:14px;padding:0 8px}
+.vf-plain{color-scheme:light}.vf--dark .vf-plain{color-scheme:dark}
+.vf-plain{min-width:0}
+/* Halaman Venue: 2 baris agar tiap kolom cukup lebar */
+.vf--sort{grid-template-columns:repeat(4,minmax(0,1fr))}
+.vf--sort .vf-field--wide{grid-column:span 2}
+.vf--sort .vf-submit{grid-column:span 1}
+@media(max-width:1100px){.vf,.vf--sort{grid-template-columns:repeat(3,minmax(0,1fr))}.vf .vf-field--wide,.vf--sort .vf-field--wide{grid-column:span 3}.vf .vf-submit,.vf--sort .vf-submit{grid-column:span 3}}
+@media(max-width:620px){.vf,.vf--sort{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px;border-radius:18px}.vf .vf-field--wide,.vf--sort .vf-field--wide,.vf .vf-submit,.vf--sort .vf-submit{grid-column:span 2}.vf-submit{min-height:52px;border-radius:14px}}
+.vf *,.vf{box-sizing:border-box}
+.vf--light select,.vf--light .vf-plain,.vf--light .vf-input{border:1px solid #E5E3DE}.vf--dark select,.vf--dark .vf-plain,.vf--dark .vf-input{border:1px solid #3A3A3E}.vf-field select{width:100%;max-width:100%}
+.vf-field{grid-template-columns:minmax(0,1fr)}.vf-input input{width:100%;min-width:0}

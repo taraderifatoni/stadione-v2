@@ -1,6 +1,6 @@
 import { Search } from "lucide-react"
 import "./venue-filter.css"
-import type { VenueFilters } from "@/lib/venue-directory"
+import { wibDateRange, type VenueFilters } from "@/lib/venue-directory"
 
 const SPORT_OPTIONS = [
   { value: "futsal", label: "Futsal" },
@@ -12,6 +12,7 @@ const SERVICE_OPTIONS = [
   { value: "membership", label: "Fitness" },
   { value: "academy", label: "Akademi" },
 ]
+const HOURS = Array.from({ length: 16 }, (_, i) => `${String(i + 6).padStart(2, "0")}:00`)
 const PRICE_OPTIONS = [50000, 100000, 150000, 250000, 400000]
 const SORT_OPTIONS = [
   { value: "", label: "Paling relevan" },
@@ -27,13 +28,16 @@ export function VenueFilterBar({
   variant = "light",
   id = "vf",
   showSort = false,
+  showMore = false,
 }: {
   cities: string[]
   values: VenueFilters
   variant?: "light" | "dark"
   id?: string
   showSort?: boolean
+  showMore?: boolean
 }) {
+  const { today, maxDate } = wibDateRange()
   return (
     <form className={`vf vf--${variant}${showSort ? " vf--sort" : ""}`} action="/venues" method="get" role="search" aria-label="Cari dan saring venue">
       <label className="vf-field vf-field--wide">
@@ -61,7 +65,21 @@ export function VenueFilterBar({
           ))}
         </select>
       </label>
-      <label className="vf-field" htmlFor={`${id}-service`}>
+      <label className="vf-field" htmlFor={`${id}-date`}>
+        <span>Tanggal</span>
+        <input className="vf-plain" id={`${id}-date`} name="date" type="date" min={today} max={maxDate} defaultValue={values.date} />
+      </label>
+      <label className="vf-field" htmlFor={`${id}-time`}>
+        <span>Jam mulai</span>
+        <select id={`${id}-time`} name="time" defaultValue={values.time}>
+          <option value="">Pilih jam</option>
+          {HOURS.map((h) => (
+            <option key={h} value={h}>{h}</option>
+          ))}
+        </select>
+      </label>
+      {showMore && (
+        <label className="vf-field" htmlFor={`${id}-service`}>
         <span>Layanan</span>
         <select id={`${id}-service`} name="service" defaultValue={values.service}>
           <option value="">Semua layanan</option>
@@ -70,6 +88,7 @@ export function VenueFilterBar({
           ))}
         </select>
       </label>
+      )}
       <label className="vf-field" htmlFor={`${id}-max`}>
         <span>Harga per jam</span>
         <select id={`${id}-max`} name="max" defaultValue={values.max ? String(values.max) : ""}>
