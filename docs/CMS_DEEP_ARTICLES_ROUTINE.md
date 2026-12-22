@@ -26,6 +26,14 @@ Artikel bukan rangkuman berita. Mulai dari pertanyaan yang diperdebatkan penggem
 - Uji dulu benang merah dengan hitungan pembanding (mis. jumlah pergantian pelatih klub juara vs klub lain, aturan hitung yang sama) dan laporkan bila tidak terbukti.
 - Bacakan keras seperti suporter: kalimat yang terdengar seperti catatan metodologi dibuang. Contoh: `/mnt/project-files/pr16/contoh-artikel-mendalam-v5.md`.
 
+## Empat jenis artikel (rotasi)
+Penulis memutar empat jenis. Semua mengikuti aturan narasi di bawah (cerita, satu benang merah, tanpa pengakuan data kurang, tanpa nama media). Jenis menentukan pertanyaan dan bentuk datanya. Satu per run; jangan dua jenis yang sama berturut-turut.
+- **Deep**: satu pertanyaan penggemar dijawab dengan data kita sendiri dan satu benang merah. Contoh: `contoh-artikel-mendalam-v5.md` (pergantian pelatih Arema vs klub juara). Data: tabel, hitungan sendiri, pembanding antarklub dengan aturan hitung sama.
+- **Investigatif**: bagaimana sebuah SISTEM bekerja (aturan, keputusan, siapa menetapkan, siapa diuntungkan), dibuktikan lewat dokumen dan data publik: pernyataan resmi, regulasi, tabel statistik. Contoh: `contoh-artikel-investigatif.md` (kuota pemain asing dan pencetak gol Indonesia). Aturan khusus: tidak menuduh orang bernama melakukan kesalahan kecuali temuan resmi menyatakannya; kasus individu dihindari, yang diselidiki adalah mekanismenya; sebutkan rantai keputusan (siapa mengusulkan, mengesahkan, mengunci).
+- **Biografi**: satu tokoh olahraga diceritakan di sekitar satu pertanyaan atau titik balik, bukan riwayat hidup. Pilih tokoh dengan sumber kaya dan terdokumentasi; buang hal pribadi yang tidak melayani cerita; kutip hanya ucapan yang tercatat. Contoh: `contoh-artikel-biografi.md` (Taufik Hidayat, juara di hari yang menentukan). Data: rekor karier dibandingkan dengan sebaya, hasil di momen penentu.
+- **Komparatif**: dua pihak atau lebih diukur dengan ukuran yang sama, ditutup dengan putusan yang jelas (dan satu catatan bila perlu). Contoh: `contoh-artikel-komparatif.md` (pelatih timnas sejak 2010). Aturan khusus: umumkan ukuran di awal, pakai satu sumber data untuk semua pihak, jangan ganti ukuran di tengah.
+Variasi topik: sertakan cabang non-sepak bola; hindari topik yang bertumpu pada peristiwa sensitif yang tidak diminta pemilik.
+
 ## Prompt rutinitas (ringkas)
 1. Pilih satu pertanyaan kritis yang diperdebatkan penggemar Liga Indonesia (boleh dipicu judul di feed, lihat `football-feeds.ts`, tetapi artikelnya tentang pertanyaan itu, bukan beritanya).
 2. Kumpulkan data terstruktur dari halaman primer/publik (Wikipedia, situs resmi klub dan liga, tabel klasemen). Catat setiap angka mentah beserta sumbernya. Data yang tidak lengkap tidak diisi; tulis bahwa datanya belum lengkap atau tinggalkan. Jangan pakai antaranews.com.
