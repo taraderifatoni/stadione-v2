@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
-import { notifyEnrollmentConfirmed } from "@/lib/notification/triggers"
 import { ChevronLeft, Users, BookOpen, GraduationCap } from "lucide-react"
 import { C } from "@/lib/design"
 import { TopBar } from "@/components/shared/TopBar"
@@ -30,14 +29,12 @@ export default function AcademyPage() {
     supabase.from("programs").select("*").eq("academy_id", selectedAcademy.id).eq("is_active", true).then(({ data: p }: any) => setPrograms(p || []))
   }, [selectedAcademy])
 
-  async function enrollStudent(programId: string) {
+  function enrollStudent() {
+    // Pendaftaran anak (nama, tanggal lahir, pembayaran) belum dibangun.
+    // Jangan menyimpan siswa atas nama email orang tua.
     if (!user) { router.push("/login"); return }
-    const program = programs.find(p => p.id === programId)
-    if (!program) return
-    await supabase.from("students").insert({ academy_id: selectedAcademy.id, program_id: programId, name: user.email, age_group: "Dewasa", status: "active" })
-    setMsg("Pendaftaran berhasil!")
-    notifyEnrollmentConfirmed(user.id, program.name)
-    setTimeout(() => setMsg(""), 3000)
+    setMsg("Pendaftaran online segera dibuka. Hubungi venue untuk mendaftar.")
+    setTimeout(() => setMsg(""), 4000)
   }
 
   return (
@@ -61,7 +58,7 @@ export default function AcademyPage() {
 
             {programs.length === 0 ? <div style={{ textAlign: "center", padding: 40, color: C.textMuted, fontSize: 13 }}>Belum ada program</div> :
               programs.map((p: any) => (
-                <div key={p.id} onClick={() => enrollStudent(p.id)} style={{ background: C.surface, borderRadius: 14, padding: 16, border: `1px solid ${C.border}`, marginBottom: 10, cursor: "pointer" }}>
+                <div key={p.id} onClick={enrollStudent} style={{ background: C.surface, borderRadius: 14, padding: 16, border: `1px solid ${C.border}`, marginBottom: 10, cursor: "pointer" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", marginBottom: 8 }}>
                     <div>
                       <div style={{ fontSize: 15, fontWeight: 600, color: C.text }}>{p.name}</div>

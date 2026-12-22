@@ -42,14 +42,6 @@ export default function AcademyReportPage() {
   const programName = student.programs?.name || "Program"
   const venueName = student.academies?.venues?.name || "Akademi"
   const coachName = student.academies?.coaches?.[0]?.name || "Coach"
-  const cats = [
-    { name: "Teknik", weight: 30, score: Math.floor(Math.random() * 2) + 3 },
-    { name: "Fisik", weight: 25, score: Math.floor(Math.random() * 2) + 3 },
-    { name: "Taktik", weight: 20, score: Math.floor(Math.random() * 2) + 3 },
-    { name: "Mental", weight: 25, score: Math.floor(Math.random() * 2) + 3 },
-  ]
-  const totalScore = (cats.reduce((s, c) => s + c.score * c.weight, 0) / 100).toFixed(1)
-
   return (
     <div>
       <TopBar title="Raport" sub={student.name} left={<ChevronLeft size={20} color={C.text} onClick={() => router.back()} style={{ cursor: "pointer" }} />} />
@@ -62,24 +54,9 @@ export default function AcademyReportPage() {
           <div style={{ fontSize: 13, color: C.textMuted, marginTop: 2 }}>{programName} · {venueName}</div>
         </div>
 
-        <Card style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: C.text, marginBottom: 10 }}>Evaluasi</div>
-          {cats.map((cat, i) => (
-            <div key={i} style={{ marginBottom: 10 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-                <span style={{ fontSize: 12, color: C.textSec }}>{cat.name} ({cat.weight}%)</span>
-                <span style={{ fontSize: 12, fontWeight: 600, color: C.accent }}>{cat.score}/5</span>
-              </div>
-              <div style={{ height: 4, borderRadius: 2, background: C.elevated }}>
-                <div style={{ height: "100%", borderRadius: 2, background: cat.score >= 4 ? "#4CAF50" : cat.score >= 3 ? C.accent : "#E65100", width: `${(cat.score / 5) * 100}%` }} />
-              </div>
-            </div>
-          ))}
-          <hr style={{ border: "none", borderTop: `1px solid ${C.border}`, margin: "12px 0" }} />
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span style={{ fontSize: 14, fontWeight: 600, color: C.text }}>Rata-rata</span>
-            <span style={{ fontSize: 20, fontWeight: 800, color: totalScore >= "3.5" ? "#4CAF50" : C.accent }}>{totalScore}</span>
-          </div>
+        <Card style={{ marginBottom: 12, textAlign: "center" }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: C.text, marginBottom: 6 }}>Evaluasi</div>
+          <div style={{ fontSize: 13, color: C.textMuted }}>Penilaian belum tersedia. Raport akan muncul setelah pelatih mengisi evaluasi periode ini.</div>
         </Card>
 
         <Card style={{ marginBottom: 16 }}>
