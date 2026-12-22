@@ -32,13 +32,13 @@ bodyBVH=BVHTree.FromBMesh(bmB)
 y=H[:nb,1]; x=H[:nb,0]; z=H[:nb,2]
 neckY=keyj['neck01'][1]
 spineY=keyj['spine05'][1]
-HEM=0.905; WAIST=0.985
+HEM=0.905; WAIST=0.935
 kneeY=keyj['lowerleg01.L'][1]
 SHORT_HEM=kneeY+0.13
 SLV=0.175
 def topY(px,pz,front=True):
     f=smooth(-0.005,0.05,pz)*(1-smooth(0.035,0.1,abs(px)))  # frontness near the centre line
-    return neckY+0.028-0.04*f
+    return neckY+0.018-0.036*f
 # arm axes
 axis={}
 for sd in ('L','R'):
@@ -109,6 +109,26 @@ bmS=make_bm(sP,sF); shortsBVH=BVHTree.FromBMesh(bmS)
 print('fit jersey...')
 jidx,jP,jF=fit(shirtV,dj,wj,0.007,[shortsBVH])
 
+
+# straight "ring" body: below the chest the jersey keeps the chest silhouette (no pinch at the waist)
+selc=(~isarm)&(y>1.22)&(y<1.32)
+zc=float(np.mean(z[(~isarm)&(y>1.0)&(y<1.4)]))
+ax_=float(np.abs(x[selc]).max())+0.045
+zf=float(z[selc].max()-zc)+0.03; zb=float(zc-z[selc].min())+0.03
+print('RING',ax_,zf,zb)
+for k in range(len(jidx)):
+    gi=jidx[k]
+    if isarm[gi]: continue
+    s_=float(smooth(1.34,1.16,jP[k,1]))
+    if s_<=0: continue
+    dx=jP[k,0]; dz=jP[k,2]-zc; r=math.hypot(dx,dz)
+    if r<1e-6: continue
+    ux,uz=dx/r,dz/r; b=zf if uz>0 else zb
+    R=1.0/math.sqrt((ux/ax_)**2+(uz/b)**2)
+    R*=1+0.05*float(smooth(1.05,0.9,jP[k,1]))
+    if R>r:
+        r2=r+(R-r)*s_
+        jP[k,0]=ux*r2; jP[k,2]=zc+uz*r2
 # folds
 def folds(P,idx,amp_fn,seed):
     th=np.arctan2(P[:,0],P[:,2]); yy=P[:,1]
@@ -121,7 +141,7 @@ def add_folds(P,F_,amp,ph):
     th=np.arctan2(P[:,0],P[:,2]); yy=P[:,1]
     f=np.sin(7*th+11*yy+ph)*0.55+np.sin(13*th-17*yy+2*ph)*0.3+np.sin(4*th+23*yy)*0.15
     return P+n*(amp*f)[:,None]
-jamp=0.011*smooth(1.25,0.92,jP[:,1])+0.002
+jamp=0.004*smooth(1.25,1.0,jP[:,1])+0.0015
 jamp=np.where(isarm[jidx],0.0018,jamp)
 jP=add_folds(jP,jF,jamp,0.3)
 samp=0.005*smooth(SHORT_HEM+0.25,SHORT_HEM,sP[:,1])+0.001
@@ -137,7 +157,7 @@ def final_clear(P,others,c):
     return P
 sP=final_clear(sP,[],0.004)
 bmS=make_bm(sP,sF); shortsBVH=BVHTree.FromBMesh(bmS)
-jP=final_clear(jP,[shortsBVH],0.006)
+jP=final_clear(jP,[shortsBVH],0.012)
 
 # ---------- objects
 def mk_obj(name,P,faces,mat,uv=None,thick=0.0035,smooth_shade=True):
@@ -184,7 +204,7 @@ def bm_parts(bm,pred):
         (trim if pred(np.array(f.calc_center_median())) else main).append(idx)
     return P,main,trim
 # torso
-Pt,Ft=sub(jP,jF,jerF); bmT=make_bm(Pt,Ft)
+Pt,Ft=sub(jP,jF,jerF); bmT=make_bm(Pt,Ft); bmesh.ops.remove_doubles(bmT,verts=bmT.verts[:],dist=0.004)
 warp(bmT,-1); cut(bmT,(0,neckY,0),(0,1,0),outer=True); cut(bmT,(0,neckY-band,0),(0,1,0)); warp(bmT,+1)
 cut(bmT,(0,HEM,0),(0,1,0),inner=True)
 PT,TmainF,TtrimF=bm_parts(bmT,lambda c: c[1]>topY(c[0],c[2])-band+1e-4)
@@ -203,13 +223,13 @@ def cuff_pred(c):
     return np.dot(c-Sj,ax)>SLV-band+1e-4
 PS,SmainF,SCtrimF=bm_parts(bmL,cuff_pred)
 # shorts
-Pq,Fq2=sub(sP,sF,sF); bmQ=make_bm(Pq,Fq2)
+Pq,Fq2=sub(sP,sF,sF); bmQ=make_bm(Pq,Fq2); bmesh.ops.remove_doubles(bmQ,verts=bmQ.verts[:],dist=0.004)
 cut(bmQ,(0,WAIST,0),(0,1,0),outer=True); cut(bmQ,(0,WAIST-band,0),(0,1,0)); cut(bmQ,(0,SHORT_HEM,0),(0,1,0),inner=True)
 PQ,QmainF,QtrimF=bm_parts(bmQ,lambda c: c[1]>WAIST-band+1e-4)
 # body: cut head
 bpy.ops.object.select_all(action='DESELECT')
 bmH=make_bm(H[:nb],Fq)
-ycut=neckY+0.036
+ycut=neckY+0.026
 geom=bmH.verts[:]+bmH.edges[:]+bmH.faces[:]
 bmesh.ops.bisect_plane(bmH,geom=geom,plane_co=(0,ycut,0),plane_no=(0,1,0),clear_outer=True)
 bd=[e for e in bmH.edges if e.is_boundary]

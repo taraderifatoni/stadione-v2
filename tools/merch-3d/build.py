@@ -19,7 +19,7 @@ def target(path,w):
         a=ln.split(); V[int(a[0])]+=w*np.array([float(a[1]),float(a[2]),float(a[3])])
 M='macrodetails/'
 target(M+'universal-male-young-averagemuscle-averageweight.target',1.0)
-target(M+'universal-male-young-maxmuscle-averageweight.target',0.45)
+target(M+'universal-male-young-maxmuscle-averageweight.target',0.9)
 target(M+'height/male-young-averagemuscle-averageweight-maxheight.target',0.35)
 nb=max(max(f) for f in F)+1
 # ---- skeleton + weights
