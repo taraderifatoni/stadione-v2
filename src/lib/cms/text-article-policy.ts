@@ -79,7 +79,8 @@ export function textArticleIssues(article: TextArticle | undefined, sources: Tex
       if (!ids.some((id) => (sourceNorm.get(id) || "").includes(q))) errors.push(`${label}: kutipan langsung tidak ditemukan pada sumber.`)
     }
     // Not a copy of the source text.
-    const mine = norm(text).split(" ")
+    // Verbatim quotes are checked separately above; the copy guard covers the writer's own prose.
+    const mine = norm(text.replace(/["“][^"”]{12,}["”]/g, " ")).split(" ")
     if (ids.some((id) => longestSharedRun(mine, sourceNgrams.get(id) || new Set(), 12))) errors.push(`${label}: terlalu mirip teks sumber; tulis ulang dengan kalimat sendiri.`)
     void sourceRaw
   })

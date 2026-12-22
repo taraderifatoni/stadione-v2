@@ -64,7 +64,7 @@ async function gatherSources(candidate: Candidate, others: Candidate[]): Promise
   return out
 }
 
-const relevant = (title: string) => /arsenal|chelsea|united|madrid|barcelona|premier|champions|juventus|liverpool|serie|bundesliga|liga|persib|persija|pssi|timnas|garuda|sepak bola|futsal|basket|padel|bulutangkis|motogp/i.test(title)
+const relevant = (title: string) => /olahraga|atlet|medali|cabor|sea games|kejuaraan|kejurnas|menpora|koni|noc|arsenal|chelsea|united|madrid|barcelona|premier|champions|juventus|liverpool|serie|bundesliga|liga|persib|persija|pssi|timnas|garuda|sepak bola|futsal|basket|padel|bulutangkis|motogp|tenis|renang|voli|panjat/i.test(title)
 
 /** Writes, validates and (depending on mode) stores text-only articles. dryRun never writes. */
 export async function runTextArticles(opts: { dryRun?: boolean; limit?: number } = {}): Promise<{ mode: string; results: TextArticleResult[] }> {

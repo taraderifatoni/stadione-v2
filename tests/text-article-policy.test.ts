@@ -52,3 +52,10 @@ test("html memuat daftar sumber dengan URL", () => {
   const html = textArticleHtml(good, sources)
   assert.match(html, /<h2>Sumber<\/h2>/); assert.match(html, /https:\/\/www\.antaranews\.com\/berita\/1/)
 })
+test("kutipan panjang verbatim tidak dianggap salinan", () => {
+  const long = "kami bermain dengan kepala dingin sampai peluit akhir dalam konferensi pers setelah laga"
+  const src: TextSource[] = [{ id: "s1", url: "https://a.com/1", text: A + " Pelatih berkata \"" + long + "\"." }, sources[1]]
+  const art = structuredClone(good); art.paragraphs[2].text = "Pelatih berkata \"" + long + "\" setelah laga. " + art.paragraphs[2].text.split(". ").slice(1).join(". ")
+  art.paragraphs[2].source_ids = ["s1"]
+  assert.ok(!textArticleIssues(art, src).some((e) => /mirip|kutipan/.test(e)))
+})
