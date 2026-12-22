@@ -53,36 +53,23 @@ export async function POST(request: NextRequest) {
     if (le) { await admin.from("students").delete().eq("id", studentId); return NextResponse.json({ error: "Gagal menyimpan data anak" }, { status: 500 }) }
   }
 
-  const { data: dup } = await admin.from("enrollments").select("id, status").eq("student_id", studentId).eq("program_id", program.id)
-    .in("status", ["unpaid", "paid", "active"]).maybeSingle()
-  if (dup && dup.status !== "unpaid") return NextResponse.json({ error: "Anak sudah terdaftar di program ini" }, { status: 409 })
-
-  // Kuota hanya dicek untuk pendaftaran baru (bukan untuk melanjutkan pembayaran yang sudah ada).
-  if (!dup && program.max_students) {
-    const { count } = await admin.from("enrollments").select("id", { count: "exact", head: true })
-      .eq("program_id", program.id).in("status", ["unpaid", "paid", "active"])
-    if ((count || 0) >= program.max_students) {
-      if (createdNow) await admin.from("students").delete().eq("id", studentId) // jangan tinggalkan data anak tanpa pendaftaran
-      return NextResponse.json({ error: "Kuota program penuh" }, { status: 409 })
-    }
-  }
-
   const amount = Number(program.price)
   const free = !(amount > 0)
-  let enrollmentId = dup?.id as string | undefined
-  if (!enrollmentId) {
-    const { data: en, error: ee } = await admin.from("enrollments").insert({
-      student_id: studentId, program_id: program.id,
-      status: free ? "active" : "unpaid", payment_status: free ? "paid" : "unpaid",
-    }).select("id").single()
-    if (ee || !en) return NextResponse.json({ error: "Gagal membuat pendaftaran" }, { status: 500 })
-    enrollmentId = en.id
+  // Kursi dipesan atomik di database (kunci baris program) supaya dua orang tua tidak mendapat kursi terakhir bersamaan.
+  const { data: enrollmentId, error: re } = await admin.rpc("academy_reserve_seat", { p_student: studentId, p_program: program.id, p_free: free })
+  if (re || !enrollmentId) {
+    if (createdNow) await admin.from("students").delete().eq("id", studentId) // jangan tinggalkan data anak tanpa pendaftaran
+    const m = re?.message || ""
+    if (m.includes("program_full")) return NextResponse.json({ error: "Kuota program penuh" }, { status: 409 })
+    if (m.includes("already_enrolled")) return NextResponse.json({ error: "Anak sudah terdaftar di program ini" }, { status: 409 })
+    if (m.includes("program_unavailable")) return NextResponse.json({ error: "Program tidak tersedia" }, { status: 404 })
+    return NextResponse.json({ error: "Gagal membuat pendaftaran" }, { status: 500 })
   }
   if (free) return NextResponse.json({ success: true, free: true, enrollment_id: enrollmentId })
   if (amount < 10000) return NextResponse.json({ error: "Nominal pembayaran tidak valid" }, { status: 400 })
 
   try {
-    const invoice = `STD-${enrollmentId!.slice(0, 8).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`
+    const invoice = `STD-${(enrollmentId as string).slice(0, 8).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`
     const { error: pe } = await admin.from("payment_records").insert({
       user_id: user.id, venue_id: venueId, reference_type: "enrollment", reference_id: enrollmentId,
       amount, status: "pending", doku_invoice_id: invoice,
