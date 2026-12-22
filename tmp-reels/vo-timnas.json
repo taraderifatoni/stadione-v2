@@ -1,0 +1,56 @@
+[
+ {
+  "start": 0,
+  "dur": 10,
+  "tone": "semangat",
+  "text": "Siapa pelatih Timnas terbaik? Herdman, win rate tertinggi? Atau Shin Tae-yong? Dua ukuran, satu jawaban!"
+ },
+ {
+  "start": 10,
+  "dur": 8,
+  "tone": "berita",
+  "text": "Sejak dua ribu sepuluh, Timnas punya enam belas pelatih!"
+ },
+ {
+  "start": 18,
+  "dur": 13,
+  "tone": "berita",
+  "text": "Ukuran pertama: win rate. Herdman, lima puluh delapan persen. Milla, lima puluh empat. Riedl, lima puluh. Shin Tae-yong, empat puluh empat, dari lima puluh sembilan laga."
+ },
+ {
+  "start": 31,
+  "dur": 11,
+  "tone": "netral",
+  "text": "Ukuran kedua: sejauh mana. Riedl, dua final Piala AFF. Shin, kualifikasi Dunia putaran empat. Herdman, juara ASEAN Cup!"
+ },
+ {
+  "start": 42,
+  "dur": 9,
+  "tone": "netral",
+  "text": "Lima belas pelatih lain, rata-rata cuma tujuh laga. Hampir tak ada yang sempat dinilai."
+ },
+ {
+  "start": 51,
+  "dur": 10,
+  "tone": "berita",
+  "text": "Shin sendirian memimpin lima puluh sembilan laga! Lima belas pelatih lain? Total seratus sepuluh."
+ },
+ {
+  "start": 61,
+  "dur": 9,
+  "tone": "tegas",
+  "text": "Putusannya: Shin Tae-yong! Laga terbanyak, hasil terjauh."
+ },
+ {
+  "start": 70,
+  "dur": 9,
+  "tone": "tegas",
+  "text": "Herdman? Angka terbaik, tapi baru dua belas laga. Paling menjanjikan, belum terbukti!"
+ },
+ {
+  "start": 79,
+  "dur": 11,
+  "tone": "semangat",
+  "text": "Punya lapangan, belum punya sistem booking? Gabung stadione titik pro! Pembuat jersey? Jadi mitra Merch! Menurutmu, siapa pelatih terbaik?"
+ }
+]
