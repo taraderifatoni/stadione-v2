@@ -6,13 +6,20 @@ import { sourceBytes } from "./engine-media"
  * article text is fetched later, once, to write an original summary with attribution.
  * Feeds come from CMS_FOOTBALL_FEEDS (comma separated https URLs) or DEFAULT_FEEDS.
  */
-export const DEFAULT_FEEDS: string[] = []
+export const DEFAULT_FEEDS: string[] = [
+  "https://sport.detik.com/sepakbola/liga-indonesia/rss",
+  "https://www.cnnindonesia.com/olahraga/rss",
+  "https://feed.liputan6.com/rss/bola",
+  "https://sport.detik.com/sepakbola/rss",
+]
+/** Publishers whose terms forbid automated/AI use of article text: never read as writing sources. */
+export const NO_AI_PUBLISHERS = ["antaranews.com"]
 const UA = "StadioneEditorial"
 
 export type FeedItem = { title: string; sourceUrl: string; published_at?: string; feed: string }
 
 /** True when robots.txt allows our user agent to fetch `url`. Unknown/unreachable robots.txt means "ask later", not "allowed". */
-export async function robotsAllows(url: string): Promise<boolean> {
+export async function robotsAllows(url: string, forAi = false): Promise<boolean> {
   const u = new URL(url)
   let txt = ""
   try { txt = (await sourceBytes(`${u.origin}/robots.txt`, 200_000)).toString("utf8") } catch { return false }
@@ -28,15 +35,20 @@ export async function robotsAllows(url: string): Promise<boolean> {
     lastWasAgent = false
     if (key === "allow" || key === "disallow") for (const a of agents) rules.push({ agent: a, allow: key === "allow", path: val })
   }
-  const mine = rules.filter((r) => r.agent === UA.toLowerCase())
-  const set = mine.length ? mine : rules.filter((r) => r.agent === "*")
   const path = u.pathname + u.search
-  let best: { allow: boolean; len: number } | null = null
-  for (const r of set) {
-    if (!r.path) continue
-    if (path.startsWith(r.path) && (!best || r.path.length > best.len || (r.path.length === best.len && r.allow))) best = { allow: r.allow, len: r.path.length }
+  const allowedFor = (agent: string) => {
+    const mine = rules.filter((r) => r.agent === agent)
+    const set = mine.length ? mine : rules.filter((r) => r.agent === "*")
+    let best: { allow: boolean; len: number } | null = null
+    for (const r of set) {
+      if (!r.path) continue
+      if (path.startsWith(r.path) && (!best || r.path.length > best.len || (r.path.length === best.len && r.allow))) best = { allow: r.allow, len: r.path.length }
+    }
+    return best ? best.allow : true
   }
-  return best ? best.allow : true
+  // Text sent to an AI writer must also be allowed for the AI crawlers the site names explicitly.
+  const agents = forAi ? [UA.toLowerCase(), "claudebot"] : [UA.toLowerCase()]
+  return agents.every(allowedFor)
 }
 
 const decode = (s: string) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim()

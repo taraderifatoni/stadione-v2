@@ -2,7 +2,7 @@ import "server-only"
 import { createHash, randomUUID } from "node:crypto"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { sourceBytes } from "./engine-media"
-import { footballCandidates, robotsAllows } from "./football-feeds"
+import { NO_AI_PUBLISHERS, footballCandidates, robotsAllows } from "./football-feeds"
 import {
   BRAND_FALLBACK_IMAGE, TEXT_ARTICLE_STANDARD, publisherOf, slugFor, textArticleHtml, textArticleIssues, textArticleMode,
   type TextArticle, type TextSource,
@@ -53,9 +53,9 @@ async function gatherSources(candidate: Candidate, others: Candidate[]): Promise
   const seen = new Set<string>()
   for (const url of urls) {
     const pub = publisherOf(url)
-    if (!pub || seen.has(pub) || out.length >= 3) continue
+    if (!pub || seen.has(pub) || out.length >= 3 || NO_AI_PUBLISHERS.includes(pub)) continue
     try {
-      if (!(await robotsAllows(url))) continue
+      if (!(await robotsAllows(url, true))) continue
       const html = (await sourceBytes(url, 2_000_000)).toString("utf8")
       const text = plain(html).slice(0, 20000)
       if (text.length < 600) continue

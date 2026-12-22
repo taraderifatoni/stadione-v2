@@ -17,3 +17,7 @@ dua penerbit independen, setiap paragraf menunjuk sumber, angka dan kutipan haru
 
 # Cek rilis
 `scripts/ops/verify-release.sh <dir>` gagal bila skrip/berkas CMS tidak ada. Dipasang sebagai `ExecStartPre` di unit publish dan text-articles; jalankan juga sebelum memindah symlink `/opt/stadione-current`. Unit content-engine dan trend-sync hanya ada di VPS: tambahkan `ExecStartPre` yang sama.
+
+# Sumber topik sepak bola Indonesia
+`src/lib/cms/football-feeds.ts`: RSS detik (Liga Indonesia, Sepakbola), CNN Indonesia Olahraga, Liputan6 Bola. Hanya judul dan tautan dibaca dari feed; teks artikel dibaca sekali untuk menulis ringkasan orisinal dengan tautan sumber. Ganti daftar lewat `CMS_FOOTBALL_FEEDS`.
+Aturan hormat situs: robots.txt dicek (juga untuk ClaudeBot sebelum teks dikirim ke penulis AI); `antaranews.com` dikecualikan karena syaratnya melarang pengambilan otomatis/AI untuk isi artikel. Syarat RSS detik, CNN Indonesia dan Liputan6 tidak tertulis eksplisit: sebaiknya dikonfirmasi ke redaksi sebelum mode `auto`.
