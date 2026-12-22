@@ -46,3 +46,9 @@ Variasi topik: sertakan cabang non-sepak bola; hindari topik yang bertumpu pada 
 8. Baca ulang seperti Tara: apakah menjawab pertanyaan yang diperdebatkan fans, apakah ada sikap, apakah abadi?
 
 Ritme usulan: 2 artikel per minggu, draf saja.
+
+## Tayang terjadwal (artikel teks)
+- Intake menerima `publish_at` (ISO, maksimal 40 hari ke depan) hanya bila `CMS_TEXT_SCHEDULE=on`. Baris disimpan `SCHEDULED`, bukan `PUBLISHED`.
+- `publish-due` (timer yang sama dengan Instagram, `CMS_SCHEDULER_ENABLED=true`) menayangkan artikel teks `SCHEDULED` saat `scheduled_at` lewat.
+- Tanpa `publish_at` artikel tetap `DRAFT`. Batas draf per hari: `CMS_DRAFT_PER_DAY` (default 3; naikkan ke 6 untuk mengisi stok sepekan).
+- `/news` memakai paginasi `?page=N` (24 per halaman) dengan canonical dan rel prev/next; sitemap memuat semua artikel.

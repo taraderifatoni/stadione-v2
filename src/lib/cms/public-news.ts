@@ -36,6 +36,24 @@ export async function getPublishedArticles(limit = 20) {
   return (data || []) as PublicArticle[]
 }
 
+export const NEWS_PAGE_SIZE = 24
+
+export async function getPublishedArticlesPage(page: number, size = NEWS_PAGE_SIZE) {
+  const admin = createAdminClient()
+  const from = (Math.max(1, page) - 1) * size
+  const { data, error, count } = await admin
+    .from("stadione_content_items")
+    .select(articleFields, { count: "exact" })
+    .eq("kind", "ARTICLE")
+    .eq("status", "PUBLISHED")
+    .not("slug", "is", null)
+    .order("published_at", { ascending: false })
+    .range(from, from + size - 1)
+
+  if (error) throw new Error("Berita belum dapat dimuat.")
+  return { items: (data || []) as unknown as PublicArticle[], total: count || 0, pages: Math.max(1, Math.ceil((count || 0) / size)) }
+}
+
 export async function getPublishedArticle(slug: string) {
   const admin = createAdminClient()
   const { data, error } = await admin

@@ -127,13 +127,14 @@ export async function runTextArticles(opts: { dryRun?: boolean; limit?: number }
 
 export async function saveTextArticle(
   admin: ReturnType<typeof createAdminClient>,
-  o: { article: TextArticle; sources: TextSource[]; html: string; mode: "draft" | "auto"; key: string; genre: TextGenre; factCheck?: unknown[]; calculations?: unknown[] },
+  o: { article: TextArticle; sources: TextSource[]; html: string; mode: "draft" | "auto"; key: string; genre: TextGenre; factCheck?: unknown[]; calculations?: unknown[]; publishAt?: string },
 ): Promise<string> {
   const id = randomUUID()
   const published = o.mode === "auto"
+  const scheduled = !published && Boolean(o.publishAt)
   const { error } = await admin.from("stadione_content_items").insert({
     id, kind: "ARTICLE", format: "ARTICLE", platforms: ["WEBSITE"], slug: slugFor(o.article.title, id), title: o.article.title, excerpt: o.article.dek, body: o.html,
-    category: o.genre === "DEEP" ? "Feature" : "Sports Update", status: published ? "PUBLISHED" : "DRAFT", published_at: published ? new Date().toISOString() : null,
+    category: o.genre === "DEEP" ? "Feature" : "Sports Update", status: published ? "PUBLISHED" : scheduled ? "SCHEDULED" : "DRAFT", published_at: published ? new Date().toISOString() : null, scheduled_at: scheduled ? o.publishAt : null,
     assets: [{ type: "image", url: BRAND_FALLBACK_IMAGE, credit: "Stadione", rights_status: "OWNED", clean_photo: true, text_overlay: false }],
     source_url: o.sources[0].url, source_snapshot: { sources: o.sources.map(({ id: sid, url, text, published_at }) => ({ id: sid, url, published_at, sha256: sha(text) })) },
     editorial_meta: { origin: "TEXT_ARTICLE_V1", genre: o.genre, standard: TEXT_ARTICLE_STANDARD, text_article_key: o.key, text_article_mode: o.mode, fact_check_status: "AUTO_CHECKED", fact_check_derived: o.factCheck || [], calculations: o.calculations || [], sources_full: o.sources.map(({ id: sid, url, title, published_at }) => ({ id: sid, url, title, published_at })), rights_status: "CLEARED", source_publishers: [...new Set(o.sources.map((x) => publisherOf(x.url)))] },
