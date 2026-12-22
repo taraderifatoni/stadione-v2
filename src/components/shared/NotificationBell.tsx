@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Bell } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
+import { STADIONE_NOTIFICATION_TYPES } from "@/lib/notification/scope"
 import type { User as SupaUser } from "@supabase/supabase-js"
 
 type Notif = { id: string; type?: string; title: string; body?: string; is_read: boolean; created_at: string }
@@ -21,7 +22,7 @@ export function NotificationBell({ user, accent = "#FF304F", color = "#C9C8CE", 
   const load = useCallback(async () => {
     if (!userId) return
     const supabase = createClient()
-    const { data } = await supabase.from("notifications").select("id,type,title,body,is_read,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(20)
+    const { data } = await supabase.from("notifications").select("id,type,title,body,is_read,created_at").eq("user_id", userId).in("type", [...STADIONE_NOTIFICATION_TYPES]).order("created_at", { ascending: false }).limit(20)
     setItems((data as Notif[]) || [])
     setLoaded(true)
   }, [userId])
@@ -29,7 +30,7 @@ export function NotificationBell({ user, accent = "#FF304F", color = "#C9C8CE", 
   useEffect(() => {
     if (!userId) return
     let cancelled = false
-    createClient().from("notifications").select("id,type,title,body,is_read,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(20)
+    createClient().from("notifications").select("id,type,title,body,is_read,created_at").eq("user_id", userId).in("type", [...STADIONE_NOTIFICATION_TYPES]).order("created_at", { ascending: false }).limit(20)
       .then(({ data }) => { if (!cancelled) { setItems((data as Notif[]) || []); setLoaded(true) } })
     return () => { cancelled = true }
   }, [userId])
@@ -48,7 +49,7 @@ export function NotificationBell({ user, accent = "#FF304F", color = "#C9C8CE", 
 
   async function markAll() {
     if (!userId || unread === 0) return
-    await createClient().from("notifications").update({ is_read: true }).eq("user_id", userId).eq("is_read", false)
+    await createClient().from("notifications").update({ is_read: true }).eq("user_id", userId).in("type", [...STADIONE_NOTIFICATION_TYPES]).eq("is_read", false)
     setItems((prev) => prev.map((n) => ({ ...n, is_read: true })))
   }
 

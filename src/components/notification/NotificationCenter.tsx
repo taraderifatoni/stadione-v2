@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react"
 import { createClient } from "@/lib/supabase/client"
+import { STADIONE_NOTIFICATION_TYPES } from "@/lib/notification/scope"
 import { Bell } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -26,6 +27,7 @@ export function NotificationCenter({ userId }: { userId: string }) {
       .from("notifications")
       .select("*", { count: "exact", head: false })
       .eq("user_id", userId)
+      .in("type", [...STADIONE_NOTIFICATION_TYPES])
       .order("created_at", { ascending: false })
       .limit(20)
 
@@ -48,7 +50,8 @@ export function NotificationCenter({ userId }: { userId: string }) {
           table: "notifications",
           filter: `user_id=eq.${userId}`,
         },
-        () => {
+        (payload) => {
+          if (!(STADIONE_NOTIFICATION_TYPES as readonly string[]).includes((payload.new as { type?: string }).type ?? "")) return
           fetchNotifications()
         }
       )
@@ -84,6 +87,7 @@ export function NotificationCenter({ userId }: { userId: string }) {
       .from("notifications")
       .update({ is_read: true, read_at: new Date().toISOString() })
       .eq("user_id", userId)
+      .in("type", [...STADIONE_NOTIFICATION_TYPES])
       .eq("is_read", false)
 
     setNotifications((prev) =>
