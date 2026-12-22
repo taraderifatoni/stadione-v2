@@ -91,3 +91,12 @@ test("media yang menyalin siaran resmi ditolak", () => {
 test("daftar sumber berupa tautan yang bisa diklik", () => {
   assert.match(textArticleHtml(good, sources), /<ul><li><a href="https:\/\/www\.antaranews\.com\/berita\/1" rel="noopener nofollow">/)
 })
+test("genre DEEP: minimal tiga sumber dan panjang 700+ kata", () => {
+  assert.ok(textArticleIssues(good, sources, "DEEP").some((e) => /tiga sumber|700/.test(e)))
+})
+test("klaim sensitif satu sumber ditolak, dua independen atau resmi lolos", () => {
+  const art = structuredClone(good); art.paragraphs[0].text = "Klub itu diduga melanggar aturan. " + art.paragraphs[0].text; art.paragraphs[0].source_ids = ["s1"]
+  assert.ok(textArticleIssues(art, sources).some((e) => /sensitif/.test(e)))
+  art.paragraphs[0].source_ids = ["s1", "s2"]
+  assert.ok(!textArticleIssues(art, sources).some((e) => /sensitif/.test(e)))
+})

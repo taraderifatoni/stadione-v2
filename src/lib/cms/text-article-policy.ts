@@ -71,19 +71,27 @@ const ngrams = (words: string[], n: number) => {
   return out
 }
 
-export function textArticleIssues(article: TextArticle | undefined, sources: TextSource[]): string[] {
+export type TextGenre = "NEWS" | "DEEP"
+const LIMITS = { NEWS: { paragraphs: [3, 8], words: [150, 650] }, DEEP: { paragraphs: [6, 20], words: [700, 2800] } } as const
+const SENSITIVE = /diduga|dituduh|tuduhan|korupsi|penipuan|pelecehan|skandal|menggelapkan|pidana|tersangka|terlibat|dipecat|suap|pengaturan skor|match fixing|doping|rasis/i
+
+export function textArticleIssues(article: TextArticle | undefined, sources: TextSource[], genre: TextGenre = "NEWS"): string[] {
   if (!article) return ["Naskah kosong."]
   const errors: string[] = []
   const byId = new Map(sources.map((s) => [s.id, s]))
   if (!hasIndependentPair(sources)) errors.push("Butuh minimal dua sumber independen (penerbit berbeda dan tidak saling mengulang; sumber resmi + liputan sendiri satu media boleh).")
 
-  if (!article.title?.trim() || article.title.length > 96) errors.push("Judul wajib ada dan maksimal 96 karakter.")
+  const maxTitle = genre === "DEEP" ? 120 : 96
+  if (!article.title?.trim() || article.title.length > maxTitle) errors.push(`Judul wajib ada dan maksimal ${maxTitle} karakter.`)
   if (processHeadline.test(article.title || "")) errors.push("Judul harus menyampaikan isi berita.")
-  if (!article.dek?.trim() || article.dek.length < 40 || article.dek.length > 220) errors.push("Dek 40-220 karakter.")
+  const maxDek = genre === "DEEP" ? 280 : 220
+  if (!article.dek?.trim() || article.dek.length < 40 || article.dek.length > maxDek) errors.push(`Dek 40-${maxDek} karakter.`)
   const paragraphs = Array.isArray(article.paragraphs) ? article.paragraphs : []
-  if (paragraphs.length < 3 || paragraphs.length > 8) errors.push("Artikel 3-8 paragraf.")
+  const lim = LIMITS[genre]
+  if (paragraphs.length < lim.paragraphs[0] || paragraphs.length > lim.paragraphs[1]) errors.push(`Artikel ${lim.paragraphs[0]}-${lim.paragraphs[1]} paragraf.`)
   const words = paragraphs.reduce((n, p) => n + (p.text || "").split(/\s+/).filter(Boolean).length, 0)
-  if (words < 150 || words > 650) errors.push(`Panjang naskah ${words} kata; harus 150-650.`)
+  if (words < lim.words[0] || words > lim.words[1]) errors.push(`Panjang naskah ${words} kata; harus ${lim.words[0]}-${lim.words[1]}.`)
+  if (genre === "DEEP" && sources.length < 3) errors.push("Artikel mendalam butuh minimal tiga sumber.")
 
   const cited = new Set<string>()
   const sourceNgrams = new Map(sources.map((s) => [s.id, ngrams(norm(s.text).split(" "), 12)]))
@@ -95,6 +103,10 @@ export function textArticleIssues(article: TextArticle | undefined, sources: Tex
     if (!p.heading?.trim() || p.heading.length > 96 || !p.text?.trim()) errors.push(`${label}: lengkapi subjudul dan isi.`)
     if (!ids.length || ids.some((id) => !byId.has(id))) { errors.push(`${label}: wajib merujuk sumber yang valid.`); return }
     ids.forEach((id) => cited.add(id))
+    if (SENSITIVE.test(p.text || "")) {
+      const own = ids.map((id) => byId.get(id)!)
+      if (!hasIndependentPair(own) && !own.some((x) => isOfficialSource(x.url))) errors.push(`${label}: klaim sensitif tentang orang/lembaga butuh dua sumber independen atau sumber resmi.`)
+    }
     if (processHeadline.test(p.heading || "")) errors.push(`${label}: subjudul membicarakan proses redaksi.`)
     if (editorialLabel.test(`${p.heading} ${p.text}`) || filler.test(p.text || "")) errors.push(`${label}: buang label redaksi atau kalimat pengisi.`)
     const text = p.text || ""
@@ -116,6 +128,7 @@ export function textArticleIssues(article: TextArticle | undefined, sources: Tex
     void sourceRaw
   })
   if (!hasIndependentPair([...cited].map((id) => byId.get(id)!))) errors.push("Isi artikel harus bertumpu pada dua sumber independen.")
+  if (genre === "DEEP" && cited.size < 3) errors.push("Artikel mendalam harus benar-benar merujuk minimal tiga sumber.")
   if (editorialLabel.test(`${article.title} ${article.dek}`)) errors.push("Judul/dek mengandung label proses redaksi.")
   return [...new Set(errors)]
 }

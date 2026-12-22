@@ -5,7 +5,7 @@ import { sourceBytes } from "./engine-media"
 import { NO_AI_PUBLISHERS, footballCandidates, robotsAllows } from "./football-feeds"
 import {
   BRAND_FALLBACK_IMAGE, TEXT_ARTICLE_STANDARD, publisherOf, slugFor, textArticleHtml, textArticleIssues, textArticleMode,
-  type TextArticle, type TextSource,
+  type TextArticle, type TextGenre, type TextSource,
 } from "./text-article-policy"
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex")
@@ -43,6 +43,18 @@ async function callWriter(candidate: Candidate, sources: TextSource[], feedback:
   const json = text.match(/\{[\s\S]*\}/)?.[0]
   if (!json) throw new Error("Penulis tidak mengembalikan JSON.")
   return JSON.parse(json) as TextArticle
+}
+
+export async function fetchSourceText(url: string, id: string): Promise<TextSource | null> {
+  const pub = publisherOf(url)
+  if (!pub || NO_AI_PUBLISHERS.includes(pub) || !url.startsWith("https://")) return null
+  try {
+    if (!(await robotsAllows(url, true))) return null
+    const html = (await sourceBytes(url, 2_000_000)).toString("utf8")
+    const text = plain(html).slice(0, 30000)
+    if (text.length < 600) return null
+    return { id, url, text, title: html.match(/<title[^>]*>([^<]{5,160})/i)?.[1]?.trim(), published_at: html.match(/(?:datePublished|article:published_time)["'\s:=]+(?:content=["'])?([^"'<>]{10,40})/i)?.[1] }
+  } catch { return null }
 }
 
 async function gatherSources(candidate: Candidate, others: Candidate[]): Promise<TextSource[]> {
@@ -105,19 +117,27 @@ export async function runTextArticles(opts: { dryRun?: boolean; limit?: number }
       const html = textArticleHtml(article, sources)
       const preview = { title: article.title, dek: article.dek, html, sources: sources.map((s) => s.url) }
       if (opts.dryRun) { results.push({ candidate: candidate.title, state: "DRAFT_ONLY", preview }); budget--; continue }
-      const id = randomUUID()
-      const published = mode === "auto"
-      const { error } = await admin.from("stadione_content_items").insert({
-        id, kind: "ARTICLE", format: "ARTICLE", platforms: ["WEBSITE"], slug: slugFor(article.title, id), title: article.title, excerpt: article.dek, body: html,
-        category: "Sports Update", status: published ? "PUBLISHED" : "DRAFT", published_at: published ? new Date().toISOString() : null,
-        assets: [{ type: "image", url: BRAND_FALLBACK_IMAGE, credit: "Stadione", rights_status: "OWNED", clean_photo: true, text_overlay: false }],
-        source_url: sources[0].url, source_snapshot: { sources: sources.map(({ id: sid, url, text, published_at }) => ({ id: sid, url, published_at, sha256: sha(text) })) },
-        editorial_meta: { origin: "TEXT_ARTICLE_V1", standard: TEXT_ARTICLE_STANDARD, text_article_key: key, text_article_mode: mode, fact_check_status: "AUTO_CHECKED", rights_status: "CLEARED", source_publishers: [...new Set(sources.map((s) => publisherOf(s.url)))] },
-      })
-      if (error) throw error
+      const id = await saveTextArticle(admin, { article, sources, html, mode: mode as "draft" | "auto", key, genre: "NEWS" })
       budget--
       results.push({ candidate: candidate.title, state: "CREATED", article_id: id })
     } catch (error) { results.push({ candidate: candidate.title, state: "FAILED", reason: error instanceof Error ? error.message : "Gagal" }) }
   }
   return { mode, results }
+}
+
+export async function saveTextArticle(
+  admin: ReturnType<typeof createAdminClient>,
+  o: { article: TextArticle; sources: TextSource[]; html: string; mode: "draft" | "auto"; key: string; genre: TextGenre },
+): Promise<string> {
+  const id = randomUUID()
+  const published = o.mode === "auto"
+  const { error } = await admin.from("stadione_content_items").insert({
+    id, kind: "ARTICLE", format: "ARTICLE", platforms: ["WEBSITE"], slug: slugFor(o.article.title, id), title: o.article.title, excerpt: o.article.dek, body: o.html,
+    category: o.genre === "DEEP" ? "Feature" : "Sports Update", status: published ? "PUBLISHED" : "DRAFT", published_at: published ? new Date().toISOString() : null,
+    assets: [{ type: "image", url: BRAND_FALLBACK_IMAGE, credit: "Stadione", rights_status: "OWNED", clean_photo: true, text_overlay: false }],
+    source_url: o.sources[0].url, source_snapshot: { sources: o.sources.map(({ id: sid, url, text, published_at }) => ({ id: sid, url, published_at, sha256: sha(text) })) },
+    editorial_meta: { origin: "TEXT_ARTICLE_V1", genre: o.genre, standard: TEXT_ARTICLE_STANDARD, text_article_key: o.key, text_article_mode: o.mode, fact_check_status: "AUTO_CHECKED", rights_status: "CLEARED", source_publishers: [...new Set(o.sources.map((x) => publisherOf(x.url)))] },
+  })
+  if (error) throw error
+  return id
 }
