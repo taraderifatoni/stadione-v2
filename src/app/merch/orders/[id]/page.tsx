@@ -51,15 +51,15 @@ export default function OrderDetailPage() {
     try {
       const r = await postJson("/api/merch/checkout", { orderId: id, partId })
       if (!r.ok) {
-        setError(r.data?.error || "Checkout DOKU belum dapat dimulai")
+        setError(r.data?.error || "Pembayaran belum bisa dimulai. Coba lagi sebentar.")
         if (r.data?.state) await load()
         return
       }
       if (r.data.url) {
-        show("ok", "Tautan pembayaran DOKU siap. Mengarahkan…")
+        show("ok", "Link pembayaran siap. Mengarahkan…")
         try { window.location.assign(r.data.url) } catch { /* ignore */ }
       } else {
-        show("ok", "Porsi pembayaran sudah lunas.")
+        show("ok", "Bagian pembayaran sudah lunas.")
         await load()
       }
     } finally { setBusy("") }
@@ -193,10 +193,9 @@ export default function OrderDetailPage() {
 
           <div className="m-card m-stack">
             <div className="m-panel-title">
-              <h2 className="m-h3">Porsi pembayaran</h2>
-              <span className="m-pill">DOKU</span>
+              <h2 className="m-h3">Pembayaran</h2>
             </div>
-            {!isBuyer && <Alert kind="info">Anda melihat pesanan ini sebagai pembayar porsi tertentu; rincian porsi lain disembunyikan.</Alert>}
+            {!isBuyer && <Alert kind="info">Kamu melihat pesanan ini sebagai pembayar bagian tertentu; rincian bagian lain disembunyikan.</Alert>}
             {(order.parts || []).map((p: any) => (
               <div key={p.id} className="m-card m-card-soft m-row-between" style={{ padding: 12 }}>
                 <div>
@@ -207,7 +206,7 @@ export default function OrderDetailPage() {
                   <StatePill state={p.status} />
                   {p.status === "pending" && p.payable && order.state !== "expired" && (
                     <button type="button" className="m-btn m-btn-primary" disabled={busy === "pay:" + p.id} onClick={() => pay(p.id)}>
-                      {busy === "pay:" + p.id ? "Menyiapkan…" : "Bayar via DOKU"}
+                      {busy === "pay:" + p.id ? "Menyiapkan…" : "Bayar sekarang"}
                     </button>
                   )}
                 </div>
@@ -222,10 +221,10 @@ export default function OrderDetailPage() {
         <div className="m-stack">
           <div className="m-card m-stack">
             <div className="m-panel-title">
-              <h2 className="m-h3">Proof, produksi &amp; pengiriman</h2>
+              <h2 className="m-h3">Contoh, produksi &amp; pengiriman</h2>
               {fulf?.production_state && <StatePill state={fulf.production_state} />}
             </div>
-            {!order.fulfillment && <div className="m-empty">Fulfillment belum dibuat. Vendor membuatnya setelah pembayaran lunas penuh.</div>}
+            {!order.fulfillment && <div className="m-empty">Produksi dimulai setelah semua pembayaran lunas.</div>}
             {fulf && (
               <div className="m-summary">
                 <div className="m-summary-row"><span>Status produksi</span><span>{fulf.production_state || "-"}</span></div>
@@ -296,7 +295,7 @@ export default function OrderDetailPage() {
                     </div>
                   </div>
                   <div><button type="submit" className="m-btn m-btn-primary" disabled={busy === "refund" || remainingRefund <= 0}>{busy === "refund" ? "Mengirim…" : "Minta refund"}</button></div>
-                  <span className="m-small m-muted">Refund diputuskan admin; jika disetujui, pembayaran dikembalikan melalui DOKU dan terekam di buku besar terpisah.</span>
+                  <span className="m-small m-muted">Refund ditinjau tim Stadione. Jika disetujui, uangmu kembali lewat metode pembayaran yang kamu pakai.</span>
                 </form>
               </div>
 

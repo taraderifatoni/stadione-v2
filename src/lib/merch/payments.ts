@@ -47,7 +47,7 @@ async function markReconciled(invoice: string) {
 export async function startCheckout(req: Request): Promise<Response> {
   if (req.method !== "POST") return fail(405, "Metode tidak diizinkan")
   const cfg = checkoutConfig()
-  if (!cfg.enabled) return fail(503, "Checkout DOKU belum diaktifkan")
+  if (!cfg.enabled) return fail(503, "Pembayaran belum dibuka. Coba lagi nanti.")
   if (!sameOrigin(req)) return fail(403, "Origin tidak diizinkan")
   const user = await verifiedBuyer()
   if (!user?.email) return fail(401, "Masuk dengan akun terverifikasi")
@@ -168,7 +168,7 @@ export async function startCheckout(req: Request): Promise<Response> {
     if (payment.invoice_number !== partInvoice || url.protocol !== "https:" ||
         url.host !== cfg.host || url.username || url.password) {
       await scheduleReconcile(partInvoice, "checkout url validation failed")
-      return fail(502, "Halaman pembayaran DOKU tidak lolos validasi")
+      return fail(502, "Halaman pembayaran belum aman dibuka. Coba lagi.")
     }
     const { data: updatedPart, error: ue } = await db.from("merch_order_parts")
       .update({ checkout_url: url.href }).eq("id", part.id).eq("status", "pending").select("id").maybeSingle()
@@ -185,7 +185,7 @@ export async function startCheckout(req: Request): Promise<Response> {
     // Keep the reservation. A timeout does not prove that DOKU rejected the charge.
     const reason = String(e?.message || "doku error")
     if (!/invalid_payment_url|url validation/.test(reason)) await scheduleReconcile(partInvoice, "checkout create error")
-    return json({ ok: false, error: "Checkout DOKU sementara gagal. Coba lagi.", state: "creating", partId: part.id }, 503)
+    return json({ ok: false, error: "Pembayaran sedang bermasalah. Coba lagi sebentar.", state: "creating", partId: part.id }, 503)
   }
 }
 
@@ -253,14 +253,14 @@ export async function reconcile(invoice: string, expected?: { amount?: number; s
     result = await checkDokuStatus(invoice)
   } catch {
     await scheduleReconcile(invoice, "status check failed")
-    return fail(503, "Status DOKU belum dapat dipastikan")
+    return fail(503, "Status pembayaran belum bisa dipastikan. Coba lagi sebentar.")
   }
   const raw = result.raw || {}
   const rawOrder = raw.order || {}
   const currency = rawOrder.currency
   if (result.invoiceNumber !== invoice || result.amount !== expectedAmount || (currency && currency !== "IDR")) {
     await scheduleReconcile(invoice, "status mismatch")
-    return fail(409, "Status DOKU tidak cocok dengan pesanan")
+    return fail(409, "Status pembayaran tidak cocok dengan pesanan")
   }
   if (expected?.status && result.status !== expected.status) {
     await scheduleReconcile(invoice, "notification/status mismatch")

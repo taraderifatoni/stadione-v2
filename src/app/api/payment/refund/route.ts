@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
       } catch (e: any) {
         console.error("DOKU refund failed:", e.message)
         // Fail closed: do not mark money as refunded when DOKU refused
-        return NextResponse.json({ error: "Refund DOKU gagal, transaksi tidak diubah" }, { status: 502 })
+        return NextResponse.json({ error: "Refund gagal, transaksi tidak diubah" }, { status: 502 })
       }
     }
 

@@ -114,7 +114,7 @@ export default function JoinTeamPage() {
                 <strong>{joined.member?.name || joined.member?.display_name}</strong> · ukuran {joined.member?.size} · {joined.member?.qty} pcs.
                 Total roster kini {joined.totalQty} pcs.
               </p>
-              <Alert kind="info">Ketua tim akan mengunci roster dan membuat penawaran resmi. Porsi pembayaran Anda (jika mode Anggota) muncul di pesanan.</Alert>
+              <Alert kind="info">Ketua tim akan mengunci daftar pemain dan membuat penawaran harga. Bagian pembayaranmu muncul di pesanan.</Alert>
               <div className="m-btn-row">
                 <Link href="/merch/my" className="m-btn m-btn-primary">Ke akun saya</Link>
                 <Link href="/merch/studio/new" className="m-btn">Buat desain sendiri</Link>

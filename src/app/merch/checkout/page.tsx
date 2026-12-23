@@ -87,15 +87,15 @@ export default function CheckoutPage() {
       const r = await postJson("/api/merch/checkout", { orderId: orderId || order?.id, partId })
       if (!r.ok) {
         if (r.status === 401) setNeedLogin(true)
-        else setError(r.data?.error || "Checkout DOKU belum dapat dimulai")
+        else setError(r.data?.error || "Pembayaran belum bisa dimulai. Coba lagi sebentar.")
         if (r.data?.state) await loadOrder(orderId || order.id)
         return
       }
       if (r.data.url) {
-        show("ok", "Tautan pembayaran DOKU siap. Mengarahkan…")
+        show("ok", "Link pembayaran siap. Mengarahkan…")
         try { window.location.assign(r.data.url) } catch { /* popup blocker in test env */ }
       } else {
-        show("ok", "Porsi pembayaran sudah lunas.")
+        show("ok", "Bagian pembayaran sudah lunas.")
         await loadOrder(orderId || order.id)
       }
     } finally { setPayingPart("") }
@@ -209,8 +209,8 @@ export default function CheckoutPage() {
 
               <div className="m-card m-stack">
                 <div className="m-panel-title">
-                  <h2 className="m-h3">Porsi pembayaran</h2>
-                  <span className="m-pill">Bayar terpisah lewat DOKU</span>
+                  <h2 className="m-h3">Pembayaran</h2>
+                  <span className="m-pill">Bayar bagianmu: QRIS, e-wallet, atau transfer</span>
                 </div>
                 <p className="m-small m-muted" style={{ margin: 0 }}>
                   Setiap porsi memiliki invoice <span className="m-mono">SM-…</span> sendiri. Porsi yang ditautkan ke akun lain hanya dapat dibayar oleh akun tersebut.
@@ -228,7 +228,7 @@ export default function CheckoutPage() {
                         <StatePill state={p.status} />
                         {p.status === "pending" && p.payable ? (
                           <button type="button" className="m-btn m-btn-primary" disabled={payingPart === p.id || order.state === "expired"} onClick={() => pay(p.id)}>
-                            {payingPart === p.id ? "Menyiapkan…" : "Bayar via DOKU"}
+                            {payingPart === p.id ? "Menyiapkan…" : "Bayar sekarang"}
                           </button>
                         ) : p.status === "pending" ? (
                           <span className="m-small m-muted">Ditautkan ke pembayar lain</span>
