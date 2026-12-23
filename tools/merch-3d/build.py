@@ -22,7 +22,7 @@ target(M+'universal-male-young-averagemuscle-averageweight.target',1.0)
 target(M+'universal-male-young-maxmuscle-averageweight.target',0.9)
 target(M+'height/male-young-averagemuscle-averageweight-maxheight.target',0.35)
 
-for t,w in [('torso/torso-vshape-incr.target',1.0),('torso/torso-muscle-dorsi-incr.target',1.0),('torso/torso-muscle-pectoral-incr.target',0.6),('torso/torso-scale-horiz-incr.target',0.35),('stomach/stomach-pregnant-decr.target',1.0),('torso/torso-scale-depth-decr.target',0.3)]:
+for t,w in [('torso/torso-vshape-incr.target',1.0),('torso/torso-muscle-dorsi-incr.target',1.0),('torso/torso-muscle-pectoral-incr.target',0.9),('torso/torso-scale-horiz-incr.target',0.35),('stomach/stomach-pregnant-decr.target',1.0),('stomach/stomach-tone-incr.target',1.0),('torso/torso-scale-depth-decr.target',0.3)]:
     target(t,w)
 for sd in ('l','r'):
     for t,w in [('upperarm-muscle-incr',1.0),('upperarm-shoulder-muscle-incr',1.0),('lowerarm-muscle-incr',0.6),('upperleg-muscle-incr',0.6),('lowerleg-muscle-incr',0.6)]:
