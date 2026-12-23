@@ -36,6 +36,7 @@ HEM=0.905; WAIST=0.935
 kneeY=keyj['lowerleg01.L'][1]
 SHORT_HEM=kneeY+0.13
 SLV=0.175
+SLV_L=float(np.linalg.norm(keyj['wrist.L']-keyj['upperarm01.L']))-0.035
 def topY(px,pz,front=True):
     f=smooth(-0.005,0.05,pz)*(1-smooth(0.035,0.1,abs(px)))  # frontness near the centre line
     return neckY+0.018-0.036*f
@@ -51,7 +52,7 @@ def tparam(i):
     a=(W_-S_)/np.linalg.norm(W_-S_); return float(np.dot(p-S_,a))
 isarm=armscore>=0.5
 tarm=np.array([tparam(i) for i in range(nb)])
-sleeveV=isarm&(tarm<=SLV+0.06)&(y>0.9)
+sleeveV=isarm&(tarm<=SLV_L+0.06)&(y>0.8)
 tp=np.array([topY(x[i],z[i]) for i in range(nb)])
 torsoV=(~isarm)&(y>=HEM-0.06)&(y<=tp+0.05)
 shirtV=sleeveV|torsoV
@@ -93,7 +94,7 @@ def fit(mask,dfun,wfun,clear,others,iters=16):
 def dj(idx):
     yy=H[idx,1]; d=0.022+0.022*smooth(1.32,1.05,yy)+0.004*smooth(1.0,0.9,yy)
     arm=isarm[idx]
-    d=np.where(arm,0.017+0.016*smooth(SLV-0.09,SLV,tarm[idx]),d)
+    d=np.where(arm,0.018+0.012*smooth(SLV_L-0.12,SLV_L,tarm[idx]),d)
     return d
 def wj(idx):
     yy=H[idx,1]; w=0.1+0.5*smooth(1.42,1.2,yy)
@@ -214,20 +215,24 @@ Pt,Ft=sub(jP,jF,jerF); bmT=make_bm(Pt,Ft); bmesh.ops.remove_doubles(bmT,verts=bm
 warp(bmT,-1); cut(bmT,(0,neckY,0),(0,1,0),outer=True); cut(bmT,(0,neckY-band,0),(0,1,0)); warp(bmT,+1)
 cut(bmT,(0,HEM,0),(0,1,0),inner=True)
 PT,TmainF,TtrimF=bm_parts(bmT,lambda c: c[1]>topY(c[0],c[2])-band+1e-4)
-# sleeves
-Ps,Fs=sub(jP,jF,sleeveF); bmL=make_bm(Ps,Fs)
-for sgn,(Sj,Wj) in ((1,(S_L,W_L)),(-1,(S_R,W_R))):
-    ax=(Wj-Sj)/np.linalg.norm(Wj-Sj)
-    fs=[f for f in bmL.faces if sgn*f.calc_center_median().x>0]
-    g=list(fs)+list({e for f in fs for e in f.edges})+list({v for f in fs for v in f.verts})
-    cut(bmL,tuple(Sj+ax*SLV),tuple(ax),outer=True,geom=g)
-    fs=[f for f in bmL.faces if sgn*f.calc_center_median().x>0]
-    g=list(fs)+list({e for f in fs for e in f.edges})+list({v for f in fs for v in f.verts})
-    cut(bmL,tuple(Sj+ax*(SLV-band)),tuple(ax),geom=g)
-def cuff_pred(c):
-    Sj,Wj=(S_L,W_L) if c[0]>=0 else (S_R,W_R); ax=(Wj-Sj)/np.linalg.norm(Wj-Sj)
-    return np.dot(c-Sj,ax)>SLV-band+1e-4
-PS,SmainF,SCtrimF=bm_parts(bmL,cuff_pred)
+# sleeves (short and long come from the same fitted long-sleeve cloth)
+Ps,Fs=sub(jP,jF,sleeveF)
+def make_sleeve(L):
+    bm=make_bm(Ps,Fs)
+    for sgn,(Sj,Wj) in ((1,(S_L,W_L)),(-1,(S_R,W_R))):
+        ax=(Wj-Sj)/np.linalg.norm(Wj-Sj)
+        fs=[f for f in bm.faces if sgn*f.calc_center_median().x>0]
+        g_=list(fs)+list({e for f in fs for e in f.edges})+list({v for f in fs for v in f.verts})
+        cut(bm,tuple(Sj+ax*L),tuple(ax),outer=True,geom=g_)
+        fs=[f for f in bm.faces if sgn*f.calc_center_median().x>0]
+        g_=list(fs)+list({e for f in fs for e in f.edges})+list({v for f in fs for v in f.verts})
+        cut(bm,tuple(Sj+ax*(L-band)),tuple(ax),geom=g_)
+    def pred(c):
+        Sj,Wj=(S_L,W_L) if c[0]>=0 else (S_R,W_R); ax=(Wj-Sj)/np.linalg.norm(Wj-Sj)
+        return np.dot(c-Sj,ax)>L-band+1e-4
+    return bm_parts(bm,pred)
+PS,SmainF,SCtrimF=make_sleeve(SLV)
+PSL,SLmainF,SLtrimF=make_sleeve(SLV_L)
 # shorts
 Pq,Fq2=sub(sP,sF,sF); bmQ=make_bm(Pq,Fq2); bmesh.ops.remove_doubles(bmQ,verts=bmQ.verts[:],dist=0.004)
 cut(bmQ,(0,WAIST,0),(0,1,0),outer=True); cut(bmQ,(0,WAIST-band,0),(0,1,0)); cut(bmQ,(0,SHORT_HEM,0),(0,1,0),inner=True)
@@ -273,6 +278,8 @@ part('jersey',PT,TmainF,'jersey',uv_torso,0.0035)
 part('sleeve',PS,SmainF,'sleeve',uv_sleeve,0.0035)
 part('trim_a',PT,TtrimF,'trim',None,0.0045)
 part('trim_c',PS,SCtrimF,'trim',None,0.0045)
+part('sleeve_long',PSL,SLmainF,'sleeve',uv_sleeve,0.0035)
+part('trim_e',PSL,SLtrimF,'trim',None,0.0045)
 part('shorts',PQ,QmainF,'shorts',uv_short,0.0035)
 part('trim_b',PQ,QtrimF,'trim',None,0.0045)
 def uv_jog(p):
