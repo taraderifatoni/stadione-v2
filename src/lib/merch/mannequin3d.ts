@@ -254,26 +254,58 @@ export async function createKitScene(host: HTMLElement, spec: KitSpec, bottom: B
   capButton.position.set(0, 1.826, 0.008)
   headGrp.add(capDome, capBrim, capButton)
   rig.add(headGrp)
-  const shoeMat = new THREE.MeshStandardMaterial({ color: "#141414", roughness: 0.6, metalness: 0.05 })
+  // low sneaker: dark upper, thick white sole, white laces (built from primitives, no third-party asset)
+  const shoeMat = new THREE.MeshStandardMaterial({ color: "#1c1c1e", roughness: 0.55, metalness: 0.04 })
+  const soleMat = new THREE.MeshStandardMaterial({ color: "#f3f3f0", roughness: 0.5 })
+  const laceMat = new THREE.MeshStandardMaterial({ color: "#fafafa", roughness: 0.6 })
   const shoes = new THREE.Group()
+  const SC = 0.072, SL = 0.142
+  const pw = (v: number, e: number) => Math.sign(v) * Math.pow(Math.abs(v), e)
+  const upperAt = (zs: number, yy: number) => {
+    const toe = Math.max(0, zs), heel = Math.max(0, -zs)
+    return 0.064 + (yy > 0 ? pw(yy, 0.6) * (0.072 - 0.04 * toe * toe + 0.02 * heel) : pw(yy, 0.25) * 0.042)
+  }
   const shoeGeo = new THREE.SphereGeometry(1, 48, 32)
   const sp = shoeGeo.getAttribute("position")
-  const pw = (v: number, e: number) => Math.sign(v) * Math.pow(Math.abs(v), e)
   for (let i = 0; i < sp.count; i++) {
-    const yy0 = sp.getY(i), x = pw(sp.getX(i), 0.5), y = pw(yy0, yy0 < 0 ? 0.25 : 0.6), z = sp.getZ(i)
-    const toe = Math.max(0, z)
-    const heel = Math.max(0, -z)
-    // sneaker: slim toe box that slopes down, snug heel that rises to the ankle
-    const w = 0.059 * (1 - 0.34 * toe * toe) * (1 - 0.12 * heel)
-    const top = y > 0 ? y * (0.075 - 0.045 * toe * toe + 0.02 * heel) : y * 0.054
-    sp.setXYZ(i, x * w, top + 0.052, pw(z, 0.7) * 0.142)
+    const zs = sp.getZ(i), toe = Math.max(0, zs), heel = Math.max(0, -zs)
+    const w = 0.058 * (1 - 0.34 * toe * toe) * (1 - 0.12 * heel)
+    sp.setXYZ(i, pw(sp.getX(i), 0.5) * w, upperAt(zs, sp.getY(i)), SC + pw(zs, 0.7) * SL)
   }
   shoeGeo.computeVertexNormals()
+  const outline = new THREE.Shape()
+  const N = 48
+  for (let i = 0; i < N; i++) {
+    const t = (i / N) * Math.PI * 2, c = Math.cos(t), sn = Math.sin(t)
+    const zs = pw(c, 0.7), toe = Math.max(0, zs), heel = Math.max(0, -zs)
+    const x = pw(sn, 0.55) * (0.063 * (1 - 0.3 * toe * toe) * (1 - 0.1 * heel))
+    const z = SC + zs * (SL + 0.006)
+    if (i === 0) outline.moveTo(x, -z)
+    else outline.lineTo(x, -z)
+  }
+  outline.closePath()
+  const soleGeo = new THREE.ExtrudeGeometry(outline, { depth: 0.02, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.003, bevelSegments: 2, steps: 1 })
+  soleGeo.rotateX(-Math.PI / 2)
+  soleGeo.translate(0, 0.003, 0)
+  const laceZ = [0.0, 0.17, 0.34, 0.5, 0.65].map(zn => {
+    const zs = Math.pow(zn, 1 / 0.7)
+    const y1 = upperAt(zs, Math.sqrt(1 - zs * zs)), zs2 = Math.pow(zn + 0.02, 1 / 0.7)
+    const y2 = upperAt(zs2, Math.sqrt(1 - zs2 * zs2))
+    const dz = pw(zn + 0.02, 1) * SL - zn * SL
+    return { z: SC + zn * SL, y: y1, tilt: Math.atan(-(y2 - y1) / dz) }
+  })
   ;[1, -1].forEach(sd => {
-    const sh = new THREE.Mesh(shoeGeo, shoeMat)
-    sh.position.set(sd * 0.127, -0.002, 0.072)
-    sh.rotation.y = sd * -0.08
-    shoes.add(sh)
+    const g = new THREE.Group()
+    g.add(new THREE.Mesh(shoeGeo, shoeMat), new THREE.Mesh(soleGeo, soleMat))
+    laceZ.forEach(l => {
+      const lace = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.004, 0.012), laceMat)
+      lace.position.set(0, l.y + 0.001, l.z)
+      lace.rotation.x = l.tilt
+      g.add(lace)
+    })
+    g.position.set(sd * 0.127, 0, 0)
+    g.rotation.y = sd * -0.08
+    shoes.add(g)
   })
   rig.add(shoes)
   const toteGrp = new THREE.Group()
