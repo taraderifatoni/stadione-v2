@@ -22,8 +22,8 @@ Langkah server yang disiapkan (TIDAK dijalankan): pastikan Traefik tetap menerim
 
 ## 3. Pembagian kerja
 Saya (Claude) kerjakan sendiri: pengalihan host, auth (masuk otomatis setelah daftar, next, lupa kata sandi, redirect bila sudah masuk), API undangan beserta izin, tes. Semuanya di cabang utama thread ini.
-Opencode (OC-1, cabang oc/juara-copy): bahasa dan tampilan. Ganti semua bahasa sistem jadi bahasa jualan, label peran dan status manusiawi, hapus kolom cari palsu dan lencana Draf, rapikan HP seperti aplikasi (bilah bawah), terapkan brand kit (gaya sama dengan Stadione, header dan font), formulir jadi pilihan.
-Agy (AG-1, cabang ag/juara-landing-team): (a) halaman jualan publik di /juara untuk pengunjung belum masuk, dengan tombol Daftarkan klub dan Masuk; (b) halaman Tim /juara/team dengan formulir undang (email, peran dari dropdown) memakai kontrak API di bawah.
+Opencode (OC-1, cabang feat/juara/copy-tampilan): bahasa dan tampilan. Ganti semua bahasa sistem jadi bahasa jualan, label peran dan status manusiawi, hapus kolom cari palsu dan lencana Draf, rapikan HP seperti aplikasi (bilah bawah), terapkan brand kit (gaya sama dengan Stadione, header dan font), formulir jadi pilihan.
+Agy (AG-1, cabang feat/juara/landing-tim): (a) halaman jualan publik di /juara untuk pengunjung belum masuk, dengan tombol Daftarkan klub dan Masuk; (b) halaman Tim /juara/team dengan formulir undang (email, peran dari dropdown) memakai kontrak API di bawah.
 Kontrak API undangan (saya yang membuat sisi server): POST /api/juara/v1/members/invite {email, role} → 201 {ok:true}; GET /api/juara/v1/members → {members:[{email,role,status}]}.
 Tiap pekerja memakai git worktree sendiri dari cabang ini, dan wajib: npm run lint, npx tsc --noEmit, node --test tests/juara/*.test.ts lolos sebelum lapor.
 

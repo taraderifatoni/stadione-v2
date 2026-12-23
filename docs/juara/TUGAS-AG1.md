@@ -1,5 +1,5 @@
 # AG-1 (Agy): halaman jualan dan halaman Tim
-Cabang: ag/juara-landing-team dari claude/project-thread-dw4cik. Worktree: git worktree add ../wt-ag1 -b ag/juara-landing-team origin/claude/project-thread-dw4cik
+Cabang: feat/juara/landing-tim dari claude/project-thread-dw4cik. Worktree: git worktree add ../wt-ag1 -b feat/juara/landing-tim origin/claude/project-thread-dw4cik (atau origin/main bila sudah di-merge)
 Baca docs/juara/RANCANGAN.md bagian 1 butir 4 dan 6, bagian 3.
 Kerjakan:
 1. Halaman jualan publik untuk pengunjung belum masuk di src/app/juara/welcome/page.tsx: judul, 3 manfaat (visi klub, playbook taktik+skuad, disiplin keuangan), tombol "Daftarkan klub" (/juara/signup) dan "Masuk" (/juara/login). Saya (Claude) yang mengatur agar /juara tanpa sesi mengarah ke sini; kamu cukup buat halamannya.

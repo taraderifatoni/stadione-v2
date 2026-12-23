@@ -1,5 +1,5 @@
 # OC-1 (Opencode): bahasa dan tampilan Juara
-Cabang: oc/juara-copy dari claude/project-thread-dw4cik. Worktree sendiri: git worktree add ../wt-oc1 -b oc/juara-copy origin/claude/project-thread-dw4cik
+Cabang: feat/juara/copy-tampilan dari claude/project-thread-dw4cik. Worktree sendiri: git worktree add ../wt-oc1 -b feat/juara/copy-tampilan origin/claude/project-thread-dw4cik (atau origin/main bila sudah di-merge)
 Baca docs/juara/RANCANGAN.md bagian 1 butir 5, 7, 8, 9.
 Kerjakan (hanya src/components/juara/*, src/app/juara/** selain halaman login/signup/auth, src/lib/juara/pdf.ts):
 1. Ganti semua bahasa sistem jadi bahasa jualan: "Data terlindungi RLS", "(W08)", kartu "Kebijakan akses", catatan "Klik Tutup atau latar...".
