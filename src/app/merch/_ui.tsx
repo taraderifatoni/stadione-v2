@@ -1,9 +1,10 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { drawKit, type KitSpec } from "@/lib/merch/svg"
-import { PALETTES, PRODUCT_BASE_IDR, type Product } from "@/lib/merch/catalog"
+import { PALETTES, PRODUCT_BASE_IDR } from "@/lib/merch/catalog"
+import { loginHref } from "@/lib/merch/login-redirect"
 
 export type JsonResult<T = any> = { ok: boolean; status: number; data: T }
 
@@ -20,7 +21,7 @@ export async function api<T = any>(url: string, init?: RequestInit): Promise<Jso
       },
     })
   } catch {
-    return { ok: false, status: 0, data: { ok: false, error: "Tidak dapat terhubung ke server" } as any }
+    return { ok: false, status: 0, data: { ok: false, error: "Koneksi bermasalah. Coba lagi sebentar." } as any }
   }
   let data: any = null
   let text = ""
@@ -156,17 +157,70 @@ export function StatePill({ state }: { state: unknown }) {
   return <Pill tone={STATE_TONE[s] ?? ""}>{STATE_LABEL[s] ?? s}</Pill>
 }
 
-export function LoginPrompt({ text = "Masuk untuk melanjutkan" }: { text?: string }) {
+function subscribeLocation(onChange: () => void) {
+  window.addEventListener("popstate", onChange)
+  return () => window.removeEventListener("popstate", onChange)
+}
+
+function getClientLoginHref() {
+  return loginHref(`${window.location.pathname}${window.location.search}`)
+}
+
+function getServerLoginHref() {
+  return loginHref("/merch")
+}
+
+export function useLoginHref() {
+  return useSyncExternalStore(subscribeLocation, getClientLoginHref, getServerLoginHref)
+}
+
+export function NeedLogin({ title, text }: { title?: string; text?: string }) {
+  const href = useLoginHref()
+  const heading = title || text
   return (
     <div className="m-card m-card-lime m-stack" style={{ alignItems: "flex-start" }}>
-      <div className="m-h3">{text}</div>
+      {heading && <div className="m-h3">{heading}</div>}
       <p className="m-small m-muted" style={{ margin: 0 }}>
-        Gunakan akun Stadione yang sudah terverifikasi. Setelah masuk lewat halaman login, Anda akan diarahkan kembali ke Merch.
+        Masuk dulu supaya desain, tim, dan pesananmu tersimpan.
       </p>
       <div className="m-btn-row">
-        <Link className="m-btn m-btn-primary" href="/login?redirect=/merch">Masuk ke Stadione</Link>
-        <Link className="m-btn" href="/auth/callback?redirect=/merch">Masuk dengan Google</Link>
+        <Link className="m-btn m-btn-primary" href={href}>Masuk</Link>
       </div>
+    </div>
+  )
+}
+
+export const LoginPrompt = NeedLogin
+
+export function StateMessage({
+  kind = "empty",
+  title,
+  message,
+  actionHref,
+  actionLabel,
+}: {
+  kind?: "empty" | "error"
+  title?: string
+  message: string
+  actionHref?: string
+  actionLabel?: string
+}) {
+  return (
+    <div
+      className={kind === "error" ? "m-card m-stack" : "m-empty m-stack"}
+      style={{ alignItems: kind === "error" ? "flex-start" : "center" }}
+    >
+      {title && <div className="m-h3" style={{ margin: 0 }}>{title}</div>}
+      {kind === "error" ? (
+        <Alert kind="error">{message}</Alert>
+      ) : (
+        <p className="m-small m-muted" style={{ margin: 0 }}>{message}</p>
+      )}
+      {actionHref && actionLabel && (
+        <div>
+          <Link href={actionHref} className="m-btn m-btn-primary">{actionLabel}</Link>
+        </div>
+      )}
     </div>
   )
 }

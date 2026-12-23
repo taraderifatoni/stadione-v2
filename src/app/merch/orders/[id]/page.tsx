@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useParams } from "next/navigation"
 import {
   api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, KitPreview, designToKit,
-  StatePill, LoginPrompt, randomKey, fileToDataUrl,
+  StatePill, NeedLogin, StateMessage, randomKey, fileToDataUrl,
 } from "../../_ui"
 
 const DISPUTE_REASONS = ["Ukuran tidak sesuai", "Salah cetak", "Terlambat", "Barang rusak", "Lainnya"]
@@ -80,9 +80,9 @@ export default function OrderDetailPage() {
     setBusy("proof"); setError("")
     try {
       const dataUrl = await fileToDataUrl(file)
-      const up = await postJson("/api/merch/assets", { data: dataUrl, filename: file.name || "proof", kind: "proof_image", licenseAttested: true })
-      if (!up.ok) { setError(up.data?.error || "Gagal mengunggah proof"); return }
-      await orderAction({ action: "proof_attach", assetId: up.data.asset.id }, "Proof terpasang.", "proof")
+      const up = await postJson("/api/merch/assets", { data: dataUrl, filename: file.name || "contoh-desain", kind: "proof_image", licenseAttested: true })
+      if (!up.ok) { setError(up.data?.error || "Gagal mengunggah contoh desain"); return }
+      await orderAction({ action: "proof_attach", assetId: up.data.asset.id }, "Contoh desain berhasil diunggah.", "proof")
     } finally { setBusy("") }
   }
 
@@ -119,8 +119,20 @@ export default function OrderDetailPage() {
   }
 
   if (loading) return <div className="m-wrap m-wrap-narrow"><div className="m-empty">Memuat pesanan…</div></div>
-  if (needLogin) return <div className="m-wrap m-wrap-narrow"><LoginPrompt text="Masuk untuk melihat pesanan" /></div>
-  if (!order) return <div className="m-wrap m-wrap-narrow"><Alert kind="error">{error || "Pesanan tidak ditemukan"}</Alert></div>
+  if (needLogin) return <div className="m-wrap m-wrap-narrow"><NeedLogin title="Masuk untuk melihat pesanan" /></div>
+  if (!order) {
+    return (
+      <div className="m-wrap m-wrap-narrow">
+        <StateMessage
+          kind="error"
+          title="Pesanan tidak ditemukan"
+          message={error || "Pesanan ini tidak bisa ditemukan atau kamu tidak punya akses ke sini."}
+          actionHref="/merch/my"
+          actionLabel="Lihat pesanan saya"
+        />
+      </div>
+    )
+  }
 
   const isBuyer = !!order.viewer?.is_buyer
   const paid = order.state === "paid" || order.state === "refunded"
@@ -184,7 +196,7 @@ export default function OrderDetailPage() {
               </button>
               {paid && (
                 <>
-                  <a className="m-btn" href={`/api/merch/orders/${order.id}/packet`} target="_blank" rel="noreferrer">Paket produksi (JSON)</a>
+                  <a className="m-btn" href={`/api/merch/orders/${order.id}/packet`} target="_blank" rel="noreferrer">Unduh rincian produksi</a>
                   <a className="m-btn" href={`/api/merch/orders/${order.id}/packet?format=csv`}>Unduh CSV</a>
                 </>
               )}
@@ -213,7 +225,7 @@ export default function OrderDetailPage() {
               </div>
             ))}
             {order.checkout_url && isBuyer && order.state === "pending" && (
-              <p className="m-small m-muted" style={{ margin: 0 }}>Tautan pembayaran terakhir tersedia dari tombol Bayar sesuai porsi. Invoice kedaluwarsa akan direkonsiliasi otomatis oleh worker.</p>
+              <p className="m-small m-muted" style={{ margin: 0 }}>Gunakan tombol Bayar sekarang di bagianmu. Tagihan yang melewati batas waktu akan diperbarui otomatis.</p>
             )}
           </div>
         </div>
@@ -228,7 +240,7 @@ export default function OrderDetailPage() {
             {fulf && (
               <div className="m-summary">
                 <div className="m-summary-row"><span>Status produksi</span><span>{fulf.production_state || "-"}</span></div>
-                <div className="m-summary-row"><span>Proof disetujui</span><span>{fulf.proof_approved_at ? fmtDate(fulf.proof_approved_at) : "belum"}</span></div>
+                <div className="m-summary-row"><span>Contoh desain disetujui</span><span>{fulf.proof_approved_at ? fmtDate(fulf.proof_approved_at) : "belum"}</span></div>
                 <div className="m-summary-row"><span>Kurir / resi</span><span>{fulf.carrier || "-"} {fulf.tracking_no ? `· ${fulf.tracking_no}` : ""}</span></div>
                 <div className="m-summary-row"><span>Dikirim</span><span>{fulf.shipped_at ? fmtDate(fulf.shipped_at) : "-"}</span></div>
                 <div className="m-summary-row"><span>Diterima</span><span>{fulf.delivered_at ? fmtDate(fulf.delivered_at) : "-"}</span></div>
@@ -237,15 +249,15 @@ export default function OrderDetailPage() {
             {isBuyer && order.state === "paid" && (
               <div className="m-stack">
                 <div className="m-row">
-                  <label className="m-btn" htmlFor="proof-file">{busy === "proof" ? "Mengunggah…" : "Unggah foto proof (pembeli)"}</label>
+                  <label className="m-btn" htmlFor="proof-file">{busy === "proof" ? "Mengunggah…" : "Unggah foto contoh desain"}</label>
                   <input id="proof-file" type="file" accept="image/png,image/jpeg,image/webp" style={{ display: "none" }}
                     onChange={e => { const f = e.target.files?.[0]; if (f) uploadProof(f) }} />
                   <button type="button" className="m-btn m-btn-primary" disabled={!canApproveProof || busy === "approve"}
-                    onClick={() => orderAction({ action: "proof_approve" }, "Proof disetujui. Paket produksi diregenerasi.", "approve")}>
-                    {busy === "approve" ? "Menyimpan…" : "Setujui proof"}
+                    onClick={() => orderAction({ action: "proof_approve" }, "Contoh desain disetujui. Data produksi diperbarui.", "approve")}>
+                    {busy === "approve" ? "Menyimpan…" : "Setujui contoh desain"}
                   </button>
                 </div>
-                {!canApproveProof && <span className="m-small m-muted">Tombol setujui proof aktif setelah vendor mengirim proof (tahap accepted) atau QC gagal.</span>}
+                {!canApproveProof && <span className="m-small m-muted">Tombol setujui aktif setelah pembuat mengirim contoh desain atau saat perlu pemeriksaan ulang.</span>}
               </div>
             )}
             {(order.qc || []).length > 0 && (
@@ -260,14 +272,14 @@ export default function OrderDetailPage() {
             )}
             {packet && (
               <div className="m-card m-card-soft m-stack" style={{ gap: 6 }}>
-                <strong className="m-small">Paket produksi</strong>
-                <span className="m-small m-muted m-mono">checksum {String(packet.checksum || "").slice(0, 24)}…</span>
+                <strong className="m-small">Ringkasan produksi</strong>
+                <span className="m-small m-muted">{packet.blocked_reason ? "Menunggu kelengkapan data dari pembuat" : "Data produksi sudah lengkap dan siap diproses"}</span>
                 {packet.blocked_reason && <Alert kind="info">Tertahan: {packet.blocked_reason}</Alert>}
               </div>
             )}
             {(order.events || []).length > 0 && (
               <div>
-                <div className="m-label" style={{ marginBottom: 6 }}>Riwayat fulfillment</div>
+                <div className="m-label" style={{ marginBottom: 6 }}>Riwayat proses pesanan</div>
                 <div className="m-stack" style={{ gap: 6 }}>
                   {order.events.map((ev: any, i: number) => (
                     <div key={i} className="m-small">

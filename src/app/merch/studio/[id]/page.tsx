@@ -9,7 +9,7 @@ import {
 } from "@/lib/merch/catalog"
 import { Kit3D } from "../../_kit3d"
 import {
-  api, postJson, fmtIdr, paletteOf, paletteIndex, KitPreview, Alert, NoticeView, useNotice, useMe, LoginPrompt, fmtDate,
+  api, postJson, fmtIdr, paletteOf, paletteIndex, KitPreview, Alert, NoticeView, useNotice, useMe, NeedLogin, StateMessage, fmtDate,
 } from "../../_ui"
 
 export default function StudioPage() {
@@ -238,7 +238,7 @@ export default function StudioPage() {
         return
       }
       setQuote(r.data.quote)
-      show("ok", "Penawaran server dibuat. Harga berlaku 15 menit.")
+      show("ok", "Penawaran harga dibuat. Berlaku 15 menit.")
     } finally {
       setQuoting(false)
     }
@@ -252,7 +252,17 @@ export default function StudioPage() {
   if (loadError) {
     return (
       <div className="m-wrap m-wrap-narrow">
-        {loadError.includes("Masuk") ? <LoginPrompt text="Masuk untuk membuka desain" /> : <Alert kind="error">{loadError}</Alert>}
+        {loadError.includes("Masuk") ? (
+          <NeedLogin title="Masuk untuk membuka desain" />
+        ) : (
+          <StateMessage
+            kind="error"
+            title="Desain tidak bisa dibuka"
+            message={loadError}
+            actionHref="/merch/studio/new"
+            actionLabel="Buat desain baru"
+          />
+        )}
       </div>
     )
   }
@@ -277,13 +287,7 @@ export default function StudioPage() {
 
       {!me && (
         <div style={{ marginBottom: 16 }}>
-          <div className="m-card m-card-lime m-row-between">
-            <div>
-              <strong>Tamu bebas mencoba Studio.</strong>{" "}
-              <span className="m-small m-muted">Masuk hanya diperlukan untuk menyimpan desain, mengunggah logo, dan memesan.</span>
-            </div>
-            <Link href="/login?redirect=/merch" className="m-btn m-btn-primary">Masuk untuk menyimpan &amp; memesan</Link>
-          </div>
+          <NeedLogin title="Tamu bebas mencoba Studio" />
         </div>
       )}
 
@@ -327,7 +331,7 @@ export default function StudioPage() {
                 <div className="m-summary-row m-total"><span>Estimasi total</span><span>{fmtIdr(estimateTotal)}</span></div>
               </div>
               <p className="m-small m-muted" style={{ margin: "10px 0 0" }}>
-                Angka di atas estimasi langsung. Harga resmi dan ketersediaan slot dikunci server melalui tombol Harga &amp; Pesan.
+                Angka di atas masih estimasi. Harga pasti dan jadwal produksi dikunci saat kamu menekan tombol Harga resmi &amp; Pesan.
               </p>
               {quote && (
                 <div className="m-stack" style={{ marginTop: 12 }}>
@@ -559,7 +563,7 @@ export default function StudioPage() {
                   )
                 })}
               </div>
-              {opts.rfq && <Alert kind="info">Jumlah ≥ 100 pcs: kandidat RFQ besar. Harga tetap mengikuti layanan vendor; tim dapat meminta penawaran khusus.</Alert>}
+              {opts.rfq && <Alert kind="info">Pesanan 100 pcs ke atas cocok untuk penawaran khusus partai besar. Harga tetap mengikuti pembuat, dan timmu bisa minta penawaran khusus.</Alert>}
             </div>
 
             <div className="m-card m-stack">
@@ -573,7 +577,7 @@ export default function StudioPage() {
                 {designId && <Link href={`/merch/studio/${designId}`} className="m-btn">Tautan desain</Link>}
               </div>
               <span className="m-small m-muted">
-                Tombol harga menyimpan revisi terlebih dahulu lalu meminta penawaran resmi server (berlaku 15 menit). Tidak ada nominal harga yang dikirim dari browser.
+                Tombol ini menyimpan desainmu dulu lalu menyiapkan penawaran resmi yang berlaku 15 menit.
               </span>
             </div>
           </div>

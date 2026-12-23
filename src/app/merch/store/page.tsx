@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { PRODUCTS } from "@/lib/merch/catalog"
 import {
-  api, postJson, fmtIdr, Alert, NoticeView, useNotice, useMe, LoginPrompt, SectionHead, StatePill, KitPreview, designToKit,
+  api, postJson, fmtIdr, NoticeView, useNotice, useMe, NeedLogin, StateMessage, SectionHead, StatePill,
 } from "../_ui"
 
 export default function StorePage() {
@@ -79,12 +79,25 @@ export default function StorePage() {
         Toko hanya tayang setelah lolos moderasi admin. Harga jual mengikuti harga dasar + margin; harga lengkap kamu lihat sebelum bayar.
       </p>
       <NoticeView notice={notice} />
-      {error && <div style={{ marginTop: 12 }}><Alert kind="error">{error}</Alert></div>}
+      {error && (
+        <div style={{ marginTop: 12 }}>
+          <StateMessage
+            kind="error"
+            message={error}
+            actionHref="/merch/studio/new"
+            actionLabel="Mulai desain di Studio"
+          />
+        </div>
+      )}
 
       <section className="m-section">
         <SectionHead kicker="Direktori" title="Toko tayang" desc={`${(data.stores || []).length} toko aktif`} />
         {(data.stores || []).length === 0 ? (
-          <div className="m-empty">Belum ada toko yang tayang. Ikuti alur buat toko di bawah untuk menjadi yang pertama.</div>
+          <StateMessage
+            message="Belum ada toko komunitas yang tayang saat ini. Kamu bisa mulai dari desain sendiri atau buka toko di bawah."
+            actionHref="/merch/studio/new"
+            actionLabel="Mulai desain di Studio"
+          />
         ) : (
           <div className="m-grid m-grid-3">
             {(data.stores || []).map((s: any) => {
@@ -112,7 +125,7 @@ export default function StorePage() {
       <section className="m-section">
         <SectionHead kicker="Kelola toko" title="Toko saya" desc="Buat toko, tambah produk dari desain tersimpan, lalu ajukan moderasi." />
         {!me ? (
-          <LoginPrompt text="Masuk untuk mengelola toko resmi" />
+          <NeedLogin title="Masuk untuk mengelola toko resmi" />
         ) : (
           <div className="m-grid m-grid-2" style={{ alignItems: "start" }}>
             <div className="m-stack">
@@ -183,7 +196,13 @@ export default function StorePage() {
             </div>
 
             <div className="m-stack">
-              {(mine.stores || []).length === 0 && <div className="m-empty">Belum ada toko milik akun ini.</div>}
+              {(mine.stores || []).length === 0 && (
+                <StateMessage
+                  message="Kamu belum punya toko resmi. Isi formulir di sebelah untuk mulai buka toko."
+                  actionHref="/merch/studio/new"
+                  actionLabel="Buat desain dulu"
+                />
+              )}
               {(mine.stores || []).map((s: any) => {
                 const prods = storeProducts(s.id)
                 return (
@@ -213,7 +232,11 @@ export default function StorePage() {
                       {s.moderation === "approved" && <Link href={`/merch/store/${s.slug}`} className="m-btn m-btn-sm">Lihat toko</Link>}
                     </div>
                     {prods.length === 0 ? (
-                      <div className="m-empty">Belum ada produk di toko ini.</div>
+                      <StateMessage
+                        message="Belum ada produk di toko ini. Tambahkan produk dari desain yang sudah kamu simpan."
+                        actionHref="/merch/studio/new"
+                        actionLabel="Buat desain baru"
+                      />
                     ) : (
                       <div className="m-table-wrap">
                         <table className="m-table">

@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import {
-  fmtIdr, fmtDate, Alert, useMe, LoginPrompt, StatePill, SectionHead, KitPreview, designToKit,
+  fmtIdr, fmtDate, Alert, useMe, NeedLogin, StatePill, SectionHead, KitPreview, designToKit,
 } from "../_ui"
 import { Kit3D } from "../_kit3d"
 
@@ -44,8 +44,8 @@ export function MyView({ me, loading = false }: { me: any; loading?: boolean; si
     return (
       <div className="m-wrap m-wrap-narrow">
         <div className="m-kicker">Akun Merch</div>
-        <h1 className="m-h2" style={{ margin: "6px 0 14px" }}>Masuk untuk lihat pesanan &amp; desainmu</h1>
-        <LoginPrompt text="Masuk dengan Google atau akun Stadione" />
+        <h1 className="m-h2" style={{ margin: "6px 0 14px" }}>Lihat pesanan &amp; desainmu</h1>
+        <NeedLogin title="Masuk ke akun Stadione" />
       </div>
     )
   }

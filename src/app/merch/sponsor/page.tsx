@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import {
-  api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, LoginPrompt, StatePill,
+  api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, NeedLogin, StateMessage, StatePill,
 } from "../_ui"
 
 const PLACEMENTS = ["Dada", "Punggung", "Depan", "Samping"]
@@ -78,7 +78,7 @@ export default function SponsorPage() {
   }
 
   if (meLoading || loading) return <div className="m-wrap"><div className="m-empty">Memuat portal sponsor…</div></div>
-  if (!me) return <div className="m-wrap m-wrap-narrow"><LoginPrompt text="Masuk ke portal sponsor" /></div>
+  if (!me) return <div className="m-wrap m-wrap-narrow"><NeedLogin title="Masuk ke portal sponsor" /></div>
 
   const sponsors = data.sponsors || []
   const sponsor = sponsors.find((s: any) => s.id === sponsorId) || sponsors[0] || null
@@ -101,7 +101,16 @@ export default function SponsorPage() {
         </div>
       </div>
       <NoticeView notice={notice} />
-      {error && <div style={{ marginBottom: 12 }}><Alert kind="error">{error}</Alert></div>}
+      {error && (
+        <div style={{ marginBottom: 12 }}>
+          <StateMessage
+            kind="error"
+            message={error}
+            actionHref="/merch/my"
+            actionLabel="Kembali ke akun"
+          />
+        </div>
+      )}
 
       {sponsors.length === 0 ? (
         <form className="m-card m-stack" onSubmit={createSponsor} style={{ maxWidth: 560 }}>
@@ -174,7 +183,13 @@ export default function SponsorPage() {
           <div className="m-stack">
             <div className="m-card m-stack">
               <h2 className="m-h3" style={{ margin: 0 }}>Proposal saya ({proposals.length})</h2>
-              {proposals.length === 0 ? <div className="m-empty">Belum ada proposal.</div> : proposals.map((p: any) => {
+              {proposals.length === 0 ? (
+                <StateMessage
+                  message="Belum ada proposal subsidi. Kirim proposal lewat formulir di sebelah untuk mendukung tim."
+                  actionHref="/merch/team/new"
+                  actionLabel="Lihat halaman tim"
+                />
+              ) : proposals.map((p: any) => {
                 const tm = teams.find((t: any) => t.id === p.team_id)
                 return (
                   <div key={p.id} className="m-card m-card-soft m-row-between" style={{ padding: 10 }}>
@@ -198,7 +213,13 @@ export default function SponsorPage() {
 
             <div className="m-card m-stack">
               <h2 className="m-h3" style={{ margin: 0 }}>Pembayaran sponsor</h2>
-              {parts.length === 0 ? <div className="m-empty">Belum ada porsi pembayaran yang ditautkan ke akun sponsor ini.</div> : parts.map((p: any) => {
+              {parts.length === 0 ? (
+                <StateMessage
+                  message="Belum ada tagihan sponsor yang ditautkan ke akun ini. Tagihan akan muncul setelah tim memakai subsidimu."
+                  actionHref="/merch/my"
+                  actionLabel="Kembali ke akun"
+                />
+              ) : parts.map((p: any) => {
                 const o = orders.find((x: any) => x.id === p.order_id)
                 return (
                   <div key={p.id} className="m-card m-card-soft m-row-between" style={{ padding: 10 }}>

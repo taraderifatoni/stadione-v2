@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { PRODUCTS, PALETTES, SIZES, ZONES } from "@/lib/merch/catalog"
-import { api, postJson, fmtIdr, Alert, NoticeView, useNotice, useMe, LoginPrompt, KitPreview, paletteOf, basePriceOf } from "../../_ui"
+import { api, postJson, fmtIdr, Alert, NoticeView, useNotice, useMe, NeedLogin, KitPreview, paletteOf, basePriceOf } from "../../_ui"
 
 const PAYER_MODES = [
   { key: "Ketua", title: "Ketua tim", desc: "Ketua membayar seluruh tagihan tim dalam satu porsi." },
@@ -64,20 +64,20 @@ export default function TeamNewPage() {
   }
 
   if (loading) return <div className="m-wrap m-wrap-narrow"><div className="m-empty">Memuat…</div></div>
-  if (!me) return <div className="m-wrap m-wrap-narrow"><LoginPrompt text="Masuk untuk membuat pesanan tim" /></div>
+  if (!me) return <div className="m-wrap m-wrap-narrow"><NeedLogin title="Masuk untuk membuat pesanan tim" /></div>
 
   return (
     <div className="m-wrap m-wrap-narrow">
       <div className="m-kicker">Pesanan tim</div>
       <h1 className="m-h2" style={{ margin: "6px 0 6px" }}>Buat tim &amp; kumpulkan roster</h1>
-      <p className="m-lead" style={{ fontSize: 14 }}>Undang anggota lewat tautan acak, kunci daftar setelah lengkap, lalu minta persetujuan harga server sebelum membagi tagihan.</p>
+      <p className="m-lead" style={{ fontSize: 14 }}>Undang anggota lewat tautan, kunci daftar setelah lengkap, lalu setujui harga sebelum membagi tagihan.</p>
       <NoticeView notice={notice} />
 
       {created ? (
         <div className="m-card m-card-lime m-stack" style={{ marginTop: 16 }}>
           <h2 className="m-h3" style={{ margin: 0 }}>Tim “{created.team.name}” siap</h2>
           <p className="m-small m-muted" style={{ margin: 0 }}>
-            Bagikan tautan undangan ini ke anggota. Tautan hanya ditampilkan sekali; server menyimpan hash-nya dan berlaku 72 jam (dapat dicabut/diputar ulang dari halaman tim).
+            Bagikan tautan undangan ini ke anggota. Tautan hanya tampil sekali dan berlaku 72 jam — kamu bisa membuat tautan baru atau mencabutnya kapan saja dari halaman tim.
           </p>
           {created.link && (
             <div className="m-row">

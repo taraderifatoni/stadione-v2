@@ -4,13 +4,13 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { PRODUCTS } from "@/lib/merch/catalog"
 import {
-  api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, LoginPrompt, StatePill, fileToDataUrl,
+  api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, NeedLogin, StatePill, fileToDataUrl,
 } from "../_ui"
 
 const QC_LABELS: Record<string, string> = {
   qty_size: "Jumlah & ukuran sesuai roster",
   name_number: "Nama & nomor punggung benar",
-  logo_color_stitch: "Logo, warna & jahitan sesuai proof",
+  logo_color_stitch: "Logo, warna & jahitan sesuai contoh desain",
 }
 const QC_KEYS = ["qty_size", "name_number", "logo_color_stitch"]
 const NEXT_STEPS: Record<string, { to: string; label: string }[]> = {
@@ -186,9 +186,9 @@ export default function PartnerPage() {
     setBusy("proof:" + orderId); setError("")
     try {
       const dataUrl = await fileToDataUrl(file)
-      const up = await postJson("/api/merch/assets", { data: dataUrl, filename: file.name || "proof", kind: "proof_image", licenseAttested: true })
-      if (!up.ok) { setError(up.data?.error || "Gagal mengunggah proof"); return }
-      await act({ action: "proof_attach", vendorId, orderId, assetId: up.data.asset.id }, "Proof terpasang. Pembeli dapat menyetujui proof.", "proof:" + orderId)
+      const up = await postJson("/api/merch/assets", { data: dataUrl, filename: file.name || "contoh-desain", kind: "proof_image", licenseAttested: true })
+      if (!up.ok) { setError(up.data?.error || "Gagal mengunggah contoh desain"); return }
+      await act({ action: "proof_attach", vendorId, orderId, assetId: up.data.asset.id }, "Contoh desain terpasang. Pembeli sudah bisa menyetujuinya.", "proof:" + orderId)
     } finally { setBusy("") }
   }
 
@@ -208,7 +208,7 @@ export default function PartnerPage() {
   }
 
   if (meLoading || loading) return <div className="m-wrap"><div className="m-empty">Memuat portal vendor…</div></div>
-  if (!me) return <div className="m-wrap m-wrap-narrow"><LoginPrompt text="Masuk untuk membuka portal vendor" /></div>
+  if (!me) return <div className="m-wrap m-wrap-narrow"><NeedLogin title="Masuk untuk membuka portal vendor" /></div>
 
   const isOwner = vendor && (vendor.owner_id === me.user.id || myRoles.includes("vendor_owner"))
 
@@ -219,7 +219,7 @@ export default function PartnerPage() {
           <div className="m-kicker">Portal vendor partner</div>
           <h1 className="m-h2" style={{ margin: "6px 0 4px" }}>{vendor ? vendor.name : "Daftarkan vendor produksi"}</h1>
           <p className="m-small m-muted" style={{ margin: 0 }}>
-            Kelola layanan &amp; profil produksi, kapasitas slot, penawaran, proof, QC, dan alur produksi sampai diterima.
+            Kelola layanan &amp; profil produksi, kapasitas slot, penawaran, contoh desain, cek kualitas, dan pengiriman sampai diterima.
           </p>
         </div>
         <div className="m-btn-row">
@@ -238,7 +238,7 @@ export default function PartnerPage() {
       {!vendor ? (
         <form className="m-card m-stack" onSubmit={createVendor} style={{ maxWidth: 640 }}>
           <h2 className="m-h3" style={{ margin: 0 }}>Daftar vendor baru</h2>
-          <p className="m-small m-muted" style={{ margin: 0 }}>Vendor harus diverifikasi admin sebelum dapat menerima pesanan. Semua data produksi diisi jujur; paket produksi tidak akan dibuat jika data wajib belum lengkap.</p>
+          <p className="m-small m-muted" style={{ margin: 0 }}>Vendor harus diverifikasi admin sebelum dapat menerima pesanan. Semua data produksi diisi jujur agar pesanan bisa segera diproses.</p>
           <div className="m-form-grid">
             <div className="m-field">
               <label htmlFor="v-slug">Slug vendor (3–48 huruf kecil/angka/-)</label>
@@ -358,7 +358,7 @@ export default function PartnerPage() {
                     <label className="m-check"><input type="checkbox" checked={sSample} onChange={e => setSSample(e.target.checked)} /> Sampel produksi sudah disetujui</label>
                   </div>
                   <div>
-                    <div className="m-label" style={{ marginBottom: 6 }}>Checklist QC yang dijalankan (semua wajib untuk paket produksi lengkap)</div>
+                    <div className="m-label" style={{ marginBottom: 6 }}>Daftar cek kualitas yang dijalankan (wajib lengkap sebelum produksi)</div>
                     <div className="m-row" style={{ gap: 12 }}>
                       {QC_KEYS.map(k => (
                         <label key={k} className="m-check">
@@ -561,31 +561,31 @@ export default function PartnerPage() {
                       <div className="m-row" style={{ gap: 6 }}>
                         <StatePill state={o.state} />
                         <StatePill state={state} />
-                        {packet && (packet.blocked_reason ? <span className="m-pill m-pill-warn">Paket tertahan</span> : <span className="m-pill m-pill-ok">Paket lengkap</span>)}
+                        {packet && (packet.blocked_reason ? <span className="m-pill m-pill-warn">Data produksi tertahan</span> : <span className="m-pill m-pill-ok">Data produksi siap</span>)}
                       </div>
                     </div>
 
                     <div className="m-row" style={{ gap: 8 }}>
                       <span className="m-pill">{snapshot?.design?.product || "Produk"} · {snapshot?.qty || 0} pcs</span>
-                      <span className="m-pill">Proof {buyerApproved ? `disetujui ${fmtDate(f.proof_approved_at)}` : "menunggu disetujui pembeli"}</span>
+                      <span className="m-pill">Contoh desain {buyerApproved ? `disetujui ${fmtDate(f.proof_approved_at)}` : "menunggu persetujuan pembeli"}</span>
                       {f.carrier && <span className="m-pill">{f.carrier} {f.tracking_no || ""}</span>}
-                      {packet && <Link href={`/api/merch/orders/${o.id}/packet`} className="m-btn m-btn-sm" target="_blank" rel="noreferrer">Lihat paket</Link>}
+                      {packet && <Link href={`/api/merch/orders/${o.id}/packet`} className="m-btn m-btn-sm" target="_blank" rel="noreferrer">Lihat rincian</Link>}
                     </div>
-                    {packet?.blocked_reason && <Alert kind="info">Paket produksi tertahan: {packet.blocked_reason}. Lengkapi data layanan (profil produksi, QC 3/3, mesh UV vendor bila ada) lalu regenerasi paket.</Alert>}
+                    {packet?.blocked_reason && <Alert kind="info">Data produksi tertahan: {packet.blocked_reason}. Lengkapi data layanan dan cek kualitas, lalu perbarui data produksi.</Alert>}
 
                     {o.state !== "paid" && <Alert kind="info">Pesanan belum lunas penuh. Produksi tidak dapat dimulai sampai pembayaran lunas.</Alert>}
 
                     {(canOps || isOwner) && (
                       <div className="m-form-grid">
                         <div className="m-field">
-                          <div className="m-label">Unggah proof produksi (PNG/JPEG/WebP)</div>
+                          <div className="m-label">Unggah contoh desain dari pembuat (PNG/JPEG/WebP)</div>
                           <div className="m-row">
-                            <label className="m-btn m-btn-sm" htmlFor={`proof-${o.id}`}>{busy === "proof:" + o.id ? "Mengunggah…" : "Pilih file proof"}</label>
+                            <label className="m-btn m-btn-sm" htmlFor={`proof-${o.id}`}>{busy === "proof:" + o.id ? "Mengunggah…" : "Pilih foto contoh desain"}</label>
                             <input id={`proof-${o.id}`} type="file" accept="image/png,image/jpeg,image/webp" style={{ display: "none" }}
                               onChange={e => { const file = e.target.files?.[0]; if (file) uploadProof(o.id, file) }} />
                             <button type="button" className="m-btn m-btn-sm" disabled={busy === "pkt:" + o.id}
-                              onClick={() => act({ action: "production_packet", vendorId, orderId: o.id }, "Paket produksi diregenerasi.", "pkt:" + o.id)}>
-                              {busy === "pkt:" + o.id ? "Membuat paket…" : "Regenerasi paket"}
+                              onClick={() => act({ action: "production_packet", vendorId, orderId: o.id }, "Data produksi diperbarui.", "pkt:" + o.id)}>
+                              {busy === "pkt:" + o.id ? "Memperbarui…" : "Perbarui data produksi"}
                             </button>
                           </div>
                         </div>
@@ -641,11 +641,11 @@ export default function PartnerPage() {
                             {busy === `adv:${o.id}` ? "Memproses…" : s.label}
                           </button>
                         ))}
-                        {state === "accepted" && !buyerApproved && <span className="m-small m-muted">Menunggu persetujuan proof dari pembeli sebelum mulai produksi.</span>}
+                        {state === "accepted" && !buyerApproved && <span className="m-small m-muted">Menunggu pembeli menyetujui contoh desain sebelum mulai produksi.</span>}
                       </div>
                     )}
                     {state === "qc_failed" && (
-                      <Alert kind="error">QC gagal. Perbaiki produksi lalu ulangi dari produksi ulang bila proof sudah disetujui.</Alert>
+                      <Alert kind="error">Cek kualitas belum lulus. Perbaiki hasil produksi lalu mulai produksi ulang setelah contoh desain disetujui.</Alert>
                     )}
                     {state === "qc_failed" && (canOps || isOwner) && (
                       <div>

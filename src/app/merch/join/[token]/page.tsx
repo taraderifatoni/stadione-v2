@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { SIZES } from "@/lib/merch/catalog"
-import { api, postJson, fmtDate, Alert, NoticeView, useNotice, useMe, LoginPrompt, KitPreview, StatePill } from "../../_ui"
+import { api, postJson, fmtDate, Alert, NoticeView, useNotice, useMe, NeedLogin, StateMessage, KitPreview } from "../../_ui"
 
 export default function JoinTeamPage() {
   const params = useParams<{ token: string }>()
@@ -26,7 +26,7 @@ export default function JoinTeamPage() {
   const load = useCallback(async () => {
     const r = await api(`/api/merch/join/${token}`)
     if (!r.ok) {
-      setError(r.status === 410 ? "Undangan kedaluwarsa atau sudah dicabut. Minta tautan baru ke ketua tim." : (r.data?.error || "Undangan tidak ditemukan"))
+      setError("Tautan undangan ini sudah tidak berlaku. Minta ketua tim mengirim yang baru.")
       setData(null)
     } else { setData(r.data); setError("") }
     setLoading(false)
@@ -57,9 +57,13 @@ export default function JoinTeamPage() {
     return (
       <div className="m-wrap m-wrap-narrow">
         <div className="m-kicker">Undangan tim</div>
-        <h1 className="m-h2" style={{ margin: "6px 0 14px" }}>Tautan undangan tidak aktif</h1>
-        <Alert kind="error">{error || "Undangan tidak ditemukan"}</Alert>
-        <div className="m-btn-row" style={{ marginTop: 14 }}><Link href="/merch" className="m-btn">Kembali ke Merch</Link></div>
+        <h1 className="m-h2" style={{ margin: "6px 0 14px" }}>Tautan undangan tidak berlaku</h1>
+        <StateMessage
+          kind="error"
+          message={error || "Tautan undangan ini sudah tidak berlaku. Minta ketua tim mengirim yang baru."}
+          actionHref="/merch"
+          actionLabel="Kembali ke Merch"
+        />
       </div>
     )
   }
@@ -121,12 +125,15 @@ export default function JoinTeamPage() {
               </div>
             </div>
           ) : !me ? (
-            <>
-              <LoginPrompt text="Masuk untuk bergabung ke tim" />
-              <div className="m-card m-small m-muted">Setelah masuk, Anda kembali ke halaman Merch dan dapat membuka ulang tautan undangan ini dari ketua tim.</div>
-            </>
+            <NeedLogin title="Masuk untuk bergabung ke tim" />
           ) : !canJoin ? (
-            <Alert kind="error">{team.locked ? "Roster tim sudah dikunci — tidak menerima anggota baru." : "Kuota target tim sudah penuh."}</Alert>
+            <StateMessage
+              kind="error"
+              title={team.locked ? "Daftar tim sudah dikunci" : "Kuota tim sudah penuh"}
+              message={team.locked ? "Ketua tim sudah mengunci daftar pemain, jadi anggota baru belum bisa masuk." : "Kuota pesanan tim ini sudah penuh."}
+              actionHref="/merch"
+              actionLabel="Kembali ke Merch"
+            />
           ) : (
             <form className="m-card m-stack" onSubmit={submit}>
               <h2 className="m-h3" style={{ margin: 0 }}>Isi data cetak Anda</h2>

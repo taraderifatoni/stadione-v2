@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, LoginPrompt, StatePill } from "../_ui"
+import { api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, NeedLogin, StateMessage, StatePill } from "../_ui"
 
 export default function CheckoutPage() {
   const { me, loading: meLoading } = useMe()
@@ -109,16 +109,27 @@ export default function CheckoutPage() {
       <h1 className="m-h2" style={{ margin: "6px 0 14px" }}>Konfirmasi &amp; pembayaran</h1>
       <NoticeView notice={notice} />
       {needLogin || (!me && (quoteId || orderId)) ? (
-        <LoginPrompt text="Masuk untuk melanjutkan checkout" />
+        <NeedLogin title="Masuk untuk melanjutkan checkout" />
       ) : !quoteId && !orderId ? (
-        <div className="m-empty m-stack">
-          <strong>Belum ada penawaran yang dipilih.</strong>
-          <span>Mulai dari Studio untuk membuat penawaran resmi terlebih dahulu.</span>
-          <div><Link href="/merch/studio/new" className="m-btn m-btn-primary">Buka Studio</Link></div>
-        </div>
+        <StateMessage
+          title="Belum ada penawaran yang dipilih"
+          message="Mulai dari Studio untuk membuat penawaran resmi terlebih dahulu."
+          actionHref="/merch/studio/new"
+          actionLabel="Buka Studio"
+        />
       ) : (
         <div className="m-stack">
-          {error && <Alert kind="error">{error}</Alert>}
+          {error && !quote && !order ? (
+            <StateMessage
+              kind="error"
+              title="Checkout tidak bisa dimuat"
+              message={error}
+              actionHref="/merch/studio/new"
+              actionLabel="Buat penawaran baru"
+            />
+          ) : error ? (
+            <Alert kind="error">{error}</Alert>
+          ) : null}
 
           {quote && !order && (
             <>
@@ -163,7 +174,7 @@ export default function CheckoutPage() {
 
               <div className="m-card m-stack">
                 <h2 className="m-h3" style={{ margin: 0 }}>Data pengiriman</h2>
-                <p className="m-small m-muted" style={{ margin: 0 }}>Hanya informasi unik ini yang perlu diketik; zona ongkir sudah dihitung server dari penawaran.</p>
+                <p className="m-small m-muted" style={{ margin: 0 }}>Isi data penerima di bawah. Ongkir sudah dihitung sesuai penawaran.</p>
                 <div className="m-form-grid">
                   <div className="m-field">
                     <label htmlFor="ship-name">Nama penerima</label>
@@ -237,8 +248,8 @@ export default function CheckoutPage() {
                     </div>
                   ))}
                 </div>
-                {order.state === "paid" && <Alert kind="ok">Pesanan sudah lunas penuh. Lanjut ke detail pesanan untuk proof dan produksi.</Alert>}
-                {order.state === "expired" && <Alert kind="error">Pesanan kedaluwarsa dan hold kapasitas telah dilepas. Buat penawaran baru.</Alert>}
+                {order.state === "paid" && <Alert kind="ok">Pesanan sudah lunas penuh. Lanjut ke detail pesanan untuk melihat contoh desain dan proses produksi.</Alert>}
+                {order.state === "expired" && <Alert kind="error">Pesanan kedaluwarsa dan jadwal produksi telah dilepas. Buat penawaran baru untuk memesan lagi.</Alert>}
                 <div className="m-btn-row">
                   <Link href={`/merch/orders/${order.id}`} className="m-btn m-btn-primary">Buka detail pesanan →</Link>
                   <Link href="/merch/my" className="m-btn">Kembali ke akun</Link>

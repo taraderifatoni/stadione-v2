@@ -4,8 +4,9 @@ import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { SIZES, ZONES } from "@/lib/merch/catalog"
+import { loginHref } from "@/lib/merch/login-redirect"
 import {
-  api, postJson, fmtIdr, Alert, useNotice, NoticeView, useMe, LoginPrompt, KitPreview, SectionHead,
+  api, postJson, fmtIdr, Alert, useNotice, NoticeView, useMe, NeedLogin, StateMessage, useLoginHref, KitPreview, SectionHead,
 } from "../../_ui"
 
 export default function StoreDetailPage() {
@@ -15,6 +16,7 @@ export default function StoreDetailPage() {
   const router = useRouter()
   const { me, loading: meLoading } = useMe()
   const { notice, show } = useNotice()
+  const loginUrl = useLoginHref()
 
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
@@ -33,7 +35,7 @@ export default function StoreDetailPage() {
   useEffect(() => { load() }, [load])
 
   async function buy(productId: string) {
-    if (!me) { router.push("/login?redirect=/merch"); return }
+    if (!me) { router.push(loginHref(`${window.location.pathname}${window.location.search}`)); return }
     setBuying(productId); setError("")
     try {
       const r = await postJson("/api/merch/quote", {
@@ -49,8 +51,13 @@ export default function StoreDetailPage() {
   if (!data) {
     return (
       <div className="m-wrap m-wrap-narrow">
-        <Alert kind="error">{error || "Toko tidak ditemukan"}</Alert>
-        <div style={{ marginTop: 12 }}><Link href="/merch/store" className="m-btn">Kembali ke direktori toko</Link></div>
+        <StateMessage
+          kind="error"
+          title="Toko tidak ditemukan"
+          message={error || "Toko yang kamu cari belum tayang atau tautannya sudah berubah."}
+          actionHref="/merch/store"
+          actionLabel="Lihat semua toko"
+        />
       </div>
     )
   }
@@ -76,7 +83,7 @@ export default function StoreDetailPage() {
       <div className="m-card m-stack" style={{ marginBottom: 18 }}>
         <div className="m-panel-title" style={{ marginBottom: 0 }}>
           <h2 className="m-h3" style={{ margin: 0 }}>Pilihan pembelian</h2>
-          <span className="m-small m-muted">Harga &amp; kapasitas diverifikasi server saat checkout</span>
+          <span className="m-small m-muted">Harga dan ketersediaan dicek lagi saat kamu checkout</span>
         </div>
         <div className="m-row" style={{ gap: 10 }}>
           <span className="m-label">Jumlah</span>
@@ -103,12 +110,15 @@ export default function StoreDetailPage() {
             </select>
           </div>
         </div>
-        {!me && <Alert kind="info">Masuk dengan akun terverifikasi untuk memesan dari toko resmi.</Alert>}
       </div>
 
       <SectionHead kicker="Katalog toko" title={`${products.length} produk tayang`} />
       {products.length === 0 ? (
-        <div className="m-empty">Toko ini belum memiliki produk yang tayang.</div>
+        <StateMessage
+          message="Toko ini belum punya produk yang tayang saat ini."
+          actionHref="/merch/store"
+          actionLabel="Lihat toko lain"
+        />
       ) : (
         <div className="m-grid m-grid-products">
           {products.map((p: any) => (
@@ -128,7 +138,7 @@ export default function StoreDetailPage() {
                   <span className="m-small m-muted">{p.preorder ? "Preorder" : `Stok ${p.stock}`}</span>
                 </div>
                 {!me ? (
-                  <Link href="/login?redirect=/merch" className="m-btn m-btn-primary m-btn-block">Masuk untuk beli</Link>
+                  <Link href={loginUrl} className="m-btn m-btn-primary m-btn-block">Masuk</Link>
                 ) : (
                   <button type="button" className="m-btn m-btn-primary m-btn-block" disabled={buying === p.id || (!p.preorder && p.stock < qty)}
                     onClick={() => buy(p.id)}>
@@ -144,7 +154,7 @@ export default function StoreDetailPage() {
 
       {!me && (
         <div style={{ marginTop: 20 }}>
-          <LoginPrompt text="Masuk untuk membeli dari toko resmi" />
+          <NeedLogin title="Masuk untuk membeli dari toko resmi" />
         </div>
       )}
     </div>

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import {
-  api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, LoginPrompt, StatePill, KitPreview, designToKit,
+  api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, NeedLogin, StateMessage, StatePill, KitPreview, designToKit,
 } from "../_ui"
 
 export default function CreatorPage() {
@@ -40,8 +40,20 @@ export default function CreatorPage() {
   }
 
   if (meLoading || loading) return <div className="m-wrap"><div className="m-empty">Memuat hub kreator…</div></div>
-  if (!me) return <div className="m-wrap m-wrap-narrow"><LoginPrompt text="Masuk ke hub kreator" /></div>
-  if (!data) return <div className="m-wrap"><Alert kind="error">{error || "Hub kreator tidak tersedia"}</Alert></div>
+  if (!me) return <div className="m-wrap m-wrap-narrow"><NeedLogin title="Masuk ke hub kreator" /></div>
+  if (!data) {
+    return (
+      <div className="m-wrap m-wrap-narrow">
+        <StateMessage
+          kind="error"
+          title="Hub kreator belum bisa dibuka"
+          message={error || "Data kreator gagal dimuat. Coba lagi sebentar."}
+          actionHref="/merch/my"
+          actionLabel="Kembali ke akun"
+        />
+      </div>
+    )
+  }
 
   const designs = data.designs || []
   const licenses = data.licenses || []
@@ -99,7 +111,13 @@ export default function CreatorPage() {
 
           <div className="m-card m-stack">
             <h2 className="m-h3" style={{ margin: 0 }}>Komisi &amp; royalti</h2>
-            {commissions.length === 0 ? <div className="m-empty">Belum ada komisi/royalti tercatat.</div> : (
+            {commissions.length === 0 ? (
+              <StateMessage
+                message="Belum ada komisi atau royalti tercatat. Buat dan ajukan desainmu untuk mulai mendapatkan royalti."
+                actionHref="/merch/studio/new"
+                actionLabel="Buat desain baru"
+              />
+            ) : (
               <div className="m-table-wrap">
                 <table className="m-table">
                   <thead><tr><th>Jenis</th><th>Nominal</th><th>Status</th><th>Dibuat</th></tr></thead>
@@ -118,7 +136,13 @@ export default function CreatorPage() {
 
         <div className="m-card m-stack">
           <h2 className="m-h3" style={{ margin: 0 }}>Desain saya ({designs.length})</h2>
-          {designs.length === 0 ? <div className="m-empty">Belum ada desain. <Link href="/merch/studio/new" className="m-link">Buat desain pertama</Link>.</div> : (
+          {designs.length === 0 ? (
+            <StateMessage
+              message="Belum ada desain tersimpan. Buat desain pertamamu di Studio lalu ajukan lisensinya di sini."
+              actionHref="/merch/studio/new"
+              actionLabel="Buat desain pertama"
+            />
+          ) : (
             designs.map((d: any) => {
               const lic = licByDesign.get(d.id)
               return (
