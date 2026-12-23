@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { C, ACCENTS } from "@/lib/design"
 import { BottomNav } from "./BottomNav"
@@ -8,7 +9,13 @@ import { PublicHeader } from "./PublicHeader"
 /** Responsive shell for the public Stadione site: top header on desktop, bottom tabs on mobile. */
 export function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/"
-  const isHome = pathname === "/" || pathname.startsWith("/mitra")
+  const isHome =
+    pathname === "/" ||
+    pathname.startsWith("/mitra") ||
+    pathname === "/my-bookings" ||
+    pathname.startsWith("/my-bookings/") ||
+    pathname === "/notifications" ||
+    pathname.startsWith("/notifications/")
   const isWide = pathname === "/venues" || pathname === "/news"
 
   return (
@@ -31,7 +38,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               <a href="/merch">Merch</a>
               <a href="/fitness">Fitness</a>
               <a href="/academy">Akademi</a>
-              <a href="/news">Berita</a>
+              <Link href="/news">Berita</Link>
               <a href="/profile">Profil</a>
             </nav>
             <small>&copy; {new Date().getFullYear()} Stadione. Saatnya ikut main.</small>
