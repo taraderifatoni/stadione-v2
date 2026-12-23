@@ -5,8 +5,9 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import {
-  fmtIdr, fmtDate, Alert, useMe, LoginPrompt, StatePill, SectionHead, KitPreview, KitTurntable, designToKit,
+  fmtIdr, fmtDate, Alert, useMe, LoginPrompt, StatePill, SectionHead, KitPreview, designToKit,
 } from "../_ui"
+import { Kit3D } from "../_kit3d"
 
 const PORTALS = [
   { href: "/merch/team/new", roles: ["buyer", "team_owner"], title: "Tim & undangan", desc: "Buat tim, ajak anggota lewat tautan, dan pesan jersey bareng." },
@@ -95,8 +96,8 @@ export function MyView({ me, loading = false }: { me: any; loading?: boolean; si
             </div>
             <div className="m-hero-art">
               <div className="m-kit-stage" style={{ width: "100%", maxWidth: 380 }}>
-                <KitTurntable spec={{ product: "Bola", template: 3, colors: ["#84102D", "#F8F7F4", "#101010"], name: "TIMMU", number: "10" }} />
-                <span className="m-small m-muted" style={{ textAlign: "center" }}>Geser untuk memutar jersey</span>
+                <Kit3D spec={{ product: "Bola", template: 3, colors: ["#84102D", "#F8F7F4", "#101010"], name: "TIMMU", number: "10" }} bottom="shorts" outer="none" showControls={false} />
+                <span className="m-small m-muted" style={{ textAlign: "center" }}>Geser untuk memutar. Celana hanya untuk dilihat.</span>
               </div>
             </div>
           </div>

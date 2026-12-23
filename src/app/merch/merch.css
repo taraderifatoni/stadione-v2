@@ -307,15 +307,17 @@
 .merch-root .pub-header .pub-header-icon { color: #C9C8CE; }
 .m-tabs-inner { width: 100%; justify-content: flex-start; }
 
-/* Jersey putar 360° */
-.kit-turn { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
-.kit-turn-stage { position: relative; width: min(100%, 340px); aspect-ratio: 400 / 410; perspective: 900px; cursor: grab; outline-offset: 4px; }
-.kit-turn-stage:active { cursor: grabbing; }
-.kit-turn-rot { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
-.kit-turn-rot svg { width: 100%; height: 100%; display: block; }
-.kit-turn-shadow { position: absolute; left: 18%; right: 18%; bottom: -2%; height: 5%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.35), transparent); filter: blur(2px); }
-.m-hero .kit-turn-stage:focus-visible { outline: 3px solid var(--crimson); }
 .merch-root button.m-btn { font-weight: 700; font-size: 14px; }
 .merch-root button.m-btn-sm { font-size: 12px; }
 .merch-root button.m-btn-lg { font-size: 15px; }
 .merch-root button.m-tab { font-weight: 700; font-size: 14px; }
+
+/* Manekin 3D (Kit3D) */
+.kit3d { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.kit3d-stage { position: relative; width: min(100%, 420px); aspect-ratio: 3 / 4; cursor: grab; outline-offset: 4px; touch-action: pan-y; }
+.kit3d-stage:active { cursor: grabbing; }
+.kit3d-poster { position: absolute; inset: 0; display: grid; place-items: center; opacity: .9; }
+.kit3d-poster .kit-wrap, .kit3d-poster .kit-ph { width: 80%; }
+.kit3d-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.kit3d-seg { display: inline-flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.kit3d-seg .on { background: var(--crimson); color: #fff; }

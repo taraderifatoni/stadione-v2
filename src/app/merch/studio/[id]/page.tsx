@@ -7,6 +7,7 @@ import {
   PRODUCTS, FONTS, SIZES, ZONES, POSITIONS, PALETTES,
   sleeveOptions, collarVisible, supportsNameNumber, estimateUnitIdr,
 } from "@/lib/merch/catalog"
+import { Kit3D } from "../../_kit3d"
 import {
   api, postJson, fmtIdr, paletteOf, paletteIndex, KitPreview, Alert, NoticeView, useNotice, useMe, LoginPrompt, fmtDate,
 } from "../../_ui"
@@ -46,7 +47,6 @@ export default function StudioPage() {
   const fileRef = useRef<HTMLInputElement | null>(null)
 
   const [view, setView] = useState<"front" | "back" | "spin">("front")
-  const [meshState, setMeshState] = useState<"idle" | "none" | "found">("idle")
 
   const [opts, setOpts] = useState<any>({ options: [], shipping: null, rfq: false })
   const [slotId, setSlotId] = useState("")
@@ -140,20 +140,6 @@ export default function StudioPage() {
 
   // Invalidate quote when spec changes
   useEffect(() => { setQuote(null); setQuoteError("") }, [product, template, palette, font, collar, sleeve, nameText, numberText, position, qty, size, zone, slotId, logo?.id])
-
-  // Check approved vendor mesh availability for spin view
-  useEffect(() => {
-    if (view !== "spin") { setMeshState("idle"); return }
-    const opt = (opts.options || []).find((o: any) => o.slot_id === slotId)
-    if (!opt?.vendor_id) { setMeshState("none"); return }
-    let cancelled = false
-    ;(async () => {
-      const r = await api(`/api/merch/mesh?vendorId=${encodeURIComponent(opt.vendor_id)}&product=${encodeURIComponent(product)}&template=${template}`)
-      if (cancelled) return
-      setMeshState(r.ok ? "found" : "none")
-    })()
-    return () => { cancelled = true }
-  }, [view, slotId, product, template, opts.options])
 
   const kitSpec = useMemo(() => ({
     product, template, colors, font, collar, sleeve,
@@ -309,23 +295,21 @@ export default function StudioPage() {
               <div className="m-kit-tabs">
                 <button type="button" className="m-choice" style={{ flexDirection: "row", width: "auto", padding: "7px 12px" }} data-active={view === "front"} onClick={() => setView("front")}>Depan</button>
                 <button type="button" className="m-choice" style={{ flexDirection: "row", width: "auto", padding: "7px 12px" }} data-active={view === "back"} onClick={() => setView("back")}>Belakang</button>
-                <button type="button" className="m-choice" style={{ flexDirection: "row", width: "auto", padding: "7px 12px" }} data-active={view === "spin"} onClick={() => setView("spin")}>Putar 360°</button>
+                <button type="button" className="m-choice" style={{ flexDirection: "row", width: "auto", padding: "7px 12px" }} data-active={view === "spin"} onClick={() => setView("spin")}>Manekin 3D</button>
               </div>
-              <KitPreview spec={previewSpec} back={view === "back"} spin={view === "spin"} />
+              {view === "spin"
+                ? <Kit3D spec={previewSpec} bottom="shorts" outer="none" showControls />
+                : <KitPreview spec={previewSpec} back={view === "back"} />}
               {view === "back" && !nameAllowed && (
                 <p className="m-small m-muted" style={{ margin: 0 }}>Kategori {product} tidak memiliki panel nama/nomor punggung.</p>
               )}
               {view === "spin" && (
-                <p className="m-small" style={{ margin: 0, color: "var(--m-ink-2)" }}>
-                  {meshState === "found"
-                    ? "Mesh UV vendor yang disetujui tersedia untuk kategori ini."
-                    : meshState === "none"
-                      ? "Mesh UV / pola panel vendor yang disetujui belum tersedia untuk kategori ini — pratinjau 360° memakai rotasi SVG 2D (fallback)."
-                      : "Memeriksa ketersediaan mesh UV vendor…"}
+                <p className="m-small m-muted" style={{ margin: 0 }}>
+                  Celana dan luaran hanya untuk dilihat. Yang dipesan saat ini adalah jersey.
                 </p>
               )}
               <div className="m-row-between">
-                <span className="m-small m-muted">Pratinjau ilustratif 2D — bukan pola potong atau acuan warna final.</span>
+                <span className="m-small m-muted">Tampilan ilustrasi. Warna di layar bisa sedikit berbeda dari hasil cetak.</span>
                 <span className="m-pill">Motif {template + 1}/30 · {palette + 1}/10</span>
               </div>
             </div>

@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { PRODUCTS, MOTIF_NAMES, PALETTES, estimateUnitIdr, discountPctFor } from "@/lib/merch/catalog"
-import { KitPreview, KitTurntable, fmtIdr, paletteOf, basePriceOf, SectionHead } from "./_ui"
+import { KitPreview, fmtIdr, paletteOf, basePriceOf, SectionHead } from "./_ui"
+import { Kit3D } from "./_kit3d"
 
 const QTY_OPTIONS = [1, 12, 24, 50, 100]
 const PRODUCT_HINTS: Record<string, string> = {
@@ -74,9 +75,9 @@ export default function MerchHomePage() {
           </div>
           <div className="m-hero-art">
             <div className="m-kit-stage" style={{ width: "100%" }}>
-              <KitTurntable spec={heroSpec} />
+              <Kit3D spec={heroSpec} bottom="shorts" outer="none" showControls={false} />
               <div className="m-row-between">
-                <span className="m-small m-muted">Geser untuk memutar jersey</span>
+                <span className="m-small m-muted">Geser untuk memutar. Celana hanya untuk dilihat.</span>
                 <span className="m-pill m-pill-lime">Estimasi {fmtIdr(estimateUnitIdr({ product: "Bola", qty: 12 }))}/pcs</span>
               </div>
             </div>
