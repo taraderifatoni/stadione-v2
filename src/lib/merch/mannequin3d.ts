@@ -10,7 +10,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js"
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
 import { drawKit, type KitSpec } from "./svg"
 
-export type Bottom = "shorts" | "none"
+export type Bottom = "shorts" | "jogger" | "none"
 const TAU = Math.PI * 2
 void TAU
 
@@ -233,10 +233,12 @@ export async function createKitScene(host: HTMLElement, spec: KitSpec, bottom: B
     style(part("trim_a"), trim())
     style(part("trim_b"), trim())
     style(part("trim_c"), trim())
+    style(part("trim_d"), trim())
+    style(part("jogger"), cloth({ map: shortsTex }))
     const sleeves = hasSleeves(resolved)
     ;["sleeve"].forEach(n => { const m = part(n); if (m) m.visible = sleeves })
-    const showBottom = b !== "none"
-    ;["shorts", "trim_b"].forEach(n => { const m = part(n); if (m) m.visible = showBottom })
+    ;["shorts", "trim_b"].forEach(n => { const m = part(n); if (m) m.visible = b === "shorts" })
+    ;["jogger", "trim_d"].forEach(n => { const m = part(n); if (m) m.visible = b === "jogger" })
   }
 
   const resize = () => {

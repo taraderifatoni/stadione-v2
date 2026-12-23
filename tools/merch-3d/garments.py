@@ -106,8 +106,14 @@ print('fit shorts...')
 sidx,sP,sF=fit(shortsV,ds,ws,0.005,[])
 # add shorts to BVH for jersey clearance
 bmS=make_bm(sP,sF); shortsBVH=BVHTree.FromBMesh(bmS)
+JOG_HEM=0.14
+jogV=(~isarm)&(y>=JOG_HEM-0.06)&(y<=WAIST+0.04)
+def dg(idx):
+    yy=H[idx,1]; return 0.012+0.034*smooth(0.2,0.6,yy)+0.008*smooth(0.9,WAIST,yy)
+gidx,gP,gF=fit(jogV,dg,ws,0.009,[],iters=24)
+bmG=make_bm(gP,gF); joggerBVH=BVHTree.FromBMesh(bmG)
 print('fit jersey...')
-jidx,jP,jF=fit(shirtV,dj,wj,0.007,[shortsBVH])
+jidx,jP,jF=fit(shirtV,dj,wj,0.007,[shortsBVH,joggerBVH])
 
 
 # straight "ring" body: below the chest the jersey keeps the chest silhouette (no pinch at the waist)
@@ -157,7 +163,7 @@ def final_clear(P,others,c):
     return P
 sP=final_clear(sP,[],0.004)
 bmS=make_bm(sP,sF); shortsBVH=BVHTree.FromBMesh(bmS)
-jP=final_clear(jP,[shortsBVH],0.012)
+jP=final_clear(jP,[shortsBVH,joggerBVH],0.012)
 
 # ---------- objects
 def mk_obj(name,P,faces,mat,uv=None,thick=0.0035,smooth_shade=True):
@@ -226,6 +232,9 @@ PS,SmainF,SCtrimF=bm_parts(bmL,cuff_pred)
 Pq,Fq2=sub(sP,sF,sF); bmQ=make_bm(Pq,Fq2); bmesh.ops.remove_doubles(bmQ,verts=bmQ.verts[:],dist=0.004)
 cut(bmQ,(0,WAIST,0),(0,1,0),outer=True); cut(bmQ,(0,WAIST-band,0),(0,1,0)); cut(bmQ,(0,SHORT_HEM,0),(0,1,0),inner=True)
 PQ,QmainF,QtrimF=bm_parts(bmQ,lambda c: c[1]>WAIST-band+1e-4)
+Pg,Fg=sub(gP,gF,gF); bmJ=make_bm(Pg,Fg); bmesh.ops.remove_doubles(bmJ,verts=bmJ.verts[:],dist=0.004)
+cut(bmJ,(0,WAIST,0),(0,1,0),outer=True); cut(bmJ,(0,WAIST-band,0),(0,1,0)); cut(bmJ,(0,JOG_HEM,0),(0,1,0),inner=True); cut(bmJ,(0,JOG_HEM+0.05,0),(0,1,0))
+PJ,JmainF,JtrimF=bm_parts(bmJ,lambda c: c[1]>WAIST-band+1e-4 or c[1]<JOG_HEM+0.05-1e-4)
 # body: cut head
 bpy.ops.object.select_all(action='DESELECT')
 bmH=make_bm(H[:nb],Fq)
@@ -266,5 +275,9 @@ part('trim_a',PT,TtrimF,'trim',None,0.0045)
 part('trim_c',PS,SCtrimF,'trim',None,0.0045)
 part('shorts',PQ,QmainF,'shorts',uv_short,0.0035)
 part('trim_b',PQ,QtrimF,'trim',None,0.0045)
+def uv_jog(p):
+    u,_=uv_short(p); return (u,(p[1]-JOG_HEM)/(WAIST-JOG_HEM))
+part('jogger',PJ,JmainF,'shorts',uv_jog,0.0035)
+part('trim_d',PJ,JtrimF,'trim',None,0.0045)
 bpy.ops.export_scene.gltf(filepath=OUT,export_format='GLB',export_apply=False,export_yup=False,export_image_format='NONE',use_selection=False)
 print('exported',OUT)

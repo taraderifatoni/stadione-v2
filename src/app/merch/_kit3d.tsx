@@ -5,7 +5,8 @@ import type { KitSpec } from "@/lib/merch/svg"
 import { KitPreview } from "./_ui"
 
 const BOTTOMS: Array<{ key: Bottom; label: string }> = [
-  { key: "shorts", label: "Jersey + celana" },
+  { key: "shorts", label: "Celana pendek" },
+  { key: "jogger", label: "Jogger" },
   { key: "none", label: "Jersey saja" },
 ]
 const VIEWS = [
