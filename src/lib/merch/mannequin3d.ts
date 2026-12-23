@@ -254,6 +254,24 @@ export async function createKitScene(host: HTMLElement, spec: KitSpec, bottom: B
   capButton.position.set(0, 1.826, 0.008)
   headGrp.add(capDome, capBrim, capButton)
   rig.add(headGrp)
+  const shoeMat = new THREE.MeshStandardMaterial({ color: "#141414", roughness: 0.6, metalness: 0.05 })
+  const shoes = new THREE.Group()
+  const shoeGeo = new THREE.SphereGeometry(1, 40, 28)
+  const sp = shoeGeo.getAttribute("position")
+  const pw = (v: number, e: number) => Math.sign(v) * Math.pow(Math.abs(v), e)
+  for (let i = 0; i < sp.count; i++) {
+    const x = pw(sp.getX(i), 0.62), y = pw(sp.getY(i), 0.55), z = sp.getZ(i)
+    const toe = Math.max(0, z)
+    sp.setXYZ(i, x * 0.056, (y > 0 ? y * (1 - 0.5 * toe) : y * 0.9) * 0.075 + 0.066, pw(z, 0.8) * 0.142)
+  }
+  shoeGeo.computeVertexNormals()
+  ;[1, -1].forEach(sd => {
+    const sh = new THREE.Mesh(shoeGeo, shoeMat)
+    sh.position.set(sd * 0.127, -0.013, 0.072)
+    sh.rotation.y = sd * -0.08
+    shoes.add(sh)
+  })
+  rig.add(shoes)
   const toteGrp = new THREE.Group()
   const toteBody = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.44, 0.13), new THREE.MeshStandardMaterial({ roughness: 0.9, bumpMap: bump, bumpScale: 0.3 }))
   toteBody.position.y = 0.22
@@ -307,6 +325,7 @@ export async function createKitScene(host: HTMLElement, spec: KitSpec, bottom: B
     // item views: cap on a blank head, tote bag on the plinth
     item = resolved.product === "Topi" ? "cap" : resolved.product === "Tote bag" ? "tote" : "kit"
     model.visible = item === "kit"
+    shoes.visible = item === "kit"
     headGrp.visible = item === "cap"
     toteGrp.visible = item === "tote"
     if (item === "cap") {

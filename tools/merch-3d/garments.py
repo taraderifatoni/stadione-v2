@@ -132,7 +132,8 @@ for k in range(len(jidx)):
     if r<1e-6: continue
     ux,uz=dx/r,dz/r; b=zf if uz>0 else zb
     R=1.0/math.sqrt((ux/ax_)**2+(uz/b)**2)
-    R*=1-0.06*float(smooth(1.25,1.0,jP[k,1]))+0.04*float(smooth(1.0,0.9,jP[k,1]))
+    R*=1-0.12*float(smooth(1.25,1.0,jP[k,1]))+0.07*float(smooth(1.0,0.9,jP[k,1]))
+    if uz>0: R*=1-0.06*float(smooth(1.22,1.0,jP[k,1]))*uz
     if R>r:
         r2=r+(R-r)*s_
         jP[k,0]=ux*r2; jP[k,2]=zc+uz*r2
