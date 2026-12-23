@@ -21,7 +21,7 @@ export default async function HomePage() {
   const directory = await getVenueDirectory()
   const { venues, totalVenues, totalCourts, topCities, membershipCount, academyCount } = directory
 
-  const topVenues = venues.slice(0, 6)
+  const topVenues = venues.filter((v) => v.sport !== "gym" && v.courtCount > 0).slice(0, 6)
   const news = await getPublishedArticles(3).catch(() => [])
 
   const cityLabel = topCities.length ? `${topCities.join(", ")} dan sekitarnya` : "seluruh Indonesia"

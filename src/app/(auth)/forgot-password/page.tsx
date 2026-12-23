@@ -29,7 +29,6 @@ export default function ForgotPasswordPage() {
     <div>
       <div style={{ padding: "40px 24px 24px" }}>
         <div style={{ textAlign: "center", marginBottom: 32 }}>
-          <div style={{ width: 56, height: 56, borderRadius: 16, background: C.primary, margin: "0 auto 16px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, fontWeight: 900, color: "#fff" }}>S</div>
           <div style={{ fontSize: 24, fontWeight: 800, color: C.text }}>Reset kata sandi</div>
           <div style={{ fontSize: 14, color: C.textMuted, marginTop: 4 }}>Masukkan email untuk menerima tautan reset</div>
         </div>

@@ -32,7 +32,10 @@ export default function AcademyPage() {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }: any) => setUser(data.user || null))
-    supabase.from("academies").select("*, venues(name)").limit(20).then(({ data: a }: any) => setAcademies(a || []))
+    supabase.from("academies").select("*, venues(name)").limit(20).then(({ data: a }: any) => {
+      setAcademies(a || [])
+      if (a?.length) setSelectedAcademy((cur: any) => cur || a[0])
+    })
   }, [supabase])
 
   useEffect(() => {

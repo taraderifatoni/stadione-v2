@@ -65,7 +65,7 @@ export default function MyBookingsPage() {
     }
   }
 
-  if (loading) return <div><TopBar title="Booking Saya" /><div style={{ textAlign: "center", padding: 60, color: C.textMuted }}>Loading...</div></div>
+  if (loading) return <div><TopBar title="Booking Saya" /><div style={{ textAlign: "center", padding: 60, color: C.textMuted }}>Memuat…</div></div>
 
   return (
     <div>

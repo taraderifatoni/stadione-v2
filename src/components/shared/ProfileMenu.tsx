@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Calendar, ChevronDown, CreditCard, Home, LogOut, Bell, ShieldCheck, Settings, User as UserIcon } from "lucide-react"
+import { Calendar, ChevronDown, Home, LogOut, Bell, ShieldCheck, Settings, User as UserIcon } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { UserAvatar } from "./UserAvatar"
 import type { User as SupaUser } from "@supabase/supabase-js"
@@ -13,8 +13,7 @@ const ITEMS = [
   { href: "/profile", icon: UserIcon, title: "Akun Saya", sub: "Profil, anak, dan data pribadi" },
   { href: "/my-bookings", icon: Calendar, title: "Booking Saya", sub: "Jadwal dan riwayat sewa" },
   { href: "/notifications", icon: Bell, title: "Notifikasi", sub: "Booking dan pembayaran" },
-  { href: "/profile/payments", icon: CreditCard, title: "Pembayaran", sub: "Riwayat dan metode bayar" },
-  { href: "/profile/privacy", icon: Settings, title: "Pengaturan & Keamanan", sub: "Privasi dan data akun" },
+  { href: "/profile/account", icon: Settings, title: "Pengaturan Akun", sub: "Data diri dan kata sandi" },
 ]
 
 function displayName(user: SupaUser): string {

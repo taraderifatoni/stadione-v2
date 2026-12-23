@@ -27,8 +27,13 @@ export default function FitnessPage() {
     supabase.auth.getUser().then(({ data }) => {
       if (data.user) setUser(data.user)
     })
-    supabase.from("venues").select("id, name, slug").eq("status", "active").limit(20).then(({ data: v }: any) => {
-      setVenues(v || [])
+    supabase.from("venues").select("id, name, slug, active_domains").eq("status", "active").limit(60).then(({ data: v }: any) => {
+      const all = v || []
+      const dom = (x: any) => (Array.isArray(x.active_domains) ? x.active_domains : [])
+      const gyms = all.filter((x: any) => dom(x).includes("membership"))
+      const list = gyms.length ? gyms : all
+      setVenues(list)
+      if (list.length) setSelectedVenue((cur: any) => cur || list[0])
     })
   }, [])
 

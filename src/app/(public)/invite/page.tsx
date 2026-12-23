@@ -54,7 +54,7 @@ export default function InvitePage() {
     setAccepting(false)
   }
 
-  if (loading) return <div><TopBar title="Undangan Staff" /><div style={{ textAlign: "center", padding: 60, color: C.textMuted }}>Loading...</div></div>
+  if (loading) return <div><TopBar title="Undangan Staff" /><div style={{ textAlign: "center", padding: 60, color: C.textMuted }}>Memuat…</div></div>
 
   return (
     <div>
