@@ -256,18 +256,22 @@ export async function createKitScene(host: HTMLElement, spec: KitSpec, bottom: B
   rig.add(headGrp)
   const shoeMat = new THREE.MeshStandardMaterial({ color: "#141414", roughness: 0.6, metalness: 0.05 })
   const shoes = new THREE.Group()
-  const shoeGeo = new THREE.SphereGeometry(1, 40, 28)
+  const shoeGeo = new THREE.SphereGeometry(1, 48, 32)
   const sp = shoeGeo.getAttribute("position")
   const pw = (v: number, e: number) => Math.sign(v) * Math.pow(Math.abs(v), e)
   for (let i = 0; i < sp.count; i++) {
-    const x = pw(sp.getX(i), 0.62), y = pw(sp.getY(i), 0.55), z = sp.getZ(i)
+    const yy0 = sp.getY(i), x = pw(sp.getX(i), 0.5), y = pw(yy0, yy0 < 0 ? 0.25 : 0.6), z = sp.getZ(i)
     const toe = Math.max(0, z)
-    sp.setXYZ(i, x * 0.056, (y > 0 ? y * (1 - 0.5 * toe) : y * 0.9) * 0.075 + 0.066, pw(z, 0.8) * 0.142)
+    const heel = Math.max(0, -z)
+    // sneaker: slim toe box that slopes down, snug heel that rises to the ankle
+    const w = 0.059 * (1 - 0.34 * toe * toe) * (1 - 0.12 * heel)
+    const top = y > 0 ? y * (0.075 - 0.045 * toe * toe + 0.02 * heel) : y * 0.054
+    sp.setXYZ(i, x * w, top + 0.052, pw(z, 0.7) * 0.142)
   }
   shoeGeo.computeVertexNormals()
   ;[1, -1].forEach(sd => {
     const sh = new THREE.Mesh(shoeGeo, shoeMat)
-    sh.position.set(sd * 0.127, -0.013, 0.072)
+    sh.position.set(sd * 0.127, -0.002, 0.072)
     sh.rotation.y = sd * -0.08
     shoes.add(sh)
   })
