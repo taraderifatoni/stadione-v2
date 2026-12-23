@@ -11,6 +11,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
 import { drawKit, type KitSpec } from "./svg"
 
 export type Bottom = "shorts" | "jogger" | "none"
+export type Outer = "none" | "hoodie" | "jacket"
 const TAU = Math.PI * 2
 void TAU
 
@@ -149,7 +150,7 @@ const loadKitGlb = () => (glbCache ??= new GLTFLoader().loadAsync("/merch/kit-ma
 const hasSleeves = (s: KitSpec) => !(s.product === "Basket" || (s.product === "Lari" && s.sleeve === "Singlet"))
 
 export interface KitScene {
-  setSpec(spec: KitSpec, bottom: Bottom): Promise<void>
+  setSpec(spec: KitSpec, bottom: Bottom, outer?: Outer): Promise<void>
   setAngle(deg: number): void
   getAngle(): number
   render(): void
@@ -218,7 +219,58 @@ export async function createKitScene(host: HTMLElement, spec: KitSpec, bottom: B
 
   style(part("body"), new THREE.MeshStandardMaterial({ color: "#d9d4cd", roughness: 0.55, metalness: 0.02 }))
 
-  const setSpec = async (next: KitSpec, b: Bottom) => {
+  // ---- procedural extras: hood, blank head with cap, tote bag
+  const skinMat = new THREE.MeshStandardMaterial({ color: "#d9d4cd", roughness: 0.55, metalness: 0.02 })
+  const hood = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 40, 28, Math.PI, Math.PI, 0, Math.PI * 0.86),
+    new THREE.MeshStandardMaterial({ roughness: 0.86, side: THREE.DoubleSide, bumpMap: bump, bumpScale: 0.3 }),
+  )
+  hood.scale.set(0.115, 0.075, 0.075)
+  hood.rotation.x = 1.15
+  hood.position.set(0, 1.47, -0.1)
+  rig.add(hood)
+  const headGrp = new THREE.Group()
+  const headGeo = new THREE.SphereGeometry(1, 48, 36)
+  const hp = headGeo.getAttribute("position")
+  for (let i = 0; i < hp.count; i++) {
+    const yy = hp.getY(i)
+    const t = 1 - 0.2 * Math.min(1, Math.max(0, (0.1 - yy) / 1.1))
+    hp.setXYZ(i, hp.getX(i) * 0.078 * t, yy * 0.1, hp.getZ(i) * 0.095 * t)
+  }
+  headGeo.computeVertexNormals()
+  const headMesh = new THREE.Mesh(headGeo, skinMat)
+  headMesh.position.set(0, 1.69, 0.01)
+  const neckStub = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.056, 0.14, 28), skinMat)
+  neckStub.position.set(0, 1.56, 0.0)
+  headGrp.add(headMesh, neckStub)
+  const capDome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ roughness: 0.85, side: THREE.DoubleSide }))
+  capDome.scale.set(0.088, 0.1, 0.104)
+  capDome.position.set(0, 1.725, 0.008)
+  const capBrim = new THREE.Mesh(new THREE.CircleGeometry(1, 40, 0, Math.PI), new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide }))
+  capBrim.scale.set(0.09, 0.115, 1)
+  capBrim.rotation.set(-Math.PI / 2 + 0.22, 0, Math.PI)
+  capBrim.position.set(0, 1.735, 0.085)
+  const capButton = new THREE.Mesh(new THREE.SphereGeometry(0.011, 16, 12), new THREE.MeshStandardMaterial({ roughness: 0.7 }))
+  capButton.position.set(0, 1.826, 0.008)
+  headGrp.add(capDome, capBrim, capButton)
+  rig.add(headGrp)
+  const toteGrp = new THREE.Group()
+  const toteBody = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.44, 0.13), new THREE.MeshStandardMaterial({ roughness: 0.9, bumpMap: bump, bumpScale: 0.3 }))
+  toteBody.position.y = 0.22
+  const handleMat = new THREE.MeshStandardMaterial({ roughness: 0.8 })
+  const handles = [0.045, -0.045].map(z => {
+    const h = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.011, 10, 32, Math.PI), handleMat)
+    h.position.set(0, 0.44, z)
+    return h
+  })
+  toteGrp.add(toteBody, ...handles)
+  rig.add(toteGrp)
+  const hoodMat = hood.material as THREE.MeshStandardMaterial
+  type Frame = { needH: number; needW: number; look: number }
+  let frame: Frame = { needH: 1.78, needW: 0.85, look: 0.8 }
+  let item: "kit" | "cap" | "tote" = "kit"
+
+  const setSpec = async (next: KitSpec, b: Bottom, outer: Outer = "none") => {
     const logo = next.logo ? await toDataUri(next.logo) : undefined
     const resolved: KitSpec = { ...next, logo }
     const colors = resolved.colors?.length === 3 ? resolved.colors : ["#14224d", "#4893ff", "#ffffff"]
@@ -243,6 +295,34 @@ export async function createKitScene(host: HTMLElement, spec: KitSpec, bottom: B
     ;["sleeve_long", "trim_e"].forEach(n => { const m = part(n); if (m) m.visible = long })
     ;["shorts", "trim_b"].forEach(n => { const m = part(n); if (m) m.visible = b === "shorts" })
     ;["jogger", "trim_d"].forEach(n => { const m = part(n); if (m) m.visible = b === "jogger" })
+    const out = resolved.product === "Hoodie" && outer === "none" ? "hoodie" : outer
+    hood.visible = out === "hoodie"
+    hoodMat.color.set(colors[0])
+    const zip = part("zip")
+    if (zip) { zip.visible = out === "jacket"; style(zip, trim()) }
+    if (out !== "none") {
+      ;["sleeve", "trim_c"].forEach(n => { const m = part(n); if (m) m.visible = false })
+      ;["sleeve_long", "trim_e"].forEach(n => { const m = part(n); if (m) m.visible = sleeves })
+    }
+    // item views: cap on a blank head, tote bag on the plinth
+    item = resolved.product === "Topi" ? "cap" : resolved.product === "Tote bag" ? "tote" : "kit"
+    model.visible = item === "kit"
+    headGrp.visible = item === "cap"
+    toteGrp.visible = item === "tote"
+    if (item === "cap") {
+      ;(capDome.material as THREE.MeshStandardMaterial).color.set(colors[0])
+      ;(capBrim.material as THREE.MeshStandardMaterial).color.set(colors[1])
+      ;(capButton.material as THREE.MeshStandardMaterial).color.set(colors[2])
+      frame = { needH: 0.5, needW: 0.34, look: 1.69 }
+    } else if (item === "tote") {
+      const m = toteBody.material as THREE.MeshStandardMaterial
+      m.map = front
+      m.color.set("#ffffff")
+      m.needsUpdate = true
+      handleMat.color.set(colors[2])
+      frame = { needH: 0.85, needW: 0.75, look: 0.25 }
+    } else frame = { needH: 1.78, needW: 0.85, look: 0.8 }
+    resize()
   }
 
   const resize = () => {
@@ -251,16 +331,14 @@ export async function createKitScene(host: HTMLElement, spec: KitSpec, bottom: B
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     const vFov = (camera.fov * Math.PI) / 180
-    const needH = 1.78
-    const needW = 0.85
+    const { needH, needW } = frame
     const distH = needH / 2 / Math.tan(vFov / 2)
     const distW = needW / 2 / (Math.tan(vFov / 2) * camera.aspect)
     const dist = Math.max(distH, distW)
-    camera.position.set(0, 0.95 + dist * 0.04, dist)
-    camera.lookAt(0, 0.8, 0)
+    camera.position.set(0, frame.look + 0.15 + dist * 0.04, dist)
+    camera.lookAt(0, frame.look, 0)
     camera.updateProjectionMatrix()
   }
-  resize()
   await setSpec(spec, bottom)
 
   return {

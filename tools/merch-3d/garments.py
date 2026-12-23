@@ -32,7 +32,7 @@ bodyBVH=BVHTree.FromBMesh(bmB)
 y=H[:nb,1]; x=H[:nb,0]; z=H[:nb,2]
 neckY=keyj['neck01'][1]
 spineY=keyj['spine05'][1]
-HEM=0.905; WAIST=0.935
+HEM=0.905; WAIST=0.92
 kneeY=keyj['lowerleg01.L'][1]
 SHORT_HEM=kneeY+0.13
 SLV=0.175
@@ -107,10 +107,10 @@ print('fit shorts...')
 sidx,sP,sF=fit(shortsV,ds,ws,0.005,[])
 # add shorts to BVH for jersey clearance
 bmS=make_bm(sP,sF); shortsBVH=BVHTree.FromBMesh(bmS)
-JOG_HEM=0.14
+JOG_HEM=0.15
 jogV=(~isarm)&(y>=JOG_HEM-0.06)&(y<=WAIST+0.04)
 def dg(idx):
-    yy=H[idx,1]; return 0.012+0.034*smooth(0.2,0.6,yy)+0.008*smooth(0.9,WAIST,yy)
+    yy=H[idx,1]; return 0.014+0.05*smooth(0.22,0.62,yy)+0.01*smooth(0.85,WAIST,yy)
 gidx,gP,gF=fit(jogV,dg,ws,0.009,[],iters=24)
 bmG=make_bm(gP,gF); joggerBVH=BVHTree.FromBMesh(bmG)
 print('fit jersey...')
@@ -215,6 +215,7 @@ Pt,Ft=sub(jP,jF,jerF); bmT=make_bm(Pt,Ft); bmesh.ops.remove_doubles(bmT,verts=bm
 warp(bmT,-1); cut(bmT,(0,neckY,0),(0,1,0),outer=True); cut(bmT,(0,neckY-band,0),(0,1,0)); warp(bmT,+1)
 cut(bmT,(0,HEM,0),(0,1,0),inner=True)
 PT,TmainF,TtrimF=bm_parts(bmT,lambda c: c[1]>topY(c[0],c[2])-band+1e-4)
+zipF=[f for f in TmainF if abs(np.mean(PT[f][:,0]))<0.02 and np.mean(PT[f][:,2])>0.0]
 # sleeves (short and long come from the same fitted long-sleeve cloth)
 Ps,Fs=sub(jP,jF,sleeveF)
 def make_sleeve(L):
@@ -277,6 +278,14 @@ def part(name,P,faces,mat,uvfn,thick):
 part('jersey',PT,TmainF,'jersey',uv_torso,0.0035)
 part('sleeve',PS,SmainF,'sleeve',uv_sleeve,0.0035)
 part('trim_a',PT,TtrimF,'trim',None,0.0045)
+if zipF:
+    zu=sorted({i for f in zipF for i in f}); zm={v:k for k,v in enumerate(zu)}
+    ZP=PT[zu].copy()
+    for k in range(len(ZP)):
+        d_=np.array([ZP[k,0],0,ZP[k,2]-zc]); n_=np.linalg.norm(d_)
+        if n_>1e-6: ZP[k]+=d_/n_*0.004
+        ZP[k,0]=float(np.clip(ZP[k,0],-0.005,0.005))
+    part('zip',ZP,[[zm[i] for i in f] for f in zipF],'trim',None,0.003)
 part('trim_c',PS,SCtrimF,'trim',None,0.0045)
 part('sleeve_long',PSL,SLmainF,'sleeve',uv_sleeve,0.0035)
 part('trim_e',PSL,SLtrimF,'trim',None,0.0045)

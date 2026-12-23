@@ -1,6 +1,6 @@
 "use client"
 import { useCallback, useEffect, useRef, useState } from "react"
-import type { KitScene, Bottom } from "@/lib/merch/mannequin3d"
+import type { KitScene, Bottom, Outer } from "@/lib/merch/mannequin3d"
 import type { KitSpec } from "@/lib/merch/svg"
 import { KitPreview } from "./_ui"
 
@@ -8,6 +8,11 @@ const BOTTOMS: Array<{ key: Bottom; label: string }> = [
   { key: "shorts", label: "Celana pendek" },
   { key: "jogger", label: "Jogger" },
   { key: "none", label: "Jersey saja" },
+]
+const OUTERS: Array<{ key: Outer; label: string }> = [
+  { key: "none", label: "Tanpa luaran" },
+  { key: "hoodie", label: "Hoodie" },
+  { key: "jacket", label: "Jaket" },
 ]
 const VIEWS = [
   { label: "Depan", deg: 0 },
@@ -21,10 +26,11 @@ const VIEWS = [
  * pelan, bisa digeser/diputar dengan panah, dan tidak berputar sendiri bila pengguna memilih gerak minimal.
  */
 export function Kit3D({
-  spec, bottom: bottomProp = "shorts", className = "", showControls = true, still,
+  spec, bottom: bottomProp = "shorts", outer: outerProp = "none", className = "", showControls = true, still,
 }: {
   spec: KitSpec
   bottom?: Bottom
+  outer?: Outer
   className?: string
   showControls?: boolean
   /** Fixed angle in degrees, no autoplay (used for stills and previews). */
@@ -40,6 +46,8 @@ export function Kit3D({
   const [failed, setFailed] = useState(false)
   const [reduced, setReduced] = useState(false)
   const [bottom, setBottom] = useState<Bottom>(bottomProp)
+  const [outer, setOuter] = useState<Outer>(outerProp)
+  const isWear = spec.product !== "Topi" && spec.product !== "Tote bag"
   const [wanted, setWanted] = useState(false)
   const specKey = JSON.stringify(spec)
 
@@ -126,9 +134,9 @@ export function Kit3D({
     const sc = sceneRef.current
     if (!sc || !ready) return
     let dead = false
-    sc.setSpec(JSON.parse(specKey), bottom).then(() => { if (!dead) dirty.current = true }).catch(() => {})
+    sc.setSpec(JSON.parse(specKey), bottom, outer).then(() => { if (!dead) dirty.current = true }).catch(() => {})
     return () => { dead = true }
-  }, [specKey, bottom, ready])
+  }, [specKey, bottom, outer, ready])
 
   useEffect(() => {
     if (still === undefined) return
@@ -176,6 +184,16 @@ export function Kit3D({
           <div className="kit3d-seg" role="group" aria-label="Sudut pandang">
             {VIEWS.map(v => <button key={v.label} type="button" className="m-btn m-btn-sm" onClick={() => turnTo(v.deg)}>{v.label}</button>)}
           </div>
+          {isWear && (
+          <div className="kit3d-seg" role="group" aria-label="Luaran">
+            {OUTERS.map(o => (
+              <button key={o.key} type="button" aria-pressed={outer === o.key} className={"m-btn m-btn-sm" + (outer === o.key ? " on" : "")} onClick={() => setOuter(o.key)}>
+                {o.label}
+              </button>
+            ))}
+          </div>
+          )}
+          {isWear && (
           <div className="kit3d-seg" role="group" aria-label="Bawahan">
             {BOTTOMS.map(b => (
               <button key={b.key} type="button" aria-pressed={bottom === b.key} className={"m-btn m-btn-sm" + (bottom === b.key ? " on" : "")} onClick={() => setBottom(b.key)}>
@@ -183,6 +201,7 @@ export function Kit3D({
               </button>
             ))}
           </div>
+          )}
         </div>
       )}
     </div>

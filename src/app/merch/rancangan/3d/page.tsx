@@ -3,7 +3,7 @@ import { useSearchParams } from "next/navigation"
 import { Suspense } from "react"
 import { Kit3D } from "../../_kit3d"
 import { PALETTES } from "@/lib/merch/catalog"
-import type { Bottom } from "@/lib/merch/mannequin3d"
+import type { Bottom, Outer } from "@/lib/merch/mannequin3d"
 
 // Halaman contoh (prototipe) untuk menilai manekin 3D. Parameter: ?angle=0&bottom=shorts&p=2&t=3&product=Bola
 function Inner() {
@@ -17,7 +17,7 @@ function Inner() {
   }
   return (
     <main style={{ maxWidth: 520, margin: "0 auto", padding: 16 }}>
-      <Kit3D spec={spec} bottom={(q.get("bottom") as Bottom) || "shorts"} still={angle === null ? undefined : Number(angle)} showControls={q.get("ui") !== "0"} />
+      <Kit3D spec={spec} bottom={(q.get("bottom") as Bottom) || "shorts"} outer={(q.get("outer") as Outer) || "none"} still={angle === null ? undefined : Number(angle)} showControls={q.get("ui") !== "0"} />
     </main>
   )
 }
