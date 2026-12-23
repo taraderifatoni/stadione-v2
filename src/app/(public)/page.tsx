@@ -19,7 +19,7 @@ const SPORT_TILES: { key: SportKey; label: string; href: string }[] = [
 
 export default async function HomePage() {
   const directory = await getVenueDirectory()
-  const { venues, totalVenues, bookableVenues, topCities, membershipCount, academyCount } = directory
+  const { venues, totalVenues, topCities, membershipCount, academyCount } = directory
 
   const topVenues = venues.filter((v) => v.sport !== "gym" && v.courtCount > 0).sort((a, b) => Number(b.bookable) - Number(a.bookable)).slice(0, 6)
   const news = await getPublishedArticles(3).catch(() => [])
@@ -151,7 +151,7 @@ export default async function HomePage() {
             <li>
               <b>01</b>
               <h3 className="bk-h3">Pilih venue</h3>
-              <p>{totalVenues} venue di {cityLabel}, {bookableVenues} di antaranya bisa dibooking langsung. Saring lewat pencarian atau cabang olahraga.</p>
+              <p>{totalVenues} venue di {cityLabel}. Saring lewat pencarian atau cabang olahraga.</p>
             </li>
             <li>
               <b>02</b>
