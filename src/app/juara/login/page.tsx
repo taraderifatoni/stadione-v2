@@ -1,13 +1,20 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
-import { ArrowRight, ShieldCheck, Gauge, FileSpreadsheet } from "lucide-react"
+import { useJuaraSession } from "@/components/juara/SessionProvider"
+import { safeJuaraNext } from "@/lib/juara/routing"
+import { ArrowRight, ShieldCheck } from "lucide-react"
 
 export default function JuaraLoginPage() {
   const router = useRouter()
+  const { user, loading: sessionLoading } = useJuaraSession()
+  const nextPath = () => safeJuaraNext(typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("next"))
+  useEffect(() => {
+    if (!sessionLoading && user) router.replace(nextPath())
+  }, [sessionLoading, user, router])
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -24,7 +31,7 @@ export default function JuaraLoginPage() {
       setError("Email atau kata sandi salah. Coba lagi.")
       return
     }
-    router.push("/juara")
+    router.push(nextPath())
     router.refresh()
   }
 
@@ -68,12 +75,14 @@ export default function JuaraLoginPage() {
               {loading ? "Memproses..." : "Masuk"} <ArrowRight size={16} aria-hidden="true" />
             </button>
           </form>
+          <div className="ju-auth-switch" style={{ marginBottom: 8 }}>
+            <Link className="ju-link" href="/juara/forgot">Lupa kata sandi?</Link>
+          </div>
           <div className="ju-auth-switch">
             Belum punya akun? <Link className="ju-link" href="/juara/signup">Daftarkan klub</Link>
           </div>
           <div className="ju-hint">
-            <ShieldCheck size={13} aria-hidden="true" /> Anda hanya melihat data klub Anda.
-            <br /><Gauge size={13} aria-hidden="true" /> <FileSpreadsheet size={13} aria-hidden="true" /> Kredensial demo diberikan terpisah oleh tim JUARA.
+            <ShieldCheck size={13} aria-hidden="true" /> Data klub Anda hanya bisa dilihat oleh tim klub Anda.
           </div>
         </div>
       </section>
