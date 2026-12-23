@@ -63,7 +63,7 @@ export default function ProfilePage() {
   if (!user) {
     return (
       <div>
-        <TopBar title="Profil" />
+        <TopBar mobileOnly title="Profil" />
         <div style={{ padding: "60px 16px", textAlign: "center" }}>
           <UserRound size={48} color={C.textMuted} style={{ marginBottom: 12 }} />
           <div style={{ fontSize: 18, fontWeight: 700, color: C.text, marginBottom: 8 }}>Belum login</div>
@@ -76,7 +76,7 @@ export default function ProfilePage() {
 
   return (
     <div>
-      <TopBar title="Profil" />
+      <TopBar mobileOnly title="Profil" />
       <div style={{ padding: "0 16px 16px" }}>
         <div style={{ textAlign: "center", padding: "20px 0" }}>
           <div style={{ width: 72, height: 72, borderRadius: 24, background: C.primary, margin: "0 auto 12px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, fontWeight: 800, color: "#fff" }}>{initial}</div>

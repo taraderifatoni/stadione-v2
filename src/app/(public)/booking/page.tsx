@@ -33,14 +33,15 @@ export default function BookingPage() {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => { if (data.user) setUser(data.user) })
-    supabase.from("venues").select("id, name, slug, city").eq("status", "active").limit(30).then(({ data }: any) => {
-      setVenues(data || [])
-      setFilteredVenues(data || [])
-      setLoading(false)
-    })
-    const v = new URLSearchParams(window.location.search).get("venue")
+    fetch("/api/booking/venues").then((r) => r.json()).then((d) => {
+      setVenues(d.venues || [])
+      setFilteredVenues(d.venues || [])
+    }).catch(() => {}).finally(() => setLoading(false))
+    const qs = new URLSearchParams(window.location.search)
+    const v = qs.get("venue")
+    const wantedCourt = qs.get("court")
     if (v) supabase.from("venues").select("*").eq("slug", v).single().then(({ data }: any) => {
-      if (data) { setSelectedVenue(data); loadCourts(data.id); setStep("courts") }
+      if (data) { setSelectedVenue(data); loadCourts(data.id, wantedCourt); setStep("courts") }
     })
   }, [])
 
@@ -52,9 +53,11 @@ export default function BookingPage() {
     ))
   }, [search, venues])
 
-  function loadCourts(vid: string) {
+  function loadCourts(vid: string, preselectId?: string | null) {
     supabase.from("courts").select("*").eq("venue_id", vid).eq("is_active", true).then(({ data: c }: any) => {
       setCourts(c || [])
+      const wanted = preselectId ? (c || []).find((x: any) => x.id === preselectId) : null
+      if (wanted) selectCourt(wanted)
     })
   }
 
@@ -75,7 +78,7 @@ export default function BookingPage() {
   async function loadSlots(courtId: string, date = bookingDate, h = hours) {
     setSlots([]); setBookedSlotIds(new Set()); setSelectedSlot(null); setPromoDiscount(0); setMsg("")
     const res = await fetch(`/api/booking/availability?courtId=${courtId}&date=${date}&hours=${h}`)
-    if (!res.ok) { setMsg("Gagal memuat slot"); return }
+    if (!res.ok) { const e = await res.json().catch(() => ({})); setMsg(e.error || "Gagal memuat slot"); return }
     const { slots: list } = await res.json()
     // server decides availability and price; unavailable slots are shown as taken
     setSlots(list.map((s: any) => ({ id: s.start_time, start_time: s.start_time, price: s.price, available: s.available })))
@@ -117,7 +120,7 @@ export default function BookingPage() {
 
   return (
     <div>
-      <TopBar title="Booking" />
+      <TopBar title="Booking" mobileOnly />
       <div style={{ padding: "0 16px 16px" }}>
         {msg && <div style={{ background: C.successBg, color: "#4CAF50", padding: 10, borderRadius: 10, fontSize: 13, textAlign: "center", marginBottom: 12 }}>{msg}</div>}
 
@@ -131,7 +134,7 @@ export default function BookingPage() {
 
             {loading && <div style={{ textAlign: "center", padding: 40, color: C.textMuted }}>Memuat venue...</div>}
 
-            <div style={{ fontSize: 13, fontWeight: 600, color: C.textSec, marginBottom: 10 }}>{filteredVenues.length} venue ditemukan</div>
+            {!loading && <div style={{ fontSize: 13, fontWeight: 600, color: C.textSec, marginBottom: 10 }}>{filteredVenues.length} venue ditemukan</div>}
             {filteredVenues.map((v: any) => (
               <div key={v.id} onClick={() => selectVenue(v)} style={{ background: C.surface, borderRadius: 14, padding: 16, border: `1px solid ${C.border}`, marginBottom: 10, cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}>
                 <div style={{ width: 48, height: 48, borderRadius: 12, background: C.primary + "14", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>

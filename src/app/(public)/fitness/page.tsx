@@ -133,7 +133,7 @@ export default function FitnessPage() {
 
   return (
     <div>
-      <TopBar title="Fitness & Membership" left={<ChevronLeft size={20} color={C.text} onClick={() => router.push("/")} style={{ cursor: "pointer" }} />} right={<Bell size={20} color={C.textSec} onClick={() => router.push("/notifications")} style={{ cursor: "pointer" }} />} />
+      <TopBar mobileOnly title="Fitness & Membership" left={<ChevronLeft size={20} color={C.text} onClick={() => router.push("/")} style={{ cursor: "pointer" }} />} right={<Bell size={20} color={C.textSec} onClick={() => router.push("/notifications")} style={{ cursor: "pointer" }} />} />
       <div style={{ padding: "0 16px 16px" }}>
 
         {/* Venue selector */}

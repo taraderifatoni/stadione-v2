@@ -45,7 +45,7 @@ export default function FitnessPlanPage() {
 
   return (
     <div>
-      <TopBar title="Paket Membership" left={<ChevronLeft size={20} color={C.text} onClick={() => router.back()} style={{ cursor: "pointer" }} />} />
+      <TopBar mobileOnly title="Paket Membership" left={<ChevronLeft size={20} color={C.text} onClick={() => router.back()} style={{ cursor: "pointer" }} />} />
       <div style={{ padding: "0 16px 16px" }}>
         {msg && <div style={{ background: "#1B3A1D", color: "#4CAF50", padding: 10, borderRadius: 10, fontSize: 13, textAlign: "center", marginBottom: 12 }}>{msg}</div>}
         {plans.length === 0 && <div style={{ textAlign: "center", padding: 40, color: C.textMuted }}>Belum ada paket</div>}

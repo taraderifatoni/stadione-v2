@@ -72,7 +72,7 @@ export default function AcademyPage() {
 
   return (
     <div>
-      <TopBar title="Akademi" left={<ChevronLeft size={20} color={C.text} onClick={() => router.push("/")} style={{ cursor: "pointer" }} />} />
+      <TopBar mobileOnly title="Akademi" left={<ChevronLeft size={20} color={C.text} onClick={() => router.push("/")} style={{ cursor: "pointer" }} />} />
       <div style={{ padding: "0 16px 16px" }}>
         {msg && <div style={{ background: C.successBg, color: "#4CAF50", padding: 10, borderRadius: 10, fontSize: 13, textAlign: "center", marginBottom: 12 }}>{msg}</div>}
         <div style={{ display: "flex", gap: 4, overflowX: "auto", padding: "0 0 12px" }}>

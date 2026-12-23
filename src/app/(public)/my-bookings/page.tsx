@@ -65,11 +65,11 @@ export default function MyBookingsPage() {
     }
   }
 
-  if (loading) return <div><TopBar title="Booking Saya" /><div style={{ textAlign: "center", padding: 60, color: C.textMuted }}>Memuat…</div></div>
+  if (loading) return <div><TopBar mobileOnly title="Booking Saya" /><div style={{ textAlign: "center", padding: 60, color: C.textMuted }}>Memuat…</div></div>
 
   return (
     <div>
-      <TopBar title="Booking Saya" />
+      <TopBar mobileOnly title="Booking Saya" />
       <div style={{ padding: "0 16px 16px" }}>
         {bookings.length === 0 && (
           <div style={{ textAlign: "center", padding: 60, color: C.textMuted }}>
