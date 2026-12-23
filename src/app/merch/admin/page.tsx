@@ -20,7 +20,11 @@ export default function AdminPage() {
   const [busy, setBusy] = useState("")
   const [tab, setTab] = useState<Tab>("ikhtisar")
 
-  const [roleUser, setRoleUser] = useState("")
+  const [selectedUser, setSelectedUser] = useState<{ id: string; name: string; email: string } | null>(null)
+  const [userQuery, setUserQuery] = useState("")
+  const [userResults, setUserResults] = useState<Array<{ id: string; name: string; email: string }>>([])
+  const [userLoading, setUserLoading] = useState(false)
+  const [userDirectory, setUserDirectory] = useState<Record<string, { name: string; email: string }>>({})
   const [roleName, setRoleName] = useState("admin")
   const [roleVendor, setRoleVendor] = useState("")
   const [auditOpen, setAuditOpen] = useState(false)
@@ -39,6 +43,31 @@ export default function AdminPage() {
   const isAdmin = !!me?.isAdmin
   const isAuditor = !!me?.isAuditor
 
+  useEffect(() => {
+    if (!isAdmin || tab !== "peran") return
+    let cancelled = false
+    const timer = window.setTimeout(async () => {
+      setUserLoading(true)
+      const q = userQuery.trim()
+      const url = q ? `/api/merch/admin/users?q=${encodeURIComponent(q)}` : "/api/merch/admin/users"
+      const r = await api<{ users: Array<{ id: string; name: string; email: string }> }>(url)
+      if (cancelled) return
+      if (r.ok && Array.isArray(r.data?.users)) {
+        setUserResults(r.data.users)
+        setUserDirectory(prev => {
+          const next = { ...prev }
+          for (const u of r.data.users) next[u.id] = { name: u.name, email: u.email }
+          return next
+        })
+      }
+      setUserLoading(false)
+    }, 220)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [isAdmin, tab, userQuery])
+
   async function act(body: Record<string, unknown>, okText: string, key = String(body.action || "act")) {
     setBusy(key); setError("")
     try {
@@ -53,11 +82,12 @@ export default function AdminPage() {
   async function submitRole(e: React.FormEvent) {
     e.preventDefault()
     if (!isAdmin) { setError("Hanya admin yang dapat memberi peran"); return }
+    if (!selectedUser) { setError("Pilih pengguna dari daftar terlebih dahulu"); return }
     const r = await act({
-      action: "role_grant", userId: roleUser.trim(), role: roleName,
+      action: "role_grant", userId: selectedUser.id, role: roleName,
       ...(VENDOR_ROLES.includes(roleName) ? { vendorId: roleVendor } : {}),
     }, "Peran diberikan.", "rolegrant")
-    if (r) { setRoleUser("") }
+    if (r) { setSelectedUser(null); setUserQuery("") }
   }
 
   if (meLoading || loading) return <div className="m-wrap"><div className="m-empty">Memuat konsol admin…</div></div>
@@ -500,8 +530,53 @@ export default function AdminPage() {
             <form className="m-stack" onSubmit={submitRole}>
               <div className="m-form-grid-3">
                 <div className="m-field">
-                  <label htmlFor="role-user">ID Pengguna</label>
-                  <input id="role-user" className="m-input" required value={roleUser} onChange={e => setRoleUser(e.target.value)} placeholder="Masukkan ID pengguna" />
+                  <label htmlFor="role-user">Pilih pengguna (cari nama atau email)</label>
+                  <div className="m-user-picker">
+                    {selectedUser ? (
+                      <div className="m-user-selected">
+                        <div>
+                          <strong>{selectedUser.name || selectedUser.email}</strong>
+                          {selectedUser.name && selectedUser.email && (
+                            <div className="m-small m-muted">{selectedUser.email}</div>
+                          )}
+                        </div>
+                        <button type="button" className="m-btn m-btn-sm" onClick={() => setSelectedUser(null)}>Ganti</button>
+                      </div>
+                    ) : (
+                      <>
+                        <input
+                          id="role-user"
+                          type="search"
+                          className="m-input"
+                          value={userQuery}
+                          onChange={e => setUserQuery(e.target.value)}
+                          placeholder="Cari nama atau email pengguna…"
+                          autoComplete="off"
+                        />
+                        <div className="m-user-list" role="listbox" aria-label="Daftar pengguna">
+                          {userLoading ? (
+                            <div className="m-small m-muted" style={{ padding: "8px 10px" }}>Mencari pengguna…</div>
+                          ) : userResults.length === 0 ? (
+                            <div className="m-small m-muted" style={{ padding: "8px 10px" }}>Tidak ada pengguna yang cocok.</div>
+                          ) : (
+                            userResults.map(u => (
+                              <button
+                                key={u.id}
+                                type="button"
+                                role="option"
+                                aria-selected={false}
+                                className="m-user-item"
+                                onClick={() => setSelectedUser(u)}
+                              >
+                                <strong>{u.name || u.email}</strong>
+                                {u.name && u.email && <span>{u.email}</span>}
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
                 </div>
                 <div className="m-field">
                   <label htmlFor="role-name">Peran</label>
@@ -511,7 +586,7 @@ export default function AdminPage() {
                 </div>
                 {VENDOR_ROLES.includes(roleName) && (
                   <div className="m-field">
-                    <label htmlFor="role-vendor">Vendor ID (wajib untuk peran vendor)</label>
+                    <label htmlFor="role-vendor">Vendor (wajib untuk peran vendor)</label>
                     <select id="role-vendor" className="m-select" value={roleVendor} onChange={e => setRoleVendor(e.target.value)} required>
                       <option value="">— Pilih vendor —</option>
                       {vendors.map((v: any) => <option key={v.id} value={v.id}>{v.name}</option>)}
@@ -519,26 +594,43 @@ export default function AdminPage() {
                   </div>
                 )}
               </div>
-              <div><button type="submit" className="m-btn m-btn-primary" disabled={busy === "rolegrant"}>{busy === "rolegrant" ? "Memberi…" : "Beri peran"}</button></div>
-              <span className="m-small m-muted">Peran admin hanya dapat diberikan oleh admin. Peran vendor wajib menyertakan vendorId.</span>
+              <div>
+                <button type="submit" className="m-btn m-btn-primary" disabled={busy === "rolegrant" || !selectedUser}>
+                  {busy === "rolegrant" ? "Memberi…" : "Beri peran"}
+                </button>
+              </div>
+              <span className="m-small m-muted">Peran admin hanya dapat diberikan oleh admin. Peran vendor wajib memilih vendor.</span>
             </form>
           ) : <Alert kind="info">Auditor tidak dapat mengubah peran.</Alert>}
           <div className="m-table-wrap">
             <table className="m-table">
-              <thead><tr><th>User</th><th>Peran</th><th>Vendor</th><th>Dibuat</th><th /></tr></thead>
+              <thead><tr><th>Pengguna</th><th>Peran</th><th>Vendor</th><th>Dibuat</th><th /></tr></thead>
               <tbody>
-                {roles.map((r: any) => (
-                  <tr key={r.id}>
-                    <td className="m-small m-mono">{r.user_id}</td>
-                    <td><span className="m-pill m-pill-lime">{r.role}</span></td>
-                    <td className="m-small m-mono">{r.vendor_id ? `${String(r.vendor_id).slice(0, 8)}…` : "-"}</td>
-                    <td className="m-small">{fmtDate(r.created_at)}</td>
-                    <td>{isAdmin && (
-                      <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === "rev:" + r.id}
-                        onClick={() => act({ action: "role_revoke", roleId: r.id }, "Peran dicabut.", "rev:" + r.id)}>Cabut</button>
-                    )}</td>
-                  </tr>
-                ))}
+                {roles.map((r: { id: string; user_id: string; role: string; vendor_id?: string | null; created_at?: string }) => {
+                  const info = userDirectory[r.user_id]
+                  const vendorName = r.vendor_id ? vendors.find((v: { id: string; name?: string }) => v.id === r.vendor_id)?.name : null
+                  return (
+                    <tr key={r.id}>
+                      <td className="m-small">
+                        {info ? (
+                          <>
+                            <strong>{info.name || info.email}</strong>
+                            {info.name && info.email && <div className="m-muted">{info.email}</div>}
+                          </>
+                        ) : (
+                          <span className="m-muted">Pengguna terdaftar</span>
+                        )}
+                      </td>
+                      <td><span className="m-pill m-pill-lime">{r.role}</span></td>
+                      <td className="m-small">{vendorName || "-"}</td>
+                      <td className="m-small">{fmtDate(r.created_at)}</td>
+                      <td>{isAdmin && (
+                        <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === "rev:" + r.id}
+                          onClick={() => act({ action: "role_revoke", roleId: r.id }, "Peran dicabut.", "rev:" + r.id)}>Cabut</button>
+                      )}</td>
+                    </tr>
+                  )
+                })}
                 {roles.length === 0 && <tr><td colSpan={5}><div className="m-empty">Belum ada peran tambahan.</div></td></tr>}
               </tbody>
             </table>

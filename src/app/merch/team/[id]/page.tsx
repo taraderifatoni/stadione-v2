@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useParams } from "next/navigation"
 import { SIZES, ZONES, estimateUnitIdr } from "@/lib/merch/catalog"
 import {
-  api, patchJson, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, NeedLogin, StateMessage, StatePill, KitPreview, paletteOf,
+  api, patchJson, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, NeedLogin, StateMessage, StatePill, KitPreview, Stepper, paletteOf,
 } from "../../_ui"
 
 export default function TeamDetailPage() {
@@ -328,9 +328,23 @@ export default function TeamDetailPage() {
               <input id="edit-name" className="m-input" maxLength={80} value={editName} onChange={e => setEditName(e.target.value)} disabled={locked} />
             </div>
             <div className="m-field">
-              <label htmlFor="edit-target">Target jumlah (pcs)</label>
-              <input id="edit-target" className="m-input" type="number" min={Math.max(1, totalQty)} max={10000} value={editTarget} disabled={locked}
-                onChange={e => setEditTarget(Math.max(1, Number(e.target.value) || 1))} />
+              <div className="m-label">Target jumlah (pcs)</div>
+              <Stepper
+                id="edit-target"
+                value={editTarget}
+                onChange={setEditTarget}
+                min={Math.max(1, totalQty)}
+                max={10000}
+                step={1}
+                disabled={locked}
+                format={n => `${n.toLocaleString("id-ID")} pcs`}
+                ariaLabel="Target jumlah tim"
+                chips={[12, 24, 50, 100].map(q => ({
+                  value: q,
+                  label: `${q} pcs`,
+                  disabled: q < Math.max(1, totalQty),
+                }))}
+              />
             </div>
             <div>
               <div className="m-label" style={{ marginBottom: 6 }}>Desain tim</div>

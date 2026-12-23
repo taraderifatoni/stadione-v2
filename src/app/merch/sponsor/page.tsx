@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
+import { estimateUnitIdr } from "@/lib/merch/catalog"
+import { subsidyFromPct } from "@/lib/merch/form-helpers"
 import {
-  api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, NeedLogin, StateMessage, StatePill,
+  api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, NeedLogin, StateMessage, StatePill, Stepper,
 } from "../_ui"
 
 const PLACEMENTS = ["Dada", "Punggung", "Depan", "Samping"]
+const DEFAULT_BASE_ESTIMATE_IDR = 5_000_000
 
 export default function SponsorPage() {
   const { me, loading: meLoading } = useMe()
@@ -19,7 +22,7 @@ export default function SponsorPage() {
   const [orgName, setOrgName] = useState("")
   const [sponsorId, setSponsorId] = useState("")
   const [placement, setPlacement] = useState("Dada")
-  const [subsidy, setSubsidy] = useState("5000000")
+  const [subsidyPct, setSubsidyPct] = useState(25)
   const [teamId, setTeamId] = useState("")
   const [note, setNote] = useState("")
   const [paying, setPaying] = useState("")
@@ -54,7 +57,12 @@ export default function SponsorPage() {
   async function createProposal(e: React.FormEvent) {
     e.preventDefault()
     if (!sponsorId) { setError("Pilih profil sponsor terlebih dahulu."); return }
-    const amount = Number(String(subsidy).replace(/[^0-9]/g, ""))
+    const teamsList = (data.teams || []) as Array<{ id: string; name?: string; product?: string; target_qty?: number; locked?: boolean }>
+    const chosenTeam = teamsList.find(t => t.id === teamId) || null
+    const baseEst = chosenTeam && chosenTeam.product
+      ? estimateUnitIdr({ product: chosenTeam.product, qty: Math.max(1, Number(chosenTeam.target_qty || 12)) }) * Math.max(1, Number(chosenTeam.target_qty || 12))
+      : DEFAULT_BASE_ESTIMATE_IDR
+    const amount = subsidyFromPct(baseEst, subsidyPct)
     const r = await act({
       action: "proposal_create", sponsorId, placement, subsidy_idr: amount,
       ...(teamId ? { teamId } : {}), note: note.trim(),
@@ -84,8 +92,13 @@ export default function SponsorPage() {
   const sponsor = sponsors.find((s: any) => s.id === sponsorId) || sponsors[0] || null
   const proposals = data.proposals || []
   const orders = data.orders || []
-  const teams = data.teams || []
+  const teams = (data.teams || []) as Array<{ id: string; name?: string; product?: string; target_qty?: number; locked?: boolean }>
   const parts = data.parts || []
+  const selectedTeam = teams.find(t => t.id === teamId) || null
+  const baseEstimateIdr = selectedTeam && selectedTeam.product
+    ? estimateUnitIdr({ product: selectedTeam.product, qty: Math.max(1, Number(selectedTeam.target_qty || 12)) }) * Math.max(1, Number(selectedTeam.target_qty || 12))
+    : DEFAULT_BASE_ESTIMATE_IDR
+  const computedSubsidyIdr = subsidyFromPct(baseEstimateIdr, subsidyPct)
 
   return (
     <div className="m-wrap">
@@ -153,20 +166,34 @@ export default function SponsorPage() {
                 </div>
               </div>
               <div className="m-field">
-                <label htmlFor="subsidy">Nominal subsidi (Rp 50.000 – 50.000.000)</label>
-                <input id="subsidy" className="m-input" inputMode="numeric" value={subsidy} onChange={e => setSubsidy(e.target.value)} />
-                <div className="m-btn-row" style={{ marginTop: 4 }}>
-                  {[500000, 1000000, 5000000, 10000000].map(v => (
-                    <button key={v} type="button" className="m-choice" data-active={String(subsidy) === String(v)} style={{ width: "auto", padding: "5px 10px", flexDirection: "row" }} onClick={() => setSubsidy(String(v))}>{fmtIdr(v)}</button>
-                  ))}
-                </div>
-              </div>
-              <div className="m-field">
                 <label htmlFor="team-pick">Tim tujuan (opsional)</label>
                 <select id="team-pick" className="m-select" value={teamId} onChange={e => setTeamId(e.target.value)}>
                   <option value="">— Semua tim (proposal umum) —</option>
-                  {teams.map((t: any) => <option key={t.id} value={t.id}>{t.name} · {t.product} · {t.locked ? "terkunci" : "terbuka"}</option>)}
+                  {teams.map(t => <option key={t.id} value={t.id}>{t.name} · {t.product} · {t.target_qty} pcs · {t.locked ? "terkunci" : "terbuka"}</option>)}
                 </select>
+              </div>
+              <div className="m-field">
+                <div className="m-label">Persentase subsidi</div>
+                <Stepper
+                  id="subsidy"
+                  value={subsidyPct}
+                  onChange={setSubsidyPct}
+                  min={5}
+                  max={100}
+                  step={5}
+                  format={n => `${n}% · ${fmtIdr(subsidyFromPct(baseEstimateIdr, n))}`}
+                  ariaLabel="Persentase subsidi"
+                  chips={[10, 25, 50, 100].map(pct => ({
+                    value: pct,
+                    label: `${pct}%`,
+                    hint: fmtIdr(subsidyFromPct(baseEstimateIdr, pct)),
+                  }))}
+                />
+                <span className="m-small m-muted">
+                  {selectedTeam
+                    ? `Estimasi pesanan ${selectedTeam.name} (${selectedTeam.target_qty} pcs ${selectedTeam.product}): ${fmtIdr(baseEstimateIdr)}. Subsidi diajukan: ${fmtIdr(computedSubsidyIdr)}.`
+                    : `Acuan paket tim standar: ${fmtIdr(baseEstimateIdr)}. Subsidi diajukan: ${fmtIdr(computedSubsidyIdr)} (batas Rp 50.000 – Rp 50.000.000).`}
+                </span>
               </div>
               <div className="m-field">
                 <label htmlFor="prop-note">Catatan</label>

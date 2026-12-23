@@ -2,10 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { PRODUCTS } from "@/lib/merch/catalog"
+import { MOTIF_NAMES, PRODUCTS } from "@/lib/merch/catalog"
+import { PROVINCES, REGENCIES } from "@/lib/indonesia-regions"
+import { roundToStep, sanitizeSlug, slugify, suggestSku } from "@/lib/merch/form-helpers"
 import {
-  api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, NeedLogin, StatePill, fileToDataUrl,
+  api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, NeedLogin, StatePill, Stepper, fileToDataUrl,
 } from "../_ui"
+
+const FABRIC_OPTIONS = [
+  "Dryfit Milano", "Dryfit Benzema", "Dryfit Brazil", "Dryfit Waffle",
+  "Cotton Combed 24s", "Cotton Combed 30s", "Fleece Premium", "Kanvas Tebal",
+]
+const COLOR_PROFILES = ["sRGB", "CMYK", "Pantone"]
 
 const QC_LABELS: Record<string, string> = {
   qty_size: "Jumlah & ukuran sesuai roster",
@@ -38,39 +46,49 @@ export default function PartnerPage() {
   const [tab, setTab] = useState<"layanan" | "kapasitas" | "penawaran" | "pesanan">("layanan")
 
   // vendor registration
-  const [vSlug, setVSlug] = useState("")
   const [vName, setVName] = useState("")
+  const [vCustomSlug, setVCustomSlug] = useState("")
+  const [vSlugEdited, setVSlugEdited] = useState(false)
+  const [vEditingSlug, setVEditingSlug] = useState(false)
+  const [vProvince, setVProvince] = useState("")
   const [vCity, setVCity] = useState("")
   const [vEmail, setVEmail] = useState("")
-  const [vCapacity, setVCapacity] = useState(50)
+  const [vCapacity, setVCapacity] = useState(100)
   const [vLead, setVLead] = useState(14)
+
+  const vSlug = vSlugEdited ? vCustomSlug : slugify(vName)
+  const provinceCities = vProvince ? (REGENCIES[vProvince] || []) : []
 
   // service form
   const [sEdit, setSEdit] = useState("")
   const [sCategory, setSCategory] = useState("Bola")
-  const [sSku, setSSku] = useState("")
-  const [sUnit, setSUnit] = useState("")
-  const [sMoq, setSMoq] = useState("12")
-  const [sLead, setSLead] = useState("14")
+  const [sMotif, setSMotif] = useState<string>(MOTIF_NAMES[0])
+  const [sSku, setSSku] = useState(() => suggestSku("Bola", MOTIF_NAMES[0]))
+  const [sSkuManual, setSSkuManual] = useState(false)
+  const [sUnit, setSUnit] = useState(95000)
+  const [sMoq, setSMoq] = useState(12)
+  const [sLead, setSLead] = useState(14)
   const [sFabric, setSFabric] = useState("Dryfit Milano")
   const [sColor, setSColor] = useState("sRGB")
-  const [sBleed, setSBleed] = useState("3")
-  const [sDpi, setSDpi] = useState("300")
+  const [sBleed, setSBleed] = useState(3)
+  const [sDpi, setSDpi] = useState(300)
   const [sFontOutlined, setSFontOutlined] = useState(true)
   const [sSample, setSSample] = useState(false)
   const [sQc, setSQc] = useState<string[]>([...QC_KEYS])
 
+  const suggestedSku = suggestSku(sCategory, sMotif)
+
   // slot form
   const [slotService, setSlotService] = useState("")
-  const [slotRemaining, setSlotRemaining] = useState("100")
-  const [slotMoq, setSlotMoq] = useState("12")
+  const [slotRemaining, setSlotRemaining] = useState(100)
+  const [slotMoq, setSlotMoq] = useState(12)
   const [slotValid, setSlotValid] = useState(localInput(14))
 
   // offer form
   const [oProduct, setOProduct] = useState("Bola")
-  const [oQty, setOQty] = useState("50")
-  const [oUnit, setOUnit] = useState("")
-  const [oLead, setOLead] = useState("14")
+  const [oQty, setOQty] = useState(50)
+  const [oUnit, setOUnit] = useState(95000)
+  const [oLead, setOLead] = useState(14)
   const [oValid, setOValid] = useState(localInput(7))
   const [oNote, setONote] = useState("")
 
@@ -123,26 +141,49 @@ export default function PartnerPage() {
 
   async function createVendor(e: React.FormEvent) {
     e.preventDefault()
+    if (vSlug.length < 3) {
+      setError("Alamat vendor minimal 3 karakter. Lengkapi nama vendor atau ubah alamat.")
+      return
+    }
     const r = await act({
-      action: "vendor_create", slug: vSlug.trim().toLowerCase(), name: vName.trim(),
+      action: "vendor_create", slug: vSlug, name: vName.trim(),
       city: vCity.trim(), contact_email: vEmail.trim(), capacity_per_day: vCapacity, lead_days: vLead,
     }, "Vendor terdaftar (status pending). Tambahkan layanan lalu ajukan verifikasi.", "vcreate")
-    if (r) { setVSlug(""); setVName(""); setVendorId(r.vendor.id); await load(r.vendor.id) }
+    if (r) {
+      setVName(""); setVCustomSlug(""); setVSlugEdited(false); setVEditingSlug(false)
+      setVendorId(r.vendor.id); await load(r.vendor.id)
+    }
   }
 
   function startEditService(s: any) {
-    setSEdit(s.id); setSCategory(s.category); setSSku(s.sku); setSUnit(String(s.unit_idr))
-    setSMoq(String(s.moq)); setSLead(String(s.lead_days))
+    setSEdit(s.id); setSCategory(s.category); setSSku(s.sku); setSSkuManual(true)
+    setSUnit(roundToStep(Number(s.unit_idr) || 95000, 1000, 1000, 100_000_000))
+    setSMoq(Math.max(1, Math.min(10000, Number(s.moq) || 12)))
+    setSLead(Math.max(1, Math.min(120, Number(s.lead_days) || 14)))
     const p = s.production_profile || {}
-    setSFabric(p.fabric || ""); setSColor(p.color_profile || ""); setSBleed(String(p.bleed_mm ?? ""))
-    setSDpi(String(p.dpi ?? "")); setSFontOutlined(!!p.font_outlined); setSSample(!!p.sample_approved)
+    setSFabric(p.fabric || "Dryfit Milano"); setSColor(p.color_profile || "sRGB")
+    setSBleed(Math.max(0, Math.min(50, Number(p.bleed_mm ?? 3))))
+    setSDpi(Math.max(0, Math.min(2400, Number(p.dpi ?? 300))))
+    setSFontOutlined(!!p.font_outlined); setSSample(!!p.sample_approved)
     setSQc(Array.isArray(p.qc_checklist) ? p.qc_checklist : [])
   }
 
   function resetServiceForm() {
-    setSEdit(""); setSCategory("Bola"); setSSku(""); setSUnit(""); setSMoq("12"); setSLead("14")
-    setSFabric("Dryfit Milano"); setSColor("sRGB"); setSBleed("3"); setSDpi("300")
+    setSEdit(""); setSCategory("Bola"); setSMotif(MOTIF_NAMES[0])
+    setSSku(suggestSku("Bola", MOTIF_NAMES[0])); setSSkuManual(false)
+    setSUnit(95000); setSMoq(12); setSLead(14)
+    setSFabric("Dryfit Milano"); setSColor("sRGB"); setSBleed(3); setSDpi(300)
     setSFontOutlined(true); setSSample(false); setSQc([...QC_KEYS])
+  }
+
+  function onCategoryChange(cat: string) {
+    setSCategory(cat)
+    if (!sSkuManual) setSSku(suggestSku(cat, sMotif))
+  }
+
+  function onMotifChange(motif: string) {
+    setSMotif(motif)
+    if (!sSkuManual) setSSku(suggestSku(sCategory, motif))
   }
 
   async function saveService(e: React.FormEvent) {
@@ -150,11 +191,11 @@ export default function PartnerPage() {
     const body: Record<string, unknown> = {
       action: sEdit ? "service_update" : "service_create",
       vendorId: vendorId, ...(sEdit ? { id: sEdit } : { active: true }),
-      category: sCategory, sku: sSku.trim().toUpperCase(), unit_idr: Number(String(sUnit).replace(/[^0-9]/g, "")),
-      moq: Number(sMoq || 1), lead_days: Number(sLead || 14), tiers: [],
+      category: sCategory, sku: sSku.trim().toUpperCase(), unit_idr: sUnit,
+      moq: sMoq, lead_days: sLead, tiers: [],
       production_profile: {
         fabric: sFabric.trim(), color_profile: sColor.trim(),
-        bleed_mm: Number(sBleed || 0), dpi: Number(sDpi || 0),
+        bleed_mm: sBleed, dpi: sDpi,
         font_outlined: sFontOutlined, sample_approved: sSample, qc_checklist: sQc,
       },
     }
@@ -167,19 +208,19 @@ export default function PartnerPage() {
     const validIso = new Date(slotValid)
     const r = await act({
       action: "slot_create", vendorId: vendorId, serviceId: slotService,
-      remaining: Number(slotRemaining), moq: Number(slotMoq), valid_until: validIso.toISOString(),
+      remaining: slotRemaining, moq: slotMoq, valid_until: validIso.toISOString(),
     }, "Slot kapasitas ditambahkan.", "slot")
-    if (r) setSlotRemaining("100")
+    if (r) setSlotRemaining(100)
   }
 
   async function createOffer(e: React.FormEvent) {
     e.preventDefault()
     const r = await act({
-      action: "offer_create", vendorId: vendorId, product: oProduct, qty: Number(oQty),
-      unit_idr: Number(String(oUnit).replace(/[^0-9]/g, "")), lead_days: Number(oLead),
+      action: "offer_create", vendorId: vendorId, product: oProduct, qty: oQty,
+      unit_idr: oUnit, lead_days: oLead,
       valid_until: new Date(oValid).toISOString(), note: oNote.trim(),
     }, "Penawaran vendor dibuat.", "offer")
-    if (r) { setOUnit(""); setONote("") }
+    if (r) { setOUnit(95000); setONote("") }
   }
 
   async function uploadProof(orderId: string, file: File) {
@@ -236,38 +277,110 @@ export default function PartnerPage() {
       {error && <div style={{ marginBottom: 12 }}><Alert kind="error">{error}</Alert></div>}
 
       {!vendor ? (
-        <form className="m-card m-stack" onSubmit={createVendor} style={{ maxWidth: 640 }}>
+        <form className="m-card m-stack" onSubmit={createVendor} style={{ maxWidth: 680 }}>
           <h2 className="m-h3" style={{ margin: 0 }}>Daftar vendor baru</h2>
-          <p className="m-small m-muted" style={{ margin: 0 }}>Vendor harus diverifikasi admin sebelum dapat menerima pesanan. Semua data produksi diisi jujur agar pesanan bisa segera diproses.</p>
+          <p className="m-small m-muted" style={{ margin: 0 }}>Vendor diverifikasi admin sebelum menerima pesanan. Lengkapi data produksi agar pesanan cepat diproses.</p>
+          <div className="m-field">
+            <label htmlFor="v-name">Nama vendor</label>
+            <input id="v-name" className="m-input" required minLength={2} maxLength={120} value={vName} onChange={e => setVName(e.target.value)} placeholder="Contoh: Konveksi Sport Bandung" />
+          </div>
+          <div className="m-field">
+            <div className="m-label">Alamat vendor (otomatis dari nama)</div>
+            <div className="m-slug-preview">
+              <span className="m-slug-url m-mono">
+                /vendor/<strong>{vSlug || "nama-vendor"}</strong>
+              </span>
+              <div className="m-row" style={{ gap: 6 }}>
+                {vSlugEdited && (
+                  <button type="button" className="m-btn m-btn-sm" onClick={() => { setVSlugEdited(false); setVCustomSlug("") }}>
+                    Pakai otomatis
+                  </button>
+                )}
+                <button type="button" className="m-btn m-btn-sm" onClick={() => setVEditingSlug(v => !v)}>
+                  {vEditingSlug ? "Selesai" : "Ubah alamat"}
+                </button>
+              </div>
+            </div>
+            {vEditingSlug && (
+              <input
+                id="v-slug"
+                className="m-input"
+                minLength={3}
+                maxLength={48}
+                value={vSlug}
+                onChange={e => { setVSlugEdited(true); setVCustomSlug(sanitizeSlug(e.target.value)) }}
+                placeholder="konveksi-bandung"
+              />
+            )}
+          </div>
           <div className="m-form-grid">
             <div className="m-field">
-              <label htmlFor="v-slug">Slug vendor (3–48 huruf kecil/angka/-)</label>
-              <input id="v-slug" className="m-input" required minLength={3} maxLength={48} value={vSlug} onChange={e => setVSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} placeholder="konveksi-bandung" />
+              <label htmlFor="v-province">Provinsi</label>
+              <select
+                id="v-province"
+                className="m-select"
+                value={vProvince}
+                onChange={e => { setVProvince(e.target.value); setVCity("") }}
+              >
+                <option value="">Semua provinsi</option>
+                {PROVINCES.map(p => <option key={p.code} value={p.code}>{p.name}</option>)}
+              </select>
             </div>
             <div className="m-field">
-              <label htmlFor="v-name">Nama vendor</label>
-              <input id="v-name" className="m-input" required minLength={2} maxLength={120} value={vName} onChange={e => setVName(e.target.value)} />
+              <label htmlFor="v-city">Kota / Kabupaten</label>
+              <select id="v-city" className="m-select" value={vCity} onChange={e => setVCity(e.target.value)}>
+                <option value="">— Pilih kota / kabupaten —</option>
+                {vProvince ? (
+                  provinceCities.map(c => <option key={c} value={c}>{c}</option>)
+                ) : (
+                  PROVINCES.map(p => (
+                    <optgroup key={p.code} label={p.name}>
+                      {(REGENCIES[p.code] || []).map(c => <option key={`${p.code}-${c}`} value={c}>{c}</option>)}
+                    </optgroup>
+                  ))
+                )}
+              </select>
             </div>
           </div>
-          <div className="m-form-grid-3">
-            <div className="m-field">
-              <label htmlFor="v-city">Kota</label>
-              <input id="v-city" className="m-input" maxLength={80} value={vCity} onChange={e => setVCity(e.target.value)} />
-            </div>
-            <div className="m-field">
-              <label htmlFor="v-email">Email kontak</label>
-              <input id="v-email" className="m-input" type="email" maxLength={120} value={vEmail} onChange={e => setVEmail(e.target.value)} />
-            </div>
-            <div className="m-field">
-              <label htmlFor="v-cap">Kapasitas/hari (pcs)</label>
-              <input id="v-cap" className="m-input" type="number" min={0} max={100000} value={vCapacity} onChange={e => setVCapacity(Number(e.target.value) || 0)} />
-            </div>
+          <div className="m-field">
+            <label htmlFor="v-email">Email kontak</label>
+            <input id="v-email" className="m-input" type="email" maxLength={120} value={vEmail} onChange={e => setVEmail(e.target.value)} placeholder="halo@konveksi.id" />
           </div>
-          <div className="m-field" style={{ maxWidth: 240 }}>
-            <label htmlFor="v-lead">Estimasi produksi (hari, 1–120)</label>
-            <input id="v-lead" className="m-input" type="number" min={1} max={120} value={vLead} onChange={e => setVLead(Math.max(1, Math.min(120, Number(e.target.value) || 1)))} />
+          <div className="m-field">
+            <div className="m-label">Kapasitas produksi per hari</div>
+            <Stepper
+              id="v-cap"
+              value={vCapacity}
+              onChange={setVCapacity}
+              min={0}
+              max={100000}
+              step={50}
+              format={n => `${n.toLocaleString("id-ID")} pcs/hari`}
+              ariaLabel="Kapasitas per hari"
+              chips={[
+                { value: 100, label: "100" },
+                { value: 500, label: "500" },
+                { value: 1000, label: "1.000" },
+                { value: 5000, label: "5.000" },
+                { value: 10000, label: "10.000+", active: vCapacity >= 10000 },
+              ]}
+            />
           </div>
-          <div><button type="submit" className="m-btn m-btn-primary" disabled={busy === "vcreate"}>{busy === "vcreate" ? "Mendaftarkan…" : "Daftarkan vendor"}</button></div>
+          <div className="m-field">
+            <div className="m-label">Estimasi produksi (hari)</div>
+            <Stepper
+              id="v-lead"
+              value={vLead}
+              onChange={setVLead}
+              min={1}
+              max={120}
+              step={1}
+              format={n => `${n} hari`}
+              ariaLabel="Estimasi produksi"
+              chips={[7, 14, 21, 30].map(d => ({ value: d, label: `${d} hari` }))}
+            />
+          </div>
+          <div><button type="submit" className="m-btn m-btn-primary" disabled={busy === "vcreate" || vSlug.length < 3}>{busy === "vcreate" ? "Mendaftarkan…" : "Daftarkan vendor"}</button></div>
         </form>
       ) : (
         <>
@@ -312,45 +425,133 @@ export default function PartnerPage() {
                   <div className="m-form-grid-3">
                     <div className="m-field">
                       <label htmlFor="s-cat">Kategori</label>
-                      <select id="s-cat" className="m-select" value={sCategory} onChange={e => setSCategory(e.target.value)}>
+                      <select id="s-cat" className="m-select" value={sCategory} onChange={e => onCategoryChange(e.target.value)}>
                         {PRODUCTS.map(p => <option key={p}>{p}</option>)}
                       </select>
                     </div>
                     <div className="m-field">
-                      <label htmlFor="s-sku">SKU (3–32)</label>
-                      <input id="s-sku" className="m-input" required value={sSku} onChange={e => setSSku(e.target.value.toUpperCase())} placeholder="BOLA-DF-MILANO" />
+                      <label htmlFor="s-motif">Motif acuan</label>
+                      <select id="s-motif" className="m-select" value={sMotif} onChange={e => onMotifChange(e.target.value)}>
+                        {MOTIF_NAMES.map(m => <option key={m} value={m}>{m}</option>)}
+                      </select>
                     </div>
                     <div className="m-field">
-                      <label htmlFor="s-unit">Harga satuan (Rp)</label>
-                      <input id="s-unit" className="m-input" inputMode="numeric" required value={sUnit} onChange={e => setSUnit(e.target.value)} placeholder="95000" />
+                      <label htmlFor="s-sku">SKU (disarankan otomatis, bisa diubah)</label>
+                      <input
+                        id="s-sku"
+                        className="m-input"
+                        required
+                        value={sSku}
+                        onChange={e => { setSSkuManual(true); setSSku(e.target.value.toUpperCase()) }}
+                        placeholder={suggestedSku}
+                      />
+                      {sSku !== suggestedSku && (
+                        <button
+                          type="button"
+                          className="m-btn m-btn-sm"
+                          style={{ alignSelf: "flex-start" }}
+                          onClick={() => { setSSkuManual(false); setSSku(suggestedSku) }}
+                        >
+                          Pakai saran: {suggestedSku}
+                        </button>
+                      )}
                     </div>
                   </div>
-                  <div className="m-form-grid-3">
+                  <div className="m-field">
+                    <div className="m-label">Harga satuan (kelipatan Rp 1.000)</div>
+                    <Stepper
+                      id="s-unit"
+                      value={sUnit}
+                      onChange={setSUnit}
+                      min={1000}
+                      max={100_000_000}
+                      step={1000}
+                      format={fmtIdr}
+                      ariaLabel="Harga satuan layanan"
+                      chips={[49000, 65000, 89000, 95000, 119000, 159000].map(v => ({ value: v, label: fmtIdr(v) }))}
+                    />
+                  </div>
+                  <div className="m-form-grid">
                     <div className="m-field">
-                      <label htmlFor="s-moq">MOQ</label>
-                      <input id="s-moq" className="m-input" type="number" min={1} max={10000} value={sMoq} onChange={e => setSMoq(e.target.value)} />
+                      <div className="m-label">Minimal pesanan (MOQ)</div>
+                      <Stepper
+                        id="s-moq"
+                        value={sMoq}
+                        onChange={setSMoq}
+                        min={1}
+                        max={10000}
+                        step={1}
+                        format={n => `${n} pcs`}
+                        ariaLabel="MOQ layanan"
+                        chips={[1, 12, 24, 50].map(v => ({ value: v, label: `${v} pcs` }))}
+                      />
                     </div>
                     <div className="m-field">
-                      <label htmlFor="s-lead">Lead produksi (hari)</label>
-                      <input id="s-lead" className="m-input" type="number" min={1} max={120} value={sLead} onChange={e => setSLead(e.target.value)} />
+                      <div className="m-label">Lead produksi (hari)</div>
+                      <Stepper
+                        id="s-lead"
+                        value={sLead}
+                        onChange={setSLead}
+                        min={1}
+                        max={120}
+                        step={1}
+                        format={n => `${n} hari`}
+                        ariaLabel="Lead produksi layanan"
+                        chips={[7, 14, 21, 30].map(d => ({ value: d, label: `${d} hari` }))}
+                      />
                     </div>
+                  </div>
+                  <div className="m-form-grid">
                     <div className="m-field">
                       <label htmlFor="s-fabric">Bahan / fabrik</label>
-                      <input id="s-fabric" className="m-input" value={sFabric} onChange={e => setSFabric(e.target.value)} placeholder="Dryfit Milano" />
+                      <select
+                        id="s-fabric"
+                        className="m-select"
+                        value={FABRIC_OPTIONS.includes(sFabric) ? sFabric : "__custom"}
+                        onChange={e => setSFabric(e.target.value === "__custom" ? "" : e.target.value)}
+                      >
+                        {FABRIC_OPTIONS.map(f => <option key={f} value={f}>{f}</option>)}
+                        <option value="__custom">Bahan lainnya…</option>
+                      </select>
+                      {!FABRIC_OPTIONS.includes(sFabric) && (
+                        <input className="m-input" value={sFabric} onChange={e => setSFabric(e.target.value)} placeholder="Tulis jenis bahan" />
+                      )}
                     </div>
-                  </div>
-                  <div className="m-form-grid-3">
                     <div className="m-field">
                       <label htmlFor="s-color">Profil warna</label>
-                      <input id="s-color" className="m-input" value={sColor} onChange={e => setSColor(e.target.value)} placeholder="sRGB / CMYK" />
+                      <select id="s-color" className="m-select" value={COLOR_PROFILES.includes(sColor) ? sColor : "sRGB"} onChange={e => setSColor(e.target.value)}>
+                        {COLOR_PROFILES.map(c => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="m-form-grid">
+                    <div className="m-field">
+                      <div className="m-label">Bleed cetak (mm)</div>
+                      <Stepper
+                        id="s-bleed"
+                        value={sBleed}
+                        onChange={setSBleed}
+                        min={0}
+                        max={50}
+                        step={1}
+                        format={n => `${n} mm`}
+                        ariaLabel="Bleed cetak"
+                        chips={[0, 3, 5, 10].map(v => ({ value: v, label: `${v} mm` }))}
+                      />
                     </div>
                     <div className="m-field">
-                      <label htmlFor="s-bleed">Bleed (mm, 0–50)</label>
-                      <input id="s-bleed" className="m-input" type="number" min={0} max={50} value={sBleed} onChange={e => setSBleed(e.target.value)} />
-                    </div>
-                    <div className="m-field">
-                      <label htmlFor="s-dpi">DPI (0–2400)</label>
-                      <input id="s-dpi" className="m-input" type="number" min={0} max={2400} value={sDpi} onChange={e => setSDpi(e.target.value)} />
+                      <div className="m-label">Resolusi cetak (DPI)</div>
+                      <Stepper
+                        id="s-dpi"
+                        value={sDpi}
+                        onChange={setSDpi}
+                        min={0}
+                        max={2400}
+                        step={50}
+                        format={n => `${n} DPI`}
+                        ariaLabel="Resolusi cetak"
+                        chips={[150, 300, 600].map(v => ({ value: v, label: `${v} DPI` }))}
+                      />
                     </div>
                   </div>
                   <div className="m-row" style={{ gap: 16 }}>
@@ -427,18 +628,38 @@ export default function PartnerPage() {
                       </select>
                     </div>
                     <div className="m-field">
-                      <label htmlFor="sl-rem">Sisa kapasitas (pcs)</label>
-                      <input id="sl-rem" className="m-input" type="number" min={0} max={1000000} value={slotRemaining} onChange={e => setSlotRemaining(e.target.value)} />
-                    </div>
-                  </div>
-                  <div className="m-form-grid-3">
-                    <div className="m-field">
-                      <label htmlFor="sl-moq">MOQ slot</label>
-                      <input id="sl-moq" className="m-input" type="number" min={1} max={10000} value={slotMoq} onChange={e => setSlotMoq(e.target.value)} />
-                    </div>
-                    <div className="m-field">
                       <label htmlFor="sl-valid">Berlaku sampai</label>
                       <input id="sl-valid" className="m-input" type="datetime-local" min={localInput(0)} value={slotValid} onChange={e => setSlotValid(e.target.value)} required />
+                    </div>
+                  </div>
+                  <div className="m-form-grid">
+                    <div className="m-field">
+                      <div className="m-label">Sisa kapasitas (pcs)</div>
+                      <Stepper
+                        id="sl-rem"
+                        value={slotRemaining}
+                        onChange={setSlotRemaining}
+                        min={0}
+                        max={1000000}
+                        step={50}
+                        format={n => `${n.toLocaleString("id-ID")} pcs`}
+                        ariaLabel="Sisa kapasitas slot"
+                        chips={[50, 100, 500, 1000].map(v => ({ value: v, label: `${v.toLocaleString("id-ID")}` }))}
+                      />
+                    </div>
+                    <div className="m-field">
+                      <div className="m-label">MOQ slot</div>
+                      <Stepper
+                        id="sl-moq"
+                        value={slotMoq}
+                        onChange={setSlotMoq}
+                        min={1}
+                        max={10000}
+                        step={1}
+                        format={n => `${n} pcs`}
+                        ariaLabel="MOQ slot"
+                        chips={[1, 12, 24, 50].map(v => ({ value: v, label: `${v} pcs` }))}
+                      />
                     </div>
                   </div>
                   <div><button type="submit" className="m-btn m-btn-primary" disabled={busy === "slot"}>{busy === "slot" ? "Menambah…" : "Tambah slot"}</button></div>
@@ -482,7 +703,7 @@ export default function PartnerPage() {
               {(canOps || isOwner) && (
                 <form className="m-card m-stack" onSubmit={createOffer}>
                   <h2 className="m-h3" style={{ margin: 0 }}>Buat penawaran vendor</h2>
-                  <div className="m-form-grid-3">
+                  <div className="m-form-grid">
                     <div className="m-field">
                       <label htmlFor="o-prod">Kategori</label>
                       <select id="o-prod" className="m-select" value={oProduct} onChange={e => setOProduct(e.target.value)}>
@@ -490,26 +711,58 @@ export default function PartnerPage() {
                       </select>
                     </div>
                     <div className="m-field">
-                      <label htmlFor="o-qty">Jumlah (pcs)</label>
-                      <input id="o-qty" className="m-input" type="number" min={1} max={10000} value={oQty} onChange={e => setOQty(e.target.value)} />
-                    </div>
-                    <div className="m-field">
-                      <label htmlFor="o-unit">Harga satuan (Rp)</label>
-                      <input id="o-unit" className="m-input" inputMode="numeric" required value={oUnit} onChange={e => setOUnit(e.target.value)} />
-                    </div>
-                  </div>
-                  <div className="m-form-grid-3">
-                    <div className="m-field">
-                      <label htmlFor="o-lead">Lead (hari)</label>
-                      <input id="o-lead" className="m-input" type="number" min={1} max={120} value={oLead} onChange={e => setOLead(e.target.value)} />
-                    </div>
-                    <div className="m-field">
                       <label htmlFor="o-valid">Berlaku sampai</label>
                       <input id="o-valid" className="m-input" type="datetime-local" min={localInput(0)} value={oValid} onChange={e => setOValid(e.target.value)} required />
                     </div>
+                  </div>
+                  <div className="m-form-grid">
+                    <div className="m-field">
+                      <div className="m-label">Jumlah (pcs)</div>
+                      <Stepper
+                        id="o-qty"
+                        value={oQty}
+                        onChange={setOQty}
+                        min={1}
+                        max={10000}
+                        step={1}
+                        format={n => `${n.toLocaleString("id-ID")} pcs`}
+                        ariaLabel="Jumlah penawaran"
+                        chips={[12, 24, 50, 100].map(v => ({ value: v, label: `${v} pcs` }))}
+                      />
+                    </div>
+                    <div className="m-field">
+                      <div className="m-label">Harga satuan (kelipatan Rp 1.000)</div>
+                      <Stepper
+                        id="o-unit"
+                        value={oUnit}
+                        onChange={setOUnit}
+                        min={1000}
+                        max={100_000_000}
+                        step={1000}
+                        format={fmtIdr}
+                        ariaLabel="Harga satuan penawaran"
+                        chips={[65000, 89000, 95000, 119000].map(v => ({ value: v, label: fmtIdr(v) }))}
+                      />
+                    </div>
+                  </div>
+                  <div className="m-form-grid">
+                    <div className="m-field">
+                      <div className="m-label">Lead produksi (hari)</div>
+                      <Stepper
+                        id="o-lead"
+                        value={oLead}
+                        onChange={setOLead}
+                        min={1}
+                        max={120}
+                        step={1}
+                        format={n => `${n} hari`}
+                        ariaLabel="Lead penawaran"
+                        chips={[7, 14, 21, 30].map(d => ({ value: d, label: `${d} hari` }))}
+                      />
+                    </div>
                     <div className="m-field">
                       <label htmlFor="o-note">Catatan</label>
-                      <input id="o-note" className="m-input" maxLength={300} value={oNote} onChange={e => setONote(e.target.value)} />
+                      <input id="o-note" className="m-input" maxLength={300} value={oNote} onChange={e => setONote(e.target.value)} placeholder="Opsional" />
                     </div>
                   </div>
                   <div><button type="submit" className="m-btn m-btn-primary" disabled={busy === "offer"}>{busy === "offer" ? "Membuat…" : "Buat penawaran"}</button></div>

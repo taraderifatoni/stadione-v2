@@ -5,6 +5,7 @@ import Link from "next/link"
 import { drawKit, type KitSpec } from "@/lib/merch/svg"
 import { PALETTES, PRODUCT_BASE_IDR } from "@/lib/merch/catalog"
 import { loginHref } from "@/lib/merch/login-redirect"
+import { stepValue } from "@/lib/merch/form-helpers"
 
 export type JsonResult<T = any> = { ok: boolean; status: number; data: T }
 
@@ -273,6 +274,93 @@ export function SectionHead({ kicker, title, desc, action }: { kicker?: string; 
         {desc && <p>{desc}</p>}
       </div>
       {action}
+    </div>
+  )
+}
+
+export interface StepperChip {
+  value: number
+  label: string
+  hint?: string
+  disabled?: boolean
+  active?: boolean
+}
+
+export function Stepper({
+  id,
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  format,
+  disabled = false,
+  ariaLabel,
+  chips,
+}: {
+  id?: string
+  value: number
+  onChange: (next: number) => void
+  min: number
+  max: number
+  step?: number
+  format?: (n: number) => string
+  disabled?: boolean
+  ariaLabel: string
+  chips?: StepperChip[]
+}) {
+  const safeVal = Number.isFinite(value) ? value : min
+  const decDisabled = disabled || safeVal <= min
+  const incDisabled = disabled || safeVal >= max
+  const display = format ? format(safeVal) : String(safeVal)
+
+  return (
+    <div className="m-stepper-wrap" id={id}>
+      <div className="m-stepper" role="group" aria-label={ariaLabel}>
+        <button
+          type="button"
+          className="m-stepper-btn"
+          aria-label={`Kurangi ${ariaLabel}`}
+          disabled={decDisabled}
+          onClick={() => onChange(stepValue(safeVal, -1, step, min, max))}
+        >
+          −
+        </button>
+        <output className="m-stepper-val" aria-live="polite">
+          {display}
+        </output>
+        <button
+          type="button"
+          className="m-stepper-btn"
+          aria-label={`Tambah ${ariaLabel}`}
+          disabled={incDisabled}
+          onClick={() => onChange(stepValue(safeVal, 1, step, min, max))}
+        >
+          +
+        </button>
+      </div>
+      {chips && chips.length > 0 && (
+        <div className="m-chip-row">
+          {chips.map(c => {
+            const isActive = c.active !== undefined ? c.active : safeVal === c.value
+            const chipDisabled = disabled || c.disabled || c.value < min || c.value > max
+            return (
+              <button
+                key={`${c.value}-${c.label}`}
+                type="button"
+                className={`m-choice${c.hint ? " m-chip-stack" : ""}`}
+                data-active={isActive}
+                aria-pressed={isActive}
+                disabled={chipDisabled}
+                onClick={() => onChange(Math.min(max, Math.max(min, c.value)))}
+              >
+                <span>{c.label}</span>
+                {c.hint && <small>{c.hint}</small>}
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

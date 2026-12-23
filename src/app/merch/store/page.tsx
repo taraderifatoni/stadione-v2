@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { PRODUCTS } from "@/lib/merch/catalog"
+import { priceWithMargin, roundToStep, sanitizeSlug, slugify } from "@/lib/merch/form-helpers"
 import {
-  api, postJson, fmtIdr, NoticeView, useNotice, useMe, NeedLogin, StateMessage, SectionHead, StatePill,
+  api, postJson, fmtIdr, basePriceOf, NoticeView, useNotice, useMe, NeedLogin, StateMessage, SectionHead, StatePill, Stepper,
 } from "../_ui"
 
 export default function StorePage() {
@@ -15,17 +15,23 @@ export default function StorePage() {
   const [error, setError] = useState("")
   const [busy, setBusy] = useState("")
 
-  const [slug, setSlug] = useState("")
   const [name, setName] = useState("")
+  const [customSlug, setCustomSlug] = useState("")
+  const [slugEdited, setSlugEdited] = useState(false)
+  const [editingSlug, setEditingSlug] = useState(false)
   const [description, setDescription] = useState("")
   const [marginPct, setMarginPct] = useState(20)
 
   const [pStore, setPStore] = useState("")
   const [pDesign, setPDesign] = useState("")
-  const [pBase, setPBase] = useState("")
-  const [pPrice, setPPrice] = useState("")
+  const [pBase, setPBase] = useState(89000)
+  const [pPrice, setPPrice] = useState(119000)
   const [pStock, setPStock] = useState(0)
   const [pPreorder, setPPreorder] = useState(true)
+
+  const effectiveSlug = slugEdited ? customSlug : slugify(name)
+  const exampleBase = 89000
+  const exampleSell = priceWithMargin(exampleBase, marginPct, 1000)
 
   const load = useCallback(async () => {
     const r = await api("/api/merch/store")
@@ -48,22 +54,45 @@ export default function StorePage() {
 
   async function createStore(e: React.FormEvent) {
     e.preventDefault()
+    if (effectiveSlug.length < 3) {
+      setError("Alamat toko minimal 3 karakter. Lengkapi nama toko atau ubah alamat.")
+      return
+    }
     const r = await act({
-      action: "store_create", slug: slug.trim().toLowerCase(), name: name.trim(),
+      action: "store_create", slug: effectiveSlug, name: name.trim(),
       description: description.trim(), margin_pct: marginPct,
     }, "Toko dibuat. Tambahkan produk lalu ajukan moderasi admin.", "create")
-    if (r) { setSlug(""); setName(""); setDescription("") }
+    if (r) {
+      setName(""); setCustomSlug(""); setSlugEdited(false); setEditingSlug(false); setDescription("")
+    }
+  }
+
+  function onBaseChange(next: number) {
+    setPBase(next)
+    if (pPrice < next) setPPrice(next)
+  }
+
+  function onDesignSelect(nextId: string) {
+    setPDesign(nextId)
+    const designsList = (data.mine?.designs || []) as Array<{ id: string; product?: string }>
+    const storesList = (data.mine?.stores || []) as Array<{ id: string; margin_pct?: number }>
+    const found = designsList.find(d => d.id === nextId)
+    if (found?.product) {
+      const suggestedBase = roundToStep(basePriceOf(found.product), 1000, 1000, 100_000_000)
+      const selectedStore = storesList.find(s => s.id === pStore)
+      const pct = Number(selectedStore?.margin_pct ?? marginPct) || 20
+      setPBase(suggestedBase)
+      setPPrice(priceWithMargin(suggestedBase, pct, 1000))
+    }
   }
 
   async function addProduct(e: React.FormEvent) {
     e.preventDefault()
-    const base = Number(String(pBase).replace(/[^0-9]/g, ""))
-    const price = Number(String(pPrice).replace(/[^0-9]/g, ""))
     const r = await act({
       action: "product_create", storeId: pStore, designId: pDesign,
-      base_cost_idr: base, price_idr: price, stock: pStock, preorder: pPreorder,
+      base_cost_idr: pBase, price_idr: pPrice, stock: pStock, preorder: pPreorder,
     }, "Produk ditambahkan dan menunggu moderasi admin.", "addprod")
-    if (r) { setPDesign(""); setPBase(""); setPPrice(""); setPStock(0) }
+    if (r) { setPDesign(""); setPBase(89000); setPPrice(119000); setPStock(0) }
   }
 
   if (loading || meLoading) return <div className="m-wrap"><div className="m-empty">Memuat toko…</div></div>
@@ -131,26 +160,61 @@ export default function StorePage() {
             <div className="m-stack">
               <form className="m-card m-stack" onSubmit={createStore}>
                 <h2 className="m-h3" style={{ margin: 0 }}>Buat toko baru</h2>
-                <div className="m-form-grid">
-                  <div className="m-field">
-                    <label htmlFor="store-slug">Slug toko (huruf kecil/angka/-)</label>
-                    <input id="store-slug" className="m-input" required minLength={3} maxLength={48} pattern="[a-z0-9-]{3,48}" value={slug}
-                      onChange={e => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} placeholder="jersey-komunitas" />
+                <div className="m-field">
+                  <label htmlFor="store-name">Nama toko</label>
+                  <input id="store-name" className="m-input" required minLength={2} maxLength={80} value={name} onChange={e => setName(e.target.value)} placeholder="Contoh: Jersey Komunitas Garuda" />
+                </div>
+                <div className="m-field">
+                  <div className="m-label">Alamat toko</div>
+                  <div className="m-slug-preview">
+                    <span className="m-slug-url m-mono">
+                      /merch/store/<strong>{effectiveSlug || "nama-toko"}</strong>
+                    </span>
+                    <div className="m-row" style={{ gap: 6 }}>
+                      {slugEdited && (
+                        <button type="button" className="m-btn m-btn-sm" onClick={() => { setSlugEdited(false); setCustomSlug("") }}>
+                          Pakai otomatis
+                        </button>
+                      )}
+                      <button type="button" className="m-btn m-btn-sm" onClick={() => setEditingSlug(v => !v)}>
+                        {editingSlug ? "Selesai" : "Ubah alamat"}
+                      </button>
+                    </div>
                   </div>
-                  <div className="m-field">
-                    <label htmlFor="store-name">Nama toko</label>
-                    <input id="store-name" className="m-input" required maxLength={80} value={name} onChange={e => setName(e.target.value)} />
-                  </div>
+                  {editingSlug && (
+                    <input
+                      id="store-slug"
+                      className="m-input"
+                      minLength={3}
+                      maxLength={48}
+                      pattern="[a-z0-9-]{3,48}"
+                      value={effectiveSlug}
+                      onChange={e => { setSlugEdited(true); setCustomSlug(sanitizeSlug(e.target.value)) }}
+                      placeholder="jersey-komunitas"
+                    />
+                  )}
+                  <span className="m-small m-muted">
+                    {effectiveSlug.length > 0 && effectiveSlug.length < 3
+                      ? "Minimal 3 karakter (huruf kecil, angka, atau tanda hubung)."
+                      : "Dibuat otomatis dari nama toko. Bisa diubah kapan saja."}
+                  </span>
                 </div>
                 <div className="m-field">
                   <label htmlFor="store-desc">Deskripsi</label>
-                  <textarea id="store-desc" className="m-textarea" maxLength={400} value={description} onChange={e => setDescription(e.target.value)} />
+                  <textarea id="store-desc" className="m-textarea" maxLength={400} value={description} onChange={e => setDescription(e.target.value)} placeholder="Ceritakan singkat tentang komunitas atau koleksi tokomu" />
                 </div>
                 <div className="m-field">
-                  <label htmlFor="store-margin">Margin target ({marginPct}%)</label>
+                  <div className="m-row-between">
+                    <label htmlFor="store-margin">Margin keuntungan</label>
+                    <span className="m-pill m-pill-lime">{marginPct}%</span>
+                  </div>
                   <input id="store-margin" type="range" min={0} max={100} value={marginPct} onChange={e => setMarginPct(Number(e.target.value))} />
+                  <div className="m-card m-card-soft m-small" style={{ padding: "10px 12px" }}>
+                    <strong>Contoh harga:</strong> biaya dasar {fmtIdr(exampleBase)} → harga jual <strong>{fmtIdr(exampleSell)}</strong>{" "}
+                    <span className="m-muted">(keuntungan {fmtIdr(exampleSell - exampleBase)}/pcs)</span>
+                  </div>
                 </div>
-                <div><button type="submit" className="m-btn m-btn-primary" disabled={busy === "create"}>{busy === "create" ? "Membuat…" : "Buat toko"}</button></div>
+                <div><button type="submit" className="m-btn m-btn-primary" disabled={busy === "create" || effectiveSlug.length < 3}>{busy === "create" ? "Membuat…" : "Buat toko"}</button></div>
               </form>
 
               {(mine.stores || []).length > 0 && (
@@ -165,29 +229,61 @@ export default function StorePage() {
                   </div>
                   <div className="m-field">
                     <label htmlFor="p-design">Desain milik saya</label>
-                    <select id="p-design" className="m-select" required value={pDesign} onChange={e => setPDesign(e.target.value)}>
+                    <select id="p-design" className="m-select" required value={pDesign} onChange={e => onDesignSelect(e.target.value)}>
                       <option value="">— Pilih desain —</option>
                       {(mine.designs || []).map((d: any) => <option key={d.id} value={d.id}>{d.name} · {d.product} · rev {d.revision}</option>)}
                     </select>
                     {(mine.designs || []).length === 0 && <span className="m-small m-muted">Belum ada desain. <Link href="/merch/studio/new" className="m-link">Buat di Studio</Link>.</span>}
                   </div>
-                  <div className="m-form-grid">
-                    <div className="m-field">
-                      <label htmlFor="p-base">Biaya dasar (Rp)</label>
-                      <input id="p-base" className="m-input" inputMode="numeric" required value={pBase} onChange={e => setPBase(e.target.value)} placeholder="89000" />
-                    </div>
-                    <div className="m-field">
-                      <label htmlFor="p-price">Harga jual (Rp, ≥ biaya dasar)</label>
-                      <input id="p-price" className="m-input" inputMode="numeric" required value={pPrice} onChange={e => setPPrice(e.target.value)} placeholder="119000" />
-                    </div>
+                  <div className="m-field">
+                    <div className="m-label">Biaya dasar (kelipatan Rp 1.000)</div>
+                    <Stepper
+                      id="p-base"
+                      value={pBase}
+                      onChange={onBaseChange}
+                      min={1000}
+                      max={100_000_000}
+                      step={1000}
+                      format={fmtIdr}
+                      ariaLabel="Biaya dasar produk"
+                      chips={[49000, 65000, 89000, 119000, 159000].map(v => ({ value: v, label: fmtIdr(v) }))}
+                    />
                   </div>
-                  <div className="m-row">
-                    <span className="m-label">Stok</span>
-                    <button type="button" className="m-btn m-btn-sm" onClick={() => setPStock(s => Math.max(0, s - 1))}>−</button>
-                    <span className="m-pill m-pill-lime">{pStock}</span>
-                    <button type="button" className="m-btn m-btn-sm" onClick={() => setPStock(s => Math.min(1000000, s + 1))}>+</button>
-                    <label className="m-check" style={{ display: "flex" }}>
-                      <input type="checkbox" checked={pPreorder} onChange={e => setPPreorder(e.target.checked)} /> Preorder
+                  <div className="m-field">
+                    <div className="m-label">Harga jual (kelipatan Rp 1.000, ≥ biaya dasar)</div>
+                    <Stepper
+                      id="p-price"
+                      value={pPrice}
+                      onChange={setPPrice}
+                      min={pBase}
+                      max={200_000_000}
+                      step={1000}
+                      format={fmtIdr}
+                      ariaLabel="Harga jual produk"
+                      chips={[15, 25, 35, 50].map(pct => {
+                        const val = priceWithMargin(pBase, pct, 1000)
+                        return { value: val, label: fmtIdr(val), hint: `+${pct}%` }
+                      })}
+                    />
+                    <span className="m-small m-muted">
+                      Selisih margin: {fmtIdr(Math.max(0, pPrice - pBase))}/pcs ({pBase > 0 ? Math.round(((pPrice - pBase) / pBase) * 100) : 0}%).
+                    </span>
+                  </div>
+                  <div className="m-field">
+                    <div className="m-label">Stok awal</div>
+                    <Stepper
+                      id="p-stock"
+                      value={pStock}
+                      onChange={setPStock}
+                      min={0}
+                      max={1000000}
+                      step={1}
+                      format={n => `${n.toLocaleString("id-ID")} pcs`}
+                      ariaLabel="Stok produk"
+                      chips={[0, 10, 25, 50, 100].map(v => ({ value: v, label: `${v}` }))}
+                    />
+                    <label className="m-check" style={{ display: "flex", marginTop: 4 }}>
+                      <input type="checkbox" checked={pPreorder} onChange={e => setPPreorder(e.target.checked)} /> Buka sebagai preorder (diproduksi saat ada pesanan)
                     </label>
                   </div>
                   <div><button type="submit" className="m-btn m-btn-primary" disabled={busy === "addprod"}>{busy === "addprod" ? "Menambah…" : "Tambah produk"}</button></div>

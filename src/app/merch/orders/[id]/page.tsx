@@ -3,12 +3,26 @@
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
+import { halfAmount, roundToStep } from "@/lib/merch/form-helpers"
 import {
   api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, KitPreview, designToKit,
-  StatePill, NeedLogin, StateMessage, randomKey, fileToDataUrl,
+  StatePill, NeedLogin, StateMessage, Stepper, randomKey, fileToDataUrl,
 } from "../../_ui"
 
-const DISPUTE_REASONS = ["Ukuran tidak sesuai", "Salah cetak", "Terlambat", "Barang rusak", "Lainnya"]
+const DISPUTE_OPTIONS = [
+  { label: "Barang tidak sesuai", serverReason: "Ukuran tidak sesuai" },
+  { label: "Cacat produksi", serverReason: "Barang rusak" },
+  { label: "Terlambat", serverReason: "Terlambat" },
+  { label: "Lainnya", serverReason: "Lainnya" },
+] as const
+
+const REFUND_REASONS = [
+  "Pesanan dibatalkan",
+  "Barang tidak sesuai",
+  "Cacat produksi",
+  "Terlambat",
+  "Lainnya",
+] as const
 
 export default function OrderDetailPage() {
   const params = useParams<{ id: string }>()
@@ -22,10 +36,12 @@ export default function OrderDetailPage() {
   const [error, setError] = useState("")
   const [busy, setBusy] = useState("")
 
-  const [disputeReason, setDisputeReason] = useState(DISPUTE_REASONS[0])
+  const [disputeLabel, setDisputeLabel] = useState<string>(DISPUTE_OPTIONS[0].label)
   const [disputeDetail, setDisputeDetail] = useState("")
-  const [refundAmount, setRefundAmount] = useState("")
-  const [refundReason, setRefundReason] = useState("")
+  const [refundMode, setRefundMode] = useState<"full" | "half" | "custom">("full")
+  const [customRefund, setCustomRefund] = useState(5000)
+  const [refundReasonPick, setRefundReasonPick] = useState<string>(REFUND_REASONS[0])
+  const [refundNote, setRefundNote] = useState("")
 
   const load = useCallback(async () => {
     const r = await api(`/api/merch/orders/${id}`)
@@ -34,9 +50,12 @@ export default function OrderDetailPage() {
       else setError(r.data?.error || "Pesanan tidak ditemukan")
       setOrder(null)
     } else {
-      setOrder(r.data.order)
+      const ord = r.data.order
+      setOrder(ord)
+      const rem = Math.max(0, Number(ord?.total_idr || 0) - Number(ord?.refunded_idr || 0))
+      if (rem > 0) setCustomRefund(halfAmount(rem, 5000))
       setError("")
-      if (r.data.order?.state === "paid") {
+      if (ord?.state === "paid") {
         const p = await api(`/api/merch/orders/${id}/packet`)
         if (p.ok) setPacket(p.data.packet)
       }
@@ -103,19 +122,30 @@ export default function OrderDetailPage() {
 
   async function submitDispute(e: React.FormEvent) {
     e.preventDefault()
-    await orderAction({ action: "dispute_open", reason: disputeReason, detail: disputeDetail }, "Sengketa dibuka. Payout vendor ditahan sampai diputuskan.", "dispute")
+    const picked = DISPUTE_OPTIONS.find(o => o.label === disputeLabel) || DISPUTE_OPTIONS[0]
+    const detailText = disputeDetail.trim() || (picked.label !== picked.serverReason ? picked.label : "")
+    await orderAction(
+      { action: "dispute_open", reason: picked.serverReason, detail: detailText },
+      "Sengketa dibuka. Payout vendor ditahan sampai diputuskan.",
+      "dispute",
+    )
     setDisputeDetail("")
   }
 
   async function submitRefund(e: React.FormEvent) {
     e.preventDefault()
-    const amount = Number(String(refundAmount).replace(/[^0-9]/g, ""))
-    if (!Number.isSafeInteger(amount) || amount < 1) { setError("Nominal refund tidak valid"); return }
-    if (refundReason.trim().length < 3) { setError("Alasan refund minimal 3 karakter"); return }
+    const rem = Math.max(0, Number(order?.total_idr || 0) - Number(order?.refunded_idr || 0))
+    const half = halfAmount(rem, 5000)
+    const amount = refundMode === "full" ? rem : refundMode === "half" ? half : customRefund
+    if (!Number.isSafeInteger(amount) || amount < 1 || amount > rem) { setError("Nominal refund tidak valid"); return }
+    const finalReason = refundReasonPick === "Lainnya"
+      ? refundNote.trim()
+      : refundNote.trim() ? `${refundReasonPick}: ${refundNote.trim()}` : refundReasonPick
+    if (finalReason.length < 3) { setError("Alasan refund minimal 3 karakter"); return }
     const res = await orderAction({
-      action: "refund_request", amount_idr: amount, reason: refundReason.trim(), idempotencyKey: randomKey("rf"),
+      action: "refund_request", amount_idr: amount, reason: finalReason, idempotencyKey: randomKey("rf"),
     }, "Permintaan refund terkirim untuk ditinjau admin.", "refund")
-    if (res) { setRefundAmount(""); setRefundReason("") }
+    if (res) { setRefundMode("full"); setRefundNote("") }
   }
 
   if (loading) return <div className="m-wrap m-wrap-narrow"><div className="m-empty">Memuat pesanan…</div></div>
@@ -139,6 +169,13 @@ export default function OrderDetailPage() {
   const fulf = order.fulfillment
   const canApproveProof = isBuyer && order.state === "paid" && fulf && ["accepted", "qc_failed"].includes(fulf.production_state)
   const remainingRefund = Math.max(0, Number(order.total_idr) - Number(order.refunded_idr || 0))
+  const halfRefund = halfAmount(remainingRefund, 5000)
+  const minRefundStep = remainingRefund > 0 ? Math.min(5000, remainingRefund) : 0
+  const activeRefundAmount = refundMode === "full"
+    ? remainingRefund
+    : refundMode === "half"
+      ? halfRefund
+      : roundToStep(customRefund, 5000, minRefundStep, Math.max(minRefundStep, remainingRefund))
 
   return (
     <div className="m-wrap m-wrap-narrow">
@@ -296,15 +333,67 @@ export default function OrderDetailPage() {
               <div className="m-card m-stack">
                 <h2 className="m-h3" style={{ margin: 0 }}>Ajukan refund</h2>
                 <form className="m-stack" onSubmit={submitRefund}>
-                  <div className="m-form-grid">
-                    <div className="m-field">
-                      <label htmlFor="refund-amount">Nominal (maks {fmtIdr(remainingRefund)})</label>
-                      <input id="refund-amount" className="m-input" inputMode="numeric" value={refundAmount} onChange={e => setRefundAmount(e.target.value)} placeholder="Contoh: 75000" />
+                  <div className="m-field">
+                    <div className="m-label">Nominal bagian bayar (maks {fmtIdr(remainingRefund)})</div>
+                    <div className="m-chip-row">
+                      <button
+                        type="button"
+                        className="m-choice m-chip-stack"
+                        data-active={refundMode === "full"}
+                        aria-pressed={refundMode === "full"}
+                        disabled={remainingRefund <= 0}
+                        onClick={() => setRefundMode("full")}
+                      >
+                        <span>Lunas bagianku</span>
+                        <small>{fmtIdr(remainingRefund)}</small>
+                      </button>
+                      <button
+                        type="button"
+                        className="m-choice m-chip-stack"
+                        data-active={refundMode === "half"}
+                        aria-pressed={refundMode === "half"}
+                        disabled={remainingRefund <= 0}
+                        onClick={() => setRefundMode("half")}
+                      >
+                        <span>Setengah</span>
+                        <small>{fmtIdr(halfRefund)}</small>
+                      </button>
+                      <button
+                        type="button"
+                        className="m-choice m-chip-stack"
+                        data-active={refundMode === "custom"}
+                        aria-pressed={refundMode === "custom"}
+                        disabled={remainingRefund <= 0}
+                        onClick={() => {
+                          setRefundMode("custom")
+                          setCustomRefund(activeRefundAmount || halfRefund || remainingRefund)
+                        }}
+                      >
+                        <span>Pilih nominal</span>
+                        <small>Kelipatan Rp 5.000</small>
+                      </button>
                     </div>
-                    <div className="m-field">
-                      <label htmlFor="refund-reason">Alasan</label>
-                      <input id="refund-reason" className="m-input" maxLength={500} value={refundReason} onChange={e => setRefundReason(e.target.value)} placeholder="Jelaskan singkat" />
-                    </div>
+                    <Stepper
+                      id="refund-amount"
+                      value={activeRefundAmount}
+                      onChange={v => { setRefundMode("custom"); setCustomRefund(v) }}
+                      min={minRefundStep}
+                      max={Math.max(minRefundStep, remainingRefund)}
+                      step={5000}
+                      format={fmtIdr}
+                      disabled={remainingRefund <= 0}
+                      ariaLabel="Nominal pengajuan refund"
+                    />
+                  </div>
+                  <div className="m-field">
+                    <label htmlFor="refund-reason">Alasan</label>
+                    <select id="refund-reason" className="m-select" value={refundReasonPick} onChange={e => setRefundReasonPick(e.target.value)}>
+                      {REFUND_REASONS.map(r => <option key={r} value={r}>{r}</option>)}
+                    </select>
+                  </div>
+                  <div className="m-field">
+                    <label htmlFor="refund-note">{refundReasonPick === "Lainnya" ? "Jelaskan alasanmu" : "Catatan tambahan (opsional)"}</label>
+                    <input id="refund-note" className="m-input" maxLength={400} value={refundNote} onChange={e => setRefundNote(e.target.value)} placeholder="Tuliskan detail singkat bila perlu" />
                   </div>
                   <div><button type="submit" className="m-btn m-btn-primary" disabled={busy === "refund" || remainingRefund <= 0}>{busy === "refund" ? "Mengirim…" : "Minta refund"}</button></div>
                   <span className="m-small m-muted">Refund ditinjau tim Stadione. Jika disetujui, uangmu kembali lewat metode pembayaran yang kamu pakai.</span>
@@ -314,14 +403,17 @@ export default function OrderDetailPage() {
               <div className="m-card m-stack">
                 <h2 className="m-h3" style={{ margin: 0 }}>Buka sengketa</h2>
                 <form className="m-stack" onSubmit={submitDispute}>
-                  <div className="m-choice-grid">
-                    {DISPUTE_REASONS.map(r => (
-                      <button key={r} type="button" className="m-choice" data-active={disputeReason === r} onClick={() => setDisputeReason(r)}>{r}</button>
-                    ))}
+                  <div className="m-field">
+                    <label htmlFor="dispute-reason">Alasan umum</label>
+                    <select id="dispute-reason" className="m-select" value={disputeLabel} onChange={e => setDisputeLabel(e.target.value)}>
+                      {DISPUTE_OPTIONS.map(opt => (
+                        <option key={opt.label} value={opt.label}>{opt.label}</option>
+                      ))}
+                    </select>
                   </div>
                   <div className="m-field">
-                    <label htmlFor="dispute-detail">Detail (opsional)</label>
-                    <textarea id="dispute-detail" className="m-textarea" maxLength={1000} value={disputeDetail} onChange={e => setDisputeDetail(e.target.value)} />
+                    <label htmlFor="dispute-detail">Penjelasan sengketa</label>
+                    <textarea id="dispute-detail" className="m-textarea" maxLength={1000} value={disputeDetail} onChange={e => setDisputeDetail(e.target.value)} placeholder="Ceritakan kendala yang dialami pada pesananmu" />
                   </div>
                   <div><button type="submit" className="m-btn" disabled={busy === "dispute"}>{busy === "dispute" ? "Mengirim…" : "Buka sengketa"}</button></div>
                 </form>
