@@ -3,6 +3,11 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { PRODUCTS, MOTIF_NAMES, PALETTES, estimateUnitIdr, discountPctFor } from "@/lib/merch/catalog"
+import {
+  COMING_SOON_LOOK_OPTIONS,
+  HERO_PREVIEW_CAPTION,
+  WAITLIST_NOTICE,
+} from "@/lib/merch/look-options"
 import { KitPreview, fmtIdr, paletteOf, basePriceOf, SectionHead } from "./_ui"
 import { Kit3D } from "./_kit3d"
 
@@ -77,7 +82,7 @@ export default function MerchHomePage() {
             <div className="m-kit-stage" style={{ width: "100%" }}>
               <Kit3D spec={heroSpec} bottom="shorts" outer="none" showControls={false} />
               <div className="m-row-between">
-                <span className="m-small m-muted">Geser untuk memutar. Celana hanya untuk dilihat.</span>
+                <span className="m-small m-muted">{HERO_PREVIEW_CAPTION}</span>
                 <span className="m-pill m-pill-lime">Estimasi {fmtIdr(estimateUnitIdr({ product: "Bola", qty: 12 }))}/pcs</span>
               </div>
             </div>
@@ -141,6 +146,36 @@ export default function MerchHomePage() {
               </div>
             </Link>
           ))}
+        </div>
+      </section>
+
+      <section className="m-section" id="lengkapi-tampilan">
+        <SectionHead
+          kicker="Lengkapi tampilan"
+          title="Celana & setelan tim"
+          desc="Lihat padanan lengkap langsung di manekin 3D Studio. Pemesanan celana dan setelan dibuka bertahap."
+          action={<Link href={`/merch/studio/new?palette=${palette}&view=3d&look=set`} className="m-btn">Coba di Manekin 3D</Link>}
+        />
+        <div className="m-card m-stack">
+          <div className="m-look-home-grid">
+            {COMING_SOON_LOOK_OPTIONS.map(opt => (
+              <Link
+                key={opt.id}
+                href={`/merch/studio/new?palette=${palette}&view=3d&look=${opt.id}`}
+                className="m-choice m-look-home-card"
+              >
+                <span className="m-look-chip-top">
+                  <strong>{opt.label}</strong>
+                  <span className="m-pill m-look-badge">{opt.priceLabel}</span>
+                </span>
+                <small>{opt.detail}</small>
+                <span className="m-link m-small" style={{ marginTop: "auto" }}>Lihat di Studio 3D →</span>
+              </Link>
+            ))}
+          </div>
+          <div className="m-alert m-alert-info m-look-waitlist" role="note">
+            {WAITLIST_NOTICE}
+          </div>
         </div>
       </section>
 

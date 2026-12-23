@@ -23,6 +23,7 @@ import {
   designToKit,
 } from "../_ui"
 import { Kit3D } from "../_kit3d"
+import { HERO_PREVIEW_CAPTION } from "@/lib/merch/look-options"
 
 const PORTALS = [
   { href: "/merch/team/new", roles: ["buyer", "team_owner"], title: "Tim & undangan", desc: "Buat tim, ajak anggota lewat tautan, dan pesan jersey bareng." },
@@ -198,7 +199,7 @@ export function MyView({ me, loading = false }: { me: MyData | null; loading?: b
             <div className="m-hero-art">
               <div className="m-kit-stage" style={{ width: "100%", maxWidth: 380 }}>
                 <Kit3D spec={{ product: "Bola", template: 3, colors: ["#84102D", "#F8F7F4", "#101010"], name: "TIMMU", number: "10" }} bottom="shorts" outer="none" showControls={false} />
-                <span className="m-small m-muted" style={{ textAlign: "center" }}>Geser untuk memutar. Celana hanya untuk dilihat.</span>
+                <span className="m-small m-muted" style={{ textAlign: "center" }}>{HERO_PREVIEW_CAPTION}</span>
               </div>
             </div>
           </div>
