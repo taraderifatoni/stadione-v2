@@ -1,0 +1,245 @@
+{
+  "checked_at": "2026-12-23T00:06:47.894Z",
+  "phase": "BLOCKED_FOOTAGE_VERIFICATION",
+  "failure": {
+    "stage": "FOOTAGE_SOURCE_ACCESS_AND_MEDIA_RIGHTS",
+    "reason": "Three public YouTube source pages from three creators redirected to Google unusual-traffic verification. Actual footage/audio/context could not be inspected. API metadata uses standard YouTube license; redistribution and sound permissions remain unverified. No challenge bypass or download; no carousel fallback produced.",
+    "attempts": [
+      {
+        "page_url": "https://www.youtube.com/watch?v=Mg63nB8vhzA",
+        "creator": "Inter",
+        "checked_at": "2026-12-23T00:05:58.007Z",
+        "result": "NOT_ACCESSIBLE",
+        "metadata": {
+          "published_at": "2026-12-22T19:58:27Z",
+          "license": "youtube",
+          "embeddable": true,
+          "duration_seconds": 5226
+        },
+        "rights_status": "PERMISSION_UNCONFIRMED",
+        "audio_status": "AUDIO_UNCLEARED",
+        "proof": {
+          "kind": "BROWSER_ANTI_BOT_PAGE",
+          "summary": "Chromium DOM shows unusual-traffic verification instead of the requested video; source-inter/browser-cdp-private.json retained privately."
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=b-mq72uEkNs",
+        "creator": "Tifosiamo",
+        "checked_at": "2026-12-23T00:06:11.580Z",
+        "result": "NOT_ACCESSIBLE",
+        "metadata": {
+          "published_at": "2026-12-22T22:01:27Z",
+          "license": "youtube",
+          "embeddable": true,
+          "duration_seconds": 1670
+        },
+        "rights_status": "PERMISSION_UNCONFIRMED",
+        "audio_status": "AUDIO_UNCLEARED",
+        "proof": {
+          "kind": "BROWSER_ANTI_BOT_PAGE",
+          "summary": "Chromium DOM shows unusual-traffic verification instead of the requested video; source-tifosiamo/browser-cdp-private.json retained privately."
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=GgrCH5ME_ks",
+        "creator": "Football Passion",
+        "checked_at": "2026-12-23T00:05:44.904Z",
+        "result": "NOT_ACCESSIBLE",
+        "metadata": {
+          "published_at": "2026-12-22T23:22:21Z",
+          "license": "youtube",
+          "embeddable": true,
+          "duration_seconds": 76
+        },
+        "rights_status": "PERMISSION_UNCONFIRMED",
+        "audio_status": "AUDIO_UNCLEARED",
+        "proof": {
+          "kind": "BROWSER_ANTI_BOT_PAGE",
+          "summary": "Chromium DOM shows unusual-traffic verification instead of the requested video; source-footballpassion/browser-cdp-private.json retained privately."
+        }
+      }
+    ]
+  },
+  "base_commit": "4edadc89f4388be11c3719db933e3b84c84aac7c",
+  "window_utc": {
+    "start": "2026-12-23T00:06:43.222Z",
+    "end": "2026-12-23T02:06:43.222Z"
+  },
+  "target": {
+    "id": "cb3833d8-786c-4a66-9379-38e324836560",
+    "status": "DRAFT",
+    "format": "REEL",
+    "plan_key": "2026-12-23:mid-am",
+    "pillar": "Sepak Bola Eropa",
+    "scheduled_at": "2026-12-23T01:00:00+00:00",
+    "time_wib": "23 Desember 2026 08.00 WIB",
+    "parent_id": null,
+    "archived_at": null,
+    "tombstone": null,
+    "attempts": 0
+  },
+  "calendar": {
+    "weekly_limit": 12,
+    "current_week_published_scheduled_routine": 0,
+    "allowed_wednesday_clocks_wib": [
+      "08:00",
+      "20:00"
+    ],
+    "serial_framework": "Laga dalam 3 Data",
+    "existing_pillar_preserved": "Sepak Bola Eropa",
+    "illustration_required": false,
+    "note": "Existing European football pillar and REEL format retained. Serial is a framework; no fabricated community quote, permission or match fact."
+  },
+  "research": {
+    "pool_date": "2026-12-23",
+    "pool_fetched_at": "2026-12-23T00:04:50.697Z",
+    "pillar": "Sepak Bola Eropa",
+    "source_groups": {
+      "google_trends_trending_now": {
+        "cached": true,
+        "discovered": 12,
+        "eligible": 1
+      },
+      "google_news": {
+        "cached": true,
+        "discovered": 15,
+        "eligible": 1
+      },
+      "bing_videos": {
+        "cached": true,
+        "discovered": 20,
+        "eligible": 0
+      }
+    },
+    "video_queries": [
+      "Arsenal|Manchester United|Chelsea|Manchester City|Liverpool|Juventus|Inter Milan|AS Roma|Real Madrid|Barcelona|PSG|Bayern|Ajax",
+      "Inter Lazio Supercoppa"
+    ],
+    "video_providers": [
+      "YOUTUBE_DATA_API",
+      "YOUTUBE_DATA_API"
+    ],
+    "candidate_counts": [
+      18,
+      20
+    ],
+    "actual_source_pages_attempted": 3,
+    "full_reporting_sources_read": 0,
+    "primary_reporting_read": false,
+    "fact_verification": "NOT_COMPLETED; held at source/media access before canonical topic/article selection",
+    "rights_review": "Standard YouTube license is not evidence of Stadione redistribution permission; audio not auditioned or cleared",
+    "candidate_topic": "Inter Lazio Supercoppa search lead only; no score, quote, roster or event date claimed verified",
+    "cms_candidate_title_matches": [],
+    "instagram_duplicates": {
+      "checked_at": "2026-12-23T00:06:45.816Z",
+      "http": 200,
+      "inspected_count": 100,
+      "scope": "At most100 recent Instagram media; only candidate topic terms, not completed event identity or semantic duplicate review",
+      "matching_recent_ids": [],
+      "error": null
+    },
+    "fallback_carousel": false,
+    "narration_or_illustration_input_prepared": false
+  },
+  "runtime": {
+    "active_root": "/opt/stadione-releases/7a7b9a4",
+    "missing_paths": [],
+    "publisher_timer": {
+      "LastTriggerUSec": "Wed 2026-12-23 00:06:24 UTC",
+      "ActiveState": "active",
+      "SubState": "waiting"
+    },
+    "publisher_service": {
+      "Result": "success",
+      "ExecMainExitTimestamp": "Wed 2026-12-23 00:06:25 UTC",
+      "ExecMainStatus": "0"
+    },
+    "note": "Runtime and source pool available. Service exit status does not establish target publication."
+  },
+  "references": {
+    "entries": 69,
+    "latest_read_at": "2026-12-22T00:16:21.000Z",
+    "age_hours": 23.83950611111111,
+    "fresh_at_check": true,
+    "fresh_at_slot": true,
+    "expires_at": "2026-12-23T12:16:21.000Z",
+    "sha256": "8a51429e05d14c763057beb7fb2529a1a9e97243c489e94df9782eab67f45390",
+    "runtime_identical_committed": true,
+    "issues": [],
+    "active_consumer_verified": false
+  },
+  "instagram_readonly": {
+    "checked_at": "2026-12-23T00:06:43.307Z",
+    "account": "stadione.id",
+    "http": 200,
+    "media_count": 5,
+    "latest": [
+      {
+        "id": "18139338544805433",
+        "published_at": "2026-12-22T16:14:08+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 134,
+          "reach": 116,
+          "likes": 2,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 2
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18494198578117474",
+        "published_at": "2026-12-02T12:01:11+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 111,
+          "reach": 100,
+          "likes": 0,
+          "comments": 0,
+          "saved": 1,
+          "shares": 0,
+          "total_interactions": 1
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18124000057748232",
+        "published_at": "2026-12-01T12:01:43+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 194,
+          "reach": 162,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": null
+      }
+    ],
+    "error": null,
+    "count_scope": "At most five latest items; not total account media count"
+  },
+  "verification": {
+    "cms_rows": 377,
+    "all_cms_rows_identical": true,
+    "target_attempts_identical": true,
+    "cms_mutations": 0,
+    "render": "NOT_RUN",
+    "audio": "NOT_PRODUCED_OR_AUDITIONED",
+    "article_pair": "NOT_CREATED",
+    "publication": "NOT_ATTEMPTED",
+    "production_idempotence": "NOT_RUN; no production call and CMS/attempts unchanged",
+    "target_metrics": null,
+    "metric_limit": "Actual historical Instagram snapshots have differing ages; unavailable is not zero. No24h/7d, retention or nonfollower assumptions."
+  },
+  "protected": "No edits to13WIB/additional/SCHEDULED/PUBLISHED/archive/tombstone/other drafts; no slot creation or rescheduling, renderer/credential/code/symlink/service changes or restart.",
+  "remaining": "Obtain accessible, fact-checked sources and explicitly permitted footage/audio or licensed original narration before producing a still-eligible slot; do not resurrect elapsed slots."
+}
