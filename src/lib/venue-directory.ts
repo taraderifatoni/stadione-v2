@@ -19,6 +19,8 @@ export type VenueCardData = {
 export type VenueDirectory = {
   venues: VenueCardData[]
   totalVenues: number
+  /** Venue yang benar-benar boleh di-booking sekarang. */
+  bookableVenues: number
   totalCourts: number
   topCities: string[]
   cities: string[]
@@ -126,6 +128,7 @@ export async function getVenueDirectory(): Promise<VenueDirectory> {
   return {
     venues,
     totalVenues: venues.length,
+    bookableVenues: venues.filter((v) => v.bookable).length,
     totalCourts: courts.length,
     cities: [...cityCounts.keys()].sort((a, b) => a.localeCompare(b, "id")),
     topCities: [...cityCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([city]) => city),
