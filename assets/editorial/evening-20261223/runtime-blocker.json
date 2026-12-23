@@ -1,0 +1,167 @@
+{
+  "checked_at": "2026-12-23T11:58:46.466Z",
+  "phase": "BLOCKED_ILLUSTRATED_PREFLIGHT",
+  "window_utc": {
+    "start": "2026-12-23T11:58:42.140Z",
+    "end": "2026-12-23T13:58:42.140Z"
+  },
+  "base_commit": "c65b89ad92d00d9b9996957f70f2f7edb9a7802d",
+  "active_root": "/opt/stadione-releases/3451f7d",
+  "target": {
+    "id": "f32269ee-6d4d-4e9d-9a78-ca1a5297c11b",
+    "status": "DRAFT",
+    "format": "REEL",
+    "plan_key": "2026-12-23:mid-pm",
+    "pillar": "Sepak Bola Indonesia",
+    "scheduled_at": "2026-12-23T13:00:00+00:00",
+    "time_wib": "23 Desember 2026 20.00 WIB",
+    "assets": 0,
+    "parent_id": null,
+    "attempts": 0,
+    "archived_at": null,
+    "tombstone": null
+  },
+  "calendar": {
+    "weekly_limit": 12,
+    "current_week_published_scheduled_routine": 0,
+    "wednesday_clocks_wib": [
+      "08:00",
+      "20:00"
+    ],
+    "clock_in_new_matrix": true,
+    "serial_framework": "Satu Momen, Satu Cerita",
+    "existing_pillar_preserved": "Sepak Bola Indonesia",
+    "illustration_required": true,
+    "required_visual_mode": "illustration",
+    "note": "Existing Sepak Bola Indonesia pillar and clock preserved. Wednesday20 requires illustrated REEL; no carousel fallback, no fabricated source or licensed narration."
+  },
+  "failure": {
+    "stage": "NARRATION_PREFLIGHT",
+    "illustrated_preflight": {
+      "state": "BLOCKED",
+      "stage": "NARRATION_PREFLIGHT",
+      "exit": 2,
+      "provider": "openai",
+      "provider_configured": false,
+      "issues": [
+        "NARRATION_PROVIDER_MISSING: OPENAI_API_KEY belum dikonfigurasi untuk Stadione. Alternatif: rekaman narasi berizin per adegan."
+      ],
+      "target_assignment": {
+        "id": "f32269ee-6d4d-4e9d-9a78-ca1a5297c11b",
+        "title": "Hot news / quotes — 23/12/2026",
+        "status": "DRAFT",
+        "current_format": "REEL",
+        "required_format": "REEL",
+        "required_visual_mode": "illustration",
+        "plan_key": "2026-12-23:mid-pm",
+        "scheduled_at": "2026-12-23T13:00:00+00:00"
+      },
+      "mutations": 0,
+      "execution_scope": "Actual committed preflight executed once with production environment; existing output reused for evidence",
+      "licensed_recording": "No production narration input prepared or claimed"
+    },
+    "additional_stage": null,
+    "helper": {
+      "state": "NOT_REQUESTED",
+      "reason": "Mandatory illustrated narration preflight BLOCKED before topic/source production"
+    },
+    "publisher_service": {
+      "Result": "success",
+      "ExecMainExitTimestamp": "Wed 2026-12-23 11:58:08 UTC",
+      "ExecMainStatus": "0"
+    },
+    "publisher_timer": {
+      "LastTriggerUSec": "Wed 2026-12-23 11:58:08 UTC",
+      "ActiveState": "active",
+      "SubState": "waiting"
+    },
+    "publisher_log": null,
+    "missing_paths": [],
+    "reason": "Mandatory illustrated narration preflight is BLOCKED: configured provider missing and no licensed recorded narration input prepared. Source pool and new topic production not requested after this mandatory gate. Runtime paths and publisher status observed separately; no render or publication claim."
+  },
+  "references": {
+    "entries": 70,
+    "latest_read_at": "2026-12-23T00:46:00.000Z",
+    "age_hours": 11.211705555555556,
+    "expires_at": "2026-12-24T12:46:00.000Z",
+    "fresh_at_check": true,
+    "fresh_at_slot": true,
+    "sha256": "14795e2e5b44d0b63a81c326bf857aa0bd824f4f3d758c3cc406b395ec5c55fd",
+    "runtime_identical_committed": true,
+    "issues": [],
+    "active_consumer_verified": false
+  },
+  "instagram_readonly": {
+    "checked_at": "2026-12-23T11:58:42.690Z",
+    "account": "stadione.id",
+    "http": 200,
+    "media_count": 5,
+    "latest": [
+      {
+        "id": "18139338544805433",
+        "published_at": "2026-12-22T16:14:08+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 139,
+          "reach": 117,
+          "likes": 2,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 2
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18494198578117474",
+        "published_at": "2026-12-02T12:01:11+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 111,
+          "reach": 100,
+          "likes": 0,
+          "comments": 0,
+          "saved": 1,
+          "shares": 0,
+          "total_interactions": 1
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18124000057748232",
+        "published_at": "2026-12-01T12:01:43+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 194,
+          "reach": 162,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": null
+      }
+    ],
+    "error": null,
+    "count_scope": "At most five latest items; not total account media count"
+  },
+  "verification": {
+    "all_cms_rows_identical": true,
+    "cms_rows": 377,
+    "target_attempts_identical": true,
+    "cms_mutations": 0,
+    "render": "NOT_RUN",
+    "audio": "NOT_PRODUCED",
+    "article_pair": "NOT_CREATED",
+    "publication": "NOT_ATTEMPTED",
+    "production_idempotence": "NOT_RUN; no production call made, database and attempts unchanged",
+    "target_metrics": null,
+    "metric_limit": "Historical live snapshots have differing ages. Unavailable/null is not zero. No fixed24h/7d or retention/nonfollower assumptions."
+  },
+  "protected": "No edits to13WIB/additional/SCHEDULED/PUBLISHED/archived/tombstones or other drafts. No new slots/reschedules, renderer/credential/symlink/service/code changes or restart.",
+  "remaining": "Report concrete runtime blocker. Reconcile editorial CMS/publisher integration with active deployment before production; do not resurrect missed slots."
+}
