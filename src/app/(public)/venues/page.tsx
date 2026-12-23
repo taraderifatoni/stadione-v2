@@ -44,7 +44,7 @@ export default async function VenuesPage({
     <div className="pub">
       <TopBar
         title="Semua venue"
-        sub={`${directory.totalVenues} venue · ${directory.bookableVenues} bisa dibooking langsung`}
+        sub={`${directory.totalVenues} venue di ${directory.cities.length || 1} kota`}
         mobileOnly
       />
 
@@ -52,7 +52,7 @@ export default async function VenuesPage({
         <div className="pub-page-head hidden md:block">
           <h1 className="pub-page-title">Semua venue</h1>
           <p className="pub-page-sub">
-            {directory.totalVenues} venue · {directory.bookableVenues} bisa dibooking langsung
+            {directory.totalVenues} venue di {directory.cities.length || 1} kota
           </p>
         </div>
 
