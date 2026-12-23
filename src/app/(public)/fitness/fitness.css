@@ -1,0 +1,727 @@
+/* Gaya halaman Fitness & Membership selaras Beranda (home.css) & Booking Saya (account.css) */
+
+/* Pastikan kanvas luar pada rute /fitness ikut latar terang tanpa mengubah PublicShell.tsx */
+main#isi:has(.fit-page) {
+  max-width: none;
+  background: var(--paper);
+}
+
+div:has(> div > main#isi .fit-page) {
+  background: var(--paper) !important;
+}
+
+.fit-page {
+  padding: 28px 0 40px;
+}
+
+.fit-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.fit-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.fit-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Pemilih gym: kartu pil geser horizontal */
+.fit-venues-wrap {
+  margin-bottom: 18px;
+}
+
+.fit-section-label {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-ink);
+}
+
+.fit-venues {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  padding: 2px 0 6px;
+}
+
+.fit-venues::-webkit-scrollbar {
+  display: none;
+}
+
+.fit-venue-pill {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--font-brand);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(21, 18, 26, 0.04);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.fit-venue-pill:hover {
+  border-color: var(--ink);
+}
+
+.fit-venue-pill[aria-pressed="true"] {
+  background: var(--maroon);
+  border-color: var(--maroon);
+  color: #fff;
+}
+
+.fit-venue-pill-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #fdf0f2;
+  color: var(--maroon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fit-venue-pill[aria-pressed="true"] .fit-venue-pill-icon {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.fit-venue-pill-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.fit-venue-pill-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.fit-venue-pill-city {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted-ink);
+  white-space: nowrap;
+}
+
+.fit-venue-pill[aria-pressed="true"] .fit-venue-pill-city {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Strip ringkasan gym terpilih */
+.fit-venue-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 6px 25px rgba(21, 18, 26, 0.04);
+}
+
+.fit-venue-strip-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.fit-venue-strip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--muted-ink);
+}
+
+.fit-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fit-meta-item svg {
+  color: var(--maroon);
+  flex-shrink: 0;
+}
+
+/* Pesan status */
+.fit-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fit-alert-success {
+  background: #eaf7f0;
+  border: 1px solid #c3e8d4;
+  color: #16794a;
+}
+
+.fit-alert-error {
+  background: #fdecef;
+  border: 1px solid #f2c6cc;
+  color: #b42318;
+}
+
+/* Grid kartu paket membership */
+.fit-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.fit-plan-card {
+  background: #fff;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 25px rgba(21, 18, 26, 0.04);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fit-plan-card.is-featured {
+  border: 2px solid var(--maroon);
+  box-shadow: 0 12px 32px rgba(132, 16, 45, 0.09);
+}
+
+.fit-plan-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fit-plan-cycle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fit-plan-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #fdf0f2;
+  color: var(--maroon);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fit-plan-tag-active {
+  background: #eaf7f0;
+  color: #16794a;
+}
+
+.fit-plan-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 28px;
+  line-height: 1.02;
+  color: var(--ink);
+}
+
+.fit-plan-venue {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--muted-ink);
+}
+
+.fit-plan-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.fit-plan-price strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.fit-plan-price span {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--muted-ink);
+}
+
+.fit-benefits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.fit-benefit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.fit-benefit-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #eaf7f0;
+  color: #16794a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.fit-plan-foot {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.fit-plan-foot .bk-btn {
+  width: 100%;
+  gap: 8px;
+}
+
+.fit-plan-foot .bk-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.fit-active-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  border-radius: 10px;
+  background: #eaf7f0;
+  color: #16794a;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+/* Seksi paket kunjungan fleksibel */
+.fit-subsection {
+  margin-top: 34px;
+}
+
+.fit-subhead {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1;
+  color: var(--ink);
+}
+
+.fit-subcopy {
+  margin: 0 0 16px;
+  font-size: 15px;
+  color: var(--muted-ink);
+}
+
+.fit-visit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.fit-visit-card {
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 25px rgba(21, 18, 26, 0.04);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.fit-visit-name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.fit-visit-meta {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--muted-ink);
+}
+
+.fit-visit-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.fit-visit-price {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.fit-visit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--maroon);
+  color: #fff;
+  font: 700 14px var(--font-brand);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fit-visit-btn:hover:not(:disabled) {
+  filter: brightness(0.88);
+}
+
+.fit-visit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Kartu member digital */
+.fit-member-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 18px;
+}
+
+.fit-pass {
+  background: linear-gradient(135deg, #84102d 0%, #3d0917 58%, #161618 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  box-shadow: 0 16px 38px rgba(132, 16, 45, 0.22);
+}
+
+.fit-pass-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fit-pass-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.fit-pass-plan {
+  margin: 6px 0 2px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 32px;
+  line-height: 0.98;
+  color: #fff;
+}
+
+.fit-pass-venue {
+  margin: 0;
+  font-size: 14.5px;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.fit-pass-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fit-pass-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.fit-pass-stat-label {
+  display: block;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.fit-pass-stat-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.fit-points-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 0 6px 25px rgba(21, 18, 26, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fit-points-val {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 42px;
+  line-height: 1;
+  color: var(--maroon);
+}
+
+.fit-points-list {
+  list-style: none;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+}
+
+.fit-points-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.fit-points-row strong {
+  color: var(--maroon);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Daftar check-in */
+.fit-checkin-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 25px rgba(21, 18, 26, 0.04);
+}
+
+.fit-checkin-total {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 36px;
+  line-height: 1;
+  color: var(--maroon);
+}
+
+.fit-checkin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 18px;
+  box-shadow: 0 4px 16px rgba(21, 18, 26, 0.03);
+}
+
+.fit-checkin-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.fit-checkin-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #eaf7f0;
+  color: #16794a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fit-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Skeleton loading */
+.fit-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.fit-skeleton-card {
+  height: 290px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: linear-gradient(90deg, #ffffff 25%, #f2f0eb 37%, #ffffff 63%);
+  background-size: 400% 100%;
+  animation: ak-shimmer 1.4s ease infinite;
+}
+
+@media (max-width: 980px) {
+  .fit-plan-grid,
+  .fit-skeleton-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fit-member-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .fit-page {
+    padding: 18px 0 28px;
+  }
+
+  .fit-venues {
+    margin-inline: calc(-1 * max(20px, 4%));
+    padding-inline: max(20px, 4%);
+  }
+
+  .fit-plan-grid,
+  .fit-skeleton-grid,
+  .fit-visit-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .fit-plan-card {
+    padding: 18px;
+  }
+
+  .fit-visit-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .fit-visit-right {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .fit-pass {
+    padding: 20px;
+  }
+
+  .fit-pass-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .fit-empty-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .fit-empty-actions .bk-btn,
+  .fit-empty-actions .ak-btn-ghost {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fit-skeleton-card {
+    animation: none;
+  }
+}
