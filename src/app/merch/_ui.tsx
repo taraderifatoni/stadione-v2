@@ -6,6 +6,7 @@ import { drawKit, type KitSpec } from "@/lib/merch/svg"
 import { PALETTES, PRODUCT_BASE_IDR } from "@/lib/merch/catalog"
 import { loginHref } from "@/lib/merch/login-redirect"
 import { stepValue } from "@/lib/merch/form-helpers"
+import { stateLabel, type StatusStep } from "@/lib/merch/status-labels"
 
 export type JsonResult<T = any> = { ok: boolean; status: number; data: T }
 
@@ -146,16 +147,27 @@ const STATE_TONE: Record<string, "lime" | "ok" | "warn" | "danger" | ""> = {
   expired: "danger", rejected: "danger", failed: "danger", cancelled: "danger", refunded: "danger", suspended: "danger", qc_failed: "danger",
 }
 
-const STATE_LABEL: Record<string, string> = {
-  paid: "Lunas", processed: "Diproses", approved: "Disetujui", delivered: "Terkirim", accepted: "Diterima", verified: "Terverifikasi", published: "Tayang",
-  pending: "Menunggu", creating: "Disiapkan", quoted: "Sudah ditawar", submitted: "Diajukan", requested: "Diminta", qc: "Cek kualitas",
-  in_production: "Diproduksi", shipped: "Dikirim", open: "Terbuka", saved: "Tersimpan", draft: "Draf",
-  expired: "Kedaluwarsa", rejected: "Ditolak", failed: "Gagal", cancelled: "Dibatalkan", refunded: "Dikembalikan", suspended: "Ditangguhkan", qc_failed: "Gagal cek kualitas",
-}
-
 export function StatePill({ state }: { state: unknown }) {
   const s = String(state || "-")
-  return <Pill tone={STATE_TONE[s] ?? ""}>{STATE_LABEL[s] ?? s}</Pill>
+  return <Pill tone={STATE_TONE[s] ?? ""}>{stateLabel(s)}</Pill>
+}
+
+export function StatusSteps({ steps, compact = false }: { steps: StatusStep[]; compact?: boolean }) {
+  return (
+    <ol className={`m-status-steps${compact ? " m-status-steps-compact" : ""}`} aria-label="Tahapan status">
+      {steps.map((step, idx) => (
+        <li key={step.key} className="m-status-step" data-state={step.state}>
+          <span className="m-status-dot" aria-hidden="true">
+            {step.state === "done" ? "✓" : step.state === "error" ? "!" : idx + 1}
+          </span>
+          <div className="m-status-copy">
+            <strong>{step.label}</strong>
+            {step.desc && <span>{step.desc}</span>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
 }
 
 function subscribeLocation(onChange: () => void) {

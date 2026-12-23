@@ -22,7 +22,10 @@ export default function CheckoutPage() {
     const sp = new URLSearchParams(window.location.search)
     setQuoteId(sp.get("quoteId") || "")
     setOrderId(sp.get("orderId") || "")
-  }, [])
+    if (sp.get("from") === "store") {
+      show("ok", "Produk dari toko resmi berhasil dipilih! Lengkapi alamat pengiriman untuk menyelesaikan pesananmu.")
+    }
+  }, [show])
 
   useEffect(() => {
     if (me?.user?.name) setShip(s => s.name ? s : { ...s, name: me.user.name })
@@ -74,6 +77,7 @@ export default function CheckoutPage() {
         return
       }
       if (r.data.existing) show("info", "Pesanan untuk penawaran ini sudah ada — melanjutkan pesanan.")
+      else show("ok", "Pesanan berhasil dibuat! Lanjutkan pembayaran di bawah.")
       setQuote(null)
       setOrderId(r.data.orderId)
       window.history.replaceState(null, "", `/merch/checkout?orderId=${r.data.orderId}`)
