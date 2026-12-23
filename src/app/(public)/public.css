@@ -807,3 +807,38 @@
     animation: none;
   }
 }
+
+/* ---------- Detail venue ---------- */
+.pub-vd-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  aspect-ratio: 16 / 9;
+  background: var(--p-surface);
+}
+.pub-vd-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pub-vd-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(16,16,16,0.82) 0%, rgba(16,16,16,0) 55%); }
+.pub-vd-title { position: absolute; left: 16px; right: 16px; bottom: 14px; }
+.pub-vd-title h1 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.2; color: #fff; letter-spacing: -0.01em; }
+.pub-vd-title p { margin: 4px 0 0; display: flex; align-items: center; gap: 4px; font-size: 13px; color: rgba(255,255,255,0.85); }
+.pub-vd-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 2px 4px; }
+.pub-vd-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0 18px; }
+.pub-vd-actions .pub-btn { height: 46px; width: 100%; }
+.pub-vd-card, .pub-vd-courts { margin-bottom: 18px; }
+.pub-vd-card { background: var(--p-surface); border: 1px solid var(--p-border); border-radius: 18px; padding: 16px; }
+.pub-vd-card h2, .pub-vd-courts h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--p-text); }
+.pub-vd-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.pub-vd-card li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--p-sec); }
+.pub-vd-card li svg { flex-shrink: 0; margin-top: 2px; color: var(--p-accent-ink); }
+.pub-vd-card a { color: inherit; text-decoration: none; }
+.pub-vd-court { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; margin-bottom: 8px; border-radius: 16px; background: var(--p-surface); border: 1px solid var(--p-border); text-decoration: none; color: inherit; transition: border-color 0.15s ease; }
+.pub-vd-court:hover { border-color: var(--p-border-strong); }
+.pub-vd-court strong { display: block; font-size: 14px; font-weight: 700; color: var(--p-text); }
+.pub-vd-court span { font-size: 12px; color: var(--p-muted); }
+.pub-vd-court-go { display: flex; align-items: center; gap: 6px; color: var(--p-cream); }
+.pub-vd-court-go span { font-size: 13px; font-weight: 700; color: var(--p-text); }
+.pub-vd-court-go em { font-style: normal; font-weight: 500; color: var(--p-muted); }
+@media (min-width: 768px) {
+  .pub-vd-title h1 { font-size: 30px; }
+  .pub-vd-title { left: 24px; bottom: 20px; }
+}

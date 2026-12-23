@@ -38,9 +38,11 @@ export default function BookingPage() {
       setFilteredVenues(data || [])
       setLoading(false)
     })
-    const v = new URLSearchParams(window.location.search).get("venue")
+    const qs = new URLSearchParams(window.location.search)
+    const v = qs.get("venue")
+    const wantedCourt = qs.get("court")
     if (v) supabase.from("venues").select("*").eq("slug", v).single().then(({ data }: any) => {
-      if (data) { setSelectedVenue(data); loadCourts(data.id); setStep("courts") }
+      if (data) { setSelectedVenue(data); loadCourts(data.id, wantedCourt); setStep("courts") }
     })
   }, [])
 
@@ -52,9 +54,11 @@ export default function BookingPage() {
     ))
   }, [search, venues])
 
-  function loadCourts(vid: string) {
+  function loadCourts(vid: string, preselectId?: string | null) {
     supabase.from("courts").select("*").eq("venue_id", vid).eq("is_active", true).then(({ data: c }: any) => {
       setCourts(c || [])
+      const wanted = preselectId ? (c || []).find((x: any) => x.id === preselectId) : null
+      if (wanted) selectCourt(wanted)
     })
   }
 
@@ -117,7 +121,7 @@ export default function BookingPage() {
 
   return (
     <div>
-      <TopBar title="Booking" />
+      <TopBar title="Booking" mobileOnly />
       <div style={{ padding: "0 16px 16px" }}>
         {msg && <div style={{ background: C.successBg, color: "#4CAF50", padding: 10, borderRadius: 10, fontSize: 13, textAlign: "center", marginBottom: 12 }}>{msg}</div>}
 

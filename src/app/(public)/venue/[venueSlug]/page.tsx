@@ -1,95 +1,175 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { TopBar } from "@/components/shared/TopBar"
 import { C } from "@/lib/design"
-import { ChevronLeft, Building2, MapPin, Clock, Phone, Calendar, Dumbbell, GraduationCap } from "lucide-react"
+import { SPORTS, VenueArt, classifyVenue, formatRupiah } from "@/lib/sport-art"
+import { ChevronLeft, MapPin, Clock, Phone, Calendar, Dumbbell, GraduationCap, ChevronRight } from "lucide-react"
 
-const Card = ({ children, style }: any) => <div style={{ background: C.surface, borderRadius: 14, padding: 16, border: `1px solid ${C.border}`, ...style }}>{children}</div>
-const Badge = ({ children, color, bg }: any) => <span style={{ fontSize: 11, fontWeight: 600, padding: "3px 8px", borderRadius: 6, background: bg || (color || C.primary) + "22", color: color || C.primaryLight, letterSpacing: 0.3 }}>{children}</span>
+const COURT_LABEL: Record<string, string> = { futsal: "Futsal", basketball: "Basket", badminton: "Badminton", soccer: "Mini Soccer", tennis: "Tenis", volleyball: "Voli" }
 
-const TabBar = ({ tabs, active, onChange }: { tabs: string[]; active: string; onChange: (t: string) => void }) => (
-  <div style={{ display: "flex", gap: 0, borderBottom: `1px solid ${C.border}`, marginBottom: 16 }}>
-    {tabs.map(t => (
-      <button key={t} onClick={() => onChange(t)} style={{ flex: 1, padding: "10px 0", fontSize: 13, fontWeight: active === t ? 600 : 400, color: active === t ? C.text : C.textMuted, background: "none", border: "none", borderBottom: active === t ? `2px solid ${C.primaryLight}` : "2px solid transparent", cursor: "pointer" }}>{t}</button>
-    ))}
-  </div>
-)
+/** Foto venue berwarna: pakai foto unggahan venue bila ada, kalau tidak foto lapangan bawaan Stadione. */
+function heroPhoto(venue: any, sport: string): string | null {
+  const photos = typeof venue.photos === "string" ? safeParse(venue.photos) : venue.photos
+  if (Array.isArray(photos) && typeof photos[0] === "string" && photos[0]) return photos[0]
+  if (sport === "futsal" || sport === "soccer") return "/photos/p0.jpg"
+  if (sport === "basket") return "/photos/p1.jpg"
+  return null // fitness, akademi, umum: pakai ilustrasi berwarna, bukan foto lapangan yang tidak cocok
+}
+
+function safeParse(v: string): unknown {
+  try { return JSON.parse(v) } catch { return [] }
+}
+
+/** Jam buka hanya ditampilkan bila venue benar-benar mengisinya (bentuk {open, close}). */
+function openingHours(venue: any): string | null {
+  const h = typeof venue.operating_hours === "string" ? safeParse(venue.operating_hours) : venue.operating_hours
+  if (h && typeof h === "object" && !Array.isArray(h)) {
+    const o = (h as any).open, c = (h as any).close
+    if (typeof o === "string" && typeof c === "string") return `${o} - ${c}`
+  }
+  return null
+}
 
 export default function VenuePublicPage() {
   const { venueSlug } = useParams<{ venueSlug: string }>()
   const [venue, setVenue] = useState<any>(null)
+  const [missing, setMissing] = useState(false)
   const [courts, setCourts] = useState<any[]>([])
+  const [prices, setPrices] = useState<Record<string, number>>({})
   const [hasMembership, setHasMembership] = useState(false)
   const [hasAcademy, setHasAcademy] = useState(false)
-  const [tab, setTab] = useState("Info")
   const router = useRouter()
   const supabase = createClient()
 
   useEffect(() => {
     supabase.from("venues").select("*").eq("slug", venueSlug).single().then(({ data }) => {
+      if (!data) { setMissing(true); return }
       setVenue(data)
-      if (data) {
-        const domains = typeof data.active_domains === "string" ? JSON.parse(data.active_domains) : (data.active_domains || [])
-        setHasMembership(domains.includes("membership") || domains.includes("fitness"))
-        setHasAcademy(domains.includes("academy"))
-        // Load courts
-        supabase.from("courts").select("*").eq("venue_id", data.id).eq("is_active", true).then(({ data: c }) => setCourts(c || []))
-      }
+      const domains = typeof data.active_domains === "string" ? JSON.parse(data.active_domains) : (data.active_domains || [])
+      setHasMembership(domains.includes("membership") || domains.includes("fitness"))
+      setHasAcademy(domains.includes("academy"))
+      supabase.from("courts").select("*").eq("venue_id", data.id).eq("is_active", true).then(({ data: c }) => {
+        const list = c || []
+        setCourts(list)
+        if (list.length === 0) return
+        supabase.from("pricing_rules").select("court_id, base_price").eq("is_active", true).in("court_id", list.map((x: any) => x.id)).then(({ data: p }) => {
+          const min: Record<string, number> = {}
+          for (const r of p || []) {
+            const price = Number(r.base_price)
+            if (Number.isFinite(price) && (min[r.court_id] === undefined || price < min[r.court_id])) min[r.court_id] = price
+          }
+          setPrices(min)
+        })
+      })
     })
   }, [venueSlug])
 
-  if (!venue) return null
+  const back = <ChevronLeft size={20} color={C.text} onClick={() => router.back()} style={{ cursor: "pointer" }} />
+
+  if (missing) {
+    return (
+      <div className="pub">
+        <TopBar title="Venue" left={back} mobileOnly />
+        <div className="pub-page"><div className="pub-empty"><h2>Venue tidak ditemukan</h2><p>Halaman ini mungkin sudah pindah. Lihat venue lain yang siap dibooking.</p><div className="pub-empty-actions"><Link className="pub-btn pub-btn-primary" href="/venues">Lihat semua venue</Link></div></div></div>
+      </div>
+    )
+  }
+
+  if (!venue) {
+    return (
+      <div className="pub">
+        <TopBar title="Venue" left={back} mobileOnly />
+        <div className="pub-page"><div className="pub-vd-hero pub-skeleton" /></div>
+      </div>
+    )
+  }
+
+  const sportKey = classifyVenue(venue)
+  const sport = SPORTS[sportKey]
+  const photo = heroPhoto(venue, sportKey)
+  const hours = openingHours(venue)
+  const priceValues = Object.values(prices)
+  const minPrice = priceValues.length ? Math.min(...priceValues) : undefined
 
   return (
-    <div>
-      <TopBar title={venue.name || "Detail Venue"} sub={venue.city} left={<ChevronLeft size={20} color={C.text} onClick={() => router.back()} style={{ cursor: "pointer" }} />} />
-      <div style={{ padding: "0 16px 16px" }}>
-        <div style={{ height: 160, borderRadius: 14, background: C.elevated, marginBottom: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <Building2 size={40} color={C.textMuted} />
+    <div className="pub">
+      <TopBar title={venue.name || "Venue"} sub={venue.city} left={back} mobileOnly />
+      <div className="pub-page">
+        <div className="pub-vd-hero">
+          {photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photo} alt={venue.name || "Foto venue"} width={768} height={427} />
+          ) : (
+            <VenueArt sport={sportKey} seed={venue.slug} style={{ position: "absolute", inset: 0 }} />
+          )}
+          <div className="pub-vd-shade" aria-hidden="true" />
+          <span className="pub-art-tag">{sport.label}</span>
+          <div className="pub-vd-title">
+            <h1>{venue.name}</h1>
+            <p><MapPin size={14} aria-hidden="true" />{venue.city || "Indonesia"}</p>
+          </div>
         </div>
-        <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
+
+        <div className="pub-vd-bar">
+          <div className="pub-price">
+            {minPrice !== undefined ? (
+              <>
+                <span className="pub-price-label">Mulai dari</span>
+                <strong>{formatRupiah(minPrice)} <em>/jam</em></strong>
+              </>
+            ) : (
+              <span className="pub-price-label">Cek jadwal dan harga di halaman booking</span>
+            )}
+          </div>
+        </div>
+
+        <div className="pub-vd-actions">
           {courts.length > 0 && (
-            <button onClick={() => router.push(`/booking`)} style={{ flex: 1, padding: "12px 20px", borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
-              <Calendar size={16} />Booking
+            <button type="button" className="pub-btn pub-btn-primary" onClick={() => router.push(`/booking?venue=${encodeURIComponent(venueSlug)}`)}>
+              <Calendar size={16} aria-hidden="true" />Booking lapangan
             </button>
           )}
           {hasMembership && (
-            <button onClick={() => router.push(`/fitness`)} style={{ flex: 1, padding: "12px 20px", borderRadius: 10, border: "none", background: C.accent, color: "#101010", fontSize: 14, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
-              <Dumbbell size={16} />Membership
+            <button type="button" className="pub-btn" onClick={() => router.push("/fitness")}>
+              <Dumbbell size={16} aria-hidden="true" />Membership
             </button>
           )}
           {hasAcademy && (
-            <button onClick={() => router.push(`/academy`)} style={{ flex: 1, padding: "12px 20px", borderRadius: 10, border: "none", background: C.primaryLight, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
-              <GraduationCap size={16} />Akademi
+            <button type="button" className="pub-btn" onClick={() => router.push("/academy")}>
+              <GraduationCap size={16} aria-hidden="true" />Akademi
             </button>
           )}
         </div>
-        <TabBar tabs={["Info", "Fasilitas", "Ulasan"]} active={tab} onChange={setTab} />
-        {tab === "Info" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}><MapPin size={16} color={C.primaryLight} /><span style={{ fontSize: 13, color: C.textSec }}>{venue.address || "Alamat venue"}</span></div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Clock size={16} color={C.primaryLight} /><span style={{ fontSize: 13, color: C.textSec }}>08:00 - 23:00 (Setiap hari)</span></div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Phone size={16} color={C.primaryLight} /><span style={{ fontSize: 13, color: C.textSec }}>{venue.phone || "Telepon venue"}</span></div>
-            {courts.length > 0 && (
-              <div style={{ marginTop: 12 }}>
-                <div style={{ fontSize: 14, fontWeight: 600, color: C.text, marginBottom: 8 }}>Lapangan tersedia</div>
-                {courts.map((c: any) => (
-                  <Card key={c.id} style={{ marginBottom: 8, padding: 12 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <div>
-                        <div style={{ fontSize: 13, fontWeight: 500, color: C.text }}>{c.name}</div>
-                        <div style={{ fontSize: 11, color: C.textMuted, marginTop: 2 }}>{c.court_type === "futsal" ? "Futsal" : c.court_type === "basketball" ? "Basket" : c.court_type === "badminton" ? "Badminton" : c.court_type}</div>
-                      </div>
-                      <Badge color="#4CAF50" bg={C.successBg}>Tersedia</Badge>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </div>
+
+        <section className="pub-vd-card" aria-label="Informasi venue">
+          <h2>Info venue</h2>
+          <ul>
+            {venue.address && <li><MapPin size={16} aria-hidden="true" /><span>{venue.address}</span></li>}
+            {hours && <li><Clock size={16} aria-hidden="true" /><span>{hours}</span></li>}
+            {venue.phone && <li><Phone size={16} aria-hidden="true" /><a href={`tel:${String(venue.phone).replace(/[^\d+]/g, "")}`}>{venue.phone}</a></li>}
+          </ul>
+        </section>
+
+        {courts.length > 0 && (
+          <section className="pub-vd-courts" aria-label="Pilihan lapangan">
+            <h2>Pilih lapangan</h2>
+            {courts.map((c: any) => (
+              <Link key={c.id} href={`/booking?venue=${encodeURIComponent(venueSlug)}&court=${c.id}`} className="pub-vd-court">
+                <div>
+                  <strong>{c.name}</strong>
+                  <span>{COURT_LABEL[c.court_type] || c.court_type}</span>
+                </div>
+                <div className="pub-vd-court-go">
+                  {prices[c.id] !== undefined && <span>{formatRupiah(prices[c.id])} <em>/jam</em></span>}
+                  <ChevronRight size={16} aria-hidden="true" />
+                </div>
+              </Link>
+            ))}
+          </section>
         )}
       </div>
     </div>
