@@ -113,7 +113,7 @@ jidx,jP,jF=fit(shirtV,dj,wj,0.007,[shortsBVH])
 # straight "ring" body: below the chest the jersey keeps the chest silhouette (no pinch at the waist)
 selc=(~isarm)&(y>1.22)&(y<1.32)
 zc=float(np.mean(z[(~isarm)&(y>1.0)&(y<1.4)]))
-ax_=float(np.abs(x[selc]).max())+0.045
+ax_=float(np.abs(x[selc]).max())+0.02
 zf=float(z[selc].max()-zc)+0.03; zb=float(zc-z[selc].min())+0.03
 print('RING',ax_,zf,zb)
 for k in range(len(jidx)):
@@ -125,7 +125,7 @@ for k in range(len(jidx)):
     if r<1e-6: continue
     ux,uz=dx/r,dz/r; b=zf if uz>0 else zb
     R=1.0/math.sqrt((ux/ax_)**2+(uz/b)**2)
-    R*=1+0.05*float(smooth(1.05,0.9,jP[k,1]))
+    R*=1-0.06*float(smooth(1.25,1.0,jP[k,1]))+0.04*float(smooth(1.0,0.9,jP[k,1]))
     if R>r:
         r2=r+(R-r)*s_
         jP[k,0]=ux*r2; jP[k,2]=zc+uz*r2

@@ -21,6 +21,12 @@ M='macrodetails/'
 target(M+'universal-male-young-averagemuscle-averageweight.target',1.0)
 target(M+'universal-male-young-maxmuscle-averageweight.target',0.9)
 target(M+'height/male-young-averagemuscle-averageweight-maxheight.target',0.35)
+
+for t,w in [('torso/torso-vshape-incr.target',1.0),('torso/torso-muscle-dorsi-incr.target',1.0),('torso/torso-muscle-pectoral-incr.target',0.6),('torso/torso-scale-horiz-incr.target',0.35)]:
+    target(t,w)
+for sd in ('l','r'):
+    for t,w in [('upperarm-muscle-incr',1.0),('upperarm-shoulder-muscle-incr',1.0),('lowerarm-muscle-incr',0.6),('upperleg-muscle-incr',0.6),('lowerleg-muscle-incr',0.6)]:
+        target('armslegs/%s-%s.target'%(sd,t),w)
 nb=max(max(f) for f in F)+1
 # ---- skeleton + weights
 sk=json.load(open(DATA+'/rigs/default.mhskel')); wt=json.load(open(DATA+'/rigs/default_weights.mhw'))['weights']
