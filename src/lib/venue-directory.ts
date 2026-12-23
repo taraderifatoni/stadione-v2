@@ -1,3 +1,4 @@
+import { getBookableVenueIds } from "@/lib/booking/eligibility"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { findFreeSlotIds, validateRequest } from "@/lib/booking/server-booking"
 import { classifyVenue, matchesVenueQuery, type SportKey } from "@/lib/sport-art"
@@ -11,6 +12,8 @@ export type VenueCardData = {
   sport: SportKey
   courtCount: number
   minPrice?: number
+  /** Punya pemilik terdaftar dan harga terkonfirmasi, jadi boleh di-booking. */
+  bookable: boolean
 }
 
 export type VenueDirectory = {
@@ -65,6 +68,7 @@ export async function getVenueDirectory(): Promise<VenueDirectory> {
     supabase.from("pricing_rules").select("court_id, base_price").eq("is_active", true).limit(1000),
   ])
 
+  const bookableIds = await getBookableVenueIds(supabase)
   const venueRows = (venuesRes.data || []) as VenueRow[]
   const courts = (courtsRes.data || []) as CourtRow[]
   const pricing = (pricingRes.data || []) as PricingRow[]
@@ -100,7 +104,9 @@ export async function getVenueDirectory(): Promise<VenueDirectory> {
         activeDomains: parseDomains(venue.active_domains),
         sport: classifyVenue(venue),
         courtCount: courtIds.length,
-        minPrice,
+        // harga isian venue yang belum dikonfirmasi tidak ditampilkan
+        minPrice: bookableIds.has(venue.id) ? minPrice : undefined,
+        bookable: bookableIds.has(venue.id),
       }
     })
     .sort((a, b) => b.courtCount - a.courtCount)

@@ -92,7 +92,7 @@ export default async function HomePage() {
                           <strong>{formatRupiah(venue.minPrice)}</strong> <span>/jam</span>
                         </>
                       ) : (
-                        <span>Harga tampil di halaman venue</span>
+                        <span>Lihat detail venue</span>
                       )}
                     </p>
                     <Link className="bk-btn bk-btn-ink" href={`/venue/${venue.slug}`}>

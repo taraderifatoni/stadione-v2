@@ -40,10 +40,15 @@ export default function VenuePublicPage() {
   const [missing, setMissing] = useState(false)
   const [courts, setCourts] = useState<any[]>([])
   const [prices, setPrices] = useState<Record<string, number>>({})
+  const [bookable, setBookable] = useState<boolean | null>(null)
   const [hasMembership, setHasMembership] = useState(false)
   const [hasAcademy, setHasAcademy] = useState(false)
   const router = useRouter()
   const supabase = createClient()
+
+  useEffect(() => {
+    fetch("/api/booking/venues").then((r) => r.json()).then((d) => setBookable((d.venues || []).some((v: { slug: string }) => v.slug === venueSlug))).catch(() => setBookable(false))
+  }, [venueSlug])
 
   useEffect(() => {
     supabase.from("venues").select("*").eq("slug", venueSlug).single().then(({ data }) => {
@@ -92,7 +97,8 @@ export default function VenuePublicPage() {
   const sport = SPORTS[sportKey]
   const photo = heroPhoto(venue, sportKey)
   const hours = openingHours(venue)
-  const priceValues = Object.values(prices)
+  // harga isian venue yang belum dikonfirmasi tidak ditampilkan
+  const priceValues = bookable ? Object.values(prices) : []
   const minPrice = priceValues.length ? Math.min(...priceValues) : undefined
 
   return (
@@ -121,6 +127,8 @@ export default function VenuePublicPage() {
                 <span className="pub-price-label">Mulai dari</span>
                 <strong>{formatRupiah(minPrice)} <em>/jam</em></strong>
               </>
+            ) : bookable === false ? (
+              <span className="pub-price-label">Venue ini belum menerima booking online</span>
             ) : (
               <span className="pub-price-label">Cek jadwal dan harga di halaman booking</span>
             )}
@@ -128,10 +136,13 @@ export default function VenuePublicPage() {
         </div>
 
         <div className="pub-vd-actions">
-          {courts.length > 0 && (
+          {courts.length > 0 && bookable && (
             <button type="button" className="pub-btn pub-btn-primary" onClick={() => router.push(`/booking?venue=${encodeURIComponent(venueSlug)}`)}>
               <Calendar size={16} aria-hidden="true" />Booking lapangan
             </button>
+          )}
+          {bookable === false && (
+            <Link className="pub-btn pub-btn-primary" href="/mitra/venue">Klaim venue ini</Link>
           )}
           {hasMembership && (
             <button type="button" className="pub-btn" onClick={() => router.push("/fitness")}>
@@ -156,15 +167,15 @@ export default function VenuePublicPage() {
 
         {courts.length > 0 && (
           <section className="pub-vd-courts" aria-label="Pilihan lapangan">
-            <h2>Pilih lapangan</h2>
+            <h2>{bookable ? "Pilih lapangan" : "Lapangan"}</h2>
             {courts.map((c: any) => (
-              <Link key={c.id} href={`/booking?venue=${encodeURIComponent(venueSlug)}&court=${c.id}`} className="pub-vd-court">
+              <Link key={c.id} href={bookable ? `/booking?venue=${encodeURIComponent(venueSlug)}&court=${c.id}` : "/mitra/venue"} className="pub-vd-court">
                 <div>
                   <strong>{c.name}</strong>
                   <span>{COURT_LABEL[c.court_type] || c.court_type}</span>
                 </div>
                 <div className="pub-vd-court-go">
-                  {prices[c.id] !== undefined && <span>{formatRupiah(prices[c.id])} <em>/jam</em></span>}
+                  {bookable && prices[c.id] !== undefined && <span>{formatRupiah(prices[c.id])} <em>/jam</em></span>}
                   <ChevronRight size={16} aria-hidden="true" />
                 </div>
               </Link>
