@@ -3,7 +3,7 @@ import { safeMerchRedirect } from "@/lib/merch/login-redirect"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
-import { fetchProfile, needsOnboarding } from "@/lib/profile"
+import { safeNextPath } from "@/lib/auth-redirect"
 
 export default function AuthCallbackPage() {
   const router = useRouter()
@@ -18,22 +18,23 @@ export default function AuthCallbackPage() {
     const finishLogin = () => {
       if (done) return
       done = true
-      let merchDest: string | null = null
+      // Profil tidak lagi menghalangi: akun baru langsung ke tujuan awalnya.
+      let dest = "/"
       try {
-        const stored = window.sessionStorage.getItem("stadione_oauth_merch")
-        merchDest = stored ? safeMerchRedirect(stored === "1" ? "/merch" : stored) : null
+        const merch = window.sessionStorage.getItem("stadione_oauth_merch")
+        const next = window.sessionStorage.getItem("stadione_oauth_next")
+        if (merch) dest = safeMerchRedirect(merch === "1" ? "/merch" : merch)
+        else if (next) dest = safeNextPath(next)
         window.sessionStorage.removeItem("stadione_oauth_merch")
-      } catch { /* storage unavailable → default home */ }
-      supabase.auth.getUser().then(async ({ data }) => {
-        const res = data.user ? await fetchProfile(supabase, data.user.id) : { row: null, error: true }
-        router.replace(needsOnboarding(res) ? "/onboarding" : merchDest ?? "/")
-      })
+        window.sessionStorage.removeItem("stadione_oauth_next")
+      } catch { /* penyimpanan tidak tersedia: beranda */ }
+      router.replace(dest)
     }
 
     const failLogin = () => {
       if (done) return
       done = true
-      try { window.sessionStorage.removeItem("stadione_oauth_merch") } catch { /* ignore */ }
+      try { window.sessionStorage.removeItem("stadione_oauth_merch"); window.sessionStorage.removeItem("stadione_oauth_next") } catch { /* ignore */ }
       setMsg("Login gagal. Mengarahkan ke halaman login...")
       setTimeout(() => router.replace("/login?error=oauth_failed"), 2000)
     }

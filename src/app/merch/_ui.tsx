@@ -6,6 +6,7 @@ import { drawKit, type KitSpec } from "@/lib/merch/svg"
 import { PALETTES, PRODUCT_BASE_IDR } from "@/lib/merch/catalog"
 import { loginHref } from "@/lib/merch/login-redirect"
 import { stepValue } from "@/lib/merch/form-helpers"
+import { ArtPreview } from "./_art"
 import { stateLabel, type StatusStep } from "@/lib/merch/status-labels"
 
 export type JsonResult<T = any> = { ok: boolean; status: number; data: T }
@@ -37,11 +38,7 @@ export const postJson = <T = any>(url: string, body: unknown) =>
 export const patchJson = <T = any>(url: string, body: unknown) =>
   api<T>(url, { method: "PATCH", body: JSON.stringify(body) })
 
-export function fmtIdr(n: unknown): string {
-  const v = Number(n)
-  if (!Number.isFinite(v)) return "-"
-  return "Rp " + Math.round(v).toLocaleString("id-ID")
-}
+export { fmtIdr } from "@/lib/merch/money"
 
 export function fmtDate(v: unknown): string {
   if (!v) return "-"
@@ -74,6 +71,7 @@ export function designToKit(d: any, withLogo = true): KitSpec {
     name: d.name_text ?? d.name ?? "",
     number: d.number_text ?? d.number ?? "",
     position: Number(d.position) || 0,
+    art: d.art || null,
   }
 }
 
@@ -110,6 +108,7 @@ export function KitPreview({ spec, back = false, spin = false, className = "" }:
     const id = window.setInterval(() => setAngle(a => (a + 15) % 360), 90)
     return () => window.clearInterval(id)
   }, [spin])
+  if (spec.art) return <ArtPreview spec={spec} back={back} className={className} />
   if (!mounted) return <div className={"kit-ph " + className} aria-hidden="true" />
   const svg = drawKit(spec, back, spin ? angle : 0)
   return (

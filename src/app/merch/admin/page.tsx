@@ -191,6 +191,25 @@ export default function AdminPage() {
       {tab === "ikhtisar" && (
         <div className="m-grid m-grid-2" style={{ alignItems: "start" }}>
           <div className="m-card m-stack">
+            <div className="m-row-between">
+              <h2 className="m-h3" style={{ margin: 0 }}>Pemesanan studio baru</h2>
+              <span className={`m-pill ${data.artOrders?.open ? "m-pill-ok" : "m-pill-warn"}`}>{data.artOrders?.open ? "Dibuka" : "Ditutup"}</span>
+            </div>
+            <p className="m-small m-muted" style={{ margin: 0 }}>
+              {data.artOrders?.waiting || 0} desain menunggu kabar. {data.artOrders?.open
+                ? "Kirim kabar supaya pemiliknya bisa langsung memesan."
+                : "Tombol kabar aktif setelah pemesanan dibuka di pengaturan server."}
+            </p>
+            {isAdmin && (
+              <div className="m-btn-row">
+                <button type="button" className="m-btn m-btn-primary" disabled={!data.artOrders?.open || !data.artOrders?.waiting || busy === "artnotify"}
+                  onClick={() => act({ action: "art_waitlist_notify" }, "Kabar terkirim ke semua yang menunggu.", "artnotify")}>
+                  {busy === "artnotify" ? "Mengirim…" : "Kabari yang menunggu"}
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="m-card m-stack">
             <h2 className="m-h3" style={{ margin: 0 }}>Pembayaran belum cocok</h2>
             {queue.length === 0 ? <div className="m-empty">Semua pembayaran sudah cocok dengan total pesanan.</div> : (
               <div className="m-table-wrap">

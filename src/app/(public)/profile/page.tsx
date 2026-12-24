@@ -86,9 +86,9 @@ export default function ProfilePage() {
 
         {incomplete && (
           <Card style={{ marginBottom: 16, borderColor: C.primaryLight + "66" }}>
-            <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>Lengkapi profil Anda</div>
-            <div style={{ fontSize: 12, color: C.textMuted, margin: "2px 0 10px" }}>Isi nama lengkap, tanggal lahir, dan jenis kelamin.</div>
-            <Btn onClick={() => router.push("/onboarding")} style={{ minHeight: 44 }}>Lengkapi sekarang</Btn>
+            <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>Data saya (opsional)</div>
+            <div style={{ fontSize: 12, color: C.textMuted, margin: "2px 0 10px" }}>Tidak wajib untuk booking atau belanja. Isi kapan saja kalau mau.</div>
+            <Btn onClick={() => router.push("/onboarding")} style={{ minHeight: 44 }}>Isi data saya</Btn>
           </Card>
         )}
 

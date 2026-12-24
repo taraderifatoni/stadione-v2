@@ -4,13 +4,16 @@ export const dynamic = "force-dynamic"
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#101010] px-4 py-8">
-      <Link href="/" aria-label="Kembali ke beranda Stadione" className="mb-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/stadione-horizontal-white.svg" alt="Stadione" width={160} height={40} style={{ height: 40, width: "auto" }} />
-      </Link>
-      <div className="w-full max-w-sm">{children}</div>
-      <Link href="/" className="mt-2 text-xs text-[#9A99A1] hover:text-white">&larr; Kembali ke beranda</Link>
+    <div className="min-h-screen bg-[#F8F7F4]" style={{ fontFamily: "var(--font-brand)" }}>
+      <header className="bg-[#101010]">
+        <div className="mx-auto flex h-14 max-w-5xl items-center px-4">
+          <Link href="/" aria-label="Kembali ke beranda Stadione">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/stadione-horizontal-white.svg" alt="Stadione" width={154} height={39} style={{ height: 28, width: "auto" }} />
+          </Link>
+        </div>
+      </header>
+      <div className="mx-auto w-full max-w-sm px-4 py-8">{children}</div>
     </div>
   )
 }

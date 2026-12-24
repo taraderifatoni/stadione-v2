@@ -1,0 +1,13 @@
+[Unit]
+Description=Stadione Merch payment/event reconciler
+After=stadione.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/stadione/.env.production
+ExecStart=/bin/sh -c '[ -n "$MERCH_WORKER_SECRET" ] || { echo "MERCH_WORKER_SECRET not set"; exit 1; }; curl -fsS -m 120 -X POST -H "x-merch-worker-secret: $MERCH_WORKER_SECRET" http://127.0.0.1:3011/api/merch/worker/reconcile'
+TimeoutStartSec=150
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

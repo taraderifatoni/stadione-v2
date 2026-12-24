@@ -116,8 +116,30 @@ export default function MyBookingsPage() {
         .eq("user_id", uid)
         .order("booking_date", { ascending: false })
         .limit(50)
-      setBookings((data as BookingRow[] | null) || [])
+      const rows = (data as BookingRow[] | null) || []
+      setBookings(rows)
       setLoading(false)
+
+      // Webhook backup: ask the server to reconcile unpaid bookings with DOKU, then refresh if any changed.
+      const pending = rows.filter((b) => b.status === "pending").slice(0, 5)
+      if (pending.length) {
+        const results = await Promise.all(
+          pending.map((b) =>
+            fetch(`/api/payment/status?bookingId=${b.id}`)
+              .then((r) => (r.ok ? r.json() : null))
+              .catch(() => null)
+          )
+        )
+        if (results.some((r, i) => r && r.bookingStatus && r.bookingStatus !== pending[i].status)) {
+          const { data: fresh } = await supabase
+            .from("bookings")
+            .select("*, venues(name, slug), court_slots(court_id, courts(name, venues(name, slug)))")
+            .eq("user_id", uid)
+            .order("booking_date", { ascending: false })
+            .limit(50)
+          setBookings((fresh as BookingRow[] | null) || [])
+        }
+      }
     },
     [supabase]
   )

@@ -29,6 +29,7 @@ export function PublicHeader({
   merch = false,
   ctaBg,
   ctaInk = "#101010",
+  mobile = false,
 }: {
   accent?: string
   /** Pakai logo Stadione Merch (kode 11) alih-alih Stadione (kode 07). */
@@ -37,6 +38,8 @@ export function PublicHeader({
   brandInk?: string
   ctaBg?: string
   ctaInk?: string
+  /** Tampil juga di HP (logo + pil nama). Tanpa ini header hanya tampil di desktop. */
+  mobile?: boolean
 } = {}) {
   const pathname = usePathname() || ""
   const [user, setUser] = useState<SupaUser | null>(null)
@@ -62,7 +65,7 @@ export function PublicHeader({
 
   return (
     <header
-      className="pub-header hidden md:block"
+      className={mobile ? "pub-header pub-header--all" : "pub-header hidden md:block"}
       style={{ background: S.bgSoft, borderBottom: `1px solid ${S.border}` }}
     >
       <div className="pub-header-inner">
@@ -97,20 +100,20 @@ export function PublicHeader({
         <div className="pub-header-actions">
           <Link
             href="/booking"
-            className={`pub-header-link${bookingActive ? " is-active" : ""}`}
+            className={`pub-header-link pub-header-desk${bookingActive ? " is-active" : ""}`}
             style={bookingActive ? activeStyle : undefined}
             aria-current={bookingActive ? "page" : undefined}
           >
             Booking
           </Link>
-          <Link href="/venues" aria-label="Cari venue" className="pub-header-icon">
+          <Link href="/venues" aria-label="Cari venue" className="pub-header-icon pub-header-desk">
             <Search size={20} aria-hidden="true" />
           </Link>
-          {user && <NotificationBell user={user} accent={accent} anchor="absolute" />}
+          {user && <span className="pub-header-desk"><NotificationBell user={user} accent={accent} anchor="absolute" /></span>}
           {user ? (
             <ProfileMenu user={user} accent={accent} anchor="absolute" />
           ) : (
-            <Link href="/profile" className="pub-header-cta" style={{ background: ctaBg ?? "#F8F7F4", color: ctaInk }}>
+            <Link href="/login" className="pub-header-cta" style={{ background: ctaBg ?? "#F8F7F4", color: ctaInk }}>
               Masuk
             </Link>
           )}

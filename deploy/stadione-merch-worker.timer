@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the Merch reconciler every 5 minutes
+
+[Timer]
+OnBootSec=180
+OnUnitInactiveSec=300
+AccuracySec=10
+Unit=stadione-merch-worker.service
+
+[Install]
+WantedBy=timers.target

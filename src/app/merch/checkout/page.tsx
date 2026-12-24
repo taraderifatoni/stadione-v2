@@ -63,6 +63,8 @@ export default function CheckoutPage() {
     return () => { cancelled = true }
   }, [meLoading, quoteId, orderId, loadOrder])
 
+  const destination: { city: string; province: string } | null = quote?.spec?.shipping?.destination || null
+
   async function createOrder() {
     setBusy(true); setError("")
     try {
@@ -70,7 +72,9 @@ export default function CheckoutPage() {
         setError("Lengkapi nama penerima, nomor WhatsApp, dan alamat pengiriman.")
         return
       }
-      const r = await postJson("/api/merch/orders", { quoteId, shipping: ship })
+      // Kota sudah dipilih di studio dan menentukan ongkir, jadi ditempelkan ke alamat dari penawaran.
+      const address = destination ? `${ship.address.trim()}, ${destination.city}, ${destination.province}` : ship.address
+      const r = await postJson("/api/merch/orders", { quoteId, shipping: { ...ship, address } })
       if (!r.ok) {
         if (r.status === 401) setNeedLogin(true)
         else setError(r.data?.error || "Gagal membuat pesanan")
@@ -104,6 +108,8 @@ export default function CheckoutPage() {
       }
     } finally { setPayingPart("") }
   }
+
+  const roster: Array<{ name?: string; number?: string; size: string; qty: number }> = quote?.spec?.roster || []
 
   if (meLoading || loading) return <div className="m-wrap m-wrap-narrow"><div className="m-empty">Memuat checkout…</div></div>
 
@@ -146,7 +152,7 @@ export default function CheckoutPage() {
                 <div className="m-summary">
                   <div className="m-summary-row"><span>{quote.spec?.product || "Produk"} · {quote.qty} pcs</span><span>{fmtIdr(quote.unit_idr)}/pcs</span></div>
                   <div className="m-summary-row"><span>Subtotal</span><span>{fmtIdr(quote.subtotal_idr)}</span></div>
-                  <div className="m-summary-row"><span>Ongkir {quote.spec?.shipping?.zone || ""}</span><span>{fmtIdr(quote.shipping_idr)}</span></div>
+                  <div className="m-summary-row"><span>Ongkir {destination ? `ke ${destination.city}` : quote.spec?.shipping?.zone || ""}</span><span>{fmtIdr(quote.shipping_idr)}</span></div>
                   {Number(quote.sponsor_idr) > 0 && (
                     <div className="m-summary-row"><span>Subsidi sponsor</span><span>− {fmtIdr(quote.sponsor_idr)}</span></div>
                   )}
@@ -155,10 +161,22 @@ export default function CheckoutPage() {
                 <div className="m-row" style={{ gap: 8 }}>
                   <span className="m-pill">{quote.spec?.vendor?.name || "Vendor"}</span>
                   <span className="m-pill">{quote.spec?.shipping?.carrier} {quote.spec?.shipping?.service}</span>
-                  <span className="m-pill">Lead vendor {quote.spec?.vendor?.lead_days || "-"} hari</span>
+                  <span className="m-pill">Dibuat {quote.spec?.vendor?.lead_days || "-"} hari</span>
                   {quote.spec?.sponsor && <span className="m-pill m-pill-lime">Sponsor: {quote.spec.sponsor.placement}</span>}
                 </div>
-                <div>
+                {roster.length > 0 && (
+                  <details>
+                    <summary className="m-label" style={{ cursor: "pointer", minHeight: 32 }}>Rincian ukuran ({quote.qty} jersey)</summary>
+                    <div className="m-summary">
+                      {roster.map((r, i) => (
+                        <div key={i} className="m-summary-row">
+                          <span>{[r.name, r.number && `#${r.number}`].filter(Boolean).join(" ") || "Tanpa nama"}</span><span>{r.size} × {r.qty}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                )}
+                {(quote.parts || []).length > 1 && <div>
                   <div className="m-label" style={{ marginBottom: 6 }}>Pembagian porsi pembayaran</div>
                   <div className="m-table-wrap">
                     <table className="m-table">
@@ -173,7 +191,7 @@ export default function CheckoutPage() {
                       </tbody>
                     </table>
                   </div>
-                </div>
+                </div>}
               </div>
 
               <div className="m-card m-stack">
@@ -190,8 +208,8 @@ export default function CheckoutPage() {
                   </div>
                 </div>
                 <div className="m-field">
-                  <label htmlFor="ship-address">Alamat lengkap pengiriman</label>
-                  <textarea id="ship-address" className="m-textarea" autoComplete="street-address" maxLength={300} value={ship.address} onChange={e => setShip({ ...ship, address: e.target.value })} placeholder="Jalan, nomor rumah, RT/RW, kelurahan, kota, kode pos" />
+                  <label htmlFor="ship-address">{destination ? `Alamat di ${destination.city}, ${destination.province}` : "Alamat lengkap pengiriman"}</label>
+                  <textarea id="ship-address" className="m-textarea" autoComplete="street-address" maxLength={destination ? 230 : 300} value={ship.address} onChange={e => setShip({ ...ship, address: e.target.value })} placeholder={destination ? "Jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kode pos" : "Jalan, nomor rumah, RT/RW, kelurahan, kota, kode pos"} />
                 </div>
                 <div className="m-row-between">
                   <span className="m-small m-muted">Total {fmtIdr(quote?.total_idr)}</span>

@@ -11,6 +11,9 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/"
   const isHome =
     pathname === "/" ||
+    pathname === "/booking" ||
+    pathname === "/news" ||
+    pathname.startsWith("/news/") ||
     pathname.startsWith("/mitra") ||
     pathname === "/my-bookings" ||
     pathname.startsWith("/my-bookings/") ||
@@ -21,7 +24,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen w-full" style={{ background: isHome ? "#F8F7F4" : C.bg }}>
       <div className="flex min-w-0 flex-1 flex-col">
-        <PublicHeader />
+        <PublicHeader mobile />
         <main
           id="isi"
           tabIndex={-1}

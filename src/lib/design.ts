@@ -19,6 +19,22 @@ export const C = {
   dangerBg: "#3A1515",
 }
 
+/** Palet terang untuk halaman masuk, daftar, dan lupa sandi (nama kunci sama dengan `C`). */
+export const AUTH_LIGHT = {
+  ...C,
+  bg: "#F8F7F4",
+  surface: "#FFFFFF",
+  elevated: "#FFFFFF",
+  border: "#C9C8CE",
+  text: "#101010",
+  textSec: "#3A3A3E",
+  textMuted: "#5F5E66",
+  primary: "#84102D",
+  primaryLight: "#84102D",
+  danger: "#B00020",
+  success: "#0E5A37",
+}
+
 /** Shared neutral shell tokens used by both public and Merch surfaces. */
 export const S = {
   bg: "#101010",

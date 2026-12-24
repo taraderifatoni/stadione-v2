@@ -35,13 +35,18 @@ export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLi
     </div>
   )
 
+  // Header global (PublicHeader) sudah membawa logo dan pil nama. Di HP, TopBar tanpa merek hanya jadi bar tipis
+  // berisi tombol kembali dan judul halaman; tanpa tombol kembali ia tidak tampil sama sekali.
+  const slim = mobileOnly && !brand
+  if (slim && !left) return null
+
   const barClass = [mobileOnly ? "flex md:hidden" : "", className].filter(Boolean).join(" ") || undefined
 
   return (
     <>
       <div className={barClass} style={{ padding: "12px var(--tb-pad-x, 16px)", ...(mobileOnly ? {} : { display: "flex" }), alignItems: "center", justifyContent: "space-between", background: C.bg, position: "sticky", top: 0, zIndex: 40, marginInline: "var(--tb-margin-x, 0px)" }}>
         <div className={hideTitleOnDesktop ? "flex min-w-0 items-center gap-2.5 md:hidden" : "flex min-w-0 items-center gap-2.5"} style={{ minWidth: 0 }}>
-          {left || (
+          {left || (slim ? null : (
             <button
               type="button"
               aria-label="Buka menu"
@@ -51,7 +56,7 @@ export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLi
             >
               <Menu size={20} color={S.text} />
             </button>
-          )}
+          ))}
           {brand && (
             // eslint-disable-next-line @next/next/no-img-element
             <img className="tb-brand-mark" src={brand === "merch" ? "/brand/merch-symbol-white.svg" : "/brand/stadione-symbol-white.svg"} alt="" aria-hidden="true" width={30} height={30} style={{ flexShrink: 0 }} />
@@ -61,7 +66,7 @@ export function TopBar({ title, sub, left, right, backHref, accent = C.primaryLi
             {sub && <div style={{ fontSize: 11, color: S.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{sub}</div>}
           </div>
         </div>
-        <div className={hideTitleOnDesktop ? "md:ml-auto" : undefined} style={{ display: "flex", alignItems: "center", gap: 8 }}>{right || defaultRight}</div>
+        <div className={hideTitleOnDesktop ? "md:ml-auto" : undefined} style={{ display: "flex", alignItems: "center", gap: 8 }}>{right || (slim ? null : defaultRight)}</div>
       </div>
       <SideDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} user={user} pathname={pathname} accent={accent} />
     </>
