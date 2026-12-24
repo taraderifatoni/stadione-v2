@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { C } from "@/lib/design"
-import { formatDayShort, formatRupiah, formatShortTime } from "@/components/admin/admin-helpers"
+import { formatClock, formatDayShort, formatRupiah } from "@/components/admin/admin-helpers"
 import { AdminColumn, AdminDataTable, AdminErrorBanner, AdminLoadingState, AdminPageHeader, AdminStatusBadge } from "@/components/admin/AdminUI"
 
 interface AdminBookingRow {
@@ -25,14 +25,17 @@ export default function AdminBookings() {
   const [error, setError] = useState("")
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState("all")
+  const [date, setDate] = useState("")
+  // Baris dari tautan "Buka booking" di Beranda. Dibaca sekali saat halaman dibuka.
+  const [focusId] = useState(() => (typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("booking") || ""))
 
   useEffect(() => {
     const supabase = createClient()
     supabase
       .from("bookings")
       .select("id, booking_date, start_time, end_time, final_price, status, courts(name), venues(name, slug)")
-      .order("booking_date", { ascending: false })
-      .order("start_time", { ascending: false })
+      .order("booking_date", { ascending: true })
+      .order("start_time", { ascending: true })
       .limit(200)
       .then(({ data, error: err }) => {
         if (err) setError("Gagal memuat booking. Muat ulang halaman.")
@@ -45,16 +48,17 @@ export default function AdminBookings() {
     const needle = query.trim().toLowerCase()
     return bookings.filter((b) => {
       if (status !== "all" && b.status !== status) return false
+      if (date && b.booking_date !== date) return false
       if (!needle) return true
       return [b.venues?.name, b.courts?.name].some((v) => (v || "").toLowerCase().includes(needle))
     })
-  }, [bookings, query, status])
+  }, [bookings, query, status, date])
 
   const revenue = bookings.filter((b) => PAID.includes(String(b.status))).reduce((s, b) => s + Number(b.final_price || 0), 0)
 
   const columns: AdminColumn<AdminBookingRow>[] = [
     { key: "date", label: "Tanggal", width: 150, render: (b) => formatDayShort(b.booking_date) },
-    { key: "time", label: "Jam", width: 130, render: (b) => `${formatShortTime(b.start_time)} – ${formatShortTime(b.end_time)}` },
+    { key: "time", label: "Jam", width: 130, render: (b) => `${formatClock(b.start_time)} – ${formatClock(b.end_time)}` },
     { key: "venue", label: "Venue", render: (b) => <span style={{ fontWeight: 600 }}>{b.venues?.name || "-"}</span> },
     { key: "court", label: "Lapangan", width: 160, render: (b) => b.courts?.name || "-" },
     { key: "price", label: "Harga", align: "right", width: 140, render: (b) => <span style={{ whiteSpace: "nowrap" }}>{formatRupiah(b.final_price)}</span> },
@@ -76,6 +80,14 @@ export default function AdminBookings() {
           aria-label="Cari booking"
           style={{ flex: "1 1 260px", minHeight: 40, padding: "8px 12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.text, fontSize: 14 }}
         />
+        <input
+          type="date"
+          lang="id-ID"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          aria-label="Filter tanggal"
+          style={{ minHeight: 40, padding: "8px 12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.text, fontSize: 14 }}
+        />
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value)}
@@ -94,7 +106,13 @@ export default function AdminBookings() {
       {loading ? (
         <AdminLoadingState label="Memuat daftar booking…" count={4} />
       ) : (
-        <AdminDataTable columns={columns} rows={filtered} emptyText="Tidak ada booking yang cocok." maxHeight="calc(100vh - 260px)" />
+        <AdminDataTable
+          columns={columns}
+          rows={filtered}
+          emptyText="Tidak ada booking yang cocok."
+          maxHeight="calc(100vh - 260px)"
+          highlightId={focusId || undefined}
+        />
       )}
       <div style={{ marginTop: 8, fontSize: 12, color: C.textMuted }}>Menampilkan {filtered.length} dari {bookings.length} booking terbaru.</div>
     </div>

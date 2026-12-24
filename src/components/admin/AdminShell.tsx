@@ -184,7 +184,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
           >
             <Menu size={20} />
           </button>
-          <div style={{ minWidth: 0 }}>
+          <span className="hidden md:inline" style={{ fontSize: 14, fontWeight: 800, letterSpacing: 1, color: C.primaryLight, whiteSpace: "nowrap" }}>
+            STADIONE ADMIN
+          </span>
+          <div className="md:hidden" style={{ minWidth: 0 }}>
             <h1
               style={{
                 fontSize: 17,

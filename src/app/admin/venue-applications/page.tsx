@@ -85,15 +85,15 @@ export default function VenueApplicationsAdmin() {
         </div>
       ),
     },
-    { key: "place", label: "Kota", width: 200, render: (a) => [a.city, a.province].filter(Boolean).join(", ") || "-" },
-    { key: "sports", label: "Olahraga", width: 200, render: (a) => ((a.sports || []).join(", ") || "-") },
-    { key: "phone", label: "WhatsApp", width: 160, render: (a) => <span style={{ whiteSpace: "nowrap" }}>{a.contact_phone || "-"}</span> },
-    { key: "status", label: "Status", width: 130, render: (a) => <AdminStatusBadge status={a.status} /> },
+    { key: "place", label: "Kota", width: 150, render: (a) => [a.city, a.province].filter(Boolean).join(", ") || "-" },
+    { key: "sports", label: "Olahraga", width: 170, render: (a) => ((a.sports || []).join(", ") || "-") },
+    { key: "phone", label: "WhatsApp", width: 135, render: (a) => <span style={{ whiteSpace: "nowrap" }}>{a.contact_phone || "-"}</span> },
+    { key: "status", label: "Status", width: 115, render: (a) => <AdminStatusBadge status={a.status} /> },
     {
       key: "actions",
       label: "Keputusan",
       align: "right",
-      width: 360,
+      width: 300,
       render: (a) => {
         if (a.status !== "pending") return <span style={{ fontSize: 13, color: C.textMuted }}>Sudah diputuskan</span>
         const isBusy = busyId === a.id

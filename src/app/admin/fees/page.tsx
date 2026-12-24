@@ -35,6 +35,20 @@ async function fetchFees(): Promise<{ items: FeeRow[]; error: string }> {
   }
 }
 
+function useVenueNames(): Record<string, string> {
+  const [names, setNames] = useState<Record<string, string>>({})
+  useEffect(() => {
+    fetch("/api/admin/platform-data?kind=venues")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list: Array<{ id: string; name?: string | null }>) => {
+        if (!Array.isArray(list)) return
+        setNames(Object.fromEntries(list.map((v) => [v.id, v.name || "Venue"])))
+      })
+      .catch(() => setNames({}))
+  }, [])
+  return names
+}
+
 export default function AdminFees() {
   const [pct, setPct] = useState("5")
   const [fees, setFees] = useState<FeeRow[]>([])
@@ -87,9 +101,10 @@ export default function AdminFees() {
     }
   }
 
+  const venueNames = useVenueNames()
   const columns: AdminColumn<FeeRow>[] = [
-    { key: "pct", label: "Komisi", width: 140, render: (f) => <span style={{ fontFamily: `"Barlow Condensed", "Barlow", sans-serif`, fontWeight: 800, fontSize: 20 }}>{f.fee_pct}%</span> },
-    { key: "scope", label: "Berlaku untuk", render: (f) => (f.venue_id ? "Venue tertentu" : "Seluruh platform") },
+    { key: "pct", label: "Komisi", width: 140, render: (f) => <span style={{ fontFamily: `"Barlow Condensed", "Barlow", sans-serif`, fontWeight: 800, fontSize: 20 }}>{Number(f.fee_pct).toLocaleString("id-ID", { maximumFractionDigits: 2 })}%</span> },
+    { key: "scope", label: "Berlaku untuk", render: (f) => (f.venue_id ? venueNames[f.venue_id] || "Venue tertentu" : "Seluruh platform") },
     { key: "status", label: "Status", width: 140, render: (f) => <AdminStatusBadge status={f.is_active ? "active" : "inactive"} /> },
   ]
 

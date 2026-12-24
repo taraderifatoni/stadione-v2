@@ -219,11 +219,13 @@ export function AdminDataTable<T extends { id: string }>({
   rows,
   emptyText = "Belum ada data.",
   maxHeight,
+  highlightId,
 }: {
   columns: AdminColumn<T>[]
   rows: T[]
   emptyText?: string
   maxHeight?: number | string
+  highlightId?: string
 }) {
   return (
     <div
@@ -273,7 +275,11 @@ export function AdminDataTable<T extends { id: string }>({
             </tr>
           )}
           {rows.map((row) => (
-            <tr key={row.id} style={{ borderTop: `1px solid ${C.border}` }}>
+            <tr
+              key={row.id}
+              className="transition-colors hover:bg-[#26262A]"
+              style={row.id === highlightId ? { background: `${C.primary}33` } : undefined}
+            >
               {columns.map((col) => (
                 <td
                   key={col.key}
@@ -283,6 +289,7 @@ export function AdminDataTable<T extends { id: string }>({
                     color: C.text,
                     verticalAlign: "middle",
                     minWidth: 0,
+                    borderBottom: `1px solid ${C.border}`,
                   }}
                 >
                   {col.render(row)}

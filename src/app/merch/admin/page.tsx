@@ -6,6 +6,13 @@ import {
   api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, NeedLogin, StateMessage, StatePill, SectionHead,
 } from "../_ui"
 
+const PRODUCTION_STAGES: Array<{ state: string; label: string }> = [
+  { state: "paid", label: "Lunas, siap produksi" },
+  { state: "in_production", label: "Diproduksi" },
+  { state: "shipped", label: "Dikirim" },
+  { state: "delivered", label: "Diterima" },
+]
+
 type Tab = "ikhtisar" | "vendor" | "sponsor" | "lisensi" | "toko" | "refund" | "peran" | "pesanan" | "audit"
 
 const ROLE_OPTIONS = ["buyer", "vendor_owner", "vendor_operator", "vendor_finance", "admin", "auditor", "creator", "sponsor", "store_owner"]
@@ -659,6 +666,35 @@ export default function AdminPage() {
 
       {tab === "pesanan" && (
         <div className="m-stack">
+          <div className="m-card m-stack">
+            <h2 className="m-h3" style={{ margin: 0 }}>Produksi</h2>
+            <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
+              {PRODUCTION_STAGES.map((stage) => {
+                const items = orders.filter((o: any) => o.state === stage.state)
+                return (
+                  <div key={stage.state} style={{ background: "#F3F2EE", borderRadius: 12, padding: 10, display: "flex", flexDirection: "column", gap: 8, minHeight: 120 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "#5F5E66" }}>
+                      <span>{stage.label}</span>
+                      <span>{items.length}</span>
+                    </div>
+                    {items.length === 0 && <div className="m-small" style={{ color: "#5F5E66", padding: "6px 2px" }}>Kosong</div>}
+                    {items.slice(0, 12).map((o: any) => (
+                      <Link key={o.id} href={`/merch/orders/${o.id}`} style={{ display: "block", textDecoration: "none", color: "inherit", background: "#FFFFFF", border: "1px solid #C9C8CE", borderRadius: 10, padding: "8px 10px" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontWeight: 700, fontSize: 14 }}>
+                          <span>{o.invoice || String(o.id).slice(0, 8)}</span>
+                          <span>{fmtIdr(o.total_idr)}</span>
+                        </div>
+                        <div className="m-small" style={{ color: "#5F5E66" }}>{o.kind || "Pesanan"}</div>
+                      </Link>
+                    ))}
+                  </div>
+                )
+              })}
+            </div>
+            <div className="m-small" style={{ color: "#5F5E66" }}>
+              Kartu hanya bisa dibuka. Status pembayaran tidak berubah dari sini.
+            </div>
+          </div>
           <div className="m-card m-stack">
             <h2 className="m-h3" style={{ margin: 0 }}>Pesanan terbaru</h2>
             <div className="m-table-wrap">

@@ -23,7 +23,15 @@ interface PaymentIssue {
   kind: string
   detail?: string | null
   created_at?: string | null
+  reference_type?: string | null
+  reference_id?: string | null
   venues?: { name?: string | null } | null
+}
+
+const ISSUE_LABEL: Record<string, string> = {
+  paid_slot_taken: "Slot sudah terisi saat pembayaran masuk",
+  paid_booking_cancelled: "Booking sudah dibatalkan sebelum pembayaran masuk",
+  paid_confirm_failed: "Konfirmasi pembayaran gagal",
 }
 
 interface VenueApplication {
@@ -201,12 +209,25 @@ export default function AdminDashboard() {
       {error && <div role="alert" style={{ ...panel, borderColor: C.danger, background: C.dangerBg, padding: "10px 14px", fontSize: 14, color: C.text, flexShrink: 0 }}>{error}</div>}
 
       {data.paymentIssues.length > 0 && (
-        <div role="alert" style={{ ...panel, borderColor: "#7A4B00", background: C.warningBg, padding: "10px 14px", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", flexShrink: 0 }}>
-          <AlertTriangle size={18} color="#FFB300" aria-hidden />
-          <span style={{ fontSize: 14, color: C.text, flex: 1, minWidth: 0 }}>
-            <strong>{data.paymentIssues.length} pembayaran masuk tapi belum tercatat di booking.</strong> Cek dan selesaikan sebelum pelanggan menghubungi kami.
-          </span>
-          <MoreLink href="/admin/bookings">Lihat booking</MoreLink>
+        <div role="alert" style={{ ...panel, borderColor: "#7A4B00", background: C.warningBg, padding: "10px 14px", display: "flex", flexDirection: "column", gap: 8, flexShrink: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <AlertTriangle size={18} color="#FFB300" aria-hidden />
+            <span style={{ fontSize: 14, color: C.text, fontWeight: 700 }}>
+              {data.paymentIssues.length} pembayaran masuk belum tercatat di booking
+            </span>
+          </div>
+          {data.paymentIssues.slice(0, 5).map((issue) => {
+            const label = ISSUE_LABEL[issue.kind] || "Perlu dicek"
+            const href = issue.reference_type === "booking" && issue.reference_id ? `/admin/bookings?booking=${issue.reference_id}` : "/admin/bookings"
+            return (
+              <Link key={issue.id} href={href} style={{ display: "flex", justifyContent: "space-between", gap: 12, textDecoration: "none", color: C.text, fontSize: 13, paddingLeft: 28 }}>
+                <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {issue.venues?.name || "Venue"} · {label}
+                </span>
+                <span style={{ color: C.primaryLight, fontWeight: 700, whiteSpace: "nowrap" }}>Buka booking</span>
+              </Link>
+            )
+          })}
         </div>
       )}
 
