@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { createClient as createServerSupabase } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { addHours } from "./server-pricing"
+import { pickFreeSlotIds, type BusyBooking, type SlotRow } from "./lanes"
 
 export const BOOKING_OPEN_HOUR = 6
 export const BOOKING_CLOSE_HOUR = 23 // last booking must end by 23:00
@@ -49,20 +50,14 @@ export async function releaseStalePending(admin: SupabaseClient, courtId: string
     .in("court_slot_id", ids).eq("booking_date", date).eq("status", "pending").lt("created_at", cutoff)
 }
 
-/** Slots of a court that are free for [startTime, startTime+hours) on date. */
+/** One free slot row per free lane of a court for [startTime, startTime+hours) on date. */
 export async function findFreeSlotIds(admin: SupabaseClient, courtId: string, date: string, startTime: string, hours: number): Promise<string[]> {
   const endTime = addHours(startTime, hours)
   const start = startTime.length === 5 ? `${startTime}:00` : startTime
-  const { data: slots } = await admin.from("court_slots").select("id").eq("court_id", courtId).order("split_index")
-  const ids = (slots || []).map((s: any) => s.id)
-  if (!ids.length) return []
+  const { data: slots } = await admin.from("court_slots").select("id, split_index, start_time").eq("court_id", courtId).order("split_index")
+  const rows = (slots || []) as SlotRow[]
+  if (!rows.length) return []
   const { data: busy } = await admin.from("bookings").select("court_slot_id, start_time, end_time, status, created_at")
-    .in("court_slot_id", ids).eq("booking_date", date).in("status", ACTIVE_STATUSES)
-  const cutoff = Date.now() - PENDING_HOLD_MINUTES * 60 * 1000
-  const taken = new Set<string>()
-  for (const b of busy || []) {
-    if (b.status === "pending" && Date.parse(b.created_at) < cutoff) continue
-    if (b.start_time < endTime && start < b.end_time) taken.add(b.court_slot_id)
-  }
-  return ids.filter((id: string) => !taken.has(id))
+    .in("court_slot_id", rows.map((r) => r.id)).eq("booking_date", date).in("status", ACTIVE_STATUSES)
+  return pickFreeSlotIds(rows, (busy || []) as BusyBooking[], start, endTime, Date.now(), PENDING_HOLD_MINUTES)
 }
