@@ -1,4 +1,5 @@
 "use client"
+import { safeMerchRedirect } from "@/lib/merch/login-redirect"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
@@ -13,18 +14,19 @@ export default function AuthCallbackPage() {
     let done = false
 
     // The ONLY success redirect. Reads and clears the boolean intent flag; the
-    // destination is always one of two fixed literals, never a user-supplied path.
+    // destination is "/" or a path re-validated by safeMerchRedirect (internal /merch only).
     const finishLogin = () => {
       if (done) return
       done = true
-      let wantsMerch = false
+      let merchDest: string | null = null
       try {
-        wantsMerch = window.sessionStorage.getItem("stadione_oauth_merch") === "1"
+        const stored = window.sessionStorage.getItem("stadione_oauth_merch")
+        merchDest = stored ? safeMerchRedirect(stored === "1" ? "/merch" : stored) : null
         window.sessionStorage.removeItem("stadione_oauth_merch")
       } catch { /* storage unavailable → default home */ }
       supabase.auth.getUser().then(async ({ data }) => {
         const res = data.user ? await fetchProfile(supabase, data.user.id) : { row: null, error: true }
-        router.replace(needsOnboarding(res) ? "/onboarding" : wantsMerch ? "/merch" : "/")
+        router.replace(needsOnboarding(res) ? "/onboarding" : merchDest ?? "/")
       })
     }
 

@@ -2,9 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { PRODUCTS, PALETTES, SIZES, ZONES } from "@/lib/merch/catalog"
-import { api, postJson, fmtIdr, Alert, NoticeView, useNotice, useMe, LoginPrompt, KitPreview, paletteOf, basePriceOf } from "../../_ui"
+import { PRODUCTS, MOTIF_NAMES, PALETTES, SIZES } from "@/lib/merch/catalog"
+import { api, postJson, fmtIdr, Alert, NoticeView, useNotice, useMe, NeedLogin, KitPreview, Stepper, paletteOf, basePriceOf } from "../../_ui"
 
 const PAYER_MODES = [
   { key: "Ketua", title: "Ketua tim", desc: "Ketua membayar seluruh tagihan tim dalam satu porsi." },
@@ -15,7 +14,6 @@ const PAYER_MODES = [
 export default function TeamNewPage() {
   const { me, loading } = useMe()
   const { notice, show } = useNotice()
-  const router = useRouter()
   const [designs, setDesigns] = useState<any[]>([])
   const [name, setName] = useState("Tim Baru")
   const [designId, setDesignId] = useState("")
@@ -64,20 +62,20 @@ export default function TeamNewPage() {
   }
 
   if (loading) return <div className="m-wrap m-wrap-narrow"><div className="m-empty">Memuat…</div></div>
-  if (!me) return <div className="m-wrap m-wrap-narrow"><LoginPrompt text="Masuk untuk membuat pesanan tim" /></div>
+  if (!me) return <div className="m-wrap m-wrap-narrow"><NeedLogin title="Masuk untuk membuat pesanan tim" /></div>
 
   return (
     <div className="m-wrap m-wrap-narrow">
       <div className="m-kicker">Pesanan tim</div>
       <h1 className="m-h2" style={{ margin: "6px 0 6px" }}>Buat tim &amp; kumpulkan roster</h1>
-      <p className="m-lead" style={{ fontSize: 14 }}>Undang anggota lewat tautan acak, kunci daftar setelah lengkap, lalu minta persetujuan harga server sebelum membagi tagihan.</p>
+      <p className="m-lead" style={{ fontSize: 14 }}>Undang anggota lewat tautan, kunci daftar setelah lengkap, lalu setujui harga sebelum membagi tagihan.</p>
       <NoticeView notice={notice} />
 
       {created ? (
         <div className="m-card m-card-lime m-stack" style={{ marginTop: 16 }}>
           <h2 className="m-h3" style={{ margin: 0 }}>Tim “{created.team.name}” siap</h2>
           <p className="m-small m-muted" style={{ margin: 0 }}>
-            Bagikan tautan undangan ini ke anggota. Tautan hanya ditampilkan sekali; server menyimpan hash-nya dan berlaku 72 jam (dapat dicabut/diputar ulang dari halaman tim).
+            Bagikan tautan undangan ini ke anggota. Tautan hanya tampil sekali dan berlaku 72 jam — kamu bisa membuat tautan baru atau mencabutnya kapan saja dari halaman tim.
           </p>
           {created.link && (
             <div className="m-row">
@@ -99,13 +97,18 @@ export default function TeamNewPage() {
               <input id="team-name" className="m-input" maxLength={80} value={name} onChange={e => setName(e.target.value)} required />
             </div>
             <div className="m-field">
-              <label htmlFor="team-target">Target jumlah (pcs)</label>
-              <input id="team-target" className="m-input" type="number" min={1} max={10000} value={targetQty} onChange={e => setTargetQty(Math.max(1, Math.min(10000, Number(e.target.value) || 1)))} required />
-              <div className="m-row" style={{ gap: 6, marginTop: 4 }}>
-                {[12, 24, 50, 100].map(q => (
-                  <button key={q} type="button" className="m-choice" data-active={targetQty === q} style={{ width: "auto", padding: "5px 10px", flexDirection: "row" }} onClick={() => setTargetQty(q)}>{q} pcs</button>
-                ))}
-              </div>
+              <div className="m-label">Target jumlah (pcs)</div>
+              <Stepper
+                id="team-target"
+                value={targetQty}
+                onChange={setTargetQty}
+                min={1}
+                max={10000}
+                step={1}
+                format={n => `${n.toLocaleString("id-ID")} pcs`}
+                ariaLabel="Target jumlah"
+                chips={[12, 24, 50, 100].map(q => ({ value: q, label: `${q} pcs` }))}
+              />
             </div>
           </div>
 
@@ -140,17 +143,36 @@ export default function TeamNewPage() {
                   ))}
                 </div>
               </div>
-              <div className="m-form-grid">
-                <div className="m-field">
-                  <label htmlFor="team-template">Motif (1–30)</label>
-                  <input id="team-template" className="m-input" type="number" min={0} max={29} value={template} onChange={e => setTemplate(Math.max(0, Math.min(29, Number(e.target.value) || 0)))} />
+              <div className="m-field">
+                <div className="m-row-between">
+                  <div className="m-label">Motif ({MOTIF_NAMES[template]} · {template + 1}/30)</div>
+                  <span className="m-small m-muted">Pilih motif langsung dari pratinjau</span>
                 </div>
-                <div className="m-field">
-                  <label htmlFor="team-size">Ukuran default</label>
-                  <select id="team-size" className="m-select" value={size} onChange={e => setSize(e.target.value)}>
-                    {SIZES.map(s => <option key={s}>{s}</option>)}
-                  </select>
+                <div id="team-template" className="m-choice-grid m-motif-pick" role="group" aria-label="Pilih motif">
+                  {MOTIF_NAMES.map((m, i) => (
+                    <button
+                      key={m}
+                      type="button"
+                      className="m-choice"
+                      data-active={template === i}
+                      aria-pressed={template === i}
+                      aria-label={`Motif ${m}`}
+                      style={{ alignItems: "center" }}
+                      onClick={() => setTemplate(i)}
+                    >
+                      <div className="m-choice-art" style={{ width: "100%" }}>
+                        <KitPreview spec={{ product, template: i, colors: paletteOf(palette), font: 0 }} />
+                      </div>
+                      <span className="m-small">{m}</span>
+                    </button>
+                  ))}
                 </div>
+              </div>
+              <div className="m-field" style={{ maxWidth: 260 }}>
+                <label htmlFor="team-size">Ukuran default</label>
+                <select id="team-size" className="m-select" value={size} onChange={e => setSize(e.target.value)}>
+                  {SIZES.map(s => <option key={s}>{s}</option>)}
+                </select>
               </div>
               <div>
                 <div className="m-label" style={{ marginBottom: 8 }}>Palet warna</div>

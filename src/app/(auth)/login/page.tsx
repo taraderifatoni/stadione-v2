@@ -1,5 +1,6 @@
 "use client"
 
+import { safeMerchRedirect } from "@/lib/merch/login-redirect"
 import { useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useAuth } from "@/hooks/useAuth"
@@ -20,6 +21,7 @@ export default function LoginPage() {
   const searchParams = useSearchParams()
 
   const MERCH_FLAG = "stadione_oauth_merch"
+  const isMerchPath = (v: string) => v === "/merch" || v.startsWith("/merch/") || v.startsWith("/merch?")
 
   function clearMerchFlag() {
     try { window.sessionStorage.removeItem(MERCH_FLAG) } catch { /* ignore */ }
@@ -38,8 +40,8 @@ export default function LoginPage() {
     } else {
       const redirectTo = searchParams.get("redirect")
       const allowed = ["/", "/booking", "/my-bookings", "/fitness", "/academy", "/profile", "/notifications", "/mitra"]
-      const safe = redirectTo === "/merch"
-        ? "/merch"
+      const safe = redirectTo && isMerchPath(redirectTo)
+        ? safeMerchRedirect(redirectTo)
         : redirectTo && allowed.some(a => redirectTo === a || redirectTo.startsWith(a + "/")) ? redirectTo : "/"
       router.push(safe)
       router.refresh()
@@ -50,9 +52,10 @@ export default function LoginPage() {
   async function handleGoogleLogin() {
     setLoading(true)
     try {
-      // Only a boolean intent is stored; the destination itself is a fixed literal.
-      if (searchParams.get("redirect") === "/merch") {
-        window.sessionStorage.setItem(MERCH_FLAG, "1")
+      // Only an already-validated internal /merch path is stored; the callback validates it again.
+      const wanted = searchParams.get("redirect")
+      if (wanted && isMerchPath(wanted)) {
+        window.sessionStorage.setItem(MERCH_FLAG, safeMerchRedirect(wanted))
       } else {
         window.sessionStorage.removeItem(MERCH_FLAG)
       }

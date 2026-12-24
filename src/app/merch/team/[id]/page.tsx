@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useParams } from "next/navigation"
 import { SIZES, ZONES, estimateUnitIdr } from "@/lib/merch/catalog"
 import {
-  api, patchJson, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, LoginPrompt, StatePill, KitPreview, paletteOf,
+  api, patchJson, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, NeedLogin, StateMessage, StatePill, KitPreview, Stepper, paletteOf,
 } from "../../_ui"
 
 export default function TeamDetailPage() {
@@ -166,8 +166,20 @@ export default function TeamDetailPage() {
   }
 
   if (loading) return <div className="m-wrap m-wrap-narrow"><div className="m-empty">Memuat tim…</div></div>
-  if (needLogin) return <div className="m-wrap m-wrap-narrow"><LoginPrompt text="Masuk untuk mengelola tim" /></div>
-  if (!team) return <div className="m-wrap m-wrap-narrow"><Alert kind="error">{error || "Tim tidak ditemukan"}</Alert></div>
+  if (needLogin) return <div className="m-wrap m-wrap-narrow"><NeedLogin title="Masuk untuk mengelola tim" /></div>
+  if (!team) {
+    return (
+      <div className="m-wrap m-wrap-narrow">
+        <StateMessage
+          kind="error"
+          title="Tim tidak ditemukan"
+          message={error || "Tim ini tidak bisa ditemukan atau kamu tidak punya akses ke halaman ini."}
+          actionHref="/merch/team/new"
+          actionLabel="Buat tim baru"
+        />
+      </div>
+    )
+  }
 
   const locked = !!team.locked
 
@@ -275,7 +287,7 @@ export default function TeamDetailPage() {
               <span className="m-pill">{team.token_revoked_at ? "Dicabut" : team.token_expires_at && new Date(team.token_expires_at).getTime() > Date.now() ? "Aktif" : "Kedaluwarsa"}</span>
             </div>
             <p className="m-small m-muted" style={{ margin: 0 }}>
-              Tautan acak hanya ditampilkan sekali saat dibuat/diputar ulang; server menyimpan hash-nya. Kedaluwarsa {team.token_expires_at ? fmtDate(team.token_expires_at) : "-"}. Anggota yang bergabung memakai akun terverifikasi dan tidak melihat data pribadi anggota lain.
+              Tautan undangan hanya tampil sekali saat dibuat. Berlaku sampai {team.token_expires_at ? fmtDate(team.token_expires_at) : "-"}. Anggota yang bergabung tidak bisa melihat data pribadi anggota lain.
             </p>
             {inviteLink && (
               <div className="m-row">
@@ -316,9 +328,23 @@ export default function TeamDetailPage() {
               <input id="edit-name" className="m-input" maxLength={80} value={editName} onChange={e => setEditName(e.target.value)} disabled={locked} />
             </div>
             <div className="m-field">
-              <label htmlFor="edit-target">Target jumlah (pcs)</label>
-              <input id="edit-target" className="m-input" type="number" min={Math.max(1, totalQty)} max={10000} value={editTarget} disabled={locked}
-                onChange={e => setEditTarget(Math.max(1, Number(e.target.value) || 1))} />
+              <div className="m-label">Target jumlah (pcs)</div>
+              <Stepper
+                id="edit-target"
+                value={editTarget}
+                onChange={setEditTarget}
+                min={Math.max(1, totalQty)}
+                max={10000}
+                step={1}
+                disabled={locked}
+                format={n => `${n.toLocaleString("id-ID")} pcs`}
+                ariaLabel="Target jumlah tim"
+                chips={[12, 24, 50, 100].map(q => ({
+                  value: q,
+                  label: `${q} pcs`,
+                  disabled: q < Math.max(1, totalQty),
+                }))}
+              />
             </div>
             <div>
               <div className="m-label" style={{ marginBottom: 6 }}>Desain tim</div>

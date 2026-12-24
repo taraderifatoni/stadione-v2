@@ -1,9 +1,12 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { drawKit, type KitSpec } from "@/lib/merch/svg"
-import { PALETTES, PRODUCT_BASE_IDR, type Product } from "@/lib/merch/catalog"
+import { PALETTES, PRODUCT_BASE_IDR } from "@/lib/merch/catalog"
+import { loginHref } from "@/lib/merch/login-redirect"
+import { stepValue } from "@/lib/merch/form-helpers"
+import { stateLabel, type StatusStep } from "@/lib/merch/status-labels"
 
 export type JsonResult<T = any> = { ok: boolean; status: number; data: T }
 
@@ -20,7 +23,7 @@ export async function api<T = any>(url: string, init?: RequestInit): Promise<Jso
       },
     })
   } catch {
-    return { ok: false, status: 0, data: { ok: false, error: "Tidak dapat terhubung ke server" } as any }
+    return { ok: false, status: 0, data: { ok: false, error: "Koneksi bermasalah. Coba lagi sebentar." } as any }
   }
   let data: any = null
   let text = ""
@@ -144,29 +147,93 @@ const STATE_TONE: Record<string, "lime" | "ok" | "warn" | "danger" | ""> = {
   expired: "danger", rejected: "danger", failed: "danger", cancelled: "danger", refunded: "danger", suspended: "danger", qc_failed: "danger",
 }
 
-const STATE_LABEL: Record<string, string> = {
-  paid: "Lunas", processed: "Diproses", approved: "Disetujui", delivered: "Terkirim", accepted: "Diterima", verified: "Terverifikasi", published: "Tayang",
-  pending: "Menunggu", creating: "Disiapkan", quoted: "Sudah ditawar", submitted: "Diajukan", requested: "Diminta", qc: "Cek kualitas",
-  in_production: "Diproduksi", shipped: "Dikirim", open: "Terbuka", saved: "Tersimpan", draft: "Draf",
-  expired: "Kedaluwarsa", rejected: "Ditolak", failed: "Gagal", cancelled: "Dibatalkan", refunded: "Dikembalikan", suspended: "Ditangguhkan", qc_failed: "Gagal cek kualitas",
-}
-
 export function StatePill({ state }: { state: unknown }) {
   const s = String(state || "-")
-  return <Pill tone={STATE_TONE[s] ?? ""}>{STATE_LABEL[s] ?? s}</Pill>
+  return <Pill tone={STATE_TONE[s] ?? ""}>{stateLabel(s)}</Pill>
 }
 
-export function LoginPrompt({ text = "Masuk untuk melanjutkan" }: { text?: string }) {
+export function StatusSteps({ steps, compact = false }: { steps: StatusStep[]; compact?: boolean }) {
+  return (
+    <ol className={`m-status-steps${compact ? " m-status-steps-compact" : ""}`} aria-label="Tahapan status">
+      {steps.map((step, idx) => (
+        <li key={step.key} className="m-status-step" data-state={step.state}>
+          <span className="m-status-dot" aria-hidden="true">
+            {step.state === "done" ? "✓" : step.state === "error" ? "!" : idx + 1}
+          </span>
+          <div className="m-status-copy">
+            <strong>{step.label}</strong>
+            {step.desc && <span>{step.desc}</span>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function subscribeLocation(onChange: () => void) {
+  window.addEventListener("popstate", onChange)
+  return () => window.removeEventListener("popstate", onChange)
+}
+
+function getClientLoginHref() {
+  return loginHref(`${window.location.pathname}${window.location.search}`)
+}
+
+function getServerLoginHref() {
+  return loginHref("/merch")
+}
+
+export function useLoginHref() {
+  return useSyncExternalStore(subscribeLocation, getClientLoginHref, getServerLoginHref)
+}
+
+export function NeedLogin({ title, text }: { title?: string; text?: string }) {
+  const href = useLoginHref()
+  const heading = title || text
   return (
     <div className="m-card m-card-lime m-stack" style={{ alignItems: "flex-start" }}>
-      <div className="m-h3">{text}</div>
+      {heading && <div className="m-h3">{heading}</div>}
       <p className="m-small m-muted" style={{ margin: 0 }}>
-        Gunakan akun Stadione yang sudah terverifikasi. Setelah masuk lewat halaman login, Anda akan diarahkan kembali ke Merch.
+        Masuk dulu supaya desain, tim, dan pesananmu tersimpan.
       </p>
       <div className="m-btn-row">
-        <Link className="m-btn m-btn-primary" href="/login?redirect=/merch">Masuk ke Stadione</Link>
-        <Link className="m-btn" href="/auth/callback?redirect=/merch">Masuk dengan Google</Link>
+        <Link className="m-btn m-btn-primary" href={href}>Masuk</Link>
       </div>
+    </div>
+  )
+}
+
+export const LoginPrompt = NeedLogin
+
+export function StateMessage({
+  kind = "empty",
+  title,
+  message,
+  actionHref,
+  actionLabel,
+}: {
+  kind?: "empty" | "error"
+  title?: string
+  message: string
+  actionHref?: string
+  actionLabel?: string
+}) {
+  return (
+    <div
+      className={kind === "error" ? "m-card m-stack" : "m-empty m-stack"}
+      style={{ alignItems: kind === "error" ? "flex-start" : "center" }}
+    >
+      {title && <div className="m-h3" style={{ margin: 0 }}>{title}</div>}
+      {kind === "error" ? (
+        <Alert kind="error">{message}</Alert>
+      ) : (
+        <p className="m-small m-muted" style={{ margin: 0 }}>{message}</p>
+      )}
+      {actionHref && actionLabel && (
+        <div>
+          <Link href={actionHref} className="m-btn m-btn-primary">{actionLabel}</Link>
+        </div>
+      )}
     </div>
   )
 }
@@ -219,6 +286,93 @@ export function SectionHead({ kicker, title, desc, action }: { kicker?: string; 
         {desc && <p>{desc}</p>}
       </div>
       {action}
+    </div>
+  )
+}
+
+export interface StepperChip {
+  value: number
+  label: string
+  hint?: string
+  disabled?: boolean
+  active?: boolean
+}
+
+export function Stepper({
+  id,
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  format,
+  disabled = false,
+  ariaLabel,
+  chips,
+}: {
+  id?: string
+  value: number
+  onChange: (next: number) => void
+  min: number
+  max: number
+  step?: number
+  format?: (n: number) => string
+  disabled?: boolean
+  ariaLabel: string
+  chips?: StepperChip[]
+}) {
+  const safeVal = Number.isFinite(value) ? value : min
+  const decDisabled = disabled || safeVal <= min
+  const incDisabled = disabled || safeVal >= max
+  const display = format ? format(safeVal) : String(safeVal)
+
+  return (
+    <div className="m-stepper-wrap" id={id}>
+      <div className="m-stepper" role="group" aria-label={ariaLabel}>
+        <button
+          type="button"
+          className="m-stepper-btn"
+          aria-label={`Kurangi ${ariaLabel}`}
+          disabled={decDisabled}
+          onClick={() => onChange(stepValue(safeVal, -1, step, min, max))}
+        >
+          −
+        </button>
+        <output className="m-stepper-val" aria-live="polite">
+          {display}
+        </output>
+        <button
+          type="button"
+          className="m-stepper-btn"
+          aria-label={`Tambah ${ariaLabel}`}
+          disabled={incDisabled}
+          onClick={() => onChange(stepValue(safeVal, 1, step, min, max))}
+        >
+          +
+        </button>
+      </div>
+      {chips && chips.length > 0 && (
+        <div className="m-chip-row">
+          {chips.map(c => {
+            const isActive = c.active !== undefined ? c.active : safeVal === c.value
+            const chipDisabled = disabled || c.disabled || c.value < min || c.value > max
+            return (
+              <button
+                key={`${c.value}-${c.label}`}
+                type="button"
+                className={`m-choice${c.hint ? " m-chip-stack" : ""}`}
+                data-active={isActive}
+                aria-pressed={isActive}
+                disabled={chipDisabled}
+                onClick={() => onChange(Math.min(max, Math.max(min, c.value)))}
+              >
+                <span>{c.label}</span>
+                {c.hint && <small>{c.hint}</small>}
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import {
-  api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, LoginPrompt, StatePill, SectionHead,
+  api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, NeedLogin, StateMessage, StatePill, SectionHead,
 } from "../_ui"
 
 type Tab = "ikhtisar" | "vendor" | "sponsor" | "lisensi" | "toko" | "refund" | "peran" | "pesanan" | "audit"
@@ -20,7 +20,11 @@ export default function AdminPage() {
   const [busy, setBusy] = useState("")
   const [tab, setTab] = useState<Tab>("ikhtisar")
 
-  const [roleUser, setRoleUser] = useState("")
+  const [selectedUser, setSelectedUser] = useState<{ id: string; name: string; email: string } | null>(null)
+  const [userQuery, setUserQuery] = useState("")
+  const [userResults, setUserResults] = useState<Array<{ id: string; name: string; email: string }>>([])
+  const [userLoading, setUserLoading] = useState(false)
+  const [userDirectory, setUserDirectory] = useState<Record<string, { name: string; email: string }>>({})
   const [roleName, setRoleName] = useState("admin")
   const [roleVendor, setRoleVendor] = useState("")
   const [auditOpen, setAuditOpen] = useState(false)
@@ -39,6 +43,31 @@ export default function AdminPage() {
   const isAdmin = !!me?.isAdmin
   const isAuditor = !!me?.isAuditor
 
+  useEffect(() => {
+    if (!isAdmin || tab !== "peran") return
+    let cancelled = false
+    const timer = window.setTimeout(async () => {
+      setUserLoading(true)
+      const q = userQuery.trim()
+      const url = q ? `/api/merch/admin/users?q=${encodeURIComponent(q)}` : "/api/merch/admin/users"
+      const r = await api<{ users: Array<{ id: string; name: string; email: string }> }>(url)
+      if (cancelled) return
+      if (r.ok && Array.isArray(r.data?.users)) {
+        setUserResults(r.data.users)
+        setUserDirectory(prev => {
+          const next = { ...prev }
+          for (const u of r.data.users) next[u.id] = { name: u.name, email: u.email }
+          return next
+        })
+      }
+      setUserLoading(false)
+    }, 220)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [isAdmin, tab, userQuery])
+
   async function act(body: Record<string, unknown>, okText: string, key = String(body.action || "act")) {
     setBusy(key); setError("")
     try {
@@ -53,25 +82,42 @@ export default function AdminPage() {
   async function submitRole(e: React.FormEvent) {
     e.preventDefault()
     if (!isAdmin) { setError("Hanya admin yang dapat memberi peran"); return }
+    if (!selectedUser) { setError("Pilih pengguna dari daftar terlebih dahulu"); return }
     const r = await act({
-      action: "role_grant", userId: roleUser.trim(), role: roleName,
+      action: "role_grant", userId: selectedUser.id, role: roleName,
       ...(VENDOR_ROLES.includes(roleName) ? { vendorId: roleVendor } : {}),
     }, "Peran diberikan.", "rolegrant")
-    if (r) { setRoleUser("") }
+    if (r) { setSelectedUser(null); setUserQuery("") }
   }
 
   if (meLoading || loading) return <div className="m-wrap"><div className="m-empty">Memuat konsol admin…</div></div>
-  if (!me) return <div className="m-wrap m-wrap-narrow"><LoginPrompt text="Masuk sebagai admin Merch" /></div>
+  if (!me) return <div className="m-wrap m-wrap-narrow"><NeedLogin title="Masuk sebagai admin Merch" /></div>
   if (!me.isAdmin && !me.isAuditor) {
     return (
       <div className="m-wrap m-wrap-narrow">
-        <h1 className="m-h2">Konsol admin Merch</h1>
-        <Alert kind="error">Akses khusus admin/auditor Merch. Akun Anda tidak memiliki peran tersebut.</Alert>
-        <div style={{ marginTop: 12 }}><Link href="/merch/my" className="m-btn">Kembali ke akun</Link></div>
+        <StateMessage
+          kind="error"
+          title="Konsol admin Merch"
+          message="Halaman ini khusus untuk tim admin Merch. Akunmu tidak memiliki akses ke sini."
+          actionHref="/merch/my"
+          actionLabel="Kembali ke akun"
+        />
       </div>
     )
   }
-  if (!data) return <div className="m-wrap"><Alert kind="error">{error || "Konsol admin tidak tersedia"}</Alert></div>
+  if (!data) {
+    return (
+      <div className="m-wrap m-wrap-narrow">
+        <StateMessage
+          kind="error"
+          title="Konsol admin belum bisa dibuka"
+          message={error || "Data konsol admin gagal dimuat. Coba lagi sebentar."}
+          actionHref="/merch/my"
+          actionLabel="Kembali ke akun"
+        />
+      </div>
+    )
+  }
 
   const metrics = data.metrics || {}
   const vendors = data.vendors || []
@@ -121,7 +167,7 @@ export default function AdminPage() {
         {[
           ["Pesanan", metrics.orders], ["Lunas", metrics.paid_orders], ["Refund", metrics.refunded_orders],
           ["Vendor pending", metrics.vendors_pending], ["Proposal pending", metrics.proposals_pending],
-          ["Refund diminta", metrics.refunds_requested], ["Sengketa terbuka", metrics.disputes_open], ["Rekonsiliasi", metrics.reconcile_open],
+          ["Refund diminta", metrics.refunds_requested], ["Sengketa terbuka", metrics.disputes_open], ["Pembayaran belum cocok", metrics.reconcile_open],
           ["Omzet lunas", fmtIdr(metrics.gross_paid_idr)], ["Sudah direfund", fmtIdr(metrics.refunded_idr)],
         ].map(([label, val]) => (
           <div key={String(label)} className="m-card" style={{ padding: 12 }}>
@@ -145,8 +191,8 @@ export default function AdminPage() {
       {tab === "ikhtisar" && (
         <div className="m-grid m-grid-2" style={{ alignItems: "start" }}>
           <div className="m-card m-stack">
-            <h2 className="m-h3" style={{ margin: 0 }}>Antrean rekonsiliasi</h2>
-            {queue.length === 0 ? <div className="m-empty">Tidak ada antrean rekonsiliasi terbuka.</div> : (
+            <h2 className="m-h3" style={{ margin: 0 }}>Pembayaran belum cocok</h2>
+            {queue.length === 0 ? <div className="m-empty">Semua pembayaran sudah cocok dengan total pesanan.</div> : (
               <div className="m-table-wrap">
                 <table className="m-table">
                   <thead><tr><th>Pesanan</th><th>Alasan</th><th>Status</th><th>Diperbarui</th></tr></thead>
@@ -173,14 +219,14 @@ export default function AdminPage() {
             )}
           </div>
           <div className="m-card m-stack">
-            <h2 className="m-h3" style={{ margin: 0 }}>Paket produksi terbaru</h2>
-            {packets.length === 0 ? <div className="m-empty">Belum ada paket produksi.</div> : (
+            <h2 className="m-h3" style={{ margin: 0 }}>Data produksi terbaru</h2>
+            {packets.length === 0 ? <div className="m-empty">Belum ada data produksi.</div> : (
               <div className="m-stack" style={{ gap: 8 }}>
                 {packets.slice(0, 10).map((p: any) => (
                   <div key={p.order_id} className="m-card m-card-soft m-row-between" style={{ padding: 10 }}>
                     <div>
                       <Link href={`/merch/orders/${p.order_id}`} className="m-link m-small m-mono">#{String(p.order_id).slice(0, 8)}</Link>
-                      <div className="m-small m-muted">{p.blocked_reason ? `Tertahan: ${p.blocked_reason}` : `Checksum ${String(p.checksum || "").slice(0, 16)}…`}</div>
+                      <div className="m-small m-muted">{p.blocked_reason ? `Tertahan: ${p.blocked_reason}` : "Data produksi lengkap"}</div>
                     </div>
                     <StatePill state={p.blocked_reason ? "pending" : "ok"} />
                   </div>
@@ -431,7 +477,7 @@ export default function AdminPage() {
                         {isAdmin && r.status === "requested" && (
                           <div className="m-row" style={{ gap: 4 }}>
                             <button type="button" className="m-btn m-btn-sm m-btn-primary" disabled={busy === `rfd:${r.id}:a`}
-                              onClick={() => act({ action: "refund_decide", refundId: r.id, decision: "approve" }, "Refund disetujui & diterapkan ke buku besar.", `rfd:${r.id}:a`)}>Setujui</button>
+                              onClick={() => act({ action: "refund_decide", refundId: r.id, decision: "approve" }, "Refund disetujui dan tercatat.", `rfd:${r.id}:a`)}>Setujui</button>
                             <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === `rfd:${r.id}:r`}
                               onClick={() => act({ action: "refund_decide", refundId: r.id, decision: "reject" }, "Refund ditolak.", `rfd:${r.id}:r`)}>Tolak</button>
                           </div>
@@ -484,8 +530,53 @@ export default function AdminPage() {
             <form className="m-stack" onSubmit={submitRole}>
               <div className="m-form-grid-3">
                 <div className="m-field">
-                  <label htmlFor="role-user">User ID (UUID)</label>
-                  <input id="role-user" className="m-input" required value={roleUser} onChange={e => setRoleUser(e.target.value)} placeholder="uuid pengguna" />
+                  <label htmlFor="role-user">Pilih pengguna (cari nama atau email)</label>
+                  <div className="m-user-picker">
+                    {selectedUser ? (
+                      <div className="m-user-selected">
+                        <div>
+                          <strong>{selectedUser.name || selectedUser.email}</strong>
+                          {selectedUser.name && selectedUser.email && (
+                            <div className="m-small m-muted">{selectedUser.email}</div>
+                          )}
+                        </div>
+                        <button type="button" className="m-btn m-btn-sm" onClick={() => setSelectedUser(null)}>Ganti</button>
+                      </div>
+                    ) : (
+                      <>
+                        <input
+                          id="role-user"
+                          type="search"
+                          className="m-input"
+                          value={userQuery}
+                          onChange={e => setUserQuery(e.target.value)}
+                          placeholder="Cari nama atau email pengguna…"
+                          autoComplete="off"
+                        />
+                        <div className="m-user-list" role="listbox" aria-label="Daftar pengguna">
+                          {userLoading ? (
+                            <div className="m-small m-muted" style={{ padding: "8px 10px" }}>Mencari pengguna…</div>
+                          ) : userResults.length === 0 ? (
+                            <div className="m-small m-muted" style={{ padding: "8px 10px" }}>Tidak ada pengguna yang cocok.</div>
+                          ) : (
+                            userResults.map(u => (
+                              <button
+                                key={u.id}
+                                type="button"
+                                role="option"
+                                aria-selected={false}
+                                className="m-user-item"
+                                onClick={() => setSelectedUser(u)}
+                              >
+                                <strong>{u.name || u.email}</strong>
+                                {u.name && u.email && <span>{u.email}</span>}
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
                 </div>
                 <div className="m-field">
                   <label htmlFor="role-name">Peran</label>
@@ -495,7 +586,7 @@ export default function AdminPage() {
                 </div>
                 {VENDOR_ROLES.includes(roleName) && (
                   <div className="m-field">
-                    <label htmlFor="role-vendor">Vendor ID (wajib untuk peran vendor)</label>
+                    <label htmlFor="role-vendor">Vendor (wajib untuk peran vendor)</label>
                     <select id="role-vendor" className="m-select" value={roleVendor} onChange={e => setRoleVendor(e.target.value)} required>
                       <option value="">— Pilih vendor —</option>
                       {vendors.map((v: any) => <option key={v.id} value={v.id}>{v.name}</option>)}
@@ -503,26 +594,43 @@ export default function AdminPage() {
                   </div>
                 )}
               </div>
-              <div><button type="submit" className="m-btn m-btn-primary" disabled={busy === "rolegrant"}>{busy === "rolegrant" ? "Memberi…" : "Beri peran"}</button></div>
-              <span className="m-small m-muted">Peran admin hanya dapat diberikan oleh admin. Peran vendor wajib menyertakan vendorId.</span>
+              <div>
+                <button type="submit" className="m-btn m-btn-primary" disabled={busy === "rolegrant" || !selectedUser}>
+                  {busy === "rolegrant" ? "Memberi…" : "Beri peran"}
+                </button>
+              </div>
+              <span className="m-small m-muted">Peran admin hanya dapat diberikan oleh admin. Peran vendor wajib memilih vendor.</span>
             </form>
           ) : <Alert kind="info">Auditor tidak dapat mengubah peran.</Alert>}
           <div className="m-table-wrap">
             <table className="m-table">
-              <thead><tr><th>User</th><th>Peran</th><th>Vendor</th><th>Dibuat</th><th /></tr></thead>
+              <thead><tr><th>Pengguna</th><th>Peran</th><th>Vendor</th><th>Dibuat</th><th /></tr></thead>
               <tbody>
-                {roles.map((r: any) => (
-                  <tr key={r.id}>
-                    <td className="m-small m-mono">{r.user_id}</td>
-                    <td><span className="m-pill m-pill-lime">{r.role}</span></td>
-                    <td className="m-small m-mono">{r.vendor_id ? `${String(r.vendor_id).slice(0, 8)}…` : "-"}</td>
-                    <td className="m-small">{fmtDate(r.created_at)}</td>
-                    <td>{isAdmin && (
-                      <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === "rev:" + r.id}
-                        onClick={() => act({ action: "role_revoke", roleId: r.id }, "Peran dicabut.", "rev:" + r.id)}>Cabut</button>
-                    )}</td>
-                  </tr>
-                ))}
+                {roles.map((r: { id: string; user_id: string; role: string; vendor_id?: string | null; created_at?: string }) => {
+                  const info = userDirectory[r.user_id]
+                  const vendorName = r.vendor_id ? vendors.find((v: { id: string; name?: string }) => v.id === r.vendor_id)?.name : null
+                  return (
+                    <tr key={r.id}>
+                      <td className="m-small">
+                        {info ? (
+                          <>
+                            <strong>{info.name || info.email}</strong>
+                            {info.name && info.email && <div className="m-muted">{info.email}</div>}
+                          </>
+                        ) : (
+                          <span className="m-muted">Pengguna terdaftar</span>
+                        )}
+                      </td>
+                      <td><span className="m-pill m-pill-lime">{r.role}</span></td>
+                      <td className="m-small">{vendorName || "-"}</td>
+                      <td className="m-small">{fmtDate(r.created_at)}</td>
+                      <td>{isAdmin && (
+                        <button type="button" className="m-btn m-btn-sm m-btn-danger" disabled={busy === "rev:" + r.id}
+                          onClick={() => act({ action: "role_revoke", roleId: r.id }, "Peran dicabut.", "rev:" + r.id)}>Cabut</button>
+                      )}</td>
+                    </tr>
+                  )
+                })}
                 {roles.length === 0 && <tr><td colSpan={5}><div className="m-empty">Belum ada peran tambahan.</div></td></tr>}
               </tbody>
             </table>
@@ -536,7 +644,7 @@ export default function AdminPage() {
             <h2 className="m-h3" style={{ margin: 0 }}>Pesanan terbaru</h2>
             <div className="m-table-wrap">
               <table className="m-table">
-                <thead><tr><th>Pesanan</th><th>Jenis</th><th>Porsi</th><th>Total</th><th>Refund</th><th>Status</th><th>Invoice</th><th>Paket</th><th /></tr></thead>
+                <thead><tr><th>Pesanan</th><th>Jenis</th><th>Porsi</th><th>Total</th><th>Refund</th><th>Status</th><th>Invoice</th><th>Produksi</th><th /></tr></thead>
                 <tbody>
                   {orders.map((o: any) => {
                     const op = parts.filter((p: any) => p.order_id === o.id)
@@ -556,7 +664,7 @@ export default function AdminPage() {
                             <Link href={`/merch/orders/${o.id}`} className="m-btn m-btn-sm">Detail</Link>
                             {isAdmin && o.state === "paid" && (
                               <button type="button" className="m-btn m-btn-sm" disabled={busy === `pkt:${o.id}`}
-                                onClick={() => act({ action: "packet_regen", orderId: o.id }, "Paket produksi diregenerasi.", `pkt:${o.id}`)}>Regen paket</button>
+                                onClick={() => act({ action: "packet_regen", orderId: o.id }, "Data produksi diperbarui.", `pkt:${o.id}`)}>Perbarui data</button>
                             )}
                           </div>
                         </td>
