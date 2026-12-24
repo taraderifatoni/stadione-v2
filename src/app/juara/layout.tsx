@@ -4,8 +4,8 @@ import { SessionProvider } from "@/components/juara/SessionProvider"
 import "./juara.css"
 
 export const metadata: Metadata = {
-  title: "JUARA — Stadione",
-  description: "Ruang kerja eksekutif klub: visi, playbook, dan disiplin finansial.",
+  title: "Stadione JUARA",
+  description: "Ruang kerja direksi klub: visi, playbook, dan proyeksi keuangan.",
 }
 
 export default function JuaraLayout({ children }: { children: ReactNode }) {

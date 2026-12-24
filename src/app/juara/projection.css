@@ -123,7 +123,7 @@
   --tint-danger-border: #EE8898;
   --tint-maroon: #FCF0F3;
   --tint-maroon-border: #D98FA1;
-  --table-head-bg: #1B2A44;
+  --table-head-bg: #101010;
   --table-zebra: #F5F8FF;
   --table-hover: #EBF2FF;
 
@@ -855,7 +855,7 @@
   color: var(--white);
   background: var(--table-head-bg);
   padding: 14px;
-  border-bottom: 3px solid var(--ju-accent, #3859D6);
+  border-bottom: 3px solid var(--maroon);
   white-space: nowrap;
 }
 

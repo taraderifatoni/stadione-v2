@@ -9,8 +9,8 @@ export default function DashboardStatesPage() {
   return (
     <>
       <div className="ju-preview-banner">
-        <b>LOCAL VISUAL FIXTURE — BUKAN SESI TERAUTENTIKASI</b>
-        <span>State rendering review untuk dashboard; bukan bukti data klub atau RLS.</span>
+        <b>PRATINJAU TAMPILAN — DATA CONTOH</b>
+        <span>Pratinjau berbagai kondisi ringkasan klub menggunakan data contoh.</span>
       </div>
       <DashboardStatesPreview />
     </>
