@@ -1,0 +1,13 @@
+[Unit]
+Description=Stadione daily reminders (booking tomorrow, membership expiry)
+After=stadione.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/stadione/.env.production
+ExecStart=/bin/sh -c 'curl -fsS -m 120 -H "Authorization: Bearer ${CRON_SECRET:-$CMS_WORKER_SECRET}" http://127.0.0.1:3011/api/cron/booking-reminder; echo; curl -fsS -m 120 -H "Authorization: Bearer ${CRON_SECRET:-$CMS_WORKER_SECRET}" http://127.0.0.1:3011/api/cron/membership-expiry'
+TimeoutStartSec=300
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

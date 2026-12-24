@@ -6,8 +6,9 @@ import { addHours } from "./server-pricing"
 export const BOOKING_OPEN_HOUR = 6
 export const BOOKING_CLOSE_HOUR = 23 // last booking must end by 23:00
 export const MAX_HOURS = 4
-/** Unpaid bookings hold the slot this long (matches DOKU payment_due_date: 60 min, kept shorter to free slots sooner) */
-export const PENDING_HOLD_MINUTES = 30
+/** Unpaid bookings hold the slot this long. Must be longer than DOKU payment_due_date (60 min), otherwise a
+ *  customer who pays in minute 31-60 would pay for a booking that was already released. */
+export const PENDING_HOLD_MINUTES = 65
 export const ACTIVE_STATUSES = ["pending", "paid", "confirmed", "ongoing"]
 
 /** Current date in WIB (UTC+7) as YYYY-MM-DD plus current hour */
@@ -45,7 +46,7 @@ export async function releaseStalePending(admin: SupabaseClient, courtId: string
   const { data: slots } = await admin.from("court_slots").select("id").eq("court_id", courtId)
   const ids = (slots || []).map((s: any) => s.id)
   if (!ids.length) return
-  await admin.from("bookings").update({ status: "cancelled", updated_at: new Date().toISOString() })
+  await admin.from("bookings").update({ status: "cancelled", cancelled_reason: "unpaid_timeout", updated_at: new Date().toISOString() })
     .in("court_slot_id", ids).eq("booking_date", date).eq("status", "pending").lt("created_at", cutoff)
 }
 
@@ -66,3 +67,4 @@ export async function findFreeSlotIds(admin: SupabaseClient, courtId: string, da
   }
   return ids.filter((id: string) => !taken.has(id))
 }
+
