@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ExternalLink } from "lucide-react"
-import { TopBar } from "@/components/shared/TopBar"
+import { ExternalLink } from "lucide-react"
 import {
-  articleBlocks, articleImage, blocksWithReel, formatNewsDate,
+  articleBlocks, articleCta, articleImage, blocksWithReel, readMinutes,
   getPublishedArticle, getPublishedArticles, getPublishedReel, relatedArticles,
 } from "@/lib/cms/public-news"
 import { articleUrl, jsonLd, SITE_URL } from "@/lib/cms/seo"
@@ -46,6 +45,7 @@ export default async function NewsDetailPage({ params }: Props) {
   ])
   const blocks = blocksWithReel(articleBlocks(article.body), reel)
   const related = relatedArticles(article, candidates)
+  const cta = articleCta(article)
 
   const articleLd = {
     "@context": "https://schema.org",
@@ -72,18 +72,17 @@ export default async function NewsDetailPage({ params }: Props) {
   }
 
   return (
-    <div className="pub">
+    <div className="nw">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([articleLd, crumbsLd]) }} />
-      <TopBar title="Berita" mobileOnly />
-      <article className="pub-page pub-article">
-        <Link href="/news" className="pub-article-back"><ArrowLeft size={17} aria-hidden="true" />Kembali ke Berita</Link>
+      <article className="nw-art">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {image ? <img className="pub-article-cover" src={image} alt={article.title} /> : null}
-        <span className="pub-news-cat">{article.category || "Sports Update"}</span>
+        {image ? <img className="nw-cover" src={image} alt={article.title} /> : null}
+        <div className="nw-art-in">
+        <Link href="/news" className="nw-back">&larr; Semua berita</Link>
         <h1>{article.title}</h1>
-        <time className="pub-news-date" dateTime={article.published_at || undefined}>{formatNewsDate(article.published_at)}</time>
-        {article.excerpt ? <p className="pub-article-lead">{article.excerpt}</p> : null}
-        <div>
+        <p className="nw-meta">{article.category || "Berita"} &middot; {readMinutes(article.body)} menit baca</p>
+        {article.excerpt ? <p className="nw-lede">{article.excerpt}</p> : null}
+        <div className="nw-body">
           {blocks.map((block, index) =>
             block.type === "heading" ? (
               <h2 key={index}>{block.text}</h2>
@@ -95,15 +94,15 @@ export default async function NewsDetailPage({ params }: Props) {
                 </figcaption>
               </figure>
             ) : block.type === "table" ? (
-              <div key={index} className="pub-table-wrap">
-                <table className="pub-table">
+              <div key={index} className="nw-table-wrap">
+                <table className="nw-table">
                   {block.caption ? <caption>{block.caption}</caption> : null}
                   <thead><tr>{block.header.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
                   <tbody>{block.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
                 </table>
               </div>
             ) : block.type === "sources" ? (
-              <ul key={index} className="pub-sources">
+              <ul key={index} className="nw-sources">
                 {block.items.map((item) => (
                   <li key={item.url}><a href={item.url} target="_blank" rel="noopener nofollow">{item.label}</a></li>
                 ))}
@@ -113,21 +112,29 @@ export default async function NewsDetailPage({ params }: Props) {
             ),
           )}
         </div>
+
+        <aside className="nw-cta" aria-label="Ajakan">
+          <strong>{cta.title}</strong>
+          <span>{cta.text}</span>
+          <Link href={cta.href} className="nw-cta-btn">{cta.label}</Link>
+        </aside>
+
         {related.length ? (
-          <section className="pub-related" aria-labelledby="related-title">
+          <section className="nw-related" aria-labelledby="related-title">
             <h2 id="related-title">Baca juga</h2>
             {related.map((item) => {
               const img = articleImage(item)
               return (
-                <Link key={item.id} href={`/news/${item.slug}`} className="pub-related-item">
+                <Link key={item.id} href={`/news/${item.slug}`} className="nw-rel">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {img ? <img src={img} alt="" loading="lazy" /> : null}
-                  <div><span className="pub-news-cat">{item.category}</span><h3>{item.title}</h3></div>
+                  <strong>{item.title}</strong>
                 </Link>
               )
             })}
           </section>
         ) : null}
+        </div>
       </article>
     </div>
   )
