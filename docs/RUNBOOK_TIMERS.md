@@ -3,7 +3,7 @@
 Semua timer HANYA diaktifkan setelah kode PR 43/44 live dan Tara menyetujui (ketik di thread). Server: `/opt/stadione-current` via `stadione.service`, port 3011. Tidak ada timer yang aktif otomatis dari deploy.
 
 ## Prasyarat (cek tanpa menampilkan nilai)
-- `/opt/stadione/.env.production` berisi `CMS_WORKER_SECRET` (atau `CRON_SECRET`) dan, untuk Merch, `MERCH_WORKER_SECRET`. Cek: `grep -c '^MERCH_WORKER_SECRET=' /opt/stadione/.env.production`. Jika Merch secret kosong, jangan aktifkan timer Merch (unit gagal dengan pesan jelas).
+- `/opt/stadione/.env.production` berisi `CMS_WORKER_SECRET` (atau `CRON_SECRET`) dan, untuk Merch, `MERCH_WORKER_SECRET`. Cek: `grep -c '^MERCH_WORKER_SECRET=' /opt/stadione/.env.production`. Per cek 2026-12-24 produksi: `CMS_WORKER_SECRET` terisi, `CRON_SECRET` dan `MERCH_WORKER_SECRET` KOSONG. Sebelum timer Merch: `printf 'MERCH_WORKER_SECRET=%s\n' "$(openssl rand -hex 32)" >> /opt/stadione/.env.production` lalu `systemctl restart stadione` (nilai tidak boleh ditampilkan atau dicatat). Timer Merch tanpa secret gagal dengan pesan jelas.
 - Migrasi PR 43 (`20261224000003`) dan PR 44 (`20261225000003`) sudah terpasang.
 
 ## 1. Pembayaran (tiap 3 menit)
