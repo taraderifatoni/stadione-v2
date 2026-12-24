@@ -3,58 +3,47 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import {
-  BarChart3,
-  Building2,
-  Calendar,
-  ChevronRight,
-  ClipboardCheck,
-  GraduationCap,
-  Settings,
-  Ticket,
-  Users,
-  type LucideIcon,
-} from "lucide-react"
+import { Building2, Calendar, ChevronRight, ClipboardCheck, GraduationCap, Users, Wallet, type LucideIcon } from "lucide-react"
 import { C } from "@/lib/design"
-import { buildWorkspaceHref } from "@/components/admin/admin-helpers"
-import {
-  AdminEmptyState,
-  AdminErrorBanner,
-  AdminLoadingState,
-} from "@/components/admin/AdminUI"
+import { buildWorkspaceHref, formatRupiah, formatShortTime } from "@/components/admin/admin-helpers"
+import { AdminEmptyState, AdminErrorBanner, AdminLoadingState, AdminStatusBadge } from "@/components/admin/AdminUI"
 
-interface DashboardStats {
+interface ScheduleRow {
+  id: string
+  status?: string | null
+  start_time?: string | null
+  end_time?: string | null
+  final_price?: number | string | null
+  courts?: { name?: string | null } | null
+  venues?: { name?: string | null } | null
+}
+
+interface DashboardData {
   venues: number
   bookings: number
   members: number
   students: number
   venueList: Array<{ id: string; name: string; slug: string }>
+  today: { date: string; bookings: number; revenue: number; schedule: ScheduleRow[] }
+  needsAction: { pendingBookings: number; pendingVenueApplications: number }
 }
 
-const EMPTY_STATS: DashboardStats = {
+const EMPTY: DashboardData = {
   venues: 0,
   bookings: 0,
   members: 0,
   students: 0,
   venueList: [],
+  today: { date: "", bookings: 0, revenue: 0, schedule: [] },
+  needsAction: { pendingBookings: 0, pendingVenueApplications: 0 },
 }
 
-const QUICK_ACTIONS: Array<{ icon: LucideIcon; label: string; hint: string; href: string }> = [
-  { icon: Building2, label: "Kelola Venue", hint: "Daftar, jadwal, dan harga venue", href: "/admin/venues" },
-  { icon: ClipboardCheck, label: "Pengajuan Venue", hint: "Tinjau venue yang baru mendaftar", href: "/admin/venue-applications" },
-  { icon: Calendar, label: "Semua Booking", hint: "Pantau seluruh booking lintas venue", href: "/admin/bookings" },
-  { icon: BarChart3, label: "Laporan", hint: "Pendapatan dan performa platform", href: "/admin/reports" },
-  { icon: Ticket, label: "Diskon", hint: "Kode promo dan potongan harga", href: "/admin/discounts" },
-  { icon: Settings, label: "Pengaturan", hint: "Pengaturan dan konfigurasi platform", href: "/admin/settings" },
-]
+// Angka utama memakai Barlow Condensed ExtraBold (skor, harga, jadwal), sesuai panduan brand.
+const NUMBER_FONT = `"Barlow Condensed", "Barlow", system-ui, sans-serif`
 
-const cardStyle: React.CSSProperties = {
-  background: C.surface,
-  border: `1px solid ${C.border}`,
-  borderRadius: 14,
-}
+const panel: React.CSSProperties = { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14 }
 
-const sectionTitleStyle: React.CSSProperties = {
+const eyebrow: React.CSSProperties = {
   fontSize: 12,
   fontWeight: 700,
   letterSpacing: "0.08em",
@@ -63,8 +52,21 @@ const sectionTitleStyle: React.CSSProperties = {
   margin: 0,
 }
 
+function StatTile({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: string; value: string; hint?: string }) {
+  return (
+    <div style={{ ...panel, padding: "16px 18px" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+        <span style={{ fontSize: 13, color: C.textSec, fontWeight: 600 }}>{label}</span>
+        <Icon size={16} color={C.primaryLight} aria-hidden />
+      </div>
+      <div style={{ fontFamily: NUMBER_FONT, fontWeight: 800, fontSize: 36, lineHeight: 1, color: C.text }}>{value}</div>
+      {hint && <div style={{ fontSize: 12, color: C.textMuted, marginTop: 6 }}>{hint}</div>}
+    </div>
+  )
+}
+
 export default function AdminDashboard() {
-  const [stats, setStats] = useState<DashboardStats>(EMPTY_STATS)
+  const [data, setData] = useState<DashboardData>(EMPTY)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const router = useRouter()
@@ -72,7 +74,7 @@ export default function AdminDashboard() {
   useEffect(() => {
     fetch("/api/admin/dashboard")
       .then(async (r) => {
-        const data = await r.json().catch(() => ({}))
+        const body = await r.json().catch(() => ({}))
         if (r.status === 403) {
           // Pengelola venue (bukan admin platform): langsung ke ruang kerja venuenya.
           const mine = await fetch("/api/admin/my-venues").then((m) => (m.ok ? m.json() : null)).catch(() => null)
@@ -86,41 +88,63 @@ export default function AdminDashboard() {
           setError(
             r.status === 403
               ? "Ringkasan platform hanya dapat diakses oleh admin platform. Pilih venue Anda di daftar venue."
-              : data.error || "Gagal memuat ringkasan platform."
+              : body.error || "Gagal memuat ringkasan platform."
           )
           return
         }
-        setStats({
-          venues: Number(data.venues || 0),
-          bookings: Number(data.bookings || 0),
-          members: Number(data.members || 0),
-          students: Number(data.students || 0),
-          venueList: Array.isArray(data.venueList) ? data.venueList : [],
+        setData({
+          venues: Number(body.venues || 0),
+          bookings: Number(body.bookings || 0),
+          members: Number(body.members || 0),
+          students: Number(body.students || 0),
+          venueList: Array.isArray(body.venueList) ? body.venueList : [],
+          today: {
+            date: body.today?.date || "",
+            bookings: Number(body.today?.bookings || 0),
+            revenue: Number(body.today?.revenue || 0),
+            schedule: Array.isArray(body.today?.schedule) ? body.today.schedule : [],
+          },
+          needsAction: {
+            pendingBookings: Number(body.needsAction?.pendingBookings || 0),
+            pendingVenueApplications: Number(body.needsAction?.pendingVenueApplications || 0),
+          },
         })
       })
       .catch(() => setError("Gagal terhubung ke server. Coba muat ulang halaman."))
       .finally(() => setLoading(false))
   }, [router])
 
-  const cards: Array<{ icon: LucideIcon; label: string; value: number }> = [
-    { icon: Building2, label: "Total venue", value: stats.venues },
-    { icon: Calendar, label: "Total booking", value: stats.bookings },
-    { icon: Users, label: "Total member", value: stats.members },
-    { icon: GraduationCap, label: "Total murid", value: stats.students },
-  ]
+  const needCount = data.needsAction.pendingBookings + data.needsAction.pendingVenueApplications
+  const dateLabel = data.today.date
+    ? new Date(`${data.today.date}T12:00:00+07:00`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" })
+    : ""
 
   return (
-    <div style={{ padding: "20px 24px 32px" }}>
-      <div style={{ marginBottom: 20 }}>
-        <h2
-          className="font-display"
-          style={{ fontSize: 28, lineHeight: 1.1, color: C.text, margin: 0, letterSpacing: "0.02em" }}
+    <div style={{ padding: "20px 28px 40px" }}>
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 20 }}>
+        <div>
+          <h2 style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.2, color: C.text, margin: 0 }}>Hari ini</h2>
+          <p style={{ fontSize: 14, color: C.textMuted, margin: "4px 0 0" }}>{dateLabel || "Ringkasan operasional Stadione"}</p>
+        </div>
+        <Link
+          href="/admin/tindakan"
+          style={{
+            textDecoration: "none",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            minHeight: 44,
+            padding: "0 16px",
+            borderRadius: 10,
+            background: needCount > 0 ? C.primary : C.elevated,
+            color: "#FFFFFF",
+            fontSize: 14,
+            fontWeight: 700,
+          }}
         >
-          Ringkasan Platform
-        </h2>
-        <p style={{ fontSize: 14, color: C.textMuted, margin: "4px 0 0" }}>
-          Gambaran venue, booking, dan member Stadione hari ini.
-        </p>
+          Perlu ditindak{needCount > 0 ? ` (${needCount})` : ""}
+          <ChevronRight size={16} />
+        </Link>
       </div>
 
       {error && <AdminErrorBanner message={error} />}
@@ -129,118 +153,100 @@ export default function AdminDashboard() {
         <AdminLoadingState label="Memuat ringkasan admin…" count={3} />
       ) : (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-4" style={{ gap: 12 }}>
-            {cards.map((c) => (
-              <div key={c.label} style={{ ...cardStyle, padding: "16px 18px" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-                  <span style={{ fontSize: 13, color: C.textSec, fontWeight: 500 }}>{c.label}</span>
-                  <c.icon size={16} color={C.primaryLight} aria-hidden />
-                </div>
-                <div className="font-display" style={{ fontSize: 34, lineHeight: 1, color: C.text }}>
-                  {c.value.toLocaleString("id-ID")}
-                </div>
-              </div>
-            ))}
+          <div className="grid grid-cols-2 xl:grid-cols-4" style={{ gap: 12 }}>
+            <StatTile icon={Calendar} label="Booking hari ini" value={data.today.bookings.toLocaleString("id-ID")} />
+            <StatTile icon={Wallet} label="Pendapatan hari ini" value={formatRupiah(data.today.revenue)} hint="Booking lunas dan selesai" />
+            <StatTile
+              icon={ClipboardCheck}
+              label="Menunggu keputusan"
+              value={needCount.toLocaleString("id-ID")}
+              hint={`${data.needsAction.pendingBookings} booking, ${data.needsAction.pendingVenueApplications} pengajuan venue`}
+            />
+            <StatTile icon={Building2} label="Venue aktif" value={data.venueList.length.toLocaleString("id-ID")} hint={`${data.venues.toLocaleString("id-ID")} venue terdaftar`} />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_280px]" style={{ gap: 24, marginTop: 28, alignItems: "start" }}>
-            <section aria-labelledby="venue-aktif">
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-                <h3 id="venue-aktif" style={sectionTitleStyle}>
-                  Venue aktif{stats.venueList.length > 0 ? ` (${stats.venueList.length})` : ""}
-                </h3>
-                <Link href="/admin/venues" style={{ fontSize: 13, fontWeight: 600, color: C.primaryLight, textDecoration: "none" }}>
-                  Lihat semua
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px]" style={{ gap: 20, marginTop: 24, alignItems: "start" }}>
+            <section aria-labelledby="jadwal-hari-ini">
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+                <h3 id="jadwal-hari-ini" style={eyebrow}>Jadwal hari ini</h3>
+                <Link href="/admin/bookings" style={{ fontSize: 13, fontWeight: 600, color: C.primaryLight, textDecoration: "none" }}>
+                  Semua booking
                 </Link>
               </div>
-
-              {stats.venueList.length === 0 ? (
-                <AdminEmptyState
-                  icon={Building2}
-                  title="Belum ada venue aktif"
-                  description="Venue yang sudah disetujui akan muncul di sini supaya bisa langsung dikelola."
-                  actionLabel="Lihat daftar venue"
-                  actionHref="/admin/venues"
-                />
+              {data.today.schedule.length === 0 ? (
+                <AdminEmptyState icon={Calendar} title="Belum ada booking hari ini" description="Booking untuk tanggal hari ini akan muncul di sini, diurutkan menurut jam mulai." actionLabel="Lihat semua booking" actionHref="/admin/bookings" />
               ) : (
-                <div style={{ ...cardStyle, overflow: "hidden" }}>
-                  {stats.venueList.map((v, i) => (
-                    <Link
-                      key={v.id}
-                      href={buildWorkspaceHref(v.slug)}
+                <div style={{ ...panel, overflow: "hidden" }}>
+                  {data.today.schedule.map((row, i) => (
+                    <div
+                      key={row.id}
                       style={{
-                        textDecoration: "none",
-                        display: "flex",
+                        display: "grid",
+                        gridTemplateColumns: "96px minmax(0,1fr) auto",
                         alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 12,
-                        minHeight: 56,
-                        padding: "0 16px",
+                        gap: 14,
+                        minHeight: 60,
+                        padding: "10px 16px",
                         borderTop: i === 0 ? "none" : `1px solid ${C.border}`,
                       }}
                     >
-                      <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
-                        <span
-                          style={{
-                            width: 32,
-                            height: 32,
-                            borderRadius: 8,
-                            background: `${C.primary}22`,
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            flexShrink: 0,
-                          }}
-                        >
-                          <Building2 size={16} color={C.primaryLight} />
-                        </span>
-                        <span
-                          style={{
-                            fontSize: 15,
-                            fontWeight: 600,
-                            color: C.text,
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {v.name}
-                        </span>
+                      <div style={{ fontFamily: NUMBER_FONT, fontWeight: 800, fontSize: 20, color: C.text }}>
+                        {formatShortTime(row.start_time)}
+                        <span style={{ fontSize: 13, color: C.textMuted, fontWeight: 600 }}> – {formatShortTime(row.end_time)}</span>
                       </div>
-                      <ChevronRight size={18} color={C.textMuted} style={{ flexShrink: 0 }} />
-                    </Link>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 15, fontWeight: 600, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {row.courts?.name || "Lapangan"}
+                        </div>
+                        <div style={{ fontSize: 12, color: C.textMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {row.venues?.name || "Venue"} · {formatRupiah(row.final_price)}
+                        </div>
+                      </div>
+                      <AdminStatusBadge status={row.status} />
+                    </div>
                   ))}
                 </div>
               )}
             </section>
 
-            <section aria-labelledby="akses-cepat" style={{ marginTop: 0 }}>
-              <h3 id="akses-cepat" style={{ ...sectionTitleStyle, marginBottom: 12 }}>
-                Akses cepat
-              </h3>
-              <div style={{ ...cardStyle, overflow: "hidden" }}>
-                {QUICK_ACTIONS.map((a, i) => (
-                  <Link
-                    key={a.href}
-                    href={a.href}
-                    style={{
-                      textDecoration: "none",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 12,
-                      minHeight: 60,
-                      padding: "10px 14px",
-                      borderTop: i === 0 ? "none" : `1px solid ${C.border}`,
-                    }}
-                  >
-                    <a.icon size={18} color={C.primaryLight} style={{ flexShrink: 0 }} />
-                    <span style={{ minWidth: 0, flex: 1 }}>
-                      <span style={{ display: "block", fontSize: 14, fontWeight: 600, color: C.text }}>{a.label}</span>
-                      <span style={{ display: "block", fontSize: 12, color: C.textMuted, marginTop: 2 }}>{a.hint}</span>
-                    </span>
-                    <ChevronRight size={16} color={C.textMuted} style={{ flexShrink: 0 }} />
-                  </Link>
-                ))}
+            <section aria-labelledby="venue-aktif" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+              <div>
+                <h3 id="venue-aktif" style={{ ...eyebrow, marginBottom: 10 }}>Venue aktif</h3>
+                {data.venueList.length === 0 ? (
+                  <AdminEmptyState icon={Building2} title="Belum ada venue aktif" description="Venue yang sudah disetujui akan muncul di sini." actionLabel="Lihat daftar venue" actionHref="/admin/venues" />
+                ) : (
+                  <div style={{ ...panel, overflow: "hidden" }}>
+                    {data.venueList.map((v, i) => (
+                      <Link
+                        key={v.id}
+                        href={buildWorkspaceHref(v.slug)}
+                        style={{ textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, minHeight: 52, padding: "0 14px", borderTop: i === 0 ? "none" : `1px solid ${C.border}` }}
+                      >
+                        <span style={{ fontSize: 14, fontWeight: 600, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{v.name}</span>
+                        <ChevronRight size={16} color={C.textMuted} style={{ flexShrink: 0 }} />
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <h3 style={{ ...eyebrow, marginBottom: 10 }}>Total sepanjang waktu</h3>
+                <div style={{ ...panel, padding: "6px 14px" }}>
+                  {[
+                    { icon: Users, label: "Member", value: data.members },
+                    { icon: GraduationCap, label: "Murid Akademi", value: data.students },
+                    { icon: Calendar, label: "Booking", value: data.bookings },
+                  ].map((row, i) => (
+                    <div key={row.label} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 44, borderTop: i === 0 ? "none" : `1px solid ${C.border}` }}>
+                      <span style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14, color: C.textSec }}>
+                        <row.icon size={15} color={C.textMuted} aria-hidden />
+                        {row.label}
+                      </span>
+                      <span style={{ fontFamily: NUMBER_FONT, fontWeight: 800, fontSize: 20, color: C.text }}>{row.value.toLocaleString("id-ID")}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </section>
           </div>

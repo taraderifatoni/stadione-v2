@@ -10,36 +10,131 @@ import {
   ClipboardCheck,
   GraduationCap,
   LayoutDashboard,
+  ListChecks,
   LogOut,
   Menu,
   Newspaper,
   Percent,
   Settings,
+  Shirt,
   Shield,
   Ticket,
-  UserCog,
   Users,
   X,
+  type LucideIcon,
 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { C } from "@/lib/design"
 import { getAdminPageMeta, isAdminNavActive } from "./admin-helpers"
 
-const ADMIN_NAV_ITEMS = [
-  { href: "/admin/dashboard", label: "Beranda", icon: LayoutDashboard },
-  { href: "/admin/venues", label: "Kelola Venue", icon: Building2 },
-  { href: "/admin/venue-applications", label: "Pengajuan Venue", icon: ClipboardCheck },
-  { href: "/admin/bookings", label: "Booking", icon: Calendar },
-  { href: "/admin/members", label: "Member", icon: Users },
-  { href: "/admin/staff", label: "Staf", icon: UserCog },
-  { href: "/admin/academy", label: "Akademi", icon: GraduationCap },
-  { href: "/admin/reports", label: "Laporan", icon: BarChart3 },
-  { href: "/admin/discounts", label: "Diskon", icon: Ticket },
-  { href: "/admin/fees", label: "Biaya Platform", icon: Percent },
-  { href: "/admin/users", label: "Pengguna", icon: Shield },
-  { href: "/admin/settings", label: "Pengaturan", icon: Settings },
-  { href: "/admin/cms", label: "Konten & CMS", icon: Newspaper },
-] as const
+interface NavItem {
+  href: string
+  label: string
+  icon: LucideIcon
+}
+
+interface NavGroup {
+  title: string
+  items: NavItem[]
+}
+
+// Sidebar dikelompokkan menurut pekerjaan harian, bukan menurut tabel database.
+const ADMIN_NAV_GROUPS: NavGroup[] = [
+  {
+    title: "Ringkasan",
+    items: [
+      { href: "/admin/dashboard", label: "Beranda", icon: LayoutDashboard },
+      { href: "/admin/tindakan", label: "Perlu ditindak", icon: ListChecks },
+    ],
+  },
+  {
+    title: "Operasional",
+    items: [
+      { href: "/admin/bookings", label: "Booking", icon: Calendar },
+      { href: "/admin/venues", label: "Kelola Venue", icon: Building2 },
+      { href: "/admin/venue-applications", label: "Pengajuan Venue", icon: ClipboardCheck },
+      { href: "/admin/members", label: "Member", icon: Users },
+      { href: "/admin/academy", label: "Akademi", icon: GraduationCap },
+    ],
+  },
+  {
+    title: "Merch",
+    items: [{ href: "/merch/admin", label: "Konsol Merch", icon: Shirt }],
+  },
+  {
+    title: "Keuangan",
+    items: [
+      { href: "/admin/reports", label: "Laporan", icon: BarChart3 },
+      { href: "/admin/fees", label: "Biaya Platform", icon: Percent },
+      { href: "/admin/discounts", label: "Diskon", icon: Ticket },
+    ],
+  },
+  {
+    title: "Konten",
+    items: [{ href: "/admin/cms", label: "Konten & CMS", icon: Newspaper }],
+  },
+  {
+    title: "Orang & akses",
+    items: [
+      { href: "/admin/users", label: "Pengguna", icon: Shield },
+    ],
+  },
+  {
+    title: "Sistem",
+    items: [{ href: "/admin/settings", label: "Pengaturan", icon: Settings }],
+  },
+]
+
+function NavList({ pathname, onNavigate, compact }: { pathname: string | null; onNavigate?: () => void; compact?: boolean }) {
+  return (
+    <nav aria-label="Menu admin" style={{ display: "flex", flexDirection: "column", gap: compact ? 14 : 18 }}>
+      {ADMIN_NAV_GROUPS.map((group) => (
+        <div key={group.title} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <div
+            style={{
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: C.textMuted,
+              padding: "0 12px 6px",
+            }}
+          >
+            {group.title}
+          </div>
+          {group.items.map((item) => {
+            const active = isAdminNavActive(pathname, item.href)
+            const Icon = item.icon
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                onClick={onNavigate}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  minHeight: 40,
+                  padding: "8px 12px",
+                  borderRadius: 10,
+                  fontSize: 14,
+                  fontWeight: active ? 700 : 500,
+                  color: active ? "#FFFFFF" : C.textSec,
+                  background: active ? C.primary : "transparent",
+                  textDecoration: "none",
+                }}
+              >
+                <Icon size={17} />
+                <span>{item.label}</span>
+              </Link>
+            )
+          })}
+        </div>
+      ))}
+    </nav>
+  )
+}
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
@@ -61,7 +156,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           zIndex: 40,
           backgroundColor: C.bg,
           borderBottom: `1px solid ${C.border}`,
-          padding: "8px 12px",
+          padding: "8px 16px",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -93,7 +188,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <div style={{ minWidth: 0 }}>
             <h1
               style={{
-                fontSize: 16,
+                fontSize: 17,
                 fontWeight: 700,
                 color: C.text,
                 margin: 0,
@@ -107,7 +202,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </h1>
             <div
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 color: C.textMuted,
                 whiteSpace: "nowrap",
                 overflow: "hidden",
@@ -131,7 +226,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             border: `1px solid ${C.border}`,
             background: C.surface,
             color: C.textSec,
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: 600,
             cursor: "pointer",
             display: "inline-flex",
@@ -149,46 +244,24 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <div className="flex">
         <aside
           aria-label="Navigasi admin"
-          className="hidden md:flex shrink-0 flex-col"
+          className="hidden md:block shrink-0"
           style={{
-            width: 232,
+            width: 240,
             borderRight: `1px solid ${C.border}`,
             backgroundColor: C.surface,
             minHeight: "calc(100vh - 60px)",
+            padding: "16px 12px",
+            position: "sticky",
+            top: 60,
+            alignSelf: "flex-start",
+            height: "calc(100vh - 60px)",
+            overflowY: "auto",
           }}
         >
-          <nav style={{ padding: "12px 10px", display: "flex", flexDirection: "column", gap: 4 }}>
-            {ADMIN_NAV_ITEMS.map((item) => {
-              const active = isAdminNavActive(pathname, item.href)
-              const Icon = item.icon
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                    minHeight: 44,
-                    padding: "8px 12px",
-                    borderRadius: 10,
-                    fontSize: 13,
-                    fontWeight: active ? 700 : 500,
-                    color: active ? "#FFFFFF" : C.textSec,
-                    background: active ? C.primary : "transparent",
-                    textDecoration: "none",
-                  }}
-                >
-                  <Icon size={17} />
-                  <span>{item.label}</span>
-                </Link>
-              )
-            })}
-          </nav>
+          <NavList pathname={pathname} compact />
         </aside>
 
-        <main id="isi" style={{ flex: 1, minWidth: 0, maxWidth: 960, width: "100%", margin: "0 auto" }}>
+        <main id="isi" style={{ flex: 1, minWidth: 0, width: "100%" }}>
           {children}
         </main>
       </div>
@@ -254,37 +327,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </button>
             </div>
 
-            <nav style={{ flex: 1, overflowY: "auto", padding: "10px" }}>
-              {ADMIN_NAV_ITEMS.map((item) => {
-                const active = isAdminNavActive(pathname, item.href)
-                const Icon = item.icon
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => setDrawerOpen(false)}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 12,
-                      minHeight: 44,
-                      padding: "10px 12px",
-                      borderRadius: 10,
-                      marginBottom: 4,
-                      fontSize: 14,
-                      fontWeight: active ? 700 : 500,
-                      color: active ? "#FFFFFF" : C.textSec,
-                      background: active ? C.primary : "transparent",
-                      textDecoration: "none",
-                    }}
-                  >
-                    <Icon size={18} />
-                    <span>{item.label}</span>
-                  </Link>
-                )
-              })}
-            </nav>
+            <div style={{ flex: 1, overflowY: "auto", padding: 10 }}>
+              <NavList pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
+            </div>
 
             <div style={{ padding: 12, borderTop: `1px solid ${C.border}` }}>
               <button

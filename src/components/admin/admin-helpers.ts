@@ -69,18 +69,17 @@ export function buildWorkspaceHref(slug: string, section?: string): string {
 
 const ADMIN_PAGE_META: Record<string, AdminPageMeta> = {
   "/admin/dashboard": { title: "Beranda Admin", subtitle: "Admin Platform" },
+  "/admin/tindakan": { title: "Perlu ditindak", subtitle: "Booking, Merch, dan kemitraan" },
   "/admin/venues": { title: "Kelola Venue", subtitle: "Daftar venue terdaftar" },
   "/admin/venue-applications": { title: "Pengajuan Venue", subtitle: "Persetujuan pengelola baru" },
   "/admin/bookings": { title: "Semua Booking", subtitle: "Admin Platform" },
   "/admin/members": { title: "Semua Member", subtitle: "Admin Platform" },
-  "/admin/staff": { title: "Semua Staf", subtitle: "Admin Platform" },
   "/admin/academy": { title: "Semua Akademi", subtitle: "Admin Platform" },
   "/admin/reports": { title: "Laporan & Analitik", subtitle: "Ringkasan platform" },
   "/admin/discounts": { title: "Diskon Platform", subtitle: "Kode promo aktif" },
   "/admin/fees": { title: "Biaya Platform", subtitle: "Komisi per transaksi" },
   "/admin/users": { title: "Kelola Pengguna", subtitle: "Hak akses venue" },
   "/admin/settings": { title: "Pengaturan", subtitle: "Pengumuman platform" },
-  "/admin/platform": { title: "Ringkasan Platform", subtitle: "Admin Platform" },
 }
 
 export function getAdminPageMeta(pathname: string | null | undefined): AdminPageMeta {

@@ -37,6 +37,7 @@ import {
   Trophy,
   Video,
   X,
+  LayoutGrid,
 } from "lucide-react";
 import { toast } from "sonner";
 import { PerformanceCell, InsightsPanel, type ContentInsight } from "./insights-panel";
@@ -126,7 +127,7 @@ type Usage = {
   configured: boolean;
 };
 type View =
-  "pipeline" | "matrix" | "references" | "calendar" | "history" | "settings";
+  "pipeline" | "board" | "matrix" | "references" | "calendar" | "history" | "settings";
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   DRAFT: { label: "Draft", cls: "border-white/10 bg-white/5 text-[#C9C8CE]" },
@@ -482,6 +483,12 @@ export function ContentWorkspace() {
               onClick={() => setView("pipeline")}
             />
             <NavButton
+              active={view === "board"}
+              icon={LayoutGrid}
+              label="Papan kanban"
+              onClick={() => setView("board")}
+            />
+            <NavButton
               active={view === "matrix"}
               icon={Clock3}
               label="Matriks mingguan"
@@ -533,6 +540,14 @@ export function ContentWorkspace() {
                 onChanged={load}
                 insights={insights}
                 onInsight={setInsightItem}
+              />
+            )}
+            {view === "board" && (
+              <ContentBoard
+                items={filtered}
+                loading={loading}
+                onOpen={item => setSelected({ ...item, external_url: item.external_url || insights[item.id]?.permalink })}
+                onShowList={() => setView("pipeline")}
               />
             )}
             {view === "matrix" && (
@@ -666,6 +681,104 @@ function NavButton({
     >
       <Icon size={17} /> {label}
     </button>
+  );
+}
+
+// Papan kanban: kolom mengikuti status data yang sebenarnya dipakai alur editorial.
+// Kartu hanya dibuka, tidak diseret, supaya status tidak berubah tanpa konfirmasi.
+const BOARD_COLUMNS: Array<{ key: string; label: string; hint: string }> = [
+  { key: "DRAFT", label: "Draf", hint: "Sedang ditulis" },
+  { key: "PENDING_REVIEW", label: "Perlu review", hint: "Menunggu keputusan editor" },
+  { key: "SCHEDULED", label: "Terjadwal", hint: "Akan tayang otomatis" },
+  { key: "PUBLISHED", label: "Tayang", hint: "14 hari terakhir" },
+];
+const BOARD_RECENT_DAYS = 14;
+
+function ContentBoard({
+  items,
+  loading,
+  onOpen,
+  onShowList,
+}: {
+  items: ContentItem[];
+  loading: boolean;
+  onOpen: (item: ContentItem) => void;
+  onShowList: () => void;
+}) {
+  const [mountedAt] = useState(() => Date.now());
+  const cutoff = mountedAt - BOARD_RECENT_DAYS * 24 * 60 * 60 * 1000;
+  const dateOf = (item: ContentItem) =>
+    new Date(item.published_at || item.scheduled_at || item.updated_at || item.created_at).getTime();
+
+  const columns = BOARD_COLUMNS.map((col) => {
+    let list = items.filter((item) => item.status === col.key);
+    if (col.key === "PUBLISHED") list = list.filter((item) => dateOf(item) >= cutoff);
+    list = [...list].sort((a, b) => dateOf(col.key === "SCHEDULED" ? a : b) - dateOf(col.key === "SCHEDULED" ? b : a));
+    const total = items.filter((item) => item.status === col.key).length;
+    return { ...col, list, total };
+  });
+  const hidden = items.filter((item) => item.status === "ARCHIVED" || item.status === "REJECTED").length;
+
+  if (loading) {
+    return <div className="p-6 text-sm text-[#9A99A1]">Memuat papan konten…</div>;
+  }
+
+  return (
+    <div className="p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="text-sm text-[#9A99A1]">Klik kartu untuk membuka dan mengubah konten.</div>
+        <button type="button" onClick={onShowList} className="text-xs font-bold text-[#FF304F] hover:underline">
+          Lihat sebagai daftar
+        </button>
+      </div>
+      <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
+        {columns.map((col) => (
+          <section key={col.key} aria-label={col.label} className="flex min-h-[220px] min-w-0 flex-col rounded-xl border border-[#3A3A3E] bg-[#101010]">
+            <header className="flex items-center justify-between border-b border-[#3A3A3E] px-3 py-2.5">
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-[#F8F7F4]">{col.label}</div>
+                <div className="truncate text-[11px] text-[#9A99A1]">{col.hint}</div>
+              </div>
+              <span className="rounded-full bg-[#26262A] px-2 py-0.5 text-xs font-bold text-[#C9C8CE]">{col.total}</span>
+            </header>
+            <div className="flex flex-col gap-2 p-2">
+              {col.list.length === 0 && <div className="px-2 py-6 text-center text-xs text-[#9A99A1]">Kosong</div>}
+              {col.list.slice(0, 25).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onOpen(item)}
+                  className="rounded-lg border border-[#3A3A3E] bg-[#1B1B1E] p-3 text-left hover:border-[#FF304F]/60"
+                >
+                  <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.08em] text-[#9A99A1]">
+                    <span>{item.kind === "ARTICLE" ? "Artikel" : "Sosial"}</span>
+                    {item.category && <span>· {item.category}</span>}
+                  </div>
+                  <div className="line-clamp-3 text-sm font-semibold leading-snug text-[#F8F7F4]">{item.title}</div>
+                  <div className="mt-2 text-[11px] text-[#9A99A1]">
+                    {col.key === "SCHEDULED" && item.scheduled_at
+                      ? `Tayang ${formatDate(item.scheduled_at)}`
+                      : col.key === "PUBLISHED" && item.published_at
+                        ? `Tayang ${formatDate(item.published_at, false)}`
+                        : `Diubah ${formatDate(item.updated_at, false)}`}
+                  </div>
+                </button>
+              ))}
+              {col.total > col.list.length && (
+                <button type="button" onClick={onShowList} className="px-2 py-2 text-left text-xs font-bold text-[#FF304F] hover:underline">
+                  {col.total - col.list.length} lainnya di daftar
+                </button>
+              )}
+            </div>
+          </section>
+        ))}
+      </div>
+      {hidden > 0 && (
+        <div className="mt-3 text-xs text-[#9A99A1]">
+          {hidden} konten diarsipkan atau ditolak. Lihat di daftar pipeline.
+        </div>
+      )}
+    </div>
   );
 }
 
