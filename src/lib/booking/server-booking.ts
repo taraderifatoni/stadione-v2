@@ -6,8 +6,9 @@ import { addHours } from "./server-pricing"
 export const BOOKING_OPEN_HOUR = 6
 export const BOOKING_CLOSE_HOUR = 23 // last booking must end by 23:00
 export const MAX_HOURS = 4
-/** Unpaid bookings hold the slot this long (matches DOKU payment_due_date: 60 min, kept shorter to free slots sooner) */
-export const PENDING_HOLD_MINUTES = 30
+/** Unpaid bookings hold the slot this long. Must be longer than DOKU payment_due_date (60 min), otherwise a
+ *  customer who pays in minute 31-60 would pay for a booking that was already released. */
+export const PENDING_HOLD_MINUTES = 65
 export const ACTIVE_STATUSES = ["pending", "paid", "confirmed", "ongoing"]
 
 /** Current date in WIB (UTC+7) as YYYY-MM-DD plus current hour */
@@ -65,4 +66,30 @@ export async function findFreeSlotIds(admin: SupabaseClient, courtId: string, da
     if (b.start_time < endTime && start < b.end_time) taken.add(b.court_slot_id)
   }
   return ids.filter((id: string) => !taken.has(id))
+}
+
+/**
+ * Marks a booking confirmed after a verified payment. Also revives a booking that was auto-cancelled
+ * while unpaid (paid after the hold expired) if its slot is still free; if the slot was re-booked the
+ * DB exclusion constraint refuses and we report "slot_taken" so the payment can be refunded/handled.
+ * Increments promo usage only on the first transition.
+ */
+export async function confirmPaidBooking(admin: SupabaseClient, bookingId: string): Promise<"confirmed" | "already" | "slot_taken" | "error"> {
+  const { data: bk, error } = await admin.from("bookings")
+    .update({ status: "confirmed", updated_at: new Date().toISOString() })
+    .eq("id", bookingId).in("status", ["pending", "cancelled"]).select("promo_id").maybeSingle()
+  if (error) {
+    if ((error as { code?: string }).code === "23P01") {
+      console.error(`[payment] PAID BUT SLOT TAKEN booking=${bookingId}: needs manual refund/rebook`)
+      return "slot_taken"
+    }
+    console.error("[payment] confirm booking failed", error.message)
+    return "error"
+  }
+  if (!bk) return "already"
+  if (bk.promo_id) {
+    const { data: promo } = await admin.from("promos").select("current_usage").eq("id", bk.promo_id).maybeSingle()
+    if (promo) await admin.from("promos").update({ current_usage: (promo.current_usage || 0) + 1 }).eq("id", bk.promo_id)
+  }
+  return "confirmed"
 }

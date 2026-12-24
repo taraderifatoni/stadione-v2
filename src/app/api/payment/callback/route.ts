@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { validateDokuNotification } from "@/lib/doku/client"
 import { merchCallback } from "@/lib/merch/payments"
 import { membershipEndDate } from "@/lib/membership-dates"
+import { confirmPaidBooking } from "@/lib/booking/server-booking"
 
 const LEGACY_TARGETS = () => {
   const paths = new Set<string>(["/api/payment/callback", "/payments/notifications"])
@@ -109,14 +110,7 @@ export async function POST(request: NextRequest) {
 
   // Isolated effects: only the reference type recorded on this payment.
   if (ourStatus === "paid" && payment.reference_type === "booking") {
-    const { data: bk } = await supabase.from("bookings").update({
-      status: "confirmed",
-      updated_at: new Date().toISOString(),
-    }).eq("id", payment.reference_id).eq("status", "pending").select("promo_id").maybeSingle()
-    if (bk?.promo_id) {
-      const { data: promo } = await supabase.from("promos").select("current_usage").eq("id", bk.promo_id).maybeSingle()
-      if (promo) await supabase.from("promos").update({ current_usage: (promo.current_usage || 0) + 1 }).eq("id", bk.promo_id)
-    }
+    await confirmPaidBooking(supabase, payment.reference_id)
   }
   if ((ourStatus === "failed" || ourStatus === "expired") && payment.reference_type === "booking") {
     // free the slot held by an unpaid booking
