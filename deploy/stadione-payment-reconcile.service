@@ -1,0 +1,14 @@
+[Unit]
+Description=Reconcile pending Stadione DOKU payments (Check Status API)
+After=stadione.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/stadione/.env.production
+# secret is CRON_SECRET or CMS_WORKER_SECRET from the env file; the app listens on 3011 behind Traefik
+ExecStart=/bin/sh -c 'curl -fsS -m 120 -H "Authorization: Bearer ${CRON_SECRET:-$CMS_WORKER_SECRET}" http://127.0.0.1:3011/api/cron/payment-reconcile'
+TimeoutStartSec=150
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

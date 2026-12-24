@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { validateDokuNotification } from "@/lib/doku/client"
 import { merchCallback } from "@/lib/merch/payments"
-import { membershipEndDate } from "@/lib/membership-dates"
+import { settleFailed, settlePaid } from "@/lib/payment/apply"
 
 const LEGACY_TARGETS = () => {
   const paths = new Set<string>(["/api/payment/callback", "/payments/notifications"])
@@ -20,7 +20,7 @@ const STATUS_MAP: Record<string, "paid" | "pending" | "failed" | "expired" | "re
   REDIRECT: "pending",
 }
 
-export async function POST(request: NextRequest) {
+async function handle(request: NextRequest) {
   const raw = await request.text()
 
   // 1) Signature must validate over the exact raw body before ANY side effect.
@@ -96,50 +96,35 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, invoice: invoiceNumber, status, ignored: true })
   }
 
-  const { data: updated, error: ue } = await supabase.from("payment_records").update({
-    status: ourStatus,
-    doku_callback_raw: payload,
-    paid_at: ourStatus === "paid" ? (paymentDate || new Date().toISOString()) : payment.paid_at,
-  }).eq("id", payment.id).eq("status", current).select("id").maybeSingle()
-  if (ue) return NextResponse.json({ error: "Update failed" }, { status: 503 })
-  if (!updated) {
-    // Concurrent notification already changed the row; acknowledge idempotently.
-    return NextResponse.json({ success: true, invoice: invoiceNumber, status, concurrent: true })
-  }
-
-  // Isolated effects: only the reference type recorded on this payment.
-  if (ourStatus === "paid" && payment.reference_type === "booking") {
-    const { data: bk } = await supabase.from("bookings").update({
-      status: "confirmed",
-      updated_at: new Date().toISOString(),
-    }).eq("id", payment.reference_id).eq("status", "pending").select("promo_id").maybeSingle()
-    if (bk?.promo_id) {
-      const { data: promo } = await supabase.from("promos").select("current_usage").eq("id", bk.promo_id).maybeSingle()
-      if (promo) await supabase.from("promos").update({ current_usage: (promo.current_usage || 0) + 1 }).eq("id", bk.promo_id)
+  // Bookings and memberships settle through the shared helpers (same code path as the pull-based reconciler):
+  // compare-and-set on payment_records, so a webhook racing a status check applies effects exactly once.
+  const sharedRef = payment.reference_type === "booking" || payment.reference_type === "membership"
+  if (sharedRef && ourStatus === "paid") {
+    const r = await settlePaid(supabase, payment, { paidAt: paymentDate, raw: payload, channel })
+    if (r === "duplicate") return NextResponse.json({ success: true, invoice: invoiceNumber, status, concurrent: true })
+  } else if (sharedRef && (ourStatus === "failed" || ourStatus === "expired")) {
+    const moved = await settleFailed(supabase, payment, ourStatus, payload)
+    if (!moved) return NextResponse.json({ success: true, invoice: invoiceNumber, status, concurrent: true })
+  } else {
+    const { data: updated, error: ue } = await supabase.from("payment_records").update({
+      status: ourStatus,
+      doku_callback_raw: payload,
+      paid_at: ourStatus === "paid" ? (paymentDate || new Date().toISOString()) : payment.paid_at,
+    }).eq("id", payment.id).eq("status", current).select("id").maybeSingle()
+    if (ue) return NextResponse.json({ error: "Update failed" }, { status: 503 })
+    if (!updated) {
+      // Concurrent notification already changed the row; acknowledge idempotently.
+      return NextResponse.json({ success: true, invoice: invoiceNumber, status, concurrent: true })
     }
-  }
-  if ((ourStatus === "failed" || ourStatus === "expired") && payment.reference_type === "booking") {
-    // free the slot held by an unpaid booking
-    await supabase.from("bookings").update({ status: "cancelled", updated_at: new Date().toISOString() })
-      .eq("id", payment.reference_id).eq("status", "pending")
-  }
-  if (ourStatus === "paid" && payment.reference_type === "enrollment") {
-    await supabase.from("enrollments").update({ status: "active", payment_status: "paid" })
-      .eq("id", payment.reference_id).eq("status", "unpaid")
-  }
-  if (payment.reference_type === "membership") {
-    if (ourStatus === "paid") {
-      // Activate only a membership that is still waiting for this payment; dates run from the payment day
-      const { data: m } = await supabase.from("members").select("plan_id, status").eq("id", payment.reference_id).maybeSingle()
-      if (m && (m.status === "pending" || m.status === "cancelled" || m.status === "expired")) {
-        const { data: plan } = await supabase.from("membership_plans").select("billing_cycle").eq("id", m.plan_id).maybeSingle()
-        const today = new Date().toISOString().slice(0, 10)
-        await supabase.from("members").update({
-          status: "active", start_date: today, end_date: membershipEndDate(today, plan?.billing_cycle),
-        }).eq("id", payment.reference_id)
-      }
-    } else if (ourStatus === "failed" || ourStatus === "expired") {
-      await supabase.from("members").update({ status: "cancelled" }).eq("id", payment.reference_id).eq("status", "pending")
+    if (ourStatus === "paid" && payment.reference_type === "enrollment") {
+      await supabase.from("enrollments").update({ status: "active", payment_status: "paid" })
+        .eq("id", payment.reference_id).eq("status", "unpaid")
+    }
+    if (ourStatus === "paid" && payment.user_id) {
+      await supabase.from("notifications").insert({
+        user_id: payment.user_id, type: "payment", title: "Pembayaran Berhasil", is_read: false,
+        body: `Pembayaran Rp ${declaredAmount.toLocaleString("id-ID")} via ${channel} berhasil.`,
+      })
     }
   }
 
@@ -165,16 +150,36 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // Notify only on the first successful transition of this payment.
-  if (ourStatus === "paid" && payment.user_id) {
-    await supabase.from("notifications").insert({
-      user_id: payment.user_id,
-      type: "payment",
-      title: "Pembayaran Berhasil",
-      body: `Pembayaran Rp ${declaredAmount.toLocaleString("id-ID")} via ${channel} berhasil.`,
-      is_read: false,
-    })
-  }
-
   return NextResponse.json({ success: true, invoice: invoiceNumber, status })
+}
+
+// Records every notification attempt (accepted or rejected) so we can tell whether DOKU called us.
+// Stores only time, path, format, status, reason and invoice id: never the body, signature or secrets.
+export async function POST(request: NextRequest) {
+  const probe = request.clone()
+  const res = await handle(request)
+  try {
+    const h = probe.headers
+    const format = h.get("x-signature") || h.get("x-partner-id") ? "snap" : h.get("signature") ? "non-snap" : "unknown"
+    let invoice: string | null = null
+    try {
+      const body = JSON.parse(await probe.text())
+      if (typeof body?.order?.invoice_number === "string") invoice = body.order.invoice_number.slice(0, 64)
+    } catch {}
+    let reason: string | null = null
+    try {
+      const out = await res.clone().json()
+      reason = String(out?.error || (out?.idempotent ? "idempotent" : out?.ignored ? "ignored" : out?.concurrent ? "concurrent" : "ok")).slice(0, 120)
+    } catch {}
+    if (format === "snap" && res.status === 401) reason = "snap-format notification not supported (checkout uses non-SNAP)"
+    await createAdminClient().from("payment_callback_log").insert({
+      path: new URL(request.url).pathname,
+      format,
+      http_status: res.status,
+      outcome: res.status < 300 ? "accepted" : "rejected",
+      reason,
+      invoice,
+    })
+  } catch {}
+  return res
 }

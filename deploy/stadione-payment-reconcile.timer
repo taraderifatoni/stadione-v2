@@ -1,0 +1,11 @@
+[Unit]
+Description=Check pending Stadione DOKU payments every 3 minutes
+
+[Timer]
+OnBootSec=120
+OnUnitInactiveSec=180
+AccuracySec=10
+Unit=stadione-payment-reconcile.service
+
+[Install]
+WantedBy=timers.target
