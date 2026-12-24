@@ -2,7 +2,6 @@ import Link from "next/link"
 import { MapPin } from "lucide-react"
 import "./home.css"
 import { VenueFilterBar } from "@/components/public/VenueFilterBar"
-import { TopBar } from "@/components/shared/TopBar"
 import { SPORTS, formatRupiah, type SportKey } from "@/lib/sport-art"
 import { articleImage, formatNewsDate, getPublishedArticles } from "@/lib/cms/public-news"
 import { getVenueDirectory, matchesDirectoryQuery } from "@/lib/venue-directory"
@@ -36,7 +35,6 @@ export default async function HomePage() {
 
   return (
     <div className="bk-home">
-      <TopBar title="Stadione" brand="stadione" mobileOnly />
 
       {/* HERO (kit v3, halaman 09 Beranda): mulai dari pencarian */}
       <section className="bk-hero" aria-labelledby="bk-h1">

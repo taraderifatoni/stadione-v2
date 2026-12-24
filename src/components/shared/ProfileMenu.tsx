@@ -3,17 +3,17 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Calendar, ChevronDown, Home, LogOut, Bell, ShieldCheck, Settings, User as UserIcon } from "lucide-react"
+import { Calendar, ChevronDown, GraduationCap, Handshake, LogOut, ShieldCheck, ShoppingBag, User as UserIcon } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { UserAvatar } from "./UserAvatar"
 import type { User as SupaUser } from "@supabase/supabase-js"
 
 const ITEMS = [
-  { href: "/", icon: Home, title: "Kembali ke Beranda", sub: "Cari lapangan dan venue" },
-  { href: "/profile", icon: UserIcon, title: "Akun Saya", sub: "Profil, anak, dan data pribadi" },
-  { href: "/my-bookings", icon: Calendar, title: "Booking Saya", sub: "Jadwal dan riwayat sewa" },
-  { href: "/notifications", icon: Bell, title: "Notifikasi", sub: "Booking dan pembayaran" },
-  { href: "/profile/account", icon: Settings, title: "Pengaturan Akun", sub: "Data diri dan kata sandi" },
+  { href: "/my-bookings", icon: Calendar, title: "Booking saya", sub: "Jadwal dan riwayat sewa" },
+  { href: "/merch/my", icon: ShoppingBag, title: "Pesanan merch", sub: "Desain dan pesanan jersey" },
+  { href: "/academy", icon: GraduationCap, title: "Akademi anak", sub: "Daftar dan raport anak" },
+  { href: "/mitra", icon: Handshake, title: "Jadi mitra", sub: "Pembuat jersey atau pengelola venue" },
+  { href: "/profile", icon: UserIcon, title: "Data saya (opsional)", sub: "Profil dan pengaturan akun" },
 ]
 
 function displayName(user: SupaUser): string {

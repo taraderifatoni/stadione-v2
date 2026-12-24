@@ -8,8 +8,8 @@ export function BottomNav({ accent = C.primaryLight }: { domains?: string[]; acc
   const pathname = usePathname()
   const router = useRouter()
 
-  // Owner decision: Beranda, Booking, Merch, Akademi, Profil.
-  // Fitness remains reachable from the drawer/sidebar and the landing card.
+  // Keputusan Owner (24 Des): Beranda, Booking, Merch, Berita, Profil.
+  // Akademi dan Fitness ada di "Lainnya" pada beranda dan di menu pil nama.
   const tabs = MOBILE_TABS
 
   return (

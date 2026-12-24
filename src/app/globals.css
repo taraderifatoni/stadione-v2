@@ -286,6 +286,14 @@ textarea:focus-visible, summary:focus-visible, [role="button"]:focus-visible, [t
   .pub-footer { display: none; }
 }
 @media (display-mode: standalone) { body { user-select: none; -webkit-user-select: none; } input, textarea { user-select: text; -webkit-user-select: text; } }
+/* Header satu baris di semua layar: di HP hanya logo dan pil nama; tautan menu pindah ke menu bawah */
+.pub-header--all { position: sticky; top: 0; z-index: 45; }
+@media (max-width: 767px) {
+  .pub-header--all .pub-header-inner { height: 56px; padding: 0 14px; gap: 8px; }
+  .pub-header--all .pub-header-nav, .pub-header--all .pub-header-desk { display: none; }
+  .pub-header--all .pub-header-logo { height: 26px; }
+  .pub-header--all .pub-header-cta { height: 40px; }
+}
 .pub-header-avatar{display:inline-flex;border-radius:50%}
 .pub-header-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;color:#C9C8CE}.pub-header-icon:hover{color:#fff;background:rgba(255,255,255,.08)}
 
