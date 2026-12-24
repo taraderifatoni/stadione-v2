@@ -1,0 +1,318 @@
+"use client"
+
+import { useState, type ReactNode } from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import {
+  BarChart3,
+  Building2,
+  Calendar,
+  ClipboardCheck,
+  GraduationCap,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Newspaper,
+  Percent,
+  Settings,
+  Shield,
+  Ticket,
+  UserCog,
+  Users,
+  X,
+} from "lucide-react"
+import { createClient } from "@/lib/supabase/client"
+import { C } from "@/lib/design"
+import { getAdminPageMeta, isAdminNavActive } from "./admin-helpers"
+
+const ADMIN_NAV_ITEMS = [
+  { href: "/admin/dashboard", label: "Beranda", icon: LayoutDashboard },
+  { href: "/admin/venues", label: "Kelola Venue", icon: Building2 },
+  { href: "/admin/venue-applications", label: "Pengajuan Venue", icon: ClipboardCheck },
+  { href: "/admin/bookings", label: "Booking", icon: Calendar },
+  { href: "/admin/members", label: "Member", icon: Users },
+  { href: "/admin/staff", label: "Staf", icon: UserCog },
+  { href: "/admin/academy", label: "Akademi", icon: GraduationCap },
+  { href: "/admin/reports", label: "Laporan", icon: BarChart3 },
+  { href: "/admin/discounts", label: "Diskon", icon: Ticket },
+  { href: "/admin/fees", label: "Biaya Platform", icon: Percent },
+  { href: "/admin/users", label: "Pengguna", icon: Shield },
+  { href: "/admin/settings", label: "Pengaturan", icon: Settings },
+  { href: "/admin/cms", label: "Konten & CMS", icon: Newspaper },
+] as const
+
+export function AdminShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname()
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const meta = getAdminPageMeta(pathname)
+
+  async function handleLogout() {
+    const supabase = createClient()
+    await supabase.auth.signOut()
+    window.location.href = "/login"
+  }
+
+  return (
+    <div style={{ minHeight: "100vh", backgroundColor: C.bg, color: C.text }}>
+      <header
+        style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 40,
+          backgroundColor: C.bg,
+          borderBottom: `1px solid ${C.border}`,
+          padding: "8px 12px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 10,
+          minHeight: 60,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+          <button
+            type="button"
+            className="flex md:hidden"
+            aria-label="Buka menu admin"
+            onClick={() => setDrawerOpen(true)}
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 10,
+              border: `1px solid ${C.border}`,
+              background: C.surface,
+              color: C.text,
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              flexShrink: 0,
+            }}
+          >
+            <Menu size={20} />
+          </button>
+          <div style={{ minWidth: 0 }}>
+            <h1
+              style={{
+                fontSize: 16,
+                fontWeight: 700,
+                color: C.text,
+                margin: 0,
+                lineHeight: 1.25,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {meta.title}
+            </h1>
+            <div
+              style={{
+                fontSize: 11,
+                color: C.textMuted,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {meta.subtitle}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          aria-label="Keluar dari akun"
+          onClick={handleLogout}
+          style={{
+            minWidth: 44,
+            minHeight: 44,
+            padding: "0 12px",
+            borderRadius: 10,
+            border: `1px solid ${C.border}`,
+            background: C.surface,
+            color: C.textSec,
+            fontSize: 12,
+            fontWeight: 600,
+            cursor: "pointer",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 6,
+            flexShrink: 0,
+          }}
+        >
+          <LogOut size={16} />
+          <span className="hidden sm:inline">Keluar</span>
+        </button>
+      </header>
+
+      <div className="flex">
+        <aside
+          aria-label="Navigasi admin"
+          className="hidden md:flex shrink-0 flex-col"
+          style={{
+            width: 232,
+            borderRight: `1px solid ${C.border}`,
+            backgroundColor: C.surface,
+            minHeight: "calc(100vh - 60px)",
+          }}
+        >
+          <nav style={{ padding: "12px 10px", display: "flex", flexDirection: "column", gap: 4 }}>
+            {ADMIN_NAV_ITEMS.map((item) => {
+              const active = isAdminNavActive(pathname, item.href)
+              const Icon = item.icon
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    minHeight: 44,
+                    padding: "8px 12px",
+                    borderRadius: 10,
+                    fontSize: 13,
+                    fontWeight: active ? 700 : 500,
+                    color: active ? "#FFFFFF" : C.textSec,
+                    background: active ? C.primary : "transparent",
+                    textDecoration: "none",
+                  }}
+                >
+                  <Icon size={17} />
+                  <span>{item.label}</span>
+                </Link>
+              )
+            })}
+          </nav>
+        </aside>
+
+        <main id="isi" style={{ flex: 1, minWidth: 0, maxWidth: 960, width: "100%", margin: "0 auto" }}>
+          {children}
+        </main>
+      </div>
+
+      {drawerOpen && (
+        <div role="dialog" aria-modal="true" aria-label="Menu navigasi admin">
+          <div
+            onClick={() => setDrawerOpen(false)}
+            style={{
+              position: "fixed",
+              inset: 0,
+              background: "rgba(0,0,0,0.65)",
+              zIndex: 90,
+            }}
+          />
+          <div
+            style={{
+              position: "fixed",
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: "min(290px, 84vw)",
+              background: C.surface,
+              borderRight: `1px solid ${C.border}`,
+              zIndex: 91,
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            <div
+              style={{
+                padding: "10px 12px",
+                borderBottom: `1px solid ${C.border}`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 14, fontWeight: 800, color: C.primaryLight, letterSpacing: 1 }}>
+                  STADIONE ADMIN
+                </div>
+                <div style={{ fontSize: 11, color: C.textMuted }}>Panel pengelola</div>
+              </div>
+              <button
+                type="button"
+                aria-label="Tutup menu"
+                onClick={() => setDrawerOpen(false)}
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 10,
+                  border: `1px solid ${C.border}`,
+                  background: "transparent",
+                  color: C.text,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <nav style={{ flex: 1, overflowY: "auto", padding: "10px" }}>
+              {ADMIN_NAV_ITEMS.map((item) => {
+                const active = isAdminNavActive(pathname, item.href)
+                const Icon = item.icon
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setDrawerOpen(false)}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 12,
+                      minHeight: 44,
+                      padding: "10px 12px",
+                      borderRadius: 10,
+                      marginBottom: 4,
+                      fontSize: 14,
+                      fontWeight: active ? 700 : 500,
+                      color: active ? "#FFFFFF" : C.textSec,
+                      background: active ? C.primary : "transparent",
+                      textDecoration: "none",
+                    }}
+                  >
+                    <Icon size={18} />
+                    <span>{item.label}</span>
+                  </Link>
+                )
+              })}
+            </nav>
+
+            <div style={{ padding: 12, borderTop: `1px solid ${C.border}` }}>
+              <button
+                type="button"
+                onClick={handleLogout}
+                style={{
+                  width: "100%",
+                  minHeight: 44,
+                  borderRadius: 10,
+                  border: `1px solid ${C.border}`,
+                  background: "transparent",
+                  color: "#FCA5A5",
+                  fontSize: 14,
+                  fontWeight: 600,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                  cursor: "pointer",
+                }}
+              >
+                <LogOut size={16} />
+                Keluar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
