@@ -21,7 +21,7 @@ export class FakeDb {
   exec(q: Query) {
     const rows = this.rows(q.table).filter((r) => q.filters.every((f) => f(r)))
     if (q.op === "insert") {
-      const incoming = (Array.isArray(q.values) ? q.values : [q.values]).map((v: Row) => ({ id: `id${this.seq++}`, ...v }))
+      const incoming: Row[] = (Array.isArray(q.values) ? q.values : [q.values]).map((v: Row) => ({ id: `id${this.seq++}`, ...v }))
       if (q.table === "payment_issues") {
         for (const v of incoming) {
           if (this.rows(q.table).some((o) => o.reference_type === v.reference_type && o.reference_id === v.reference_id && o.kind === v.kind && !o.resolved_at))
