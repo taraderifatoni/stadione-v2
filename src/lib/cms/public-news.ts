@@ -38,15 +38,17 @@ export async function getPublishedArticles(limit = 20) {
 
 export const NEWS_PAGE_SIZE = 24
 
-export async function getPublishedArticlesPage(page: number, size = NEWS_PAGE_SIZE) {
+export async function getPublishedArticlesPage(page: number, size = NEWS_PAGE_SIZE, category?: string) {
   const admin = createAdminClient()
   const from = (Math.max(1, page) - 1) * size
-  const { data, error, count } = await admin
+  let query = admin
     .from("stadione_content_items")
     .select(articleFields, { count: "exact" })
     .eq("kind", "ARTICLE")
     .eq("status", "PUBLISHED")
     .not("slug", "is", null)
+  if (category) query = query.eq("category", category)
+  const { data, error, count } = await query
     .order("published_at", { ascending: false })
     .range(from, from + size - 1)
 
@@ -171,4 +173,46 @@ export function relatedArticles(article: PublicArticle, candidates: PublicArticl
   return candidates.filter(x=>x.id!==article.id && x.slug).map((x,i)=>({x,i,score:
     topics.filter(t=>(x.title+" "+(x.excerpt||"")+" "+(x.body||"")).toLowerCase().includes(t)).length*10+
     (x.category===article.category?3:0)})).sort((a,b)=>b.score-a.score||a.i-b.i).slice(0,limit).map(x=>x.x);
+}
+
+
+/** Kategori terbanyak dari artikel terbit, untuk saringan di daftar berita. */
+export async function getArticleCategories(limit = 5): Promise<string[]> {
+  const admin = createAdminClient()
+  const { data } = await admin
+    .from("stadione_content_items")
+    .select("category")
+    .eq("kind", "ARTICLE")
+    .eq("status", "PUBLISHED")
+    .not("slug", "is", null)
+    .not("category", "is", null)
+    .order("published_at", { ascending: false })
+    .limit(300)
+  const counts = new Map<string, number>()
+  for (const row of (data || []) as { category: string | null }[]) {
+    const c = (row.category || "").trim()
+    if (c) counts.set(c, (counts.get(c) || 0) + 1)
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([c]) => c)
+}
+
+/** Perkiraan menit baca (200 kata per menit), minimal 1. */
+export function readMinutes(body: string | null): number {
+  const words = articleBlocks(body)
+    .map((b) => (b.type === "paragraph" || b.type === "heading" ? b.text : ""))
+    .join(" ")
+    .split(/\s+/)
+    .filter(Boolean).length
+  return Math.max(1, Math.round(words / 200))
+}
+
+export type ArticleCta = { title: string; text: string; label: string; href: string }
+
+/** Satu ajakan yang sesuai: artikel tentang jersey mengajak membuat jersey, lainnya mengajak booking lapangan. */
+export function articleCta(article: Pick<PublicArticle, "title" | "excerpt" | "category">): ArticleCta {
+  const text = `${article.title} ${article.excerpt || ""} ${article.category || ""}`.toLowerCase()
+  if (/\b(jersey|jersi|seragam|kostum|merch|kaos tim)\b/.test(text)) {
+    return { title: "Terinspirasi? Buat jersey timmu", text: "Desain sendiri warna, motif, nama dan nomor. Dikirim ke rumah.", label: "Buat jersey", href: "/merch" }
+  }
+  return { title: "Habis baca, ayo main", text: "Cari lapangan terdekat dan booking dalam 3 ketukan.", label: "Cari lapangan", href: "/booking" }
 }
