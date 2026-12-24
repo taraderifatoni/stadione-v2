@@ -25,22 +25,15 @@ export async function getMember(venueId: string) {
   return data
 }
 
-export async function enrollMember(input: { venue_id: string; plan_id: string; start_date: string }) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { error: new Error("Not authenticated") }
-
-  const { data: plan } = await supabase.from("membership_plans").select("billing_cycle").eq("id", input.plan_id).single()
-  const endDate = new Date(input.start_date)
-  if (plan?.billing_cycle === "monthly") endDate.setMonth(endDate.getMonth() + 1)
-  else if (plan?.billing_cycle === "quarterly") endDate.setMonth(endDate.getMonth() + 3)
-  else endDate.setFullYear(endDate.getFullYear() + 1)
-
-  const { data, error } = await supabase.from("members").insert({
-    user_id: user.id, venue_id: input.venue_id, plan_id: input.plan_id,
-    start_date: input.start_date, end_date: endDate.toISOString().split("T")[0],
-  }).select().single()
-  return { data, error }
+/** Starts a membership purchase: server creates a pending membership + DOKU payment (never active before payment). */
+export async function enrollMember(input: { plan_id: string }) {
+  const res = await fetch("/api/membership/join", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ planId: input.plan_id }),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) return { data: null, error: new Error(data.error || "Gagal mendaftar") }
+  return { data: data as { memberId: string; payment_url: string }, error: null }
 }
 
 export async function freezeMember(memberId: string) {

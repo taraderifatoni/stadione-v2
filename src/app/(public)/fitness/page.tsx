@@ -20,7 +20,6 @@ import {
   Sparkles,
 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
-import { notifyMembershipActivated } from "@/lib/notification/triggers"
 import { TopBar } from "@/components/shared/TopBar"
 import {
   formatBillingLabel,
@@ -112,10 +111,6 @@ function formatDateTimeId(value: string | null | undefined): string {
 function formatMemberCode(memberId: string): string {
   const compact = memberId.replace(/[^a-zA-Z0-9]/g, "").toUpperCase()
   return `STD-${compact.slice(0, 8) || "MEMBER"}`
-}
-
-function computeExpiryIso(validityDays: number): string {
-  return new Date(Date.now() + validityDays * 86400000).toISOString()
 }
 
 export default function FitnessPage() {
@@ -272,59 +267,25 @@ export default function FitnessPage() {
       return
     }
 
-    const endDate = new Date()
-    if (plan.billing_cycle === "monthly") endDate.setMonth(endDate.getMonth() + 1)
-    else if (plan.billing_cycle === "quarterly") endDate.setMonth(endDate.getMonth() + 3)
-    else endDate.setFullYear(endDate.getFullYear() + 1)
-
-    const { data: m, error } = await supabase
-      .from("members")
-      .insert({
-        user_id: user.id,
-        venue_id: selectedVenue.id,
-        plan_id: planId,
-        start_date: new Date().toISOString().split("T")[0],
-        end_date: endDate.toISOString().split("T")[0],
-        status: "active",
-      })
-      .select()
-      .single()
-
-    if (error) {
-      setNotice({
-        kind: "error",
-        text: "Pendaftaran belum bisa diproses sekarang. Silakan coba lagi sebentar.",
-      })
-      setSubmittingId(null)
-      return
-    }
-
+    // Server creates a PENDING membership + DOKU payment; it becomes active only after payment is confirmed.
     try {
-      const res = await fetch("/api/payment/create", {
+      const res = await fetch("/api/membership/join", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          amount: Number(plan.price),
-          itemName: `Membership ${plan.name}`,
-          userName: user.email,
-          userEmail: user.email,
-          referenceType: "membership",
-          referenceId: m.id,
-        }),
+        body: JSON.stringify({ planId }),
       })
-      const payment = await res.json()
-      if (payment.payment_url) window.open(payment.payment_url, "_blank")
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.payment_url) {
+        setNotice({ kind: "error", text: data.error || "Pendaftaran belum bisa diproses sekarang. Silakan coba lagi sebentar." })
+        setSubmittingId(null)
+        return
+      }
+      setNotice({ kind: "success", text: "Mengalihkan ke pembayaran untuk mengaktifkan paketmu…" })
+      window.location.assign(data.payment_url)
     } catch {
-      // Lanjutkan dengan status keanggotaan yang sudah dibuat
+      setNotice({ kind: "error", text: "Pendaftaran belum bisa diproses sekarang. Silakan coba lagi sebentar." })
+      setSubmittingId(null)
     }
-
-    setNotice({
-      kind: "success",
-      text: "Pendaftaran berhasil! Lanjutkan ke halaman pembayaran untuk mengaktifkan paketmu.",
-    })
-    notifyMembershipActivated(user.id, plan.name)
-    await loadMemberStatus(selectedVenue.id, user.id)
-    setSubmittingId(null)
   }
 
   async function buyPackage(pkgId: string) {
@@ -342,45 +303,12 @@ export default function FitnessPage() {
       return
     }
 
-    let mid = member?.id
-    if (!mid) {
-      const endDate = new Date()
-      endDate.setFullYear(endDate.getFullYear() + 1)
-      const { data: m } = await supabase
-        .from("members")
-        .insert({
-          user_id: user.id,
-          venue_id: selectedVenue.id,
-          start_date: new Date().toISOString().split("T")[0],
-          end_date: endDate.toISOString().split("T")[0],
-          status: "active",
-        })
-        .select()
-        .single()
-      mid = m?.id
-    }
-
-    if (!mid) {
-      setNotice({
-        kind: "error",
-        text: "Pembelian paket kunjungan belum bisa diproses. Silakan coba lagi sebentar.",
-      })
-      setSubmittingId(null)
-      return
-    }
-
-    await supabase.from("member_visit_packages").insert({
-      member_id: mid,
-      package_id: pkgId,
-      remaining_visits: pkg.visit_count,
-      expires_at: computeExpiryIso(pkg.validity_days),
-    })
-
+    // Visit packages used to be created here for free from the browser. They are blocked at the
+    // database now and need their own payment flow (follow-up); until then ask the gym.
     setNotice({
-      kind: "success",
-      text: `Paket ${pkg.name} berhasil dibeli (${pkg.visit_count}x kunjungan).`,
+      kind: "error",
+      text: `Paket ${pkg.name} belum bisa dibeli online. Silakan hubungi gym untuk membeli paket kunjungan.`,
     })
-    await loadMemberStatus(selectedVenue.id, user.id)
     setSubmittingId(null)
   }
 

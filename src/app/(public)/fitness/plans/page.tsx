@@ -161,35 +161,31 @@ function FitnessPlansContent() {
 
     setSubmittingId(plan.id)
     setNotice(null)
-    const endDate = new Date()
-    if (plan.billing_cycle === "monthly") endDate.setMonth(endDate.getMonth() + 1)
-    else if (plan.billing_cycle === "quarterly") endDate.setMonth(endDate.getMonth() + 3)
-    else endDate.setFullYear(endDate.getFullYear() + 1)
-
-    const { error } = await supabase.from("members").insert({
-      user_id: user.id,
-      venue_id: plan.venue_id,
-      plan_id: plan.id,
-      start_date: new Date().toISOString().split("T")[0],
-      end_date: endDate.toISOString().split("T")[0],
-      status: "active",
-    })
-
-    if (error) {
+    // Server creates a PENDING membership + DOKU payment; it is active only after payment is confirmed.
+    try {
+      const res = await fetch("/api/membership/join", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planId: plan.id }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.payment_url) {
+        setNotice({
+          kind: "error",
+          text: data.error || "Pendaftaran belum bisa diproses sekarang. Silakan coba lagi sebentar.",
+        })
+        setSubmittingId(null)
+        return
+      }
+      setNotice({ kind: "success", text: "Mengalihkan ke pembayaran untuk mengaktifkan paketmu…" })
+      window.location.assign(data.payment_url)
+    } catch {
       setNotice({
         kind: "error",
         text: "Pendaftaran belum bisa diproses sekarang. Silakan coba lagi sebentar.",
       })
       setSubmittingId(null)
-      return
     }
-
-    setNotice({
-      kind: "success",
-      text: "Pendaftaran berhasil! Mengarahkan ke halaman Fitness…",
-    })
-    setSubmittingId(null)
-    setTimeout(() => router.push("/fitness"), 1500)
   }
 
   const featuredIndex = plans.length >= 3 ? 1 : -1

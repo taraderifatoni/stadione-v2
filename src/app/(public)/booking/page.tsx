@@ -113,7 +113,7 @@ export default function BookingPage() {
       return
     }
     setMsg("Mengalihkan ke halaman pembayaran...")
-    window.location.href = data.payment_url
+    window.location.assign(data.payment_url)
   }
 
   const formatTime = (t: string) => t?.substring(0, 5) || ""
