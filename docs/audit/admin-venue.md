@@ -196,3 +196,10 @@ Keterangan tingkat temuan:
 3. **Penjagaan peran & pengalihan `/admin/dashboard`** (`bikin-kapok`): Pemilik/staf venue yang masuk ke `/admin` diarahkan ke `/admin/dashboard` yang memanggil API khusus `platform_admin`. Idealnya halaman ini mengalihkan pengelola venue ke `/admin/w/[slug]` mereka, dan halaman `/admin/bookings`, `/admin/members`, `/admin/staff`, `/admin/academy`, `/admin/platform` perlu guard peran server-side.
 4. **Data pertumbuhan di laporan platform & batas 20 baris di booking venue** (`mengganggu`): Metrik pertumbuhan di `/admin/reports` sebelumnya hardcoded `"+12%"` (kini tampil `"Belum tersedia"` sampai query perbandingan periode dibuat); penghitung di `/admin/w/[slug]/bookings` masih menghitung dari `.limit(20)` dan label `"Booking aktif"` di dashboard venue memakai `.gte("booking_date", today)`.
 5. **Konfigurasi pembayaran/diskon/pengaturan lanjutan** (`mengganggu`): `/admin/fees` menambah baris aktif baru tanpa menonaktifkan baris lama; `/admin/discounts` belum punya edit/nonaktifkan; `/admin/settings` belum punya hapus pengumuman; `/admin/w/[slug]/settings` belum menyediakan form ubah profil venue; `/admin/w/[slug]/reports` sudah mengambil `shifts` tetapi belum merender rekap shift.
+
+
+## Tindak lanjut (24 Des 2026, Claude)
+- Alamat API dan kunci publik yang tertulis di kode admin dihapus. Halaman Laporan, Venue, dan Pengguna kini membaca lewat `/api/admin/platform-data` (hanya platform_admin, memakai klien server).
+- Daftar staf kosong diperbaiki: `/api/admin/venue-staff?slug=` (hanya platform_admin atau owner/manager venue itu) dan daftar staf platform lewat `platform-data?kind=roles`. Tanpa perubahan database, hak akses tidak dilonggarkan.
+- Pengelola venue yang membuka `/admin/dashboard` kini dialihkan ke `/admin/w/<slug>` lewat `/api/admin/my-venues` (hanya peran milik sendiri).
+- Tersisa (butuh fitur baru, bukan celah): metrik pertumbuhan, nonaktifkan fees/discounts, hapus di settings, ubah profil venue, detail shift.

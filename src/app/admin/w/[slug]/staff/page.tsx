@@ -52,32 +52,16 @@ export default function WorkspaceStaff() {
         }
         const venueRef = v as VenueIdRef
         setVenue(venueRef)
-        const { data: roles } = await supabase.from("venue_roles").select("user_id, role").eq("venue_id", venueRef.id)
-        const roleList = Array.isArray(roles) ? (roles as StaffRoleRow[]) : []
-        setStaff(roleList)
-        setLoading(false)
-
-        if (roleList.length) {
-          const { data: { session } } = await supabase.auth.getSession()
-          if (session) {
-            for (const r of roleList) {
-              try {
-                const res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/auth/users?select=email,raw_user_meta_data&id=eq.${r.user_id}`, {
-                  headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, Authorization: `Bearer ${session.access_token}` },
-                })
-                const users = (await res.json()) as Array<{ email?: string; raw_user_meta_data?: { name?: string } }>
-                if (Array.isArray(users) && users[0]) {
-                  setUserNames((prev) => ({
-                    ...prev,
-                    [r.user_id]: users[0].raw_user_meta_data?.name || users[0].email || r.user_id.slice(0, 8),
-                  }))
-                }
-              } catch {
-                // Abaikan bila endpoint auth/users tidak tersedia
-              }
-            }
-          }
+        try {
+          const res = await fetch(`/api/admin/venue-staff?slug=${encodeURIComponent(slug)}`)
+          const json = (await res.json()) as { staff?: Array<{ user_id: string; role: string; name: string; email: string }> }
+          const list = Array.isArray(json.staff) ? json.staff : []
+          setStaff(list.map((r) => ({ user_id: r.user_id, role: r.role })))
+          setUserNames(Object.fromEntries(list.map((r) => [r.user_id, r.name || r.email || r.user_id.slice(0, 8)])))
+        } catch {
+          setStaff([])
         }
+        setLoading(false)
       })
   }, [slug])
 

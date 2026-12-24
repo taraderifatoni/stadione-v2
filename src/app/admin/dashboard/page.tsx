@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   BarChart3,
   Building2,
@@ -41,11 +42,21 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState<DashboardStats>(EMPTY_STATS)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
+  const router = useRouter()
 
   useEffect(() => {
     fetch("/api/admin/dashboard")
       .then(async (r) => {
         const data = await r.json().catch(() => ({}))
+        if (r.status === 403) {
+          // Pengelola venue (bukan admin platform): langsung ke ruang kerja venuenya.
+          const mine = await fetch("/api/admin/my-venues").then((m) => (m.ok ? m.json() : null)).catch(() => null)
+          const first = mine?.venues?.[0]
+          if (first?.slug) {
+            router.replace(`/admin/w/${first.slug}`)
+            return
+          }
+        }
         if (!r.ok) {
           setError(
             r.status === 403
@@ -64,7 +75,7 @@ export default function AdminDashboard() {
       })
       .catch(() => setError("Gagal terhubung ke server. Coba muat ulang halaman."))
       .finally(() => setLoading(false))
-  }, [])
+  }, [router])
 
   const cards = [
     { icon: Building2, label: "Total venue", value: stats.venues },

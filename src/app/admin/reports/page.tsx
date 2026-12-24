@@ -10,16 +10,8 @@ import {
   AdminLoadingState,
 } from "@/components/admin/AdminUI"
 
-interface PaymentAmount {
-  amount?: number | string | null
-}
-
 interface TopVenue {
   name?: string | null
-}
-
-const REPORT_HEADERS = {
-  apikey: "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc4NTI1MjYwMCwiZXhwIjo0OTQwOTI2MjAwLCJyb2xlIjoiYW5vbiJ9.WoeLAuy5jLAlVVQfKJKIIrb870Bt3ZwKtmyBvvksLBY",
 }
 
 export default function AdminReports() {
@@ -34,24 +26,10 @@ export default function AdminReports() {
   const [error, setError] = useState("")
 
   useEffect(() => {
-    Promise.all([
-      fetch("https://api.stadione.pro/rest/v1/payment_records?select=amount&status=eq.paid", { headers: REPORT_HEADERS }).then((r) => r.json()),
-      fetch("https://api.stadione.pro/rest/v1/bookings?select=id", { headers: REPORT_HEADERS }).then((r) => r.json()),
-      fetch("https://api.stadione.pro/rest/v1/members?select=id", { headers: REPORT_HEADERS }).then((r) => r.json()),
-      fetch("https://api.stadione.pro/rest/v1/venues?select=name&order=created_at.desc&limit=10", { headers: REPORT_HEADERS }).then((r) => r.json()),
-    ])
-      .then(([pay, bk, mb, vn]) => {
-        const payList = Array.isArray(pay) ? (pay as PaymentAmount[]) : []
-        const bkList = Array.isArray(bk) ? bk : []
-        const mbList = Array.isArray(mb) ? mb : []
-        const vnList = Array.isArray(vn) ? (vn as TopVenue[]) : []
-        setStats({
-          revenue: payList.reduce((s, p) => s + Number(p.amount || 0), 0),
-          bookings: bkList.length,
-          members: mbList.length,
-          checkins: 0,
-          topVenues: vnList,
-        })
+    fetch("/api/admin/platform-data?kind=reports")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("gagal"))))
+      .then((d: { revenue: number; bookings: number; members: number; topVenues: TopVenue[] }) => {
+        setStats({ revenue: d.revenue, bookings: d.bookings, members: d.members, checkins: 0, topVenues: d.topVenues || [] })
       })
       .catch(() => {
         setError("Gagal memuat laporan platform. Coba muat ulang beberapa saat lagi.")

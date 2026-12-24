@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react"
 import { UserCog } from "lucide-react"
-import { createClient } from "@/lib/supabase/client"
 import { C } from "@/lib/design"
 import { formatRoleLabel } from "@/components/admin/admin-helpers"
 import { AdminEmptyState, AdminLoadingState } from "@/components/admin/AdminUI"
@@ -23,16 +22,18 @@ export default function AdminStaff() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const supabase = createClient()
-    supabase
-      .from("venue_roles")
-      .select("*, auth_users:user_id(email, raw_user_meta_data), venues(name, slug)")
-      .in("role", ["owner", "manager", "staff"])
-      .limit(50)
-      .then(({ data }) => {
-        setStaff(Array.isArray(data) ? (data as AdminStaffRow[]) : [])
-        setLoading(false)
+    fetch("/api/admin/platform-data?kind=roles")
+      .then((r) => r.json())
+      .then((data: unknown) => {
+        const rows = Array.isArray(data) ? (data as Array<{ user_id: string; role: string; display_name?: string; venues?: { name?: string; slug?: string } | null }>) : []
+        setStaff(
+          rows
+            .filter((r) => ["owner", "manager", "staff"].includes(r.role))
+            .map((r) => ({ ...r, auth_users: { email: r.display_name, raw_user_meta_data: { name: r.display_name } } })) as AdminStaffRow[]
+        )
       })
+      .catch(() => setStaff([]))
+      .finally(() => setLoading(false))
   }, [])
 
   return (

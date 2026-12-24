@@ -27,11 +27,7 @@ export default function AdminVenues() {
   const [error, setError] = useState("")
 
   useEffect(() => {
-    fetch("https://api.stadione.pro/rest/v1/venues?select=*&order=created_at.desc&limit=50", {
-      headers: {
-        apikey: "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc4NTI1MjYwMCwiZXhwIjo0OTQwOTI2MjAwLCJyb2xlIjoiYW5vbiJ9.WoeLAuy5jLAlVVQfKJKIIrb870Bt3ZwKtmyBvvksLBY",
-      },
-    })
+    fetch("/api/admin/platform-data?kind=venues")
       .then((r) => r.json())
       .then((data: unknown) => {
         if (Array.isArray(data)) {

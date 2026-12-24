@@ -21,17 +21,13 @@ interface GroupedUserRole {
   roles: VenueRoleItem[]
 }
 
-const USERS_HEADERS = {
-  apikey: "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc4NTI1MjYwMCwiZXhwIjo0OTQwOTI2MjAwLCJyb2xlIjoiYW5vbiJ9.WoeLAuy5jLAlVVQfKJKIIrb870Bt3ZwKtmyBvvksLBY",
-}
-
 export default function AdminUsers() {
   const [roles, setRoles] = useState<GroupedUserRole[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
 
   useEffect(() => {
-    fetch("https://api.stadione.pro/rest/v1/venue_roles?select=user_id,role,venues(name)", { headers: USERS_HEADERS })
+    fetch("/api/admin/platform-data?kind=roles")
       .then((r) => r.json())
       .then((data: unknown) => {
         if (!Array.isArray(data)) {
