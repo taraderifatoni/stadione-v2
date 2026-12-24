@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import type { ArtSpec } from "@/lib/merch/art/spec"
+import { designByCode } from "@/lib/merch/art/catalog"
 import { useParams } from "next/navigation"
 import { MOTIF_NAMES, SIZES } from "@/lib/merch/catalog"
 import { firstAvailableNumber, payerModeLabel } from "@/lib/merch/status-labels"
@@ -31,6 +33,7 @@ interface JoinRosterMember {
 }
 
 interface JoinTeamInfo {
+  art?: ArtSpec | null
   id: string
   name: string
   product: string
@@ -147,7 +150,7 @@ export default function JoinTeamPage() {
   const remainingQty = Math.max(0, Number(team.target_qty || 0) - totalQty)
   const maxAllowedQty = Math.min(5, Math.max(1, remainingQty))
   const canJoin = !team.locked && remainingQty > 0
-  const motifName = MOTIF_NAMES[Number(team.template) || 0] || `Motif ${Number(team.template) + 1}`
+  const motifName = team.art ? designByCode(team.art.design)?.name || "Desain sendiri" : MOTIF_NAMES[Number(team.template) || 0] || `Motif ${Number(team.template) + 1}`
   const colors = Array.isArray(team.colors) && team.colors.length === 3 ? team.colors : paletteOf(0)
   const numberTaken = Boolean(team.has_name_number && useNumber && usedNumbers.has(numberVal))
 
@@ -202,6 +205,7 @@ export default function JoinTeamPage() {
                 font: Number(team.font) || 0,
                 collar: team.collar || "Bulat",
                 sleeve: team.sleeve || "Pendek",
+                art: team.art || null,
                 name: name.trim() || "NAMAMU",
                 number: team.has_name_number && useNumber ? String(numberVal) : "",
               }}

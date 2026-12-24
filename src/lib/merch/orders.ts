@@ -106,6 +106,7 @@ export async function getOrderView(orderId: string, userId: string) {
     product: spec.product, template: spec.template, colors: spec.colors, font: spec.font,
     collar: spec.collar, sleeve: spec.sleeve, name: spec.name, number: spec.number,
     position: spec.position, logo: null, qty: spec.qty, size: spec.size,
+    art: spec.art || null,
   }
   const canSeeAll = isBuyer
   return {

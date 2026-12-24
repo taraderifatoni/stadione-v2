@@ -474,7 +474,7 @@ export default function TeamDetailPage() {
 
           <div className="m-card">
             <div className="m-kit-stage" style={{ border: "none", padding: 0 }}>
-              <KitPreview spec={{ product: team.product, template: Number(team.template), colors: team.colors, font: Number(team.font), collar: team.collar, sleeve: team.sleeve }} />
+              <KitPreview spec={{ product: team.product, template: Number(team.template), colors: team.colors, font: Number(team.font), collar: team.collar, sleeve: team.sleeve, art: team.art }} />
               <span className="m-small m-muted">Pratinjau desain tim ({team.product}). Nama/nomor per anggota dicetak dari roster.</span>
             </div>
           </div>

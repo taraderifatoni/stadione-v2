@@ -551,7 +551,7 @@ export async function handleCreator(req: Request) {
   const db = createAdminClient()
   if (req.method === "GET") {
     const [{ data: designs }, { data: licenses }, { data: commissions }] = await Promise.all([
-      db.from("merch_designs").select("id,name,product,template,revision,status,updated_at,colors,font,collar,sleeve,name_text,number_text,position").eq("owner_id", ctx.user.id).order("updated_at", { ascending: false }).limit(100),
+      db.from("merch_designs").select("id,name,product,template,revision,status,updated_at,colors,font,collar,sleeve,name_text,number_text,position,art").eq("owner_id", ctx.user.id).order("updated_at", { ascending: false }).limit(100),
       db.from("merch_design_licenses").select("*").eq("creator_id", ctx.user.id).order("created_at", { ascending: false }).limit(100),
       db.from("merch_commissions").select("*").eq("beneficiary_id", ctx.user.id).order("created_at", { ascending: false }).limit(100),
     ])
@@ -688,14 +688,14 @@ export async function handleStore(req: Request) {
         .select("id,store_id,design_id,price_idr,base_cost_idr,stock,preorder,active,moderation").eq("store_id", store.id).eq("active", true).eq("moderation", "approved").order("created_at")
       const designIds = [...new Set((productRows || []).map((p: any) => p.design_id))]
       const { data: designs } = designIds.length
-        ? await db.from("merch_designs").select("id,name,product,template,colors,revision").in("id", designIds)
+        ? await db.from("merch_designs").select("id,name,product,template,colors,font,collar,sleeve,art,revision").in("id", designIds)
         : { data: [] as any[] }
       const dmap = new Map(((designs || []) as any[]).map(d => [d.id, d]))
       return json({
         ok: true, store: { id: store.id, slug: store.slug, name: store.name, description: store.description },
         products: (productRows || []).map((p: any) => {
           const d: any = dmap.get(p.design_id) || {}
-          return { ...p, design_name: d.name || "Desain", product: d.product || "", template: d.template ?? 0, colors: d.colors || null }
+          return { ...p, design_name: d.name || "Desain", product: d.product || "", template: d.template ?? 0, colors: d.colors || null, font: d.font ?? 0, collar: d.collar || "Bulat", sleeve: d.sleeve || "Pendek", art: d.art || null }
         }),
       })
     }
@@ -833,7 +833,7 @@ export async function handleMy(req: Request) {
   const db = createAdminClient()
   const uid = ctx.user.id
   const [{ data: designs }, { data: teams }, { data: orders }, { data: assets }, { data: stores }, { data: licenses }] = await Promise.all([
-    db.from("merch_designs").select("id,name,product,template,revision,status,updated_at,logo_asset_id,colors,font,collar,sleeve,name_text,number_text,position").eq("owner_id", uid).order("updated_at", { ascending: false }).limit(60),
+    db.from("merch_designs").select("id,name,product,template,revision,status,updated_at,logo_asset_id,colors,font,collar,sleeve,name_text,number_text,position,art").eq("owner_id", uid).order("updated_at", { ascending: false }).limit(60),
     db.from("merch_teams").select("id,name,product,target_qty,locked,payer_mode,approved_at,created_at,invite_token_hash,token_expires_at,token_revoked_at").eq("owner_id", uid).order("created_at", { ascending: false }).limit(40),
     db.from("merch_orders").select("id,kind,state,total_idr,sponsor_idr,refunded_idr,invoice,created_at,paid_at,design_id,team_id").eq("buyer_id", uid).order("created_at", { ascending: false }).limit(60),
     db.from("merch_assets").select("id,kind,filename,mime,byte_size,width,height,metrics,created_at").eq("owner_id", uid).order("created_at", { ascending: false }).limit(60),

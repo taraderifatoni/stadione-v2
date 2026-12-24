@@ -1,0 +1,520 @@
+{
+"SB-32": {
+"design": "hoops",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tee",
+"trim": "#c8102e",
+"colors": [
+"#ffffff",
+"#c8102e",
+"#101010"
+],
+"crest": "#c8102e"
+},
+"SB-33": {
+"design": "pinstripe",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tee",
+"trim": "#d4af37",
+"colors": [
+"#0b1f4d",
+"#1f4fb8",
+"#d4af37"
+],
+"crest": "#d4af37"
+},
+"SB-34": {
+"design": "sash",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tee",
+"trim": "#e30613",
+"colors": [
+"#101010",
+"#e30613",
+"#ffffff"
+],
+"crest": "#e30613"
+},
+"SB-35": {
+"design": "catur",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tee",
+"trim": "#d71920",
+"colors": [
+"#ffffff",
+"#d71920",
+"#1c2a6b"
+],
+"crest": "#d71920"
+},
+"SB-36": {
+"design": "belah",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tee",
+"trim": "#ffffff",
+"colors": [
+"#0f6b3a",
+"#f5c400",
+"#ffffff"
+],
+"crest": "#f5c400"
+},
+"SB-37": {
+"design": "chevron",
+"py": null,
+"plate": null,
+"collar": "v",
+"shape": "tee",
+"trim": "#f5c400",
+"colors": [
+"#7a0f24",
+"#ffffff",
+"#f5c400"
+],
+"crest": "#f5c400"
+},
+"SB-38": {
+"design": "jacquard",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tee",
+"trim": "#5f8fb8",
+"colors": [
+"#0e1b2b",
+"#5f8fb8",
+"#c0d4e6"
+],
+"crest": "#5f8fb8"
+},
+"SB-39": {
+"design": "tipis",
+"py": null,
+"plate": null,
+"collar": "v",
+"shape": "tee",
+"trim": "#1d3fa0",
+"colors": [
+"#f4f4f0",
+"#1d3fa0",
+"#e30613"
+],
+"crest": "#e30613"
+},
+"SB-40": {
+"design": "retro",
+"py": 214,
+"plate": null,
+"collar": "v",
+"shape": null,
+"trim": "#ffd23f",
+"colors": [
+"#14224d",
+"#ff5a36",
+"#ffd23f"
+],
+"crest": "#ff5a36"
+},
+"SB-41": {
+"design": "garuda",
+"py": 232,
+"plate": null,
+"collar": "crew",
+"shape": null,
+"trim": "#ffe3b3",
+"colors": [
+"#7a0f1a",
+"#e63946",
+"#ffe3b3"
+],
+"crest": "#e63946"
+},
+"SB-42": {
+"design": "kawung",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tee",
+"trim": "#f2d174",
+"colors": [
+"#0d3b2e",
+"#3ddc97",
+"#f2d174"
+],
+"crest": "#3ddc97"
+},
+"SB-43": {
+"design": "parang",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tee",
+"trim": "#f7ecdc",
+"colors": [
+"#2b1a0e",
+"#c9743b",
+"#f7ecdc"
+],
+"crest": "#c9743b"
+},
+"SB-44": {
+"design": "senja",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tee",
+"trim": "#ffd23f",
+"colors": [
+"#14224d",
+"#e4572e",
+"#ffd23f"
+],
+"crest": "#e4572e"
+},
+"SB-45": {
+"design": "kuas",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tee",
+"trim": "#1d4fd8",
+"colors": [
+"#f4f1ea",
+"#1d4fd8",
+"#e63946"
+],
+"crest": "#1d4fd8"
+},
+"SB-46": {
+"design": "mega",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tee",
+"trim": "#8ec5ff",
+"colors": [
+"#0a2a66",
+"#8ec5ff",
+"#ffffff"
+],
+"crest": "#8ec5ff"
+},
+"SB-47": {
+"design": "ikat",
+"py": 246,
+"plate": null,
+"collar": "crew",
+"shape": null,
+"trim": "#c9a227",
+"colors": [
+"#3a0d14",
+"#c9a227",
+"#f3e2b3"
+],
+"crest": "#c9a227"
+},
+"SB-48": {
+"design": "bromo",
+"py": 150,
+"plate": null,
+"collar": "crew",
+"shape": null,
+"trim": "#2a1a5e",
+"colors": [
+"#2a1a5e",
+"#ff7a59",
+"#ffd166"
+],
+"crest": "#ffd166"
+},
+"SB-49": {
+"design": "ombak",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": null,
+"trim": "#ffffff",
+"colors": [
+"#0b3a5b",
+"#38c6c6",
+"#ffffff"
+],
+"crest": "#38c6c6"
+},
+"SB-50": {
+"design": "harimau",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": null,
+"trim": "#14110f",
+"colors": [
+"#14110f",
+"#ff7a1a",
+"#ffe0a8"
+],
+"crest": "#ff7a1a"
+},
+"PD-46": {
+"design": "courtline",
+"py": null,
+"plate": null,
+"collar": "polo",
+"shape": "polo",
+"trim": "#1d4fd8",
+"colors": [
+"#eaf2ff",
+"#1d4fd8",
+"#d9ff3a"
+],
+"crest": "#1d4fd8"
+},
+"PD-47": {
+"design": "bolapadel",
+"py": null,
+"plate": null,
+"collar": "polo",
+"shape": "polo",
+"trim": "#1a1a1a",
+"colors": [
+"#d9ff3a",
+"#1a1a1a",
+"#ffffff"
+],
+"crest": "#1a1a1a"
+},
+"PD-48": {
+"design": "pastel",
+"py": null,
+"plate": null,
+"collar": "polo",
+"shape": "polo",
+"trim": "#7a5cff",
+"colors": [
+"#ffd9c7",
+"#c9b6ff",
+"#fff0a8"
+],
+"crest": "#7a5cff"
+},
+"PD-49": {
+"design": "azulejo",
+"py": null,
+"plate": null,
+"collar": "polo",
+"shape": "polo",
+"trim": "#1d4fd8",
+"colors": [
+"#ffffff",
+"#1d4fd8",
+"#f5c400"
+],
+"crest": "#1d4fd8"
+},
+"PD-50": {
+"design": "blok",
+"py": null,
+"plate": null,
+"collar": "polo",
+"shape": "polo",
+"trim": "#0f6b6b",
+"colors": [
+"#ffffff",
+"#0f6b6b",
+"#ff7a59"
+],
+"crest": "#0f6b6b"
+},
+"LR-46": {
+"design": "speed",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tank",
+"trim": "#ff3d2e",
+"colors": [
+"#101820",
+"#ff3d2e",
+"#ffd2c2"
+],
+"crest": "#ff3d2e"
+},
+"LR-47": {
+"design": "rute",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tank",
+"trim": "#39ff88",
+"colors": [
+"#0b0f14",
+"#39ff88",
+"#ffffff"
+],
+"crest": "#39ff88"
+},
+"LR-48": {
+"design": "fajarlari",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tank",
+"trim": "#ffd166",
+"colors": [
+"#2a1a5e",
+"#ff7a59",
+"#ffd166"
+],
+"crest": "#ffd166"
+},
+"LR-49": {
+"design": "mesh",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tank",
+"trim": "#ffffff",
+"colors": [
+"#0b3d91",
+"#4de1ff",
+"#ffffff"
+],
+"crest": "#4de1ff"
+},
+"LR-50": {
+"design": "reflektor",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tank",
+"trim": "#e5ff38",
+"colors": [
+"#0a0a0a",
+"#e5ff38",
+"#ffffff"
+],
+"crest": "#e5ff38"
+},
+"ES-43": {
+"design": "kilat",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": null,
+"trim": "#e5ff38",
+"colors": [
+"#0a0a0f",
+"#e5ff38",
+"#ffffff"
+],
+"crest": "#e5ff38"
+},
+"ES-44": {
+"design": "digital",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tee",
+"trim": "#2e8b57",
+"colors": [
+"#0d2a1d",
+"#2e8b57",
+"#b7f0c4"
+],
+"crest": "#b7f0c4"
+},
+"ES-45": {
+"design": "neongrid",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tee",
+"trim": "#ff2e93",
+"colors": [
+"#1a0b3d",
+"#ff2e93",
+"#ffd23f"
+],
+"crest": "#ffd23f"
+},
+"ES-46": {
+"design": "glitch",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tee",
+"trim": "#00e5ff",
+"colors": [
+"#0a0a0f",
+"#00e5ff",
+"#ff2e6e"
+],
+"crest": "#ff2e6e"
+},
+"ES-47": {
+"design": "aurora",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": null,
+"trim": "#ffffff",
+"colors": [
+"#1b1464",
+"#ff4fa3",
+"#4de1ff"
+],
+"crest": "#4de1ff"
+},
+"ES-48": {
+"design": "halftone",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": null,
+"trim": "#e5ff38",
+"colors": [
+"#101010",
+"#e5ff38",
+"#ff304f"
+],
+"crest": "#ff304f"
+},
+"ES-49": {
+"design": "topo",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": null,
+"trim": "#5bc0be",
+"colors": [
+"#0b132b",
+"#5bc0be",
+"#e5ff38"
+],
+"crest": "#e5ff38"
+},
+"ES-50": {
+"design": "shatter",
+"py": null,
+"plate": null,
+"collar": "crew",
+"shape": "tee",
+"trim": "#ffd166",
+"colors": [
+"#6b2edb",
+"#ff3d81",
+"#ffd166"
+],
+"crest": "#ffd166"
+}
+}

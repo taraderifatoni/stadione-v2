@@ -5,11 +5,15 @@ import {
   isHex, supportsNameNumber,
 } from "./catalog"
 import { sha256Hex, stableStringify, isUuid } from "./http"
+import { artAssetIds, type ArtSpec } from "./art/spec"
+import { validateOrderRoster, type OrderRosterRow } from "./order-roster"
+import { parseDestination } from "./shipping-zone"
 
 export interface DesignRow {
   id: string; owner_id: string; name: string; product: string; template: number; colors: string[]
   logo_asset_id: string | null; font: number; collar: string; sleeve: string
   name_text: string; number_text: string; position: number; revision: number; status: string
+  art?: ArtSpec | null
 }
 export interface RosterRow {
   id?: string; display_name: string; number: string | null; size: string; qty: number
@@ -202,6 +206,11 @@ export async function buildQuote(
       size: old.snapshot?.size || oldSpec.size,
       zone: old.snapshot?.shipping?.zone || oldSpec.shipping?.zone || "DIY",
       design: oldSpec,
+      // Pesan ulang membawa rincian ukuran dan tujuan yang sama, dengan harga baru dari server.
+      ...((old.kind || "single") !== "team" && Array.isArray(oldSpec.roster) && oldSpec.roster.length && !input.roster
+        ? { roster: oldSpec.roster } : {}),
+      ...(oldSpec.shipping?.destination && !input.destination
+        ? { destination: { province: oldSpec.shipping.destination.province_code, city: oldSpec.shipping.destination.city } } : {}),
       storeSlug: oldSpec.store_slug || undefined,
       storeProductId: oldSpec.store_product_id || undefined,
     }
@@ -278,7 +287,13 @@ export async function buildQuote(
     spec = { ...v.value }
   }
   if (!product) return { ok: false, status: 400, error: "Pilih produk terlebih dahulu" }
-  const size = String(input.size || "L")
+  let orderRoster: OrderRosterRow[] = []
+  if (input.roster != null && kind !== "team") {
+    const r = validateOrderRoster(input.roster, inputQty, supportsNameNumber(product))
+    if (!r.ok) return { ok: false, status: 400, error: r.error }
+    orderRoster = r.rows
+  }
+  const size = String(orderRoster[0]?.size || input.size || "L")
   if (!(SIZES as readonly string[]).includes(size)) return { ok: false, status: 400, error: "Ukuran tidak dikenal" }
 
   const designSpec: Record<string, unknown> = design
@@ -287,6 +302,7 @@ export async function buildQuote(
         product: design.product, template: design.template, colors: design.colors, font: design.font,
         collar: design.collar, sleeve: design.sleeve, name: design.name_text, number: design.number_text,
         position: design.position,
+        ...(design.art ? { art: design.art } : {}),
       }
     : { design_id: null, revision: 1, design_checksum: "", ...spec }
 
@@ -308,6 +324,20 @@ export async function buildQuote(
         width: asset.width, height: asset.height,
       }
     } else designSpec.logo = null
+    const artIds = design.art ? artAssetIds(design.art) : []
+    if (artIds.length) {
+      const { data: rows } = await db.from("merch_assets").select("id,owner_id,mime,width,height,checksum").in("id", artIds)
+      const found = (rows || []) as any[]
+      for (const id of artIds) {
+        const a = found.find(r => r.id === id)
+        if (!a) return { ok: false, status: 409, error: "Gambar desain tidak tersedia. Unggah ulang di studio." }
+        if (a.owner_id !== design.owner_id) return { ok: false, status: 403, error: "Gambar desain bukan milik akun ini" }
+      }
+      designSpec.art_assets = artIds.map(id => {
+        const a = found.find(r => r.id === id)
+        return { asset_id: a.id, checksum: a.checksum, mime: a.mime, width: a.width, height: a.height }
+      })
+    }
   } else designSpec.logo = null
 
   // Vendor service + slot (capacity) selection
@@ -344,7 +374,14 @@ export async function buildQuote(
   const discountIdr = 0
 
   // Shipping
-  const zone = String(input.zone || "")
+  let destination: { province_code: string; province: string; city: string } | null = null
+  let zone = String(input.zone || "")
+  if (input.destination != null) {
+    const d = parseDestination(input.destination)
+    if (!d.ok) return { ok: false, status: 400, error: d.error }
+    zone = d.zone
+    destination = d.destination
+  }
   if (!(ZONES as readonly string[]).includes(zone)) return { ok: false, status: 400, error: "Pilih zona pengiriman" }
   let rate: any = null
   if (isUuid(input.shippingRateId)) {
@@ -409,7 +446,7 @@ export async function buildQuote(
     size,
     roster: kind === "team" ? members.map(m => ({
       name: m.display_name, number: m.number || "", size: m.size, qty: m.qty,
-    })) : [],
+    })) : orderRoster,
     team_id: team?.id || null, team_name: team?.name || null, payer_mode: team?.payer_mode || null,
     store_slug: store?.slug || null, store_product_id: storeProduct?.id || null,
     vendor: {
@@ -419,6 +456,7 @@ export async function buildQuote(
     shipping: {
       zone, carrier: rate.carrier, service: rate.service,
       base_idr: rate.base_idr, per_unit_idr: rate.per_unit_idr, id: rate.id,
+      ...(destination ? { destination } : {}),
     },
     pricing: {
       unit_idr: unitIdr, subtotal_idr: subtotalIdr, discount_idr: discountIdr,
