@@ -19,6 +19,7 @@ export default function TeamDetailPage() {
   const [orders, setOrders] = useState<any[]>([])
   const [proposals, setProposals] = useState<any[]>([])
   const [designs, setDesigns] = useState<any[]>([])
+  const [ordersClosed, setOrdersClosed] = useState(false)
   const [loading, setLoading] = useState(true)
   const [needLogin, setNeedLogin] = useState(false)
   const [error, setError] = useState("")
@@ -53,6 +54,7 @@ export default function TeamDetailPage() {
       return
     }
     const t = r.data.team
+    setOrdersClosed(!!r.data.orders_closed)
     setTeam(t); setMembers(r.data.members || []); setOrders(r.data.orders || []); setProposals(r.data.proposals || [])
     setEditName(t.name); setEditPayer(t.payer_mode); setEditTarget(Number(t.target_qty)); setEditDesign(t.design_id || "")
     setNeedLogin(false); setLoading(false)
@@ -377,6 +379,7 @@ export default function TeamDetailPage() {
             </div>
           </div>
 
+          {ordersClosed ? <OrdersClosedCard designId={team.design_id} qty={totalQty} /> : (
           <div className="m-card m-stack">
             <div className="m-panel-title">
               <h2 className="m-h3">Persetujuan harga &amp; penawaran</h2>
@@ -471,15 +474,45 @@ export default function TeamDetailPage() {
               </div>
             )}
           </div>
+          )}
 
           <div className="m-card">
             <div className="m-kit-stage" style={{ border: "none", padding: 0 }}>
-              <KitPreview spec={{ product: team.product, template: Number(team.template), colors: team.colors, font: Number(team.font), collar: team.collar, sleeve: team.sleeve }} />
+              <KitPreview spec={{ product: team.product, template: Number(team.template), colors: team.colors, font: Number(team.font), collar: team.collar, sleeve: team.sleeve, art: team.art }} />
               <span className="m-small m-muted">Pratinjau desain tim ({team.product}). Nama/nomor per anggota dicetak dari roster.</span>
             </div>
           </div>
         </div>
       </div>
+    </div>
+  )
+}
+
+/** Pengganti panel harga selama pemesanan desain studio baru belum dibuka. */
+function OrdersClosedCard({ designId, qty }: { designId: string; qty: number }) {
+  const [state, setState] = useState<"idle" | "busy" | "done">("idle")
+  const [error, setError] = useState("")
+  async function join() {
+    setState("busy"); setError("")
+    const r = await postJson("/api/merch/waitlist", { designId, qty })
+    if (!r.ok) { setError(r.data?.error || "Belum bisa didaftarkan. Coba lagi."); setState("idle"); return }
+    setState("done")
+  }
+  return (
+    <div className="m-card m-stack">
+      <h2 className="m-h3" style={{ margin: 0 }}>Pemesanan segera dibuka</h2>
+      <p className="m-small m-muted" style={{ margin: 0 }}>
+        Kumpulkan dulu nama dan ukuran semua pemain. Begitu desain ini bisa dipesan, kamu tinggal menyetujui harganya. Belum ada yang perlu dibayar.
+      </p>
+      {state === "done"
+        ? <Alert kind="ok">Siap, kamu akan dikabari lewat lonceng notifikasi saat pemesanan dibuka.</Alert>
+        : (
+          <button type="button" className="m-btn m-btn-primary" disabled={state === "busy" || qty < 1} onClick={join}>
+            {state === "busy" ? "Sebentar…" : "Kabari saya"}
+          </button>
+        )}
+      {qty < 1 && <p className="m-small m-muted" style={{ margin: 0 }}>Tambah minimal satu pemain dulu.</p>}
+      {error && <Alert kind="error">{error}</Alert>}
     </div>
   )
 }

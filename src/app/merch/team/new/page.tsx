@@ -30,12 +30,24 @@ export default function TeamNewPage() {
 
   useEffect(() => {
     if (!me) return
-    api("/api/merch/designs").then(r => { if (r.ok) setDesigns(r.data.designs || []) })
+    // Datang dari studio: desain yang baru disimpan langsung terpilih.
+    const sp = new URLSearchParams(window.location.search)
+    const wanted = sp.get("designId")
+    const qty = Number(sp.get("qty"))
+    if (Number.isInteger(qty) && qty >= 1 && qty <= 10000) setTargetQty(qty)
+    const teamName = (sp.get("name") || "").trim().slice(0, 80)
+    if (teamName) setName(teamName)
+    api("/api/merch/designs").then(r => {
+      if (!r.ok) return
+      const list = r.data.designs || []
+      setDesigns(list)
+      if (wanted && list.some((d: any) => d.id === wanted)) setDesignId(wanted)
+    })
   }, [me])
 
   const selectedDesign = useMemo(() => designs.find(d => d.id === designId) || null, [designs, designId])
   const previewSpec = selectedDesign
-    ? { product: selectedDesign.product, template: selectedDesign.template, colors: selectedDesign.colors, font: selectedDesign.font, collar: selectedDesign.collar, sleeve: selectedDesign.sleeve }
+    ? { product: selectedDesign.product, template: selectedDesign.template, colors: selectedDesign.colors, font: selectedDesign.font, collar: selectedDesign.collar, sleeve: selectedDesign.sleeve, art: selectedDesign.art }
     : { product, template, colors: paletteOf(palette), font: 0, collar: "Bulat", sleeve: "Pendek" }
 
   async function createTeam(e: React.FormEvent) {
@@ -67,7 +79,7 @@ export default function TeamNewPage() {
   return (
     <div className="m-wrap m-wrap-narrow">
       <div className="m-kicker">Pesanan tim</div>
-      <h1 className="m-h2" style={{ margin: "6px 0 6px" }}>Buat tim &amp; kumpulkan roster</h1>
+      <h1 className="m-h2" style={{ margin: "6px 0 6px" }}>Buat tim &amp; kumpulkan ukuran</h1>
       <p className="m-lead" style={{ fontSize: 14 }}>Undang anggota lewat tautan, kunci daftar setelah lengkap, lalu setujui harga sebelum membagi tagihan.</p>
       <NoticeView notice={notice} />
 

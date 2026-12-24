@@ -61,6 +61,8 @@ export type NotificationType =
   | "user.suspended"
   // Promo
   | "promo.available"
+  // Merch
+  | "merch.orders_open"
 
 export type NotificationChannel = "in_app" | "push" | "email"
 

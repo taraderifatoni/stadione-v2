@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
+import type { ArtSpec } from "@/lib/merch/art/spec"
 import { useParams, useRouter } from "next/navigation"
 import { LOW_STOCK_THRESHOLD, SIZES, ZONES } from "@/lib/merch/catalog"
 import { loginHref } from "@/lib/merch/login-redirect"
@@ -31,6 +32,10 @@ interface PublicStoreDetail {
 }
 
 interface PublicStoreProduct {
+  font?: number
+  collar?: string
+  sleeve?: string
+  art?: ArtSpec | null
   id: string
   design_name?: string
   product?: string
@@ -236,9 +241,10 @@ export default function StoreDetailPage() {
                     product: p.product || "Bola",
                     template: Number(p.template) || 0,
                     colors: Array.isArray(p.colors) && p.colors.length === 3 ? p.colors : ["#0a0a0a", "#ffffff", "#E5FF38"],
-                    font: 0,
-                    collar: "Bulat",
-                    sleeve: "Pendek",
+                    font: Number(p.font) || 0,
+                    collar: p.collar || "Bulat",
+                    sleeve: p.sleeve || "Pendek",
+                    art: p.art || null,
                     name: "",
                     number: "",
                     position: 0,

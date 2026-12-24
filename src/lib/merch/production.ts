@@ -5,6 +5,7 @@ import { csvDocument } from "./csv"
 
 export const QC_KEYS = ["qty_size", "name_number", "logo_color_stitch"] as const
 
+const REQUIRED_ART_PANELS = "pola panel mitra untuk cetak penuh belum tersedia; desain perlu disesuaikan bersama pembuat sebelum dicetak"
 const REQUIRED_MESH = "mesh UV / pola panel vendor yang disetujui belum tersedia"
 
 /**
@@ -55,7 +56,9 @@ export async function generateProductionPacket(orderId: string, actorId: string)
   const { data: mesh } = await db.from("merch_vendor_meshes").select("mesh,uv_version")
     .eq("vendor_id", vendorId).eq("category", spec.product).eq("template", Number(spec.template))
     .eq("approved", true).order("updated_at", { ascending: false }).limit(1).maybeSingle()
-  if (!mesh) blocked.push(REQUIRED_MESH)
+  // Desain studio baru dicetak penuh. Pola untuk motif lama (template 0) tidak berlaku bagi desain ini.
+  if (spec.art) blocked.push(REQUIRED_ART_PANELS)
+  else if (!mesh) blocked.push(REQUIRED_MESH)
 
   let logoSource: unknown = "Tanpa logo"
   const logoRef = spec.logo
@@ -72,6 +75,13 @@ export async function generateProductionPacket(orderId: string, actorId: string)
     }
   }
 
+  const artAssets = Array.isArray(spec.art_assets) ? spec.art_assets as any[] : []
+  if (artAssets.length) {
+    const { data: rows } = await db.from("merch_assets").select("id,checksum").in("id", artAssets.map(a => a.asset_id))
+    const intact = artAssets.every(a => ((rows || []) as any[]).some(r => r.id === a.asset_id && r.checksum === a.checksum))
+    if (!intact) blocked.push("sumber gambar desain")
+  }
+
   const roster = Array.isArray(spec.roster) && spec.roster.length
     ? spec.roster
     : [{ name: spec.name || "", number: spec.number || "", size: spec.size || "L", qty: Number(spec.qty) || 1 }]
@@ -83,7 +93,7 @@ export async function generateProductionPacket(orderId: string, actorId: string)
   const panels = sizes.map(size => ({
     size,
     qty: (roster as any[]).filter((r: any) => r.size === size).reduce((s: number, r: any) => s + (Number(r.qty) || 1), 0),
-    panel_source: mesh ? `vendor-mesh:${mesh.uv_version}` : null,
+    panel_source: mesh && !spec.art ? `vendor-mesh:${mesh.uv_version}` : null,
   }))
 
   const packetSpec = {
@@ -106,7 +116,8 @@ export async function generateProductionPacket(orderId: string, actorId: string)
     deadline,
     qc_checklist: Array.isArray(profile.qc_checklist) ? profile.qc_checklist : [],
     csv_columns: ["nama", "nomor", "ukuran", "jumlah"],
-    mesh: mesh ? { uv_version: mesh.uv_version } : null,
+    ...(spec.art ? { art: spec.art, art_assets: artAssets } : {}),
+    mesh: mesh && !spec.art ? { uv_version: mesh.uv_version } : null,
   }
   const checksum = await sha256Hex(stableStringify(packetSpec))
   const csv = csvDocument([

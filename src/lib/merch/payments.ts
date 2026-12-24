@@ -1,5 +1,6 @@
 import "server-only"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { ART_ORDERS_CLOSED, artOrderBlocked } from "./art-orders"
 import { createDokuPayment, checkDokuStatus } from "@/lib/doku/client"
 import { verifiedBuyer } from "./auth"
 import { audit, allowRate, fail, isUuid, json, readJson, sameOrigin } from "./http"
@@ -94,6 +95,9 @@ export async function startCheckout(req: Request): Promise<Response> {
     await db.from("merch_order_parts").update({ invoice: null, checkout_url: null }).eq("order_id", order.id).eq("status", "pending")
     return fail(409, "Penawaran kedaluwarsa. Buat pesanan baru.")
   }
+
+  // Berlaku juga untuk tautan pembayaran yang sudah pernah dibuat.
+  if (artOrderBlocked(order.snapshot?.design)) return fail(409, ART_ORDERS_CLOSED)
 
   let part: any
   if (input.partId) {
