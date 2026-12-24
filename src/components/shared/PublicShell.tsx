@@ -21,7 +21,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen w-full" style={{ background: isHome ? "#F8F7F4" : C.bg }}>
       <div className="flex min-w-0 flex-1 flex-col">
-        <PublicHeader />
+        <PublicHeader mobile />
         <main
           id="isi"
           tabIndex={-1}
