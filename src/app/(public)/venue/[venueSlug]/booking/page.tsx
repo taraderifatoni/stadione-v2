@@ -1,10 +1,6 @@
-"use client"
+import { redirect } from "next/navigation"
 
-import { useEffect } from "react"
-import { useRouter } from "next/navigation"
-
-export default function VenueBookingPage() {
-  const router = useRouter()
-  useEffect(() => { router.replace("/booking") }, [])
-  return null
+export default async function VenueBookingPage({ params }: { params: Promise<{ venueSlug: string }> }) {
+  const { venueSlug } = await params
+  redirect(`/booking?venue=${encodeURIComponent(venueSlug)}`)
 }
