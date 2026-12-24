@@ -1,6 +1,6 @@
 "use client"
 
-import type { CSSProperties, ElementType } from "react"
+import type { CSSProperties, ElementType, ReactNode } from "react"
 import Link from "next/link"
 import { AlertCircle } from "lucide-react"
 import { C } from "@/lib/design"
@@ -201,6 +201,110 @@ export function AdminErrorBanner({ message }: { message: string }) {
     >
       <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
       <span>{message}</span>
+    </div>
+  )
+}
+
+export interface AdminColumn<T> {
+  key: string
+  label: string
+  align?: "left" | "right" | "center"
+  width?: number | string
+  render: (row: T) => ReactNode
+}
+
+/** Tabel desktop dengan kepala kolom tetap. Di layar kecil tabel bisa digeser horizontal. */
+export function AdminDataTable<T extends { id: string }>({
+  columns,
+  rows,
+  emptyText = "Belum ada data.",
+  maxHeight,
+}: {
+  columns: AdminColumn<T>[]
+  rows: T[]
+  emptyText?: string
+  maxHeight?: number | string
+}) {
+  return (
+    <div
+      style={{
+        background: C.surface,
+        border: `1px solid ${C.border}`,
+        borderRadius: 14,
+        overflow: "auto",
+        maxHeight,
+      }}
+    >
+      <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0, fontSize: 14 }}>
+        <thead>
+          <tr>
+            {columns.map((col) => (
+              <th
+                key={col.key}
+                scope="col"
+                style={{
+                  position: "sticky",
+                  top: 0,
+                  zIndex: 1,
+                  background: C.elevated,
+                  textAlign: col.align || "left",
+                  width: col.width,
+                  padding: "10px 14px",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  color: C.textMuted,
+                  borderBottom: `1px solid ${C.border}`,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {col.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 && (
+            <tr>
+              <td colSpan={columns.length} style={{ padding: "28px 14px", textAlign: "center", color: C.textMuted }}>
+                {emptyText}
+              </td>
+            </tr>
+          )}
+          {rows.map((row) => (
+            <tr key={row.id} style={{ borderTop: `1px solid ${C.border}` }}>
+              {columns.map((col) => (
+                <td
+                  key={col.key}
+                  style={{
+                    padding: "12px 14px",
+                    textAlign: col.align || "left",
+                    color: C.text,
+                    verticalAlign: "middle",
+                    minWidth: 0,
+                  }}
+                >
+                  {col.render(row)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** Judul halaman admin yang seragam: judul Barlow Bold 24px, subjudul muted, aksi di kanan. */
+export function AdminPageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
+  return (
+    <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 18 }}>
+      <div style={{ minWidth: 0 }}>
+        <h2 style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.2, color: C.text, margin: 0 }}>{title}</h2>
+        {subtitle && <p style={{ fontSize: 14, color: C.textMuted, margin: "4px 0 0" }}>{subtitle}</p>}
+      </div>
+      {actions && <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{actions}</div>}
     </div>
   )
 }

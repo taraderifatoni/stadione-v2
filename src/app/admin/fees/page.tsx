@@ -1,15 +1,17 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Percent, Save } from "lucide-react"
+import { Save } from "lucide-react"
 import { C } from "@/lib/design"
 import {
   ADMIN_INPUT_STYLE,
   ADMIN_LABEL_STYLE,
   ADMIN_PRIMARY_BTN_STYLE,
-  AdminEmptyState,
+  AdminColumn,
+  AdminDataTable,
   AdminErrorBanner,
   AdminLoadingState,
+  AdminPageHeader,
   AdminStatusBadge,
 } from "@/components/admin/AdminUI"
 
@@ -85,99 +87,56 @@ export default function AdminFees() {
     }
   }
 
+  const columns: AdminColumn<FeeRow>[] = [
+    { key: "pct", label: "Komisi", width: 140, render: (f) => <span style={{ fontFamily: `"Barlow Condensed", "Barlow", sans-serif`, fontWeight: 800, fontSize: 20 }}>{f.fee_pct}%</span> },
+    { key: "scope", label: "Berlaku untuk", render: (f) => (f.venue_id ? "Venue tertentu" : "Seluruh platform") },
+    { key: "status", label: "Status", width: 140, render: (f) => <AdminStatusBadge status={f.is_active ? "active" : "inactive"} /> },
+  ]
+
   return (
-    <div style={{ padding: 16 }}>
-      <div
-        style={{
-          background: C.surface,
-          borderRadius: 14,
-          padding: 16,
-          border: `1px solid ${C.border}`,
-          marginBottom: 16,
-        }}
-      >
-        <label htmlFor="platform-fee-pct" style={ADMIN_LABEL_STYLE}>
-          Komisi per transaksi (%)
-        </label>
-        <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
-          <input
-            id="platform-fee-pct"
-            type="number"
-            inputMode="decimal"
-            min={0}
-            max={100}
-            step="0.1"
-            value={pct}
-            onChange={(e) => setPct(e.target.value)}
-            style={{ ...ADMIN_INPUT_STYLE, flex: 1 }}
-          />
-          <button
-            type="button"
-            disabled={saving}
-            onClick={save}
-            style={{ ...ADMIN_PRIMARY_BTN_STYLE, flexShrink: 0, opacity: saving ? 0.65 : 1 }}
-          >
-            <Save size={16} />
-            <span>{saving ? "Menyimpan…" : "Simpan"}</span>
-          </button>
+    <div style={{ padding: "20px 24px 40px" }}>
+      <AdminPageHeader title="Biaya Platform" subtitle="Komisi per transaksi yang dipotong dari setiap booking" />
+      <div className="grid items-start gap-5 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div>
+          <div style={{ background: C.surface, borderRadius: 14, padding: 16, border: `1px solid ${C.border}` }}>
+            <label htmlFor="platform-fee-pct" style={ADMIN_LABEL_STYLE}>
+              Komisi per transaksi (%)
+            </label>
+            <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+              <input
+                id="platform-fee-pct"
+                type="number"
+                inputMode="decimal"
+                min={0}
+                max={100}
+                step="0.1"
+                value={pct}
+                onChange={(e) => setPct(e.target.value)}
+                style={{ ...ADMIN_INPUT_STYLE, flex: 1 }}
+              />
+              <button type="button" disabled={saving} onClick={save} style={{ ...ADMIN_PRIMARY_BTN_STYLE, flexShrink: 0, opacity: saving ? 0.65 : 1 }}>
+                <Save size={16} />
+                <span>{saving ? "Menyimpan…" : "Simpan"}</span>
+              </button>
+            </div>
+          </div>
+          {msg && (
+            <div role="status" style={{ background: C.successBg, color: "#4CAF50", padding: "10px 14px", borderRadius: 10, fontSize: 13, marginTop: 12 }}>
+              {msg}
+            </div>
+          )}
+          {error && <div style={{ marginTop: 12 }}><AdminErrorBanner message={error} /></div>}
+        </div>
+
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: C.textMuted, marginBottom: 10 }}>Konfigurasi aktif</div>
+          {loading ? (
+            <AdminLoadingState label="Memuat konfigurasi biaya…" count={2} />
+          ) : (
+            <AdminDataTable columns={columns} rows={fees} emptyText="Belum ada konfigurasi. Atur komisi di kiri lalu tekan Simpan." />
+          )}
         </div>
       </div>
-
-      {msg && (
-        <div
-          role="status"
-          style={{
-            background: C.successBg,
-            color: "#4CAF50",
-            padding: "10px 14px",
-            borderRadius: 10,
-            fontSize: 13,
-            marginBottom: 12,
-          }}
-        >
-          {msg}
-        </div>
-      )}
-      {error && <AdminErrorBanner message={error} />}
-
-      <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 10 }}>Konfigurasi Aktif</div>
-      {loading ? (
-        <AdminLoadingState label="Memuat konfigurasi biaya…" count={2} />
-      ) : fees.length === 0 ? (
-        <AdminEmptyState
-          icon={Percent}
-          title="Belum ada konfigurasi biaya"
-          description="Atur persentase komisi di kolom atas lalu tekan Simpan untuk mulai berlaku."
-        />
-      ) : (
-        fees.map((f) => (
-          <div
-            key={f.id}
-            style={{
-              background: C.surface,
-              borderRadius: 14,
-              padding: 14,
-              border: `1px solid ${C.border}`,
-              marginBottom: 8,
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: 12,
-            }}
-          >
-            <div>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <Percent size={15} color={C.accent} />
-                <span style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{f.fee_pct}%</span>
-              </div>
-              <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>
-                {f.venue_id ? "Khusus per venue" : "Bawaan seluruh platform"}
-              </div>
-            </div>
-            <AdminStatusBadge status={f.is_active ? "active" : "inactive"} />
-          </div>
-        ))
-      )}
     </div>
   )
 }

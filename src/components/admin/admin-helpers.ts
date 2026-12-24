@@ -69,7 +69,6 @@ export function buildWorkspaceHref(slug: string, section?: string): string {
 
 const ADMIN_PAGE_META: Record<string, AdminPageMeta> = {
   "/admin/dashboard": { title: "Beranda Admin", subtitle: "Admin Platform" },
-  "/admin/tindakan": { title: "Perlu ditindak", subtitle: "Booking, Merch, dan kemitraan" },
   "/admin/venues": { title: "Kelola Venue", subtitle: "Daftar venue terdaftar" },
   "/admin/venue-applications": { title: "Pengajuan Venue", subtitle: "Persetujuan pengelola baru" },
   "/admin/bookings": { title: "Semua Booking", subtitle: "Admin Platform" },
@@ -79,7 +78,7 @@ const ADMIN_PAGE_META: Record<string, AdminPageMeta> = {
   "/admin/discounts": { title: "Diskon Platform", subtitle: "Kode promo aktif" },
   "/admin/fees": { title: "Biaya Platform", subtitle: "Komisi per transaksi" },
   "/admin/users": { title: "Kelola Pengguna", subtitle: "Hak akses venue" },
-  "/admin/settings": { title: "Pengaturan", subtitle: "Pengumuman platform" },
+  "/admin/settings": { title: "Pengumuman", subtitle: "Kabar untuk pengelola venue" },
 }
 
 export function getAdminPageMeta(pathname: string | null | undefined): AdminPageMeta {
@@ -289,3 +288,28 @@ export const MEMBERSHIP_TIER_OPTIONS = [
   { value: 4, label: "Tingkat 4 — Platinum" },
   { value: 5, label: "Tingkat 5 — VIP" },
 ] as const
+
+const WIB = "Asia/Jakarta"
+
+/** "Jum, 25 Des" dari "2026-12-25". Tanggal diambil sebagai tanggal kalender WIB, bukan UTC. */
+export function formatDayShort(dateStr?: string | null): string {
+  if (!dateStr) return "-"
+  const d = new Date(`${dateStr.slice(0, 10)}T12:00:00+07:00`)
+  if (Number.isNaN(d.getTime())) return dateStr
+  const parts = new Intl.DateTimeFormat("id-ID", { timeZone: WIB, weekday: "short", day: "numeric", month: "short" }).format(d)
+  return parts.replace(/\./g, "")
+}
+
+/** "09.00" dari "09:00:00". */
+export function formatClock(timeStr?: string | null): string {
+  if (!timeStr) return "-"
+  const m = timeStr.trim().match(/^(\d{1,2}):(\d{2})/)
+  return m ? `${m[1].padStart(2, "0")}.${m[2]}` : timeStr
+}
+
+/** "Jum, 25 Des 09.00" */
+export function formatDayTime(dateStr?: string | null, timeStr?: string | null): string {
+  const day = formatDayShort(dateStr)
+  const clock = formatClock(timeStr)
+  return timeStr ? `${day} ${clock}` : day
+}

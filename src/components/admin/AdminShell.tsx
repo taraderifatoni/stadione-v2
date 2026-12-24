@@ -10,8 +10,8 @@ import {
   ClipboardCheck,
   GraduationCap,
   LayoutDashboard,
-  ListChecks,
   LogOut,
+  Megaphone,
   Menu,
   Newspaper,
   Percent,
@@ -44,7 +44,6 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
     title: "Ringkasan",
     items: [
       { href: "/admin/dashboard", label: "Beranda", icon: LayoutDashboard },
-      { href: "/admin/tindakan", label: "Perlu ditindak", icon: ListChecks },
     ],
   },
   {
@@ -81,13 +80,13 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
   },
   {
     title: "Sistem",
-    items: [{ href: "/admin/settings", label: "Pengaturan", icon: Settings }],
+    items: [{ href: "/admin/settings", label: "Pengumuman", icon: Megaphone }],
   },
 ]
 
 function NavList({ pathname, onNavigate, compact }: { pathname: string | null; onNavigate?: () => void; compact?: boolean }) {
   return (
-    <nav aria-label="Menu admin" style={{ display: "flex", flexDirection: "column", gap: compact ? 14 : 18 }}>
+    <nav aria-label="Menu admin" style={{ display: "flex", flexDirection: "column", gap: compact ? 12 : 16 }}>
       {ADMIN_NAV_GROUPS.map((group) => (
         <div key={group.title} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <div
@@ -97,7 +96,7 @@ function NavList({ pathname, onNavigate, compact }: { pathname: string | null; o
               letterSpacing: "0.08em",
               textTransform: "uppercase",
               color: C.textMuted,
-              padding: "0 12px 6px",
+              padding: "0 12px 4px",
             }}
           >
             {group.title}
@@ -115,8 +114,8 @@ function NavList({ pathname, onNavigate, compact }: { pathname: string | null; o
                   display: "flex",
                   alignItems: "center",
                   gap: 10,
-                  minHeight: 40,
-                  padding: "8px 12px",
+                  minHeight: 36,
+                  padding: "6px 12px",
                   borderRadius: 10,
                   fontSize: 14,
                   fontWeight: active ? 700 : 500,
@@ -250,7 +249,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             borderRight: `1px solid ${C.border}`,
             backgroundColor: C.surface,
             minHeight: "calc(100vh - 60px)",
-            padding: "16px 12px",
+            padding: "12px 10px",
             position: "sticky",
             top: 60,
             alignSelf: "flex-start",

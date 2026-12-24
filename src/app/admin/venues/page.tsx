@@ -17,6 +17,7 @@ import {
   AdminEmptyState,
   AdminErrorBanner,
   AdminLoadingState,
+  AdminPageHeader,
   AdminStatusBadge,
 } from "@/components/admin/AdminUI"
 
@@ -43,7 +44,8 @@ export default function AdminVenues() {
   const filtered = useMemo(() => filterVenues(venues, query), [venues, query])
 
   return (
-    <div style={{ padding: 16 }}>
+    <div style={{ padding: "20px 24px 40px" }}>
+      <AdminPageHeader title="Kelola Venue" subtitle={`${venues.length.toLocaleString("id-ID")} venue terdaftar`} />
       <div
         style={{
           display: "flex",
@@ -95,7 +97,7 @@ export default function AdminVenues() {
           onAction={() => setQuery("")}
         />
       ) : (
-        filtered.map((v) => {
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">{filtered.map((v) => {
           const domains = parseActiveDomains(v.active_domains)
           return (
             <Link
@@ -108,7 +110,6 @@ export default function AdminVenues() {
                 borderRadius: 14,
                 padding: 16,
                 border: `1px solid ${C.border}`,
-                marginBottom: 10,
               }}
             >
               <div
@@ -158,7 +159,7 @@ export default function AdminVenues() {
               </div>
             </Link>
           )
-        })
+        })}</div>
       )}
     </div>
   )

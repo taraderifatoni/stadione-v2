@@ -1,25 +1,23 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Building2, Calendar, DollarSign, TrendingUp, Users } from "lucide-react"
+import { Calendar, DollarSign, Users } from "lucide-react"
 import { C } from "@/lib/design"
-import { formatRupiahCompact } from "@/components/admin/admin-helpers"
-import {
-  AdminEmptyState,
-  AdminErrorBanner,
-  AdminLoadingState,
-} from "@/components/admin/AdminUI"
+import { formatRupiah } from "@/components/admin/admin-helpers"
+import { AdminColumn, AdminDataTable, AdminErrorBanner, AdminLoadingState, AdminPageHeader } from "@/components/admin/AdminUI"
 
 interface TopVenue {
+  id: string
   name?: string | null
 }
 
+const NUMBER_FONT = `"Barlow Condensed", "Barlow", system-ui, sans-serif`
+
 export default function AdminReports() {
-  const [stats, setStats] = useState<{ revenue: number; bookings: number; members: number; checkins: number; topVenues: TopVenue[] }>({
+  const [stats, setStats] = useState<{ revenue: number; bookings: number; members: number; topVenues: TopVenue[] }>({
     revenue: 0,
     bookings: 0,
     members: 0,
-    checkins: 0,
     topVenues: [],
   })
   const [loading, setLoading] = useState(true)
@@ -28,88 +26,51 @@ export default function AdminReports() {
   useEffect(() => {
     fetch("/api/admin/platform-data?kind=reports")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("gagal"))))
-      .then((d: { revenue: number; bookings: number; members: number; topVenues: TopVenue[] }) => {
-        setStats({ revenue: d.revenue, bookings: d.bookings, members: d.members, checkins: 0, topVenues: d.topVenues || [] })
+      .then((d: { revenue: number; bookings: number; members: number; topVenues: Array<{ name?: string | null }> }) => {
+        setStats({
+          revenue: Number(d.revenue || 0),
+          bookings: Number(d.bookings || 0),
+          members: Number(d.members || 0),
+          topVenues: (d.topVenues || []).map((v, i) => ({ id: `${i}-${v.name || "venue"}`, name: v.name })),
+        })
       })
-      .catch(() => {
-        setError("Gagal memuat laporan platform. Coba muat ulang beberapa saat lagi.")
-      })
+      .catch(() => setError("Gagal memuat laporan platform. Coba muat ulang beberapa saat lagi."))
       .finally(() => setLoading(false))
   }, [])
 
-  const cards = [
-    { icon: DollarSign, label: "Pendapatan", value: formatRupiahCompact(stats.revenue), color: "#4CAF50", compact: false },
-    { icon: Calendar, label: "Total Booking", value: stats.bookings.toLocaleString("id-ID"), color: C.primaryLight, compact: false },
-    { icon: Users, label: "Total Member", value: stats.members.toLocaleString("id-ID"), color: C.accent, compact: false },
-    { icon: TrendingUp, label: "Pertumbuhan", value: "Belum tersedia", color: C.primaryLight, compact: true },
+  const kpis = [
+    { icon: DollarSign, label: "Pendapatan", value: formatRupiah(stats.revenue) },
+    { icon: Calendar, label: "Total booking", value: stats.bookings.toLocaleString("id-ID") },
+    { icon: Users, label: "Total member", value: stats.members.toLocaleString("id-ID") },
+  ]
+
+  const columns: AdminColumn<TopVenue>[] = [
+    { key: "rank", label: "#", width: 60, render: (v) => stats.topVenues.indexOf(v) + 1 },
+    { key: "name", label: "Venue", render: (v) => <span style={{ fontWeight: 600 }}>{v.name || "Venue"}</span> },
   ]
 
   return (
-    <div style={{ padding: 16 }}>
+    <div style={{ padding: "20px 24px 40px" }}>
+      <AdminPageHeader title="Laporan" subtitle="Total sepanjang waktu seluruh platform" />
       {error && <AdminErrorBanner message={error} />}
-
       {loading ? (
         <AdminLoadingState label="Memuat laporan analitik…" count={3} />
       ) : (
         <>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, marginBottom: 20 }}>
-            {cards.map((s, i) => (
-              <div key={i} style={{ background: C.surface, borderRadius: 14, padding: 14, border: `1px solid ${C.border}` }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
-                  <div
-                    style={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: 8,
-                      background: `${s.color || C.primary}18`,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexShrink: 0,
-                    }}
-                  >
-                    <s.icon size={14} color={s.color || C.primaryLight} />
-                  </div>
-                  <span style={{ fontSize: 12, color: C.textMuted }}>{s.label}</span>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            {kpis.map((k) => (
+              <div key={k.label} style={{ background: C.surface, borderRadius: 14, padding: "16px 18px", border: `1px solid ${C.border}` }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+                  <span style={{ fontSize: 13, color: C.textSec, fontWeight: 600 }}>{k.label}</span>
+                  <k.icon size={16} color={C.primaryLight} aria-hidden />
                 </div>
-                <div style={{ fontSize: s.compact ? 14 : 20, fontWeight: 700, color: s.compact ? C.textMuted : C.text }}>
-                  {s.value}
-                </div>
+                <div style={{ fontFamily: NUMBER_FONT, fontWeight: 800, fontSize: 34, lineHeight: 1, color: C.text, whiteSpace: "nowrap" }}>{k.value}</div>
               </div>
             ))}
           </div>
 
-          <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 10 }}>Venue Terbaru</div>
-          {stats.topVenues.length === 0 ? (
-            <AdminEmptyState
-              icon={Building2}
-              title="Belum ada data venue"
-              description="Daftar venue terbaru akan tampil di sini setelah ada venue yang terdaftar."
-              actionLabel="Kelola venue"
-              actionHref="/admin/venues"
-            />
-          ) : (
-            <div style={{ background: C.surface, borderRadius: 14, border: `1px solid ${C.border}`, padding: "4px 14px" }}>
-              {stats.topVenues.map((v, i) => (
-                <div
-                  key={`${v.name || "venue"}-${i}`}
-                  style={{
-                    padding: "12px 0",
-                    borderBottom: i === stats.topVenues.length - 1 ? "none" : `1px solid ${C.border}44`,
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: 10,
-                  }}
-                >
-                  <span style={{ fontSize: 14, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {v.name || "Venue"}
-                  </span>
-                  <span style={{ fontSize: 12, color: C.textMuted, flexShrink: 0 }}>#{i + 1}</span>
-                </div>
-              ))}
-            </div>
-          )}
+          <h3 style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: C.textMuted, margin: "24px 0 10px" }}>Venue terbaru</h3>
+          <AdminDataTable columns={columns} rows={stats.topVenues} emptyText="Belum ada venue terdaftar." />
         </>
       )}
     </div>
