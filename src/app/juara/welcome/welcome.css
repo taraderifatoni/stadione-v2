@@ -1,0 +1,712 @@
+/* Halaman jualan publik JUARA (/juara/welcome) — mengikuti Stadione Brand Kit v3.
+ * Palet: Ink #101010, Graphite #1B1B1E, Paper #F8F7F4, White #FFFFFF,
+ * Maroon #84102D (aksi di latar terang), Crimson #FF304F (penanda & fokus),
+ * Crimson-text #D91A3C (teks kecil di latar terang).
+ * Font: Barlow (isi) & Barlow Condensed (headline/angka).
+ */
+
+.jw-page {
+  background: var(--paper, #F8F7F4);
+  color: var(--ink, #101010);
+  font-family: var(--font-brand, "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif);
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.jw-page *,
+.jw-page *::before,
+.jw-page *::after {
+  box-sizing: border-box;
+}
+
+.jw-wrap {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding-inline: max(20px, 4%);
+}
+
+/* ---------- Header (sama dengan Stadione.pro) ---------- */
+.jw-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--ink, #101010);
+  color: #FFFFFF;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.jw-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 70px;
+}
+
+.jw-header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: #FFFFFF;
+  min-width: 0;
+}
+
+.jw-header-logo {
+  display: block;
+  height: 30px;
+  width: auto;
+}
+
+.jw-header-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.jw-header-tag {
+  font-family: var(--font-display, "Barlow Condensed", "Barlow", sans-serif);
+  font-weight: 800;
+  font-style: italic;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+.jw-header-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.jw-nav-link {
+  color: #C9C8CE;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 9px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.jw-nav-link:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Tombol sesuai panduan kontras v3 (halaman 05b) ---------- */
+.jw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 11px 22px;
+  border-radius: 10px;
+  font-family: var(--font-brand, "Barlow", sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 0.15s ease, background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+}
+
+.jw-btn:active {
+  transform: scale(0.98);
+}
+
+.jw-btn-sm {
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+/* Latar gelap: Paper + Ink (kontras tinggi, menghindari Maroon di Ink) */
+.jw-btn-paper {
+  background: var(--paper, #F8F7F4);
+  color: var(--ink, #101010);
+}
+
+.jw-btn-paper:hover {
+  background: #FFFFFF;
+}
+
+.jw-btn-ghost-dark {
+  background: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.jw-btn-ghost-dark:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Latar terang: Maroon + Putih (rasio 10.0:1, lulus WCAG AAA) */
+.jw-btn-maroon {
+  background: var(--maroon, #84102D);
+  color: #FFFFFF;
+}
+
+.jw-btn-maroon:hover {
+  filter: brightness(0.9);
+}
+
+.jw-btn-outline-light {
+  background: #FFFFFF;
+  color: var(--ink, #101010);
+  border-color: var(--line, #E5E3DE);
+}
+
+.jw-btn-outline-light:hover {
+  border-color: var(--ink, #101010);
+  background: var(--paper, #F8F7F4);
+}
+
+/* ---------- Hero ---------- */
+.jw-hero-section {
+  padding-top: 28px;
+}
+
+.jw-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background-color: #2B2B30;
+  background-image:
+    linear-gradient(95deg, rgba(10, 10, 12, 0.95) 0%, rgba(10, 10, 12, 0.84) 52%, rgba(10, 10, 12, 0.42) 100%),
+    url(/photos/p2.jpg);
+  background-size: cover;
+  background-position: center 22%;
+  background-blend-mode: normal, luminosity;
+  color: #FFFFFF;
+  padding: 56px 52px;
+  box-shadow: 0 18px 48px rgba(16, 16, 16, 0.14);
+}
+
+.jw-hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 660px;
+}
+
+.jw-hero-brand {
+  display: block;
+  height: 52px;
+  width: auto;
+  margin-bottom: 24px;
+}
+
+.jw-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #E5E3DE;
+  margin: 0 0 14px;
+}
+
+.jw-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 4px;
+  background: var(--crimson, #FF304F);
+  flex-shrink: 0;
+}
+
+.jw-kicker-light {
+  color: var(--muted-ink, #59585F);
+}
+
+.jw-hero h1 {
+  font-family: var(--font-display, "Barlow Condensed", "Barlow", sans-serif);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(46px, 6.4vw, 88px);
+  line-height: 0.93;
+  letter-spacing: -0.01em;
+  margin: 0 0 18px;
+  color: #FFFFFF;
+}
+
+.jw-dot {
+  color: var(--crimson, #FF304F);
+}
+
+.jw-hero-lead {
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.55;
+  color: #E2E1E6;
+  margin: 0 0 28px;
+  max-width: 54ch;
+}
+
+.jw-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.jw-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin: 28px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  list-style: none;
+  font-size: 14px;
+  color: #D4D3D9;
+}
+
+.jw-hero-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jw-hero-meta svg {
+  color: var(--crimson, #FF304F);
+  flex-shrink: 0;
+}
+
+/* ---------- Sections ---------- */
+.jw-section {
+  padding-top: 56px;
+}
+
+.jw-section-head {
+  max-width: 680px;
+  margin-bottom: 26px;
+}
+
+.jw-h2 {
+  font-family: var(--font-display, "Barlow Condensed", "Barlow", sans-serif);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(34px, 4.2vw, 54px);
+  line-height: 0.96;
+  margin: 0 0 12px;
+  color: var(--ink, #101010);
+}
+
+.jw-section-sub {
+  margin: 0;
+  color: var(--muted-ink, #59585F);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* ---------- 3 Manfaat utama ---------- */
+.jw-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.jw-benefit-card {
+  background: #FFFFFF;
+  border: 1px solid var(--line, #E5E3DE);
+  border-radius: 16px;
+  padding: 28px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 6px 24px rgba(16, 16, 16, 0.04);
+}
+
+.jw-benefit-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.jw-benefit-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--ink, #101010);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jw-benefit-num {
+  font-family: var(--font-display, "Barlow Condensed", "Barlow", sans-serif);
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--crimson-text, #D91A3C);
+}
+
+.jw-benefit-card h3 {
+  font-family: var(--font-display, "Barlow Condensed", "Barlow", sans-serif);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 28px;
+  line-height: 1.04;
+  margin: 0;
+  color: var(--ink, #101010);
+}
+
+.jw-benefit-card p {
+  margin: 0;
+  color: var(--muted-ink, #59585F);
+  font-size: 15px;
+  line-height: 1.58;
+}
+
+.jw-benefit-points {
+  margin: auto 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line, #E5E3DE);
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink, #101010);
+  font-weight: 600;
+}
+
+.jw-benefit-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.jw-benefit-points svg {
+  color: var(--maroon, #84102D);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+/* ---------- Panel kolaborasi 6 peran ---------- */
+.jw-roles-panel {
+  background: var(--graphite, #1B1B1E);
+  color: #FFFFFF;
+  border-radius: 20px;
+  padding: 40px 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 32px;
+  align-items: center;
+}
+
+.jw-roles-panel .jw-h2 {
+  color: #FFFFFF;
+}
+
+.jw-roles-panel .jw-section-sub {
+  color: #C9C8CE;
+}
+
+.jw-roles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.jw-role-item {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.jw-role-item strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 3px;
+}
+
+.jw-role-item span {
+  display: block;
+  font-size: 13px;
+  color: #B8B7BF;
+  line-height: 1.45;
+}
+
+/* ---------- Cara mulai ---------- */
+.jw-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.jw-steps li {
+  background: #FFFFFF;
+  border: 1px solid var(--line, #E5E3DE);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.jw-steps b {
+  display: inline-block;
+  font-family: var(--font-display, "Barlow Condensed", "Barlow", sans-serif);
+  font-weight: 800;
+  font-size: 24px;
+  color: var(--crimson-text, #D91A3C);
+  margin-bottom: 8px;
+}
+
+.jw-steps h3 {
+  font-family: var(--font-display, "Barlow Condensed", "Barlow", sans-serif);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 24px;
+  line-height: 1.08;
+  margin: 0 0 8px;
+  color: var(--ink, #101010);
+}
+
+.jw-steps p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted-ink, #59585F);
+}
+
+/* ---------- CTA penutup ---------- */
+.jw-closing {
+  margin-top: 56px;
+  margin-bottom: 56px;
+  background: #FFFFFF;
+  border: 1px solid var(--line, #E5E3DE);
+  border-radius: 20px;
+  padding: 40px 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  box-shadow: 0 8px 28px rgba(16, 16, 16, 0.05);
+}
+
+.jw-closing-copy {
+  max-width: 600px;
+}
+
+.jw-closing-copy h2 {
+  margin-bottom: 10px;
+}
+
+.jw-closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* ---------- Footer ---------- */
+.jw-footer {
+  margin-top: auto;
+  background: var(--ink, #101010);
+  color: #FFFFFF;
+  padding: 36px 0;
+}
+
+.jw-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 32px;
+}
+
+.jw-footer-logo {
+  display: block;
+  height: 28px;
+  width: auto;
+}
+
+.jw-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.jw-footer-links a {
+  color: #E5E3DE;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.jw-footer-links a:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.jw-footer-note {
+  width: 100%;
+  font-size: 13px;
+  color: #9A99A1;
+}
+
+/* ---------- Bilah aksi bawah khusus HP (terasa seperti aplikasi) ---------- */
+.jw-mobile-dock {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .jw-benefits,
+  .jw-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .jw-roles-panel {
+    grid-template-columns: 1fr;
+    padding: 32px 28px;
+  }
+
+  .jw-closing {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 32px 28px;
+  }
+}
+
+@media (max-width: 767px) {
+  .jw-page {
+    padding-bottom: 84px;
+  }
+
+  .jw-header-inner {
+    height: 60px;
+  }
+
+  .jw-header-logo {
+    height: 24px;
+  }
+
+  .jw-header-tag {
+    font-size: 15px;
+  }
+
+  .jw-nav-link {
+    display: none;
+  }
+
+  .jw-header-nav .jw-btn-paper {
+    display: none;
+  }
+
+  .jw-hero-section {
+    padding-top: 16px;
+  }
+
+  .jw-hero {
+    border-radius: 18px;
+    padding: 28px 22px;
+    background-position: 68% 22%;
+  }
+
+  .jw-hero-brand {
+    height: 38px;
+    margin-bottom: 18px;
+  }
+
+  .jw-hero h1 {
+    font-size: clamp(40px, 12vw, 56px);
+  }
+
+  .jw-hero-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .jw-hero-actions .jw-btn {
+    width: 100%;
+    min-height: 50px;
+    border-radius: 14px;
+  }
+
+  .jw-section {
+    padding-top: 34px;
+  }
+
+  .jw-benefit-card,
+  .jw-steps li {
+    padding: 20px;
+    border-radius: 18px;
+  }
+
+  .jw-roles-panel {
+    padding: 24px 20px;
+    border-radius: 18px;
+    gap: 20px;
+  }
+
+  .jw-roles-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .jw-closing {
+    margin-top: 34px;
+    margin-bottom: 34px;
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+
+  .jw-closing-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .jw-closing-actions .jw-btn {
+    width: 100%;
+    min-height: 50px;
+    border-radius: 14px;
+  }
+
+  .jw-footer {
+    padding: 28px 0 36px;
+  }
+
+  .jw-mobile-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 10px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(248, 247, 244, 0.94);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line, #E5E3DE);
+    box-shadow: 0 -8px 24px rgba(16, 16, 16, 0.08);
+  }
+
+  .jw-mobile-dock .jw-btn {
+    min-height: 48px;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+}

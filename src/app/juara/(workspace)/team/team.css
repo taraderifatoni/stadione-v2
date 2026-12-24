@@ -1,0 +1,551 @@
+/* Halaman Tim JUARA (/juara/team) — mengikuti Stadione Brand Kit v3.
+ * Terpisah dari juara.css agar bebas konflik dengan perubahan layout lain.
+ */
+
+.jt-page {
+  --jt-ink: var(--ink, #101010);
+  --jt-graphite: var(--graphite, #1B1B1E);
+  --jt-paper: var(--paper, #F8F7F4);
+  --jt-line: var(--line, #E5E3DE);
+  --jt-muted: var(--muted-ink, #59585F);
+  --jt-maroon: var(--maroon, #84102D);
+  --jt-crimson: var(--crimson, #FF304F);
+  --jt-crimson-text: var(--crimson-text, #D91A3C);
+  --jt-success: var(--success, #16794A);
+  --jt-warning: var(--warning, #9A5B00);
+  --jt-danger: var(--danger, #C8102E);
+  font-family: var(--font-brand, "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif);
+  color: var(--jt-ink);
+  display: grid;
+  gap: 20px;
+}
+
+.jt-page *,
+.jt-page *::before,
+.jt-page *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Header halaman ---------- */
+.jt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.jt-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--jt-muted);
+  margin: 0 0 6px;
+}
+
+.jt-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 3px;
+  background: var(--jt-crimson);
+}
+
+.jt-title {
+  font-family: var(--font-display, "Barlow Condensed", "Barlow", sans-serif);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(30px, 3.6vw, 44px);
+  line-height: 0.96;
+  margin: 0 0 6px;
+  color: var(--jt-ink);
+}
+
+.jt-title span {
+  color: var(--jt-crimson);
+}
+
+.jt-sub {
+  margin: 0;
+  font-size: 15px;
+  color: var(--jt-muted);
+  max-width: 58ch;
+}
+
+/* ---------- Ringkasan angka ---------- */
+.jt-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.jt-stat {
+  background: #FFFFFF;
+  border: 1px solid var(--jt-line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jt-stat-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--jt-muted);
+}
+
+.jt-stat-val {
+  font-family: var(--font-display, "Barlow Condensed", "Barlow", sans-serif);
+  font-weight: 800;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--jt-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Grid utama ---------- */
+.jt-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 390px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.jt-card {
+  background: #FFFFFF;
+  border: 1px solid var(--jt-line);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 6px 24px rgba(16, 16, 16, 0.04);
+}
+
+.jt-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.jt-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display, "Barlow Condensed", "Barlow", sans-serif);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 24px;
+  line-height: 1.05;
+  margin: 0;
+  color: var(--jt-ink);
+}
+
+.jt-card-desc {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--jt-muted);
+  line-height: 1.5;
+}
+
+/* ---------- Formulir undang ---------- */
+.jt-form {
+  display: grid;
+  gap: 16px;
+}
+
+.jt-field {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--jt-ink);
+}
+
+.jt-input,
+.jt-select {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--jt-line);
+  background: #F4F4F5;
+  color: var(--jt-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.jt-input::placeholder {
+  color: #84838B;
+  font-weight: 400;
+}
+
+.jt-input:focus,
+.jt-select:focus {
+  background: #FFFFFF;
+  border-color: var(--jt-ink);
+  outline: 3px solid var(--jt-crimson);
+  outline-offset: 2px;
+}
+
+.jt-role-hint {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--jt-paper);
+  border: 1px solid var(--jt-line);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--jt-muted);
+  line-height: 1.45;
+}
+
+/* ---------- Tombol ---------- */
+.jt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 11px 18px;
+  border-radius: 10px;
+  border: 1.5px solid var(--jt-line);
+  background: #FFFFFF;
+  color: var(--jt-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 0.15s ease, background 0.15s ease, transform 0.08s ease;
+}
+
+.jt-btn:hover:not(:disabled) {
+  background: var(--jt-paper);
+}
+
+.jt-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.jt-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.jt-btn-primary {
+  background: var(--jt-maroon);
+  border-color: var(--jt-maroon);
+  color: #FFFFFF;
+  width: 100%;
+}
+
+.jt-btn-primary:hover:not(:disabled) {
+  background: var(--jt-maroon);
+  filter: brightness(0.9);
+}
+
+.jt-btn-sm {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+/* ---------- Banner status ---------- */
+.jt-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.jt-banner svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.jt-banner-success {
+  background: #ECF7F1;
+  border: 1px solid #B6DEC8;
+  color: var(--jt-success);
+}
+
+.jt-banner-error {
+  background: #FDF1F3;
+  border: 1px solid #F2BDC6;
+  color: var(--jt-danger);
+}
+
+.jt-banner-info {
+  background: #F4F4F6;
+  border: 1px solid var(--jt-line);
+  color: var(--jt-ink);
+}
+
+/* ---------- Daftar anggota (tabel desktop + kartu HP) ---------- */
+.jt-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.jt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.jt-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--jt-muted);
+  padding: 0 12px 12px 0;
+  border-bottom: 1px solid var(--jt-line);
+}
+
+.jt-table td {
+  padding: 14px 12px 14px 0;
+  border-bottom: 1px solid #EFECE6;
+  vertical-align: middle;
+}
+
+.jt-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.jt-member-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.jt-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--jt-ink);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.jt-email {
+  font-weight: 600;
+  color: var(--jt-ink);
+  overflow-wrap: anywhere;
+}
+
+.jt-role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--jt-paper);
+  border: 1px solid var(--jt-line);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--jt-ink);
+  white-space: nowrap;
+}
+
+.jt-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.jt-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.jt-status-active {
+  background: #ECF7F1;
+  color: var(--jt-success);
+}
+
+.jt-status-pending {
+  background: #FFF6E5;
+  color: var(--jt-warning);
+}
+
+.jt-status-muted {
+  background: #F1F0EE;
+  color: var(--jt-muted);
+}
+
+.jt-mobile-list {
+  display: none;
+}
+
+/* ---------- Kondisi khusus (403 / 501 / kosong / muat) ---------- */
+.jt-state-box {
+  background: #FFFFFF;
+  border: 1px solid var(--jt-line);
+  border-radius: 16px;
+  padding: 36px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 560px;
+  margin: 8px auto;
+}
+
+.jt-state-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--jt-paper);
+  border: 1px solid var(--jt-line);
+  color: var(--jt-maroon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jt-state-box h3 {
+  font-family: var(--font-display, "Barlow Condensed", "Barlow", sans-serif);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 28px;
+  line-height: 1.04;
+  margin: 0;
+  color: var(--jt-ink);
+}
+
+.jt-state-box p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--jt-muted);
+  max-width: 44ch;
+  line-height: 1.55;
+}
+
+.jt-empty {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--jt-muted);
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.jt-empty p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.jt-skeleton-list {
+  display: grid;
+  gap: 12px;
+}
+
+.jt-skeleton-row {
+  height: 52px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #EFECE6 25%, #F8F7F4 50%, #EFECE6 75%);
+  background-size: 200% 100%;
+  animation: jt-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes jt-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (max-width: 980px) {
+  .jt-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .jt-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .jt-stat {
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .jt-stat-label {
+    font-size: 10px;
+  }
+
+  .jt-stat-val {
+    font-size: 26px;
+  }
+
+  .jt-card {
+    padding: 18px;
+    border-radius: 18px;
+  }
+
+  .jt-input,
+  .jt-select,
+  .jt-btn-primary {
+    min-height: 50px;
+    border-radius: 14px;
+  }
+
+  .jt-table-wrap {
+    display: none;
+  }
+
+  .jt-mobile-list {
+    display: grid;
+    gap: 10px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .jt-mobile-item {
+    border: 1px solid var(--jt-line);
+    border-radius: 14px;
+    padding: 14px;
+    background: var(--jt-paper);
+    display: grid;
+    gap: 10px;
+  }
+
+  .jt-mobile-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-left: 48px;
+  }
+}
