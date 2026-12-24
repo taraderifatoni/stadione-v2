@@ -1,44 +1,169 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
-import { TopBar } from "@/components/shared/TopBar"
+import { useEffect, useMemo, useState } from "react"
+import Link from "next/link"
+import { Building2, ClipboardCheck, Search } from "lucide-react"
 import { C } from "@/lib/design"
-import { ChevronLeft, Plus, Search } from "lucide-react"
-
-const StatusDot = ({ color }: any) => <span style={{ width: 8, height: 8, borderRadius: 4, background: color, display: "inline-block" }} />
-const Badge = ({ children }: any) => <span style={{ fontSize: 11, fontWeight: 600, padding: "3px 8px", borderRadius: 6, background: C.primary + "22", color: C.primaryLight }}>{children}</span>
+import {
+  type VenueListItem,
+  buildWorkspaceHref,
+  filterVenues,
+  formatDomainLabel,
+  parseActiveDomains,
+} from "@/components/admin/admin-helpers"
+import {
+  ADMIN_INPUT_STYLE,
+  ADMIN_PRIMARY_BTN_STYLE,
+  AdminEmptyState,
+  AdminErrorBanner,
+  AdminLoadingState,
+  AdminStatusBadge,
+} from "@/components/admin/AdminUI"
 
 export default function AdminVenues() {
-  const router = useRouter()
-  const [venues, setVenues] = useState<any[]>([])
+  const [venues, setVenues] = useState<VenueListItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [query, setQuery] = useState("")
   const [error, setError] = useState("")
 
   useEffect(() => {
     fetch("https://api.stadione.pro/rest/v1/venues?select=*&order=created_at.desc&limit=50", {
-      headers: {"apikey":"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc4NTI1MjYwMCwiZXhwIjo0OTQwOTI2MjAwLCJyb2xlIjoiYW5vbiJ9.WoeLAuy5jLAlVVQfKJKIIrb870Bt3ZwKtmyBvvksLBY"}
-    }).then(r => r.json()).then(setVenues).catch(e => setError("Gagal memuat: " + e.message))
+      headers: {
+        apikey: "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc4NTI1MjYwMCwiZXhwIjo0OTQwOTI2MjAwLCJyb2xlIjoiYW5vbiJ9.WoeLAuy5jLAlVVQfKJKIIrb870Bt3ZwKtmyBvvksLBY",
+      },
+    })
+      .then((r) => r.json())
+      .then((data: unknown) => {
+        if (Array.isArray(data)) {
+          setVenues(data as VenueListItem[])
+        } else {
+          setError("Gagal memuat daftar venue.")
+        }
+      })
+      .catch((e: Error) => setError("Gagal memuat daftar venue: " + e.message))
+      .finally(() => setLoading(false))
   }, [])
 
-  return <div>
-    <TopBar title="Kelola venue" left={<ChevronLeft size={20} color={C.text} onClick={() => router.back()} style={{ cursor: "pointer" }} />} right={<Plus size={20} color={C.primaryLight} />} />
-    <div style={{ padding: "0 16px 16px" }}>
-      <div style={{ position: "relative", marginBottom: 14 }}>
-        <Search size={16} color={C.textMuted} style={{ position: "absolute", left: 12, top: 12 }} />
-        <input placeholder="Cari venue..." style={{ width: "100%", padding: "10px 12px 10px 36px", background: C.elevated, border: `1px solid ${C.border}`, borderRadius: 10, color: C.text, fontSize: 14, outline: "none", boxSizing: "border-box" }} />
-      </div>
-      {error && <div style={{ padding: 16, color: C.danger, fontSize: 13 }}>{error}</div>}
-      {venues.length === 0 && !error ? (
-        <div style={{ textAlign: "center", padding: 40, color: C.textMuted }}>Memuat venue...</div>
-      ) : venues.map((v: any) => (
-        <div key={v.id} onClick={() => router.push(`/admin/w/${v.slug}`)} style={{ background: C.surface, borderRadius: 14, padding: 16, border: `1px solid ${C.border}`, marginBottom: 10, cursor: "pointer" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", marginBottom: 8 }}>
-            <div><div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{v.name}</div><div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>{v.city || "Yogyakarta"}</div></div>
-            <StatusDot color={v.status === "active" ? "#4CAF50" : "#FFB300"} />
-          </div>
-          <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{(typeof v.active_domains === "string" ? JSON.parse(v.active_domains) : v.active_domains || ["booking"]).map((d: string) => <Badge key={d}>{d}</Badge>)}</div>
+  const filtered = useMemo(() => filterVenues(venues, query), [venues, query])
+
+  return (
+    <div style={{ padding: 16 }}>
+      <div
+        style={{
+          display: "flex",
+          gap: 8,
+          marginBottom: 14,
+          flexWrap: "wrap",
+          alignItems: "center",
+        }}
+      >
+        <div style={{ position: "relative", flex: "1 1 200px", minWidth: 0 }}>
+          <Search
+            size={16}
+            color={C.textMuted}
+            style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}
+          />
+          <input
+            type="search"
+            aria-label="Cari venue berdasarkan nama atau kota"
+            placeholder="Cari nama atau kota venue…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            style={{ ...ADMIN_INPUT_STYLE, paddingLeft: 36 }}
+          />
         </div>
-      ))}
+        <Link href="/admin/venue-applications" style={{ ...ADMIN_PRIMARY_BTN_STYLE, flexShrink: 0 }}>
+          <ClipboardCheck size={16} />
+          <span>Pengajuan</span>
+        </Link>
+      </div>
+
+      {error && <AdminErrorBanner message={error} />}
+
+      {loading ? (
+        <AdminLoadingState label="Memuat daftar venue…" count={4} />
+      ) : venues.length === 0 ? (
+        <AdminEmptyState
+          icon={Building2}
+          title="Belum ada venue terdaftar"
+          description="Setujui pengajuan pengelola baru agar venue tampil dan bisa dikelola di sini."
+          actionLabel="Cek pengajuan venue"
+          actionHref="/admin/venue-applications"
+        />
+      ) : filtered.length === 0 ? (
+        <AdminEmptyState
+          icon={Search}
+          title="Venue tidak ditemukan"
+          description={`Tidak ada venue yang cocok dengan kata kunci "${query}".`}
+          actionLabel="Hapus pencarian"
+          onAction={() => setQuery("")}
+        />
+      ) : (
+        filtered.map((v) => {
+          const domains = parseActiveDomains(v.active_domains)
+          return (
+            <Link
+              key={v.id}
+              href={buildWorkspaceHref(v.slug || "")}
+              style={{
+                display: "block",
+                textDecoration: "none",
+                background: C.surface,
+                borderRadius: 14,
+                padding: 16,
+                border: `1px solid ${C.border}`,
+                marginBottom: 10,
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "flex-start",
+                  gap: 10,
+                  marginBottom: 8,
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div
+                    style={{
+                      fontSize: 15,
+                      fontWeight: 700,
+                      color: C.text,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {v.name || "Venue"}
+                  </div>
+                  <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>
+                    {v.city || "Kota belum diisi"}
+                  </div>
+                </div>
+                <AdminStatusBadge status={v.status || "pending"} />
+              </div>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {domains.map((d) => (
+                  <span
+                    key={d}
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 600,
+                      padding: "3px 8px",
+                      borderRadius: 6,
+                      background: `${C.primary}22`,
+                      color: C.primaryLight,
+                    }}
+                  >
+                    {formatDomainLabel(d)}
+                  </span>
+                ))}
+              </div>
+            </Link>
+          )
+        })
+      )}
     </div>
-  </div>
+  )
 }
