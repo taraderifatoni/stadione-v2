@@ -423,7 +423,7 @@ export default function StudioPage() {
 
       {!me && (
         <div className="m-studio-guest-banner" style={{ marginBottom: 16 }}>
-          <NeedLogin title="Tamu bebas mencoba Studio" />
+          <NeedLogin title="Coba dulu, masuk saat mau menyimpan" />
         </div>
       )}
 
