@@ -1,5 +1,3 @@
-import { createClient } from "@/lib/supabase/client"
-
 export interface Promo {
   id: string
   venue_id: string
@@ -14,32 +12,19 @@ export interface Promo {
   is_active: boolean
 }
 
-export async function validatePromo(venueId: string, code: string, totalHours: number) {
-  const supabase = createClient()
-
-  const { data } = await supabase
-    .from("promos")
-    .select("*")
-    .eq("venue_id", venueId)
-    .eq("code", code.toUpperCase())
-    .eq("is_active", true)
-    .lte("valid_from", new Date().toISOString())
-    .gte("valid_until", new Date().toISOString())
-    .single()
-
-  if (!data) return { valid: false, error: "Kode promo tidak ditemukan atau sudah kadaluarsa" }
-
-  const promo = data as Promo
-
-  if (promo.max_usage && promo.current_usage >= promo.max_usage) {
-    return { valid: false, error: "Kuota promo sudah habis" }
+export async function validatePromo(venueId: string, code: string, totalHours: number): Promise<{ valid: boolean; error?: string; promo?: Promo }> {
+  // Server lookup: the promos table is not readable by customers (see migration 20261223000001).
+  try {
+    const res = await fetch("/api/booking/promo", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ venueId, code, hours: totalHours }),
+    })
+    const data = await res.json()
+    if (!data.valid) return { valid: false, error: data.error || "Kode promo tidak valid" }
+    return { valid: true, promo: data.promo as Promo }
+  } catch {
+    return { valid: false, error: "Gagal memeriksa kode promo" }
   }
-
-  if (totalHours < promo.min_booking_hours) {
-    return { valid: false, error: `Minimal booking ${promo.min_booking_hours} jam untuk promo ini` }
-  }
-
-  return { valid: true, promo }
 }
 
 export function applyPromo(basePrice: number, promo: Promo): { discount: number; finalPrice: number } {
