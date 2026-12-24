@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { getRequestUser } from "@/lib/booking/server-booking"
 import { reconcilePayment, type PendingPayment } from "@/lib/payment/reconcile"
+import { checkDokuStatus } from "@/lib/doku/client"
 
 /**
  * GET /api/payment/status?bookingId= | ?memberId=  (owner only)
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
 
   let paymentStatus: string = payment?.status || "none"
   if (payment && payment.status === "pending") {
-    const result = await reconcilePayment(admin, payment as PendingPayment)
+    const result = await reconcilePayment(admin, payment as PendingPayment, checkDokuStatus)
     if (result === "paid") paymentStatus = "paid"
     else if (result === "failed") paymentStatus = "failed"
   }

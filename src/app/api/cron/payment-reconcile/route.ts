@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { requireWorkerSecret } from "@/lib/worker-auth"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { reconcilePayment, type PendingPayment } from "@/lib/payment/reconcile"
+import { checkDokuStatus } from "@/lib/doku/client"
 
 /**
  * GET /api/cron/payment-reconcile (worker secret). Every few minutes: pending payments from the last 3 hours
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
 
   const summary: Record<string, number> = {}
   for (const row of (rows || []) as PendingPayment[]) {
-    const result = await reconcilePayment(admin, row)
+    const result = await reconcilePayment(admin, row, checkDokuStatus)
     summary[result] = (summary[result] || 0) + 1
   }
   return NextResponse.json({ checked: rows?.length || 0, ...summary })

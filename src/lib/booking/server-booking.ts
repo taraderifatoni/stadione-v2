@@ -46,7 +46,7 @@ export async function releaseStalePending(admin: SupabaseClient, courtId: string
   const { data: slots } = await admin.from("court_slots").select("id").eq("court_id", courtId)
   const ids = (slots || []).map((s: any) => s.id)
   if (!ids.length) return
-  await admin.from("bookings").update({ status: "cancelled", updated_at: new Date().toISOString() })
+  await admin.from("bookings").update({ status: "cancelled", cancelled_reason: "unpaid_timeout", updated_at: new Date().toISOString() })
     .in("court_slot_id", ids).eq("booking_date", date).eq("status", "pending").lt("created_at", cutoff)
 }
 
@@ -68,28 +68,3 @@ export async function findFreeSlotIds(admin: SupabaseClient, courtId: string, da
   return ids.filter((id: string) => !taken.has(id))
 }
 
-/**
- * Marks a booking confirmed after a verified payment. Also revives a booking that was auto-cancelled
- * while unpaid (paid after the hold expired) if its slot is still free; if the slot was re-booked the
- * DB exclusion constraint refuses and we report "slot_taken" so the payment can be refunded/handled.
- * Increments promo usage only on the first transition.
- */
-export async function confirmPaidBooking(admin: SupabaseClient, bookingId: string): Promise<"confirmed" | "already" | "slot_taken" | "error"> {
-  const { data: bk, error } = await admin.from("bookings")
-    .update({ status: "confirmed", updated_at: new Date().toISOString() })
-    .eq("id", bookingId).in("status", ["pending", "cancelled"]).select("promo_id").maybeSingle()
-  if (error) {
-    if ((error as { code?: string }).code === "23P01") {
-      console.error(`[payment] PAID BUT SLOT TAKEN booking=${bookingId}: needs manual refund/rebook`)
-      return "slot_taken"
-    }
-    console.error("[payment] confirm booking failed", error.message)
-    return "error"
-  }
-  if (!bk) return "already"
-  if (bk.promo_id) {
-    const { data: promo } = await admin.from("promos").select("current_usage").eq("id", bk.promo_id).maybeSingle()
-    if (promo) await admin.from("promos").update({ current_usage: (promo.current_usage || 0) + 1 }).eq("id", bk.promo_id)
-  }
-  return "confirmed"
-}
