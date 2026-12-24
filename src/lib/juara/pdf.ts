@@ -1,6 +1,7 @@
 import { jsPDF } from "jspdf"
 import autoTable from "jspdf-autotable"
 import type { generatePlaybookSummary } from "./playbook.ts"
+import { juaraLabel } from "./labels.ts"
 
 type Summary = ReturnType<typeof generatePlaybookSummary>
 type GStateLike = Parameters<jsPDF["setGState"]>[0]
@@ -52,9 +53,9 @@ export async function buildBoardroomPdf(summary: Summary, meta: PdfIdentityMeta)
   doc.setTextColor(15, 23, 42)
 
   doc.setFontSize(16)
-  doc.text("Master Club Playbook — JUARA.STADIONE.PRO", 14, 26)
+  doc.text("Master Club Playbook — Stadione JUARA", 14, 26)
   doc.setFontSize(10)
-  doc.text(`Horizon: ${summary.horizonYears} tahun | Tactical DNA: ${summary.tacticalDna}`, 14, 34)
+  doc.text(`Horizon: ${summary.horizonYears} tahun | Gaya Bermain: ${juaraLabel(summary.tacticalDna)}`, 14, 34)
   doc.text(`Total slot skuad: ${summary.totalSlots}`, 14, 40)
 
   autoTable(doc, {
@@ -73,8 +74,8 @@ export async function buildBoardroomPdf(summary: Summary, meta: PdfIdentityMeta)
   })
   autoTable(doc, {
     startY: ext.lastAutoTable.finalY + 8,
-    head: [["SCR Status", "Nilai"]],
-    body: [["Status", summary.scrStatus]],
+    head: [["Rasio Biaya Skuad", "Status"]],
+    body: [["Status", juaraLabel(summary.scrStatus)]],
   })
 
   addWatermark()

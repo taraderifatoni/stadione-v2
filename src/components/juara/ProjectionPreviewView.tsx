@@ -35,6 +35,7 @@ import {
   type ProjectionPreviewApiSuccess,
   type SamplePresetId,
 } from "./projection-helpers"
+import { juaraLabel } from "@/lib/juara/labels"
 
 export interface ProjectionPreviewViewProps {
   /** Optional preloaded response (used by tests or preview harnesses). */
@@ -49,6 +50,35 @@ export interface ProjectionPreviewViewProps {
   /** Skip initial /api/juara/v1/clubs/me lookup (useful in isolated tests). */
   skipClubLookup?: boolean
 }
+
+const MONTH_NAMES = [
+  "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+  "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+]
+
+const START_PERIOD_OPTIONS = (() => {
+  const opts: { value: string; label: string }[] = []
+  for (let year = 2025; year <= 2028; year++) {
+    for (let month = 1; month <= 12; month++) {
+      const value = `${year}-${String(month).padStart(2, "0")}`
+      opts.push({ value, label: `${MONTH_NAMES[month - 1]} ${year}` })
+    }
+  }
+  return opts
+})()
+
+const HORIZON_OPTIONS = [1, 2, 3, 4, 5, 6, 9, 12, 18, 24, 36]
+
+const OPENING_CASH_OPTIONS = [
+  { value: "500000000", label: "Rp 500 Juta" },
+  { value: "1000000000", label: "Rp 1 Miliar" },
+  { value: "1200000000", label: "Rp 1,2 Miliar" },
+  { value: "1500000000", label: "Rp 1,5 Miliar" },
+  { value: "2500000000", label: "Rp 2,5 Miliar" },
+  { value: "5000000000", label: "Rp 5 Miliar" },
+  { value: "10000000000", label: "Rp 10 Miliar" },
+  { value: "25000000000", label: "Rp 25 Miliar" },
+]
 
 async function defaultSubmitPreview(payload: Record<string, unknown>): Promise<{
   status: number
@@ -94,7 +124,6 @@ export default function ProjectionPreviewView({
         const resolvedClubId = String(data.membership.clubId)
         setClubId(resolvedClubId)
         setClubName(typeof data.membership.clubName === "string" ? data.membership.clubName : null)
-        // Align the untouched initial sample preset to the active session's clubId.
         const aligned = createSamplePreset("healthy", resolvedClubId)
         setRawJson(JSON.stringify(aligned.payload, null, 2))
       })
@@ -130,18 +159,6 @@ export default function ProjectionPreviewView({
       if (Number.isInteger(parsed) && parsed >= 1 && parsed <= W08_MAX_HORIZON_UI) {
         const computed = computeAsOfMonthEnd(startPeriod, parsed)
         if (computed) setAsOfDate(computed)
-      }
-      markStale()
-    },
-    [startPeriod, markStale]
-  )
-
-  const handleAsOfChange = useCallback(
-    (nextAsOf: string) => {
-      setAsOfDate(nextAsOf)
-      const derived = deriveHorizonMonths(startPeriod, nextAsOf)
-      if (derived !== null && derived <= W08_MAX_HORIZON_UI) {
-        setHorizonMonths(String(derived))
       }
       markStale()
     },
@@ -204,14 +221,14 @@ export default function ProjectionPreviewView({
         setApiError({
           ok: false,
           code: "INVALID_ENVELOPE",
-          error: "Respons pratinjau tidak sesuai kontrak W08.",
+          error: "Respons simulasi belum dapat diproses. Silakan coba lagi.",
         })
       }
     } catch {
       setApiError({
         ok: false,
         code: "NETWORK_ERROR",
-        error: "Tidak dapat terhubung ke endpoint pratinjau proyeksi.",
+        error: "Tidak dapat terhubung ke layanan proyeksi.",
       })
     } finally {
       setLoading(false)
@@ -222,25 +239,33 @@ export default function ProjectionPreviewView({
   const derivedHorizon = deriveHorizonMonths(startPeriod, asOfDate)
   const errorMeta = apiError ? describeErrorCode(apiError.code) : null
 
+  const hasCustomStart = !START_PERIOD_OPTIONS.some((o) => o.value === startPeriod)
+  const horizonNum = Number(horizonMonths)
+  const horizonList =
+    Number.isInteger(horizonNum) && horizonNum >= 1 && !HORIZON_OPTIONS.includes(horizonNum)
+      ? [...HORIZON_OPTIONS, horizonNum].sort((a, b) => a - b)
+      : HORIZON_OPTIONS
+  const hasCustomCash = !OPENING_CASH_OPTIONS.some((o) => o.value === openingCashRupiah)
+
   return (
     <div className="ju-proj">
-      {/* BRANDING BANNER ONLY: monochrome dark surface + single crimson accent */}
-      <section className="ju-proj-hero" aria-labelledby="w08-hero-title">
+      {/* BRANDING BANNER: monochrome Ink/Graphite + single Crimson accent */}
+      <section className="ju-proj-hero" aria-labelledby="proj-hero-title">
         <div className="ju-proj-hero-copy">
-          <p className="ju-proj-kicker">JUARA W08 · PROYEKSI BULANAN</p>
-          <h2 id="w08-hero-title" className="ju-proj-title">
-            Pratinjau Arus Kas &amp; SCR
+          <p className="ju-proj-kicker">STADIONE JUARA · PROYEKSI BULANAN</p>
+          <h2 id="proj-hero-title" className="ju-proj-title">
+            Simulasi Arus Kas &amp; Biaya Skuad
           </h2>
           <p className="ju-proj-subtitle">
-            Uji proyeksi bulanan dari event finansial W07 secara deterministik. Mode pratinjau ini
-            tidak menulis database dan menerapkan pembatasan DTO sesuai peran keanggotaan
-            {clubName ? ` (${clubName})` : ""}.
+            Lihat gambaran arus kas bulanan, pendapatan, beban, dan rasio biaya skuad klub
+            {clubName ? ` (${clubName})` : ""} sebelum mengambil keputusan. Mode simulasi ini tidak
+            mengubah data tersimpan klub.
           </p>
         </div>
         <div className="ju-proj-hero-actions">
           <span className="ju-proj-hero-tag">
             <ShieldCheck size={18} aria-hidden="true" />
-            PREVIEW ONLY · TANPA TULIS DB
+            MODE SIMULASI AMAN
           </span>
           <button
             type="button"
@@ -249,19 +274,19 @@ export default function ProjectionPreviewView({
             disabled={loading}
           >
             <Play size={18} aria-hidden="true" />
-            {loading ? "Menghitung..." : "Jalankan Pratinjau"}
+            {loading ? "Menghitung..." : "Jalankan Simulasi"}
           </button>
         </div>
       </section>
 
       {/* INPUT & PARAMETERS PANEL */}
-      <section className="ju-proj-panel" data-accent="maroon" aria-labelledby="w08-input-heading">
+      <section className="ju-proj-panel" data-accent="maroon" aria-labelledby="proj-input-heading">
         <div className="ju-proj-section-head">
-          <h3 id="w08-input-heading" className="ju-proj-heading">
+          <h3 id="proj-input-heading" className="ju-proj-heading">
             <span className="ju-proj-heading-icon" data-tone="maroon" aria-hidden="true">
               <FileJson size={20} />
             </span>
-            Input Event W07 &amp; Parameter Horizon
+            Parameter &amp; Data Keuangan
           </h3>
           <span
             className="ju-proj-horizon-pill"
@@ -269,8 +294,8 @@ export default function ProjectionPreviewView({
           >
             <CalendarRange size={18} aria-hidden="true" />
             {monthEndValid && derivedHorizon !== null
-              ? `${startPeriod} s.d. ${asOfDate.slice(0, 7)} (${derivedHorizon} bulan · akhir bulan valid)`
-              : "Periksa format periode & akhir bulan as-of"}
+              ? `${startPeriod} s.d. ${asOfDate.slice(0, 7)} (${derivedHorizon} bulan)`
+              : "Periksa periode simulasi"}
           </span>
         </div>
 
@@ -283,91 +308,102 @@ export default function ProjectionPreviewView({
         >
           <div className="ju-proj-controls-grid">
             <div className="ju-proj-field">
-              <label htmlFor="w08-start-period" className="ju-proj-label">
-                Periode Mulai (YYYY-MM)
+              <label htmlFor="proj-start-period" className="ju-proj-label">
+                Bulan Mulai
               </label>
-              <input
-                id="w08-start-period"
+              <select
+                id="proj-start-period"
                 name="startPeriod"
-                type="text"
-                inputMode="numeric"
                 className="ju-proj-input"
                 value={startPeriod}
                 onChange={(e) => handleStartPeriodChange(e.target.value)}
-                placeholder="2026-07"
                 disabled={loading}
-              />
-              <p className="ju-proj-hint">Bulan awal horizon proyeksi.</p>
+              >
+                {hasCustomStart && <option value={startPeriod}>{startPeriod}</option>}
+                {START_PERIOD_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <p className="ju-proj-hint">Bulan awal simulasi proyeksi.</p>
             </div>
 
             <div className="ju-proj-field">
-              <label htmlFor="w08-horizon-months" className="ju-proj-label">
-                Horizon (Bulan, 1–{W08_MAX_HORIZON_UI})
+              <label htmlFor="proj-horizon-months" className="ju-proj-label">
+                Lama Simulasi
               </label>
-              <input
-                id="w08-horizon-months"
+              <select
+                id="proj-horizon-months"
                 name="horizonMonths"
-                type="number"
-                min={1}
-                max={W08_MAX_HORIZON_UI}
-                step={1}
                 className="ju-proj-input"
                 value={horizonMonths}
                 onChange={(e) => handleHorizonChange(e.target.value)}
                 disabled={loading}
-              />
-              <p className="ju-proj-hint">Otomatis menghitung tanggal akhir bulan as-of.</p>
+              >
+                {horizonList.map((m) => (
+                  <option key={m} value={String(m)}>
+                    {m} bulan
+                  </option>
+                ))}
+              </select>
+              <p className="ju-proj-hint">Tanggal akhir bulan dihitung otomatis.</p>
             </div>
 
             <div className="ju-proj-field">
-              <label htmlFor="w08-as-of-date" className="ju-proj-label">
-                As-Of Akhir Bulan (YYYY-MM-DD)
+              <label htmlFor="proj-as-of-date" className="ju-proj-label">
+                Tanggal Akhir Periode
               </label>
               <input
-                id="w08-as-of-date"
+                id="proj-as-of-date"
                 name="asOfDate"
                 type="text"
-                inputMode="numeric"
                 className="ju-proj-input"
                 value={asOfDate}
-                onChange={(e) => handleAsOfChange(e.target.value)}
-                placeholder="2026-09-30"
+                readOnly
+                aria-readonly="true"
                 disabled={loading}
               />
-              <p className="ju-proj-hint">Wajib hari terakhir bulan kalender.</p>
+              <p className="ju-proj-hint">Otomatis mengikuti akhir bulan.</p>
             </div>
 
             <div className="ju-proj-field">
-              <label htmlFor="w08-opening-cash" className="ju-proj-label">
-                Kas Awal (IDR, untuk array event)
+              <label htmlFor="proj-opening-cash" className="ju-proj-label">
+                Kas Awal Klub
               </label>
-              <input
-                id="w08-opening-cash"
+              <select
+                id="proj-opening-cash"
                 name="openingCashRupiah"
-                type="text"
-                inputMode="numeric"
                 className="ju-proj-input"
                 value={openingCashRupiah}
                 onChange={(e) => {
                   setOpeningCashRupiah(e.target.value)
                   markStale()
                 }}
-                placeholder="2500000000"
                 disabled={loading}
-              />
-              <p className="ju-proj-hint">Dipakai jika menempel array event W07 mentah.</p>
+              >
+                {hasCustomCash && (
+                  <option value={openingCashRupiah}>Rp {Number(openingCashRupiah || 0).toLocaleString("id-ID")}</option>
+                )}
+                {OPENING_CASH_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <p className="ju-proj-hint">Dipakai untuk daftar transaksi langsung.</p>
             </div>
           </div>
 
-          <div className="ju-proj-preset-bar" role="group" aria-label="Contoh payload sintetis">
-            <span className="ju-proj-preset-label">Muat contoh sintetis:</span>
+          <div className="ju-proj-preset-bar" role="group" aria-label="Pilih skenario contoh">
+            <span className="ju-proj-preset-label">Pilih skenario contoh:</span>
             <button
               type="button"
               className="ju-proj-btn ju-proj-btn-success"
               onClick={() => applyPreset("healthy")}
               disabled={loading}
             >
-              Contoh Lengkap (SCR Hijau)
+              Skenario Sehat (SCR Aman)
             </button>
             <button
               type="button"
@@ -375,7 +411,7 @@ export default function ProjectionPreviewView({
               onClick={() => applyPreset("unavailable")}
               disabled={loading}
             >
-              Contoh SCR Unavailable
+              Skenario Tanpa Pendapatan
             </button>
             <button
               type="button"
@@ -383,16 +419,16 @@ export default function ProjectionPreviewView({
               onClick={() => applyPreset("supersedes")}
               disabled={loading}
             >
-              Contoh Error Supersedes
+              Skenario Data Revisi
             </button>
           </div>
 
           <div className="ju-proj-field">
-            <label htmlFor="w08-events-json" className="ju-proj-label">
-              Tempel JSON Event W07 atau Payload Proyeksi W08
+            <label htmlFor="proj-events-json" className="ju-proj-label">
+              Rincian Transaksi Keuangan (Format JSON)
             </label>
             <textarea
-              id="w08-events-json"
+              id="proj-events-json"
               name="eventsJson"
               className="ju-proj-textarea"
               value={rawJson}
@@ -400,21 +436,21 @@ export default function ProjectionPreviewView({
                 setRawJson(e.target.value)
                 markStale()
               }}
-              aria-describedby="w08-json-hint"
+              aria-describedby="proj-json-hint"
               spellCheck={false}
               disabled={loading}
             />
-            <p id="w08-json-hint" className="ju-proj-hint">
-              Mendukung objek payload W08 lengkap maupun array event W07 langsung. Kontrol Periode
-              Mulai dan As-Of di atas akan diterapkan saat mengirim pratinjau. Batas ukuran body 1
-              MB.
+            <p id="proj-json-hint" className="ju-proj-hint">
+              Pilih salah satu skenario contoh di atas atau tempel data transaksi keuangan klub
+              Anda (maksimal 1 MB). Pilihan bulan mulai dan lama simulasi di atas akan diterapkan
+              otomatis.
             </p>
           </div>
 
           <div className="ju-proj-actions">
             <button type="submit" className="ju-proj-btn ju-proj-btn-primary" disabled={loading}>
               <Calculator size={18} aria-hidden="true" />
-              {loading ? "Memproses Pratinjau..." : "Hitung Pratinjau Proyeksi"}
+              {loading ? "Menghitung Simulasi..." : "Hitung Simulasi Proyeksi"}
             </button>
             <button
               type="button"
@@ -423,7 +459,7 @@ export default function ProjectionPreviewView({
               disabled={loading}
             >
               <RotateCcw size={18} aria-hidden="true" />
-              Bersihkan JSON
+              Bersihkan Data
             </button>
           </div>
         </form>
@@ -434,11 +470,11 @@ export default function ProjectionPreviewView({
         <div className="ju-proj-alert" data-tone="info" role="status">
           <p className="ju-proj-alert-title">
             <Info size={20} aria-hidden="true" />
-            Input telah diubah
+            Pilihan telah diperbarui
           </p>
           <p className="ju-proj-muted">
-            Hasil yang tampil di bawah berasal dari pratinjau sebelumnya. Klik Hitung Pratinjau
-            Proyeksi untuk memperbarui hasil.
+            Hasil di bawah berasal dari simulasi sebelumnya. Klik Hitung Simulasi Proyeksi untuk
+            memperbarui angka.
           </p>
         </div>
       )}
@@ -449,7 +485,6 @@ export default function ProjectionPreviewView({
           <h3 className="ju-proj-alert-title">
             <ShieldAlert size={22} aria-hidden="true" />
             <span>{errorMeta.title}</span>
-            <span className="ju-proj-code">{apiError.code}</span>
           </h3>
           <p style={{ margin: 0 }}>{apiError.error}</p>
           <p style={{ margin: 0 }}>{errorMeta.guidance}</p>
@@ -457,7 +492,7 @@ export default function ProjectionPreviewView({
             <ul className="ju-proj-issue-list">
               {apiError.issues.map((item, idx) => (
                 <li key={`${item.code}-${item.path}-${idx}`}>
-                  <strong>{item.code}</strong> · <code>{item.path}</code>: {item.message}
+                  <strong>{item.path}</strong>: {item.message}
                 </li>
               ))}
             </ul>
@@ -465,7 +500,7 @@ export default function ProjectionPreviewView({
         </section>
       )}
 
-      {/* FULL ROLE PROJECTION RESULT (OWN / CEO / FIN) */}
+      {/* FULL ROLE PROJECTION RESULT */}
       {response && isFullProjectionResponse(response) && (
         <FullProjectionResultSection
           role={response.role}
@@ -473,34 +508,33 @@ export default function ProjectionPreviewView({
         />
       )}
 
-      {/* RESTRICTED ROLE RESULT (SPO / COA / SEC) */}
+      {/* RESTRICTED ROLE RESULT */}
       {response && !isFullProjectionResponse(response) && (
         <section
           className="ju-proj-panel"
           data-accent="info"
-          aria-labelledby="w08-restricted-heading"
+          aria-labelledby="proj-restricted-heading"
         >
           <div className="ju-proj-section-head">
-            <h3 id="w08-restricted-heading" className="ju-proj-heading">
+            <h3 id="proj-restricted-heading" className="ju-proj-heading">
               <span className="ju-proj-heading-icon" aria-hidden="true">
                 <ShieldCheck size={20} />
               </span>
-              Ringkasan Metadata Proyeksi (Peran Terbatas)
+              Ringkasan Periode Proyeksi
             </h3>
             <span className="ju-proj-status-pill" data-tone="info">
-              PERAN {response.role} · TANPA NOMINAL
+              Peran: {juaraLabel(response.role)}
             </span>
           </div>
 
           <div className="ju-proj-alert" data-tone="info" role="status" style={{ marginBottom: 16 }}>
             <p className="ju-proj-alert-title">
               <Info size={20} aria-hidden="true" />
-              Pembatasan Akses Finansial Aktif
+              Ringkasan Khusus Non-Keuangan
             </p>
             <p style={{ margin: 0 }}>
-              Sesuai kebijakan RBAC JUARA, peran <strong>{response.role}</strong> hanya menerima
-              metadata agregat proyeksi. Nilai nominal kas, rasio SCR, identitas event, dan detail
-              eksklusi tidak dikirim oleh server.
+              Untuk peran <strong>{juaraLabel(response.role)}</strong>, halaman ini menampilkan
+              ikhtisar periode proyeksi tanpa rincian nominal kas atau rasio keuangan klub.
             </p>
           </div>
 
@@ -511,27 +545,11 @@ export default function ProjectionPreviewView({
             </div>
             <div className="ju-proj-meta-item">
               <span>Status Kelengkapan</span>
-              <strong>{response.completenessStatus}</strong>
+              <strong>{juaraLabel(response.completenessStatus)}</strong>
             </div>
             <div className="ju-proj-meta-item">
               <span>Musim</span>
               <strong>{response.seasonId}</strong>
-            </div>
-            <div className="ju-proj-meta-item">
-              <span>Versi Kebijakan</span>
-              <strong>{response.policyVersion}</strong>
-            </div>
-            <div className="ju-proj-meta-item">
-              <span>Versi Model</span>
-              <strong>{response.modelVersion}</strong>
-            </div>
-            <div className="ju-proj-meta-item">
-              <span>Field Tidak Tersedia</span>
-              <strong>
-                {response.unavailableFieldNames.length > 0
-                  ? response.unavailableFieldNames.join(", ")
-                  : "Tidak ada"}
-              </strong>
             </div>
           </div>
         </section>
@@ -556,11 +574,11 @@ function FullProjectionResultSection({
   return (
     <>
       {/* TOP KPI CARDS */}
-      <section aria-label="Ringkasan KPI proyeksi">
+      <section aria-label="Ringkasan indikator proyeksi">
         <div className="ju-proj-kpi-grid">
           <article className="ju-proj-kpi" data-tone="info">
             <div className="ju-proj-kpi-head">
-              <span className="ju-proj-kpi-label">Kas Akhir Horizon</span>
+              <span className="ju-proj-kpi-label">Kas Akhir Periode</span>
               <span className="ju-proj-kpi-icon" aria-hidden="true">
                 <Wallet size={18} />
               </span>
@@ -605,7 +623,7 @@ function FullProjectionResultSection({
 
           <article className="ju-proj-kpi" data-tone={scrZone.tone}>
             <div className="ju-proj-kpi-head">
-              <span className="ju-proj-kpi-label">Total SCR Horizon</span>
+              <span className="ju-proj-kpi-label">Rasio Biaya Skuad</span>
               <span className="ju-proj-kpi-icon" aria-hidden="true">
                 <TrendingUp size={18} />
               </span>
@@ -613,7 +631,7 @@ function FullProjectionResultSection({
             <div className="ju-proj-kpi-value">
               {projection.scr.status === "AVAILABLE"
                 ? formatBpsPercent(projection.scr.roundedRatioBps)
-                : "TIDAK TERSEDIA"}
+                : "BELUM TERSEDIA"}
             </div>
             <div className="ju-proj-kpi-foot">{scrZone.label}</div>
           </article>
@@ -624,10 +642,10 @@ function FullProjectionResultSection({
       <section
         className="ju-proj-panel"
         data-accent={scrZone.tone}
-        aria-labelledby="w08-scr-heading"
+        aria-labelledby="proj-scr-heading"
       >
         <div className="ju-proj-section-head">
-          <h3 id="w08-scr-heading" className="ju-proj-heading">
+          <h3 id="proj-scr-heading" className="ju-proj-heading">
             <span className="ju-proj-heading-icon" data-tone={scrZone.tone} aria-hidden="true">
               {projection.scr.status === "AVAILABLE" ? (
                 <CheckCircle2 size={20} />
@@ -635,7 +653,7 @@ function FullProjectionResultSection({
                 <AlertTriangle size={20} />
               )}
             </span>
-            Total SCR &amp; Kelengkapan Data
+            Rasio Biaya Skuad &amp; Cakupan Data
           </h3>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             <span className="ju-proj-status-pill" data-tone={scrZone.tone}>
@@ -645,12 +663,10 @@ function FullProjectionResultSection({
               className="ju-proj-status-pill"
               data-tone={projection.completeness.status === "COMPLETE" ? "success" : "info"}
             >
-              {projection.completeness.status === "COMPLETE"
-                ? "DATA LENGKAP"
-                : "DATA PARSIAL"}
+              {juaraLabel(projection.completeness.status)}
             </span>
             <span className="ju-proj-status-pill" data-tone="maroon">
-              PERAN {role}
+              Peran: {juaraLabel(role)}
             </span>
           </div>
         </div>
@@ -667,10 +683,7 @@ function FullProjectionResultSection({
                   gap: 8,
                 }}
               >
-                <strong>
-                  Rasio SCR: {formatBpsPercent(projection.scr.roundedRatioBps)} (
-                  {projection.scr.roundedRatioBps} bps)
-                </strong>
+                <strong>Rasio SCR: {formatBpsPercent(projection.scr.roundedRatioBps)}</strong>
                 <span>
                   Batas Hijau ≤ {formatBpsPercent(projection.scr.thresholdsBps.greenMax)} · Kuning
                   ≤ {formatBpsPercent(projection.scr.thresholdsBps.yellowMax)}
@@ -679,7 +692,7 @@ function FullProjectionResultSection({
               <div
                 className="ju-proj-scr-bar-track"
                 role="progressbar"
-                aria-label="Persentase Squad Cost Ratio"
+                aria-label="Persentase Rasio Biaya Skuad"
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={scrPercentWidth}
@@ -693,15 +706,15 @@ function FullProjectionResultSection({
               <p style={{ margin: 0 }}>{scrZone.summary}</p>
               <div className="ju-proj-scr-stats">
                 <div className="ju-proj-stat-box">
-                  <span>Pembilang SCR</span>
+                  <span>Biaya Skuad</span>
                   <strong>{formatIdrMoney(projection.scr.numerator)}</strong>
                 </div>
                 <div className="ju-proj-stat-box">
-                  <span>Penyebut SCR</span>
+                  <span>Pendapatan Acuan</span>
                   <strong>{formatIdrMoney(projection.scr.denominator)}</strong>
                 </div>
                 <div className="ju-proj-stat-box">
-                  <span>Horizon</span>
+                  <span>Periode</span>
                   <strong>
                     {projection.horizon.startPeriod} – {projection.horizon.endPeriodInclusive}
                   </strong>
@@ -712,8 +725,7 @@ function FullProjectionResultSection({
             <div className="ju-proj-alert" data-tone="warning" role="status">
               <h4 className="ju-proj-alert-title">
                 <AlertTriangle size={22} aria-hidden="true" />
-                <span>SCR Tidak Tersedia (UNAVAILABLE)</span>
-                <span className="ju-proj-code">{projection.scr.reason}</span>
+                <span>Rasio Biaya Skuad Belum Tersedia</span>
               </h4>
               <p style={{ margin: 0 }}>
                 <strong>{describeScrUnavailableReason(projection.scr.reason).label}.</strong>{" "}
@@ -721,24 +733,20 @@ function FullProjectionResultSection({
               </p>
               <div className="ju-proj-scr-stats">
                 <div className="ju-proj-stat-box">
-                  <span>Pembilang SCR</span>
+                  <span>Biaya Skuad</span>
                   <strong>
                     {projection.scr.numerator
                       ? formatIdrMoney(projection.scr.numerator)
-                      : "Tidak tersedia"}
+                      : "Belum tersedia"}
                   </strong>
                 </div>
                 <div className="ju-proj-stat-box">
-                  <span>Penyebut SCR</span>
+                  <span>Pendapatan Acuan</span>
                   <strong>
                     {projection.scr.denominator
                       ? formatIdrMoney(projection.scr.denominator)
-                      : "Tidak ada kontribusi"}
+                      : "Belum tercatat"}
                   </strong>
-                </div>
-                <div className="ju-proj-stat-box">
-                  <span>Field Unavailable</span>
-                  <strong>{projection.scr.unavailableFields.join(", ")}</strong>
                 </div>
               </div>
             </div>
@@ -746,17 +754,17 @@ function FullProjectionResultSection({
 
           {/* COMPLETENESS DETAILS */}
           <div className="ju-proj-meta-item" style={{ alignContent: "start", gap: 12 }}>
-            <span>Ringkasan Cakupan Horizon (As-Of {projection.asOfDate})</span>
+            <span>Cakupan Transaksi (Hingga {projection.asOfDate})</span>
             <p style={{ margin: 0 }}>
-              Event masuk horizon: <strong>{projection.completeness.includedEventIds.length}</strong>{" "}
-              · Event dieksklusi: <strong>{projection.completeness.excludedEvents.length}</strong>{" "}
-              · Sisa amortisasi pasca as-of:{" "}
+              Transaksi terhitung: <strong>{projection.completeness.includedEventIds.length}</strong>{" "}
+              · Di luar periode: <strong>{projection.completeness.excludedEvents.length}</strong>{" "}
+              · Sisa cicilan lanjutan:{" "}
               <strong>{projection.completeness.unrecognizedAmortization.length}</strong>
             </p>
 
             {projection.completeness.excludedEvents.length > 0 && (
               <div>
-                <strong>Event di Luar Horizon:</strong>
+                <strong>Transaksi di Luar Periode:</strong>
                 <ul className="ju-proj-chip-list">
                   {projection.completeness.excludedEvents.map((ev) => (
                     <li key={ev.eventId} className="ju-proj-chip" data-tone="warning">
@@ -769,7 +777,7 @@ function FullProjectionResultSection({
 
             {projection.completeness.unrecognizedAmortization.length > 0 && (
               <div>
-                <strong>Amortisasi Belum Diakui (Setelah As-Of):</strong>
+                <strong>Sisa Cicilan Setelah Periode Ini:</strong>
                 <ul className="ju-proj-chip-list">
                   {projection.completeness.unrecognizedAmortization.map((item) => (
                     <li key={item.eventId} className="ju-proj-chip" data-tone="warning">
@@ -785,35 +793,20 @@ function FullProjectionResultSection({
                 </ul>
               </div>
             )}
-
-            {projection.completeness.unavailableFields.length > 0 && (
-              <div>
-                <strong>Field Unavailable:</strong>
-                <ul className="ju-proj-chip-list">
-                  {projection.completeness.unavailableFields.map((uf) => (
-                    <li key={`${uf.field}-${uf.reason}`} className="ju-proj-chip" data-tone="warning">
-                      <code>{uf.field}</code> — {uf.reason}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </div>
         </div>
       </section>
 
       {/* MONTHLY PROJECTION TABLE */}
-      <section className="ju-proj-panel" data-accent="info" aria-labelledby="w08-table-heading">
+      <section className="ju-proj-panel" data-accent="info" aria-labelledby="proj-table-heading">
         <div className="ju-proj-section-head">
-          <h3 id="w08-table-heading" className="ju-proj-heading">
+          <h3 id="proj-table-heading" className="ju-proj-heading">
             <span className="ju-proj-heading-icon" aria-hidden="true">
               <CalendarRange size={20} />
             </span>
             Tabel Proyeksi Bulanan ({projection.periods.length} Bulan)
           </h3>
-          <p className="ju-proj-muted">
-            Musim {projection.seasonId} · {projection.policyVersion} / {projection.modelVersion}
-          </p>
+          <p className="ju-proj-muted">Musim {projection.seasonId}</p>
         </div>
 
         <div
@@ -832,8 +825,8 @@ function FullProjectionResultSection({
                 <th className="ju-proj-th-num">Kas Akhir</th>
                 <th className="ju-proj-th-num">Pendapatan Diakui</th>
                 <th className="ju-proj-th-num">Beban Diakui</th>
-                <th className="ju-proj-th-num">SCR Pembilang</th>
-                <th className="ju-proj-th-num">SCR Penyebut</th>
+                <th className="ju-proj-th-num">Biaya Skuad</th>
+                <th className="ju-proj-th-num">Pendapatan Acuan</th>
               </tr>
             </thead>
             <tbody>
@@ -861,7 +854,7 @@ function FullProjectionResultSection({
             </tbody>
             <tfoot>
               <tr>
-                <td>TOTAL HORIZON</td>
+                <td>TOTAL PERIODE</td>
                 <td className="ju-proj-num">{formatIdrMoney(projection.openingCash)}</td>
                 <td className="ju-proj-num ju-proj-num-inflow">
                   {formatIdrMoney(projection.totals.totalInflow)}

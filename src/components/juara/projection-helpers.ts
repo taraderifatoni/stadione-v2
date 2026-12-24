@@ -142,129 +142,129 @@ export interface ErrorDescription {
 
 const ERROR_CODE_MAP: Record<string, ErrorDescription> = {
   SUPERSEDES_UNSUPPORTED: {
-    title: "Event supersedes belum didukung di W08 v1",
+    title: "Data revisi berantai belum didukung",
     guidance:
-      "Hapus properti supersedes dari event W07 atau kirim versi event final yang berdiri sendiri. Modul proyeksi v1 menolak rantai supersedes secara eksplisit.",
+      "Gunakan angka transaksi final yang berdiri sendiri tanpa rujukan revisi berantai agar simulasi dapat dihitung.",
     tone: "danger",
   },
   INVALID_AS_OF_MONTH_END: {
-    title: "Tanggal as-of bukan akhir bulan kalender",
+    title: "Tanggal akhir periode harus di akhir bulan",
     guidance:
-      "Gunakan tanggal hari terakhir bulan (contoh: 2026-07-31, 2026-08-31, atau 2026-02-28). Gunakan kontrol Horizon untuk menghitung akhir bulan secara otomatis.",
+      "Pilih periode mulai dan lama simulasi agar tanggal akhir bulan terhitung otomatis.",
     tone: "danger",
   },
   INVALID_HORIZON: {
-    title: "Rentang horizon proyeksi tidak valid",
+    title: "Rentang periode proyeksi belum sesuai",
     guidance:
-      "Pastikan periode mulai (YYYY-MM) tidak melewati bulan as-of dan panjang horizon berada antara 1 hingga 120 bulan.",
+      "Pastikan bulan mulai tidak melewati bulan akhir dan lama proyeksi antara 1 hingga 120 bulan.",
     tone: "danger",
   },
   UNSUPPORTED_POLICY_VERSION: {
-    title: "Versi kebijakan (policyVersion) tidak didukung",
-    guidance: `Gunakan policyVersion "${W08_POLICY_VERSION_UI}" pada payload proyeksi.`,
+    title: "Format pengaturan proyeksi tidak sesuai",
+    guidance: "Muat ulang salah satu skenario contoh atau perbarui format data Anda.",
     tone: "danger",
   },
   UNSUPPORTED_MODEL_VERSION: {
-    title: "Versi model (modelVersion) tidak didukung",
-    guidance: `Gunakan modelVersion "${W08_MODEL_VERSION_UI}" pada payload dan modelPolicy.`,
+    title: "Format model proyeksi tidak sesuai",
+    guidance: "Muat ulang salah satu skenario contoh atau perbarui format data Anda.",
     tone: "danger",
   },
   UNKNOWN_TREATMENT: {
-    title: "Perlakuan biaya (costTreatments) belum lengkap",
+    title: "Pengelompokan biaya transaksi belum lengkap",
     guidance:
-      "Setiap eventId di daftar events wajib memiliki entri perlakuan biaya di modelPolicy.costTreatments (NONE, EXPENSE, atau CAPITALIZE).",
+      "Pastikan setiap transaksi pengeluaran sudah memiliki kategori pengakuan biaya yang sesuai.",
     tone: "danger",
   },
   INVALID_TREATMENT_MATRIX: {
-    title: "Kombinasi perlakuan biaya tidak sesuai kebijakan",
+    title: "Kategori transaksi tidak konsisten",
     guidance:
-      "Periksa kesesuaian cashClass, flowKind, revenue, dan jenis costTreatments (misalnya jadwal amortisasi CAPITALIZE harus valid dan tidak melanggar aturan v1).",
+      "Periksa kembali kecocokan jenis arus kas, pendapatan, dan jadwal pembebanan biaya pada data transaksi Anda.",
     tone: "danger",
   },
   INVALID_SCR_POLICY: {
-    title: "Konfigurasi kebijakan SCR tidak valid",
+    title: "Pengaturan batas rasio biaya skuad tidak valid",
     guidance:
-      "Pastikan scrThresholdsBps memakai integer basis points 0–10000 dengan greenMax <= yellowMax, dan arus pendanaan (FINANCING) tidak ditandai sebagai revenue/denominator SCR.",
+      "Pastikan batas zona hijau tidak melebihi batas zona kuning dan arus pendanaan tidak dicatat sebagai pendapatan operasional.",
     tone: "danger",
   },
   NO_OPENING_NBV: {
-    title: "Amortisasi tanpa nilai buku awal (Opening NBV)",
+    title: "Jadwal cicilan mendahului bulan mulai",
     guidance:
-      "Jadwal kapitalisasi tidak boleh dimulai sebelum periode awal horizon pada v1 karena saldo NBV awal tidak didukung.",
+      "Mulai jadwal pembebanan biaya transfer pada atau setelah bulan awal periode simulasi.",
     tone: "danger",
   },
   DUPLICATE_IDENTITY: {
-    title: "Ditemukan eventId duplikat",
-    guidance: "Setiap event dalam daftar wajib memiliki eventId unik.",
+    title: "Ditemukan kode transaksi ganda",
+    guidance: "Pastikan setiap transaksi dalam daftar memiliki kode yang unik.",
     tone: "danger",
   },
   CONFLICTING_IDENTITY: {
-    title: "Konflik payload pada eventId yang sama",
+    title: "Konflik data pada kode transaksi yang sama",
     guidance:
-      "Dua event memakai eventId sama tetapi isi berbeda. Pisahkan identitasnya atau samakan data sumber.",
+      "Dua transaksi memakai kode yang sama dengan nominal atau tanggal berbeda. Pisahkan kodenya atau samakan datanya.",
     tone: "danger",
   },
   CROSS_CONTEXT_EVENT: {
-    title: "Konteks klub atau musim event tidak cocok",
+    title: "Data klub atau musim tidak cocok",
     guidance:
-      "Pastikan clubId dan seasonId pada setiap event sama dengan klub sesi aktif dan seasonId payload utama.",
+      "Pastikan seluruh transaksi berada pada klub dan musim yang sama dengan simulasi aktif.",
     tone: "danger",
   },
   CROSS_TENANT: {
-    title: "Akses lintas klub ditolak",
+    title: "Data tidak sesuai dengan klub Anda",
     guidance:
-      "clubId / club_id pada permintaan tidak cocok dengan keanggotaan klub sesi Anda. Kosongkan clubId atau gunakan ID klub Anda sendiri.",
+      "Simulasi hanya dapat dijalankan untuk data milik klub Anda sendiri.",
     tone: "danger",
   },
   INVALID_JSON: {
-    title: "Format JSON tidak valid",
+    title: "Format data JSON belum valid",
     guidance:
-      "Periksa tanda koma berlebih, tanda kutip ganda, atau kurung kurawal yang belum ditutup pada teks JSON.",
+      "Periksa tanda koma, tanda kutip ganda, atau tanda kurung pada data yang ditempel.",
     tone: "danger",
   },
   INVALID_ENVELOPE: {
-    title: "Struktur payload tidak valid",
+    title: "Struktur data belum lengkap",
     guidance:
-      "Kirim objek payload proyeksi W08 atau array event W07 yang valid dan tidak kosong.",
+      "Pilih salah satu skenario contoh atau tempel daftar transaksi keuangan yang valid.",
     tone: "danger",
   },
   INVALID_SCHEMA: {
-    title: "Skema input W07/W08 tidak valid",
+    title: "Ada kolom data yang belum sesuai",
     guidance:
-      "Periksa daftar isu di bawah untuk melihat field yang kurang, salah tipe, atau tidak dikenal.",
+      "Periksa catatan di bawah untuk melihat kolom yang kurang atau belum tepat formatnya.",
     tone: "danger",
   },
   REQUEST_TOO_LARGE: {
-    title: "Ukuran payload melebihi batas 1 MB",
+    title: "Ukuran data melebihi batas 1 MB",
     guidance:
-      "Kurangi jumlah event pada pratinjau agar ukuran JSON berada di bawah 1.048.576 byte.",
+      "Kurangi jumlah transaksi pada satu kali simulasi agar ukuran berkas di bawah 1 MB.",
     tone: "warning",
   },
   UNAUTHENTICATED: {
-    title: "Sesi masuk diperlukan",
+    title: "Silakan masuk terlebih dahulu",
     guidance:
-      "Silakan masuk terlebih dahulu melalui halaman login JUARA agar server dapat memverifikasi keanggotaan klub Anda.",
+      "Masuk ke akun Stadione JUARA Anda sebelum menjalankan simulasi proyeksi klub.",
     tone: "warning",
   },
   NO_CLUB: {
     title: "Akun belum terhubung ke klub",
     guidance:
-      "Hubungkan akun Anda ke klub JUARA sebelum menjalankan pratinjau proyeksi.",
+      "Hubungkan akun Anda ke klub di Stadione JUARA untuk mulai menggunakan proyeksi keuangan.",
     tone: "warning",
   },
   FORBIDDEN: {
-    title: "Peran Anda tidak memiliki izin akses",
-    guidance: "Hubungi Owner atau administrator klub untuk memeriksa hak akses Anda.",
+    title: "Fitur ini terbatas untuk peran tertentu",
+    guidance: "Hubungi Pemilik klub atau tim Keuangan bila Anda memerlukan akses penuh.",
     tone: "warning",
   },
   UNSUPPORTED_ROLE: {
-    title: "Peran keanggotaan tidak didukung",
-    guidance: "Peran sesi Anda tidak dikenali oleh modul proyeksi W08.",
+    title: "Peran klub belum dikenali",
+    guidance: "Hubungi Pemilik klub untuk memastikan peran keanggotaan Anda sudah aktif.",
     tone: "warning",
   },
   NETWORK_ERROR: {
-    title: "Gagal menghubungi layanan pratinjau",
-    guidance: "Periksa koneksi jaringan atau coba jalankan pratinjau kembali.",
+    title: "Koneksi terganggu",
+    guidance: "Periksa koneksi internet Anda lalu coba jalankan simulasi kembali.",
     tone: "warning",
   },
 }
@@ -272,8 +272,8 @@ const ERROR_CODE_MAP: Record<string, ErrorDescription> = {
 export function describeErrorCode(code: string): ErrorDescription {
   return (
     ERROR_CODE_MAP[code] ?? {
-      title: `Validasi pratinjau gagal (${code})`,
-      guidance: "Periksa pesan kesalahan dan daftar isu di bawah lalu coba lagi.",
+      title: "Simulasi belum dapat diproses",
+      guidance: "Periksa pesan di bawah dan sesuaikan data Anda lalu coba lagi.",
       tone: "danger",
     }
   )
@@ -286,26 +286,26 @@ export function describeScrUnavailableReason(reason: string): {
   switch (reason) {
     case "DENOMINATOR_MISSING":
       return {
-        label: "Denominator SCR tidak tersedia",
+        label: "Data pendapatan klub belum tersedia",
         explanation:
-          "Tidak ada event dalam horizon yang ditandai scrDenominator: true, sehingga rasio SCR tidak dapat dihitung tanpa asumsi diam-diam.",
+          "Belum ada transaksi pendapatan pada periode ini sehingga rasio biaya skuad belum dapat dihitung.",
       }
     case "DENOMINATOR_ZERO":
       return {
-        label: "Denominator SCR bernilai nol (Rp 0)",
+        label: "Total pendapatan bernilai Rp 0",
         explanation:
-          "Total pendapatan/denominator SCR pada horizon bernilai tepat Rp 0 sehingga pembagian rasio tidak terdefinisi.",
+          "Total pendapatan pada periode ini bernilai nol sehingga rasio biaya skuad belum dapat dihitung.",
       }
     case "DENOMINATOR_NEGATIVE":
       return {
-        label: "Denominator SCR bernilai negatif",
+        label: "Total pendapatan bernilai negatif",
         explanation:
-          "Total denominator SCR pada horizon bernilai negatif sehingga zona SCR tidak valid untuk dihitung.",
+          "Total pendapatan pada periode ini bernilai negatif sehingga rasio biaya skuad tidak dapat ditampilkan.",
       }
     default:
       return {
-        label: `SCR tidak tersedia (${reason})`,
-        explanation: "Data denominator SCR tidak memenuhi syarat perhitungan kebijakan v1.",
+        label: "Rasio biaya skuad belum tersedia",
+        explanation: "Lengkapi data pendapatan klub pada periode ini untuk melihat rasio biaya skuad.",
       }
   }
 }
@@ -385,7 +385,7 @@ export function buildPreviewRequestPayload(params: {
     return {
       ok: false,
       code: "INVALID_ENVELOPE",
-      error: "Tempel JSON event W07 atau payload proyeksi terlebih dahulu.",
+      error: "Pilih skenario contoh atau tempel data transaksi keuangan terlebih dahulu.",
     }
   }
 
@@ -472,7 +472,7 @@ export function buildPreviewRequestPayload(params: {
   return {
     ok: false,
     code: "INVALID_ENVELOPE",
-    error: "JSON harus berupa objek payload W08 atau array event W07.",
+    error: "Format data harus berupa objek proyeksi atau daftar transaksi keuangan.",
   }
 }
 
@@ -546,7 +546,7 @@ export function createSamplePreset(id: SamplePresetId, clubId?: string | null): 
     }
     return {
       id,
-      label: "Contoh SCR Unavailable",
+      label: "Skenario Tanpa Pendapatan",
       startPeriod: "2026-07",
       horizonMonths: 2,
       asOfDate: "2026-08-31",
@@ -594,7 +594,7 @@ export function createSamplePreset(id: SamplePresetId, clubId?: string | null): 
     }
     return {
       id,
-      label: "Contoh Error Supersedes",
+      label: "Skenario Data Revisi",
       startPeriod: "2026-07",
       horizonMonths: 1,
       asOfDate: "2026-07-31",
@@ -768,7 +768,7 @@ export function createSamplePreset(id: SamplePresetId, clubId?: string | null): 
 
   return {
     id,
-    label: "Contoh Lengkap (SCR Hijau)",
+    label: "Skenario Sehat (SCR Aman)",
     startPeriod: "2026-07",
     horizonMonths: 3,
     asOfDate: "2026-09-30",

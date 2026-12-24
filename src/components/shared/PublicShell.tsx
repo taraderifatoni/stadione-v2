@@ -33,6 +33,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               <a href="/academy">Akademi</a>
               <a href="/news">Berita</a>
               <a href="/profile">Profil</a>
+              <a href="/juara">Untuk klub</a>
             </nav>
             <small>&copy; {new Date().getFullYear()} Stadione. Saatnya ikut main.</small>
           </div>

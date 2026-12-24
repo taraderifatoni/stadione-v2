@@ -20,6 +20,7 @@ import { Check, Download, Save } from "lucide-react"
 import { chooseLocalDraft, chooseServerDraft, cloneDraft } from "@/lib/juara/draft-recovery"
 import { can } from "@/lib/juara/capabilities"
 import type { JuaraRole } from "@/lib/juara/rbac"
+import { juaraLabel } from "@/lib/juara/labels"
 
 type Draft = {
   leagueTier: "LIGA_1" | "LIGA_2" | "LIGA_3" | "ACADEMY_PRO"
@@ -54,10 +55,46 @@ const formatRupiah = (value: number) =>
   `Rp ${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(value)}`
 
 const PHILOSOPHY_PRESETS = [
-  { label: "Star-Driven", values: { star: 50, competitive: 35, academy: 15 } },
-  { label: "Balanced Spine + Akademi (rekomendasi)", values: { star: 25, competitive: 45, academy: 30 } },
-  { label: "Academy-First", values: { star: 15, competitive: 35, academy: 50 } },
+  { label: "Berbasis Pemain Bintang", values: { star: 50, competitive: 35, academy: 15 } },
+  { label: "Seimbang Inti & Akademi (Rekomendasi)", values: { star: 25, competitive: 45, academy: 30 } },
+  { label: "Fokus Pembinaan Akademi", values: { star: 15, competitive: 35, academy: 50 } },
 ] as const
+
+const PCT_OPTIONS = Array.from({ length: 21 }, (_, i) => i * 5)
+
+const EQUITY_OPTIONS = [
+  { value: 2_000_000_000, label: "Rp 2 Miliar" },
+  { value: 5_000_000_000, label: "Rp 5 Miliar" },
+  { value: 10_000_000_000, label: "Rp 10 Miliar" },
+  { value: 15_000_000_000, label: "Rp 15 Miliar" },
+  { value: 20_000_000_000, label: "Rp 20 Miliar" },
+  { value: 25_000_000_000, label: "Rp 25 Miliar" },
+  { value: 35_000_000_000, label: "Rp 35 Miliar" },
+  { value: 50_000_000_000, label: "Rp 50 Miliar" },
+  { value: 75_000_000_000, label: "Rp 75 Miliar" },
+  { value: 100_000_000_000, label: "Rp 100 Miliar" },
+  { value: 150_000_000_000, label: "Rp 150 Miliar" },
+]
+
+const SCR_OPTIONS = [
+  { value: 58, label: "58% — Sangat ketat (zona hijau)" },
+  { value: 60, label: "60% — Ketat" },
+  { value: 65, label: "65% — Seimbang (rekomendasi)" },
+  { value: 70, label: "70% — Moderat" },
+  { value: 75, label: "75% — Agresif" },
+  { value: 80, label: "80%" },
+  { value: 85, label: "85%" },
+  { value: 90, label: "90%" },
+  { value: 95, label: "95%" },
+  { value: 100, label: "100%" },
+]
+
+const TARGET_OUTCOMES: Draft["targetOutcome"][] = [
+  "CHAMPION",
+  "PROMOTION",
+  "TOP_4",
+  "MID_TABLE_SUSTAINABLE",
+]
 
 const INITIAL: Draft = {
   leagueTier: "LIGA_2",
@@ -76,7 +113,14 @@ const INITIAL: Draft = {
   guardrails: { equity: 15_000_000_000, scrMax: 65 },
 }
 
-const ROLE_SET: JuaraRole[] = ["OWNER", "CEO", "SPORTING_DIRECTOR", "HEAD_COACH", "FINANCE_CONTROLLER", "CLUB_SECRETARY"]
+const ROLE_SET: JuaraRole[] = [
+  "OWNER",
+  "CEO",
+  "SPORTING_DIRECTOR",
+  "HEAD_COACH",
+  "FINANCE_CONTROLLER",
+  "CLUB_SECRETARY",
+]
 
 /** Never invent a financial value: strip equity from a draft for roles that cannot see it. */
 function stripEquity(d: Draft): Draft {
@@ -88,7 +132,8 @@ function stripEquity(d: Draft): Draft {
 /** Merge server draft with UI defaults but WITHOUT reconstructing equity from defaults. */
 function mergeDraft(base: Draft, server: Partial<Draft>, seeEquity: boolean): Draft {
   const merged = {
-    ...base, ...server,
+    ...base,
+    ...server,
     philosophy: { ...base.philosophy, ...(server.philosophy ?? {}) },
     guardrails: { ...base.guardrails, ...(server.guardrails ?? {}) },
   } as Draft
@@ -102,19 +147,12 @@ function mergeDraft(base: Draft, server: Partial<Draft>, seeEquity: boolean): Dr
 }
 
 const LABELS = [
-  "Profil Kompetisi & Titik Awal",
+  "Kompetisi & Titik Awal",
   "Horizon & Target Prestasi",
-  "Identitas Gaya Bermain & Formasi",
-  "Filosofi Arsitektur Skuad",
-  "Pagu Modal & Disiplin Finansial",
+  "Gaya Bermain & Formasi",
+  "Komposisi Skuad",
+  "Modal & Disiplin Finansial",
 ]
-
-const OUTCOME_LABEL: Record<Draft["targetOutcome"], string> = {
-  CHAMPION: "Juara",
-  PROMOTION: "Promosi",
-  TOP_4: "Top 4",
-  MID_TABLE_SUSTAINABLE: "Stabil papan tengah",
-}
 
 export default function OwnerWizard() {
   const [step, setStep] = useState(0)
@@ -133,6 +171,7 @@ export default function OwnerWizard() {
   const [role, setRole] = useState<JuaraRole | null>(null)
   const [roleResolved, setRoleResolved] = useState(false)
   const [restoredLocal, setRestoredLocal] = useState(false)
+
   const canSeeEquity = roleResolved && role !== null && can("salary.read", role as JuaraRole)
   const canGenerateRole = roleResolved && role !== null && can("playbook.create", role as JuaraRole)
   const canExportRole = roleResolved && role !== null && can("export.standard", role as JuaraRole)
@@ -150,7 +189,7 @@ export default function OwnerWizard() {
     targetOutcome: draft.targetOutcome,
   }).formation
 
-  const starRef = useRef<HTMLInputElement>(null)
+  const starRef = useRef<HTMLSelectElement>(null)
   const philosophyValid = philosophyTotal === 100
   const philosophyRemainder = 100 - philosophyTotal
 
@@ -166,7 +205,7 @@ export default function OwnerWizard() {
   function autoBalancePhilosophy() {
     const academy = 100 - draft.philosophy.star - draft.philosophy.competitive
     if (academy < 0 || academy > 100) {
-      setError("Bintang + kompetitif tidak boleh lebih dari 100%.")
+      setError("Pemain bintang + pemain kompetitif tidak boleh lebih dari 100%.")
       return
     }
     setError(null)
@@ -203,6 +242,17 @@ export default function OwnerWizard() {
     }))
   }
 
+  function setFormationMode(mode: "AUTO" | "MANUAL") {
+    setDraft((d) => ({
+      ...d,
+      formationMode: mode,
+      baseFormation:
+        mode === "MANUAL"
+          ? (d.baseFormation.trim() || autoFormation || FORMATION_TEMPLATES[0].code)
+          : "",
+    }))
+  }
+
   async function persistDraft() {
     setDraftStatus("Menyimpan draf...")
     try {
@@ -235,7 +285,7 @@ export default function OwnerWizard() {
       const body = await res.json()
       if (!res.ok) throw new Error(body.error ?? "Gagal memuat versi terbaru")
       const server = body.draft as Record<string, unknown> | null
-      if (!server) throw new Error("Server belum memiliki draf")
+      if (!server) throw new Error("Belum ada draf tersimpan")
       const merged = mergeDraft(INITIAL, server as Partial<Draft>, canSeeEquity)
       const choice = chooseServerDraft(merged, localBackup as unknown as Record<string, unknown> | null)
       setDraft(choice.draft as unknown as Draft)
@@ -259,24 +309,29 @@ export default function OwnerWizard() {
     setDraft(choice.draft as unknown as Draft)
     setRestoredLocal(choice.restoredLocal)
     setDraftStatus(choice.status)
-    // Revision sengaja tidak diubah: local backup dipakai di atas revision server.
   }
 
   useEffect(() => {
     const ctrl = new AbortController()
     void (async () => {
       try {
-        // Resolve the ACTUAL club role first; fail closed while unresolved or on error.
         const mr = await fetch("/api/juara/v1/clubs/me", { cache: "no-store", signal: ctrl.signal })
-        if (!mr.ok) { setRoleResolved(true); setDraftStatus("Konteks klub belum tersedia"); return }
+        if (!mr.ok) {
+          setRoleResolved(true)
+          setDraftStatus("Data klub belum tersedia")
+          return
+        }
         const mj = await mr.json()
         const rawRole: unknown = mj?.membership?.role
         if (typeof rawRole !== "string" || !ROLE_SET.includes(rawRole as JuaraRole)) {
-          setRoleResolved(true); setDraftStatus("Konteks klub belum tersedia"); return
+          setRoleResolved(true)
+          setDraftStatus("Data klub belum tersedia")
+          return
         }
         const resolved = rawRole as JuaraRole
         const seeEquity = can("salary.read", resolved)
-        setRole(resolved); setRoleResolved(true)
+        setRole(resolved)
+        setRoleResolved(true)
         const res = await fetch("/api/juara/v1/vision/draft", { cache: "no-store", signal: ctrl.signal })
         if (!res.ok) return
         const body = await res.json()
@@ -287,21 +342,26 @@ export default function OwnerWizard() {
         }
       } catch {
         setRoleResolved(true)
-        setDraftStatus("Konteks klub belum tersedia")
+        setDraftStatus("Data klub belum tersedia")
       }
     })()
     return () => ctrl.abort()
   }, [])
 
-  const financeGuard = () => canGenerate ||
-    "Aksi ini tidak tersedia untuk peran Anda. Hubungi Owner bila data finansial klub diperlukan."
+  const financeGuard = () =>
+    canGenerate ||
+    "Aksi ini belum tersedia untuk peran Anda. Hubungi Pemilik klub bila akses data finansial diperlukan."
 
   async function submit() {
-    if (!canGenerate) { setError(financeGuard() as string); return }
+    if (!canGenerate) {
+      setError(financeGuard() as string)
+      return
+    }
     const parsed = playbookGenerateSchema.safeParse(
-      canSeeEquity ? draft : { ...draft, guardrails: { ...draft.guardrails, equity: 1 } })
+      canSeeEquity ? draft : { ...draft, guardrails: { ...draft.guardrails, equity: 1 } }
+    )
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Input tidak valid")
+      setError(parsed.error.issues[0]?.message ?? "Periksa kembali pilihan Anda")
       return
     }
     setError(null)
@@ -312,16 +372,20 @@ export default function OwnerWizard() {
       body: JSON.stringify(parsed.data),
     })
     if (!res.ok) {
-      setError("Gagal menghasilkan Playbook")
+      setError("Gagal menyusun playbook. Silakan coba lagi.")
       return
     }
     setResult(await res.json())
   }
 
   async function downloadPdf() {
-    if (!canExport) { setPdfError(financeGuard() as string); return }
+    if (!canExport) {
+      setPdfError(financeGuard() as string)
+      return
+    }
     const parsed = playbookGenerateSchema.safeParse(
-      canSeeEquity ? draft : { ...draft, guardrails: { ...draft.guardrails, equity: 1 } })
+      canSeeEquity ? draft : { ...draft, guardrails: { ...draft.guardrails, equity: 1 } }
+    )
     if (!parsed.success) return
     setPdfLoading(true)
     setPdfError(null)
@@ -338,7 +402,7 @@ export default function OwnerWizard() {
       const url = URL.createObjectURL(await res.blob())
       const a = document.createElement("a")
       a.href = url
-      a.download = "club-playbook.pdf"
+      a.download = "stadione-juara-playbook.pdf"
       a.click()
       URL.revokeObjectURL(url)
     } catch (e) {
@@ -349,12 +413,15 @@ export default function OwnerWizard() {
   }
 
   async function savePlaybook() {
-    if (!canGenerate) { setSaveError(financeGuard() as string); return }
-    // Sentinel only satisfies schema shape; server ignores it for roles without finance visibility.
+    if (!canGenerate) {
+      setSaveError(financeGuard() as string)
+      return
+    }
     const parsed = playbookGenerateSchema.safeParse(
-      canSeeEquity ? draft : { ...draft, guardrails: { ...draft.guardrails, equity: 1 } })
+      canSeeEquity ? draft : { ...draft, guardrails: { ...draft.guardrails, equity: 1 } }
+    )
     if (!parsed.success) {
-      setSaveError(parsed.error.issues[0]?.message ?? "Input tidak valid")
+      setSaveError(parsed.error.issues[0]?.message ?? "Periksa kembali pilihan Anda")
       return
     }
     setSaveLoading(true)
@@ -367,14 +434,24 @@ export default function OwnerWizard() {
         body: JSON.stringify(parsed.data),
       })
       const body = await res.json()
-      if (!res.ok) throw new Error(body.error ?? "Gagal menyimpan Playbook")
+      if (!res.ok) throw new Error(body.error ?? "Gagal menyimpan playbook")
       setSaveResult({ id: String(body.id ?? "") })
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : "Gagal menyimpan Playbook")
+      setSaveError(e instanceof Error ? e.message : "Gagal menyimpan playbook")
     } finally {
       setSaveLoading(false)
     }
   }
+
+  const currentEquity = draft.guardrails.equity
+  const hasCustomEquity =
+    typeof currentEquity === "number" &&
+    currentEquity > 0 &&
+    !EQUITY_OPTIONS.some((o) => o.value === currentEquity)
+  const hasCustomScr = !SCR_OPTIONS.some((o) => o.value === draft.guardrails.scrMax)
+  const hasCustomFormation =
+    draft.baseFormation.trim().length > 0 &&
+    !FORMATION_TEMPLATES.some((f) => f.code === draft.baseFormation)
 
   return (
     <div className="ju-card">
@@ -391,12 +468,15 @@ export default function OwnerWizard() {
         {step === 0 && (
           <label className="ju-field">
             Kasta kompetisi
-            <select className="ju-input" value={draft.leagueTier}
-              onChange={(e) => set("leagueTier", e.target.value as Draft["leagueTier"])}>
-              <option value="LIGA_1">Liga 1</option>
-              <option value="LIGA_2">Liga 2</option>
-              <option value="LIGA_3">Liga 3</option>
-              <option value="ACADEMY_PRO">Akademi</option>
+            <select
+              className="ju-input"
+              value={draft.leagueTier}
+              onChange={(e) => set("leagueTier", e.target.value as Draft["leagueTier"])}
+            >
+              <option value="LIGA_1">{juaraLabel("LIGA_1")}</option>
+              <option value="LIGA_2">{juaraLabel("LIGA_2")}</option>
+              <option value="LIGA_3">{juaraLabel("LIGA_3")}</option>
+              <option value="ACADEMY_PRO">{juaraLabel("ACADEMY_PRO")}</option>
             </select>
           </label>
         )}
@@ -404,18 +484,28 @@ export default function OwnerWizard() {
         {step === 1 && (
           <>
             <label className="ju-field">
-              Horizon proyek
-              <select className="ju-input" value={draft.horizonYears}
-                onChange={(e) => set("horizonYears", Number(e.target.value) as 1 | 3)}>
-                <option value={1}>1 tahun — akselerasi</option>
-                <option value={3}>3 tahun — berkelanjutan</option>
+              Horizon rencana
+              <select
+                className="ju-input"
+                value={draft.horizonYears}
+                onChange={(e) => set("horizonYears", Number(e.target.value) as 1 | 3)}
+              >
+                <option value={1}>1 tahun — akselerasi cepat</option>
+                <option value={3}>3 tahun — bangun berkelanjutan</option>
               </select>
             </label>
             <label className="ju-field">
               Target prestasi
-              <select className="ju-input" value={draft.targetOutcome}
-                onChange={(e) => set("targetOutcome", e.target.value as Draft["targetOutcome"])}>
-                {Object.entries(OUTCOME_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              <select
+                className="ju-input"
+                value={draft.targetOutcome}
+                onChange={(e) => set("targetOutcome", e.target.value as Draft["targetOutcome"])}
+              >
+                {TARGET_OUTCOMES.map((v) => (
+                  <option key={v} value={v}>
+                    {juaraLabel(v)}
+                  </option>
+                ))}
               </select>
             </label>
           </>
@@ -427,11 +517,16 @@ export default function OwnerWizard() {
               Gaya bermain
               <div className="ju-option-grid">
                 {TACTICAL_DNA_OPTIONS.map((o) => (
-                  <button key={o.code} type="button" className="ju-option"
+                  <button
+                    key={o.code}
+                    type="button"
+                    className="ju-option"
                     data-on={draft.tacticalDna === o.code}
                     aria-pressed={draft.tacticalDna === o.code}
-                    onClick={() => chooseDna(o.code)}>
-                    <b>{o.label}</b><small>{o.description}</small>
+                    onClick={() => chooseDna(o.code)}
+                  >
+                    <b>{o.label}</b>
+                    <small>{o.description}</small>
                   </button>
                 ))}
               </div>
@@ -439,72 +534,138 @@ export default function OwnerWizard() {
 
             <div className="ju-field">
               Formasi
-              <div className="ju-segmented" role="group" aria-label="Sumber formasi">
-                <button type="button" data-on={draft.formationMode === "AUTO"}
+              <div className="ju-segmented" role="group" aria-label="Pilihan formasi">
+                <button
+                  type="button"
+                  data-on={draft.formationMode === "AUTO"}
                   aria-pressed={draft.formationMode === "AUTO"}
-                  onClick={() => set("formationMode", "AUTO")}>Auto</button>
-                <button type="button" data-on={draft.formationMode === "MANUAL"}
+                  onClick={() => setFormationMode("AUTO")}
+                >
+                  Otomatis
+                </button>
+                <button
+                  type="button"
+                  data-on={draft.formationMode === "MANUAL"}
                   aria-pressed={draft.formationMode === "MANUAL"}
-                  onClick={() => set("formationMode", "MANUAL")}>Manual</button>
+                  onClick={() => setFormationMode("MANUAL")}
+                >
+                  Pilih Sendiri
+                </button>
               </div>
               {draft.formationMode === "AUTO" ? (
                 <div className="ju-auto-note">
-                  Formasi dipilih otomatis dari preset FM & target: <b>{autoFormation}</b>.
-                  Alternatif untuk gaya ini: {findDna(draft.tacticalDna)?.suggestedFormations.join(" · ")}.
-                  Preset: <b>{findDna(draft.tacticalDna)?.fmPreset}</b>.
+                  Formasi direkomendasikan otomatis sesuai gaya bermain dan target: <b>{autoFormation}</b>.
+                  Alternatif lain untuk gaya ini: {findDna(draft.tacticalDna)?.suggestedFormations.join(" · ")}.
                 </div>
               ) : (
-                <>
-                  <label className="ju-field">
-                    Template formasi
-                    <select className="ju-input" value={FORMATION_TEMPLATES.some((f) => f.code === draft.baseFormation) ? draft.baseFormation : ""}
-                      onChange={(e) => set("baseFormation", e.target.value)}>
-                      <option value="">— Pilih template —</option>
-                      {FORMATION_TEMPLATES.map((f) => (
-                        <option key={f.code} value={f.code}>{f.label} — {f.description}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="ju-field">
-                    Atau ketik formasi khusus
-                    <input className="ju-input" value={draft.baseFormation} maxLength={20}
-                      onChange={(e) => set("baseFormation", e.target.value)} placeholder="Contoh: 4-2-2-2" />
-                  </label>
-                </>
+                <label className="ju-field">
+                  Pilih formasi
+                  <select
+                    className="ju-input"
+                    value={draft.baseFormation}
+                    onChange={(e) => set("baseFormation", e.target.value)}
+                  >
+                    {hasCustomFormation && (
+                      <option value={draft.baseFormation}>{draft.baseFormation} (tersimpan)</option>
+                    )}
+                    {FORMATION_TEMPLATES.map((f) => (
+                      <option key={f.code} value={f.code}>
+                        {f.label} — {f.description}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               )}
             </div>
 
             <div className="ju-field">
-              <span>Detail taktik <small className="ju-inline-note">(mentalitas = baseline; enam parameter lain adalah penyesuaian)</small></span>
+              <span>
+                Detail taktik{" "}
+                <small className="ju-inline-note">(sesuaikan tempo, tekanan, dan lebar permainan)</small>
+              </span>
               <div className="ju-param-grid">
-                <label className="ju-field">Mentalitas
-                  <select className="ju-input" value={draft.mentality} onChange={(e) => set("mentality", e.target.value as Mentality)}>
-                    {["DEFENSIVE", "BALANCED", "POSITIVE", "ATTACKING"].map((v) => <option key={v} value={v}>{labelFor("mentality", v)}</option>)}
+                <label className="ju-field">
+                  Mentalitas
+                  <select
+                    className="ju-input"
+                    value={draft.mentality}
+                    onChange={(e) => set("mentality", e.target.value as Mentality)}
+                  >
+                    {["DEFENSIVE", "BALANCED", "POSITIVE", "ATTACKING"].map((v) => (
+                      <option key={v} value={v}>
+                        {labelFor("mentality", v)}
+                      </option>
+                    ))}
                   </select>
                 </label>
-                <label className="ju-field">Tempo
-                  <select className="ju-input" value={draft.tempo} onChange={(e) => set("tempo", e.target.value as Tempo)}>
-                    {["LOW", "STANDARD", "HIGH"].map((v) => <option key={v} value={v}>{labelFor("tempo", v)}</option>)}
+                <label className="ju-field">
+                  Tempo
+                  <select
+                    className="ju-input"
+                    value={draft.tempo}
+                    onChange={(e) => set("tempo", e.target.value as Tempo)}
+                  >
+                    {["LOW", "STANDARD", "HIGH"].map((v) => (
+                      <option key={v} value={v}>
+                        {labelFor("tempo", v)}
+                      </option>
+                    ))}
                   </select>
                 </label>
-                <label className="ju-field">Pressing
-                  <select className="ju-input" value={draft.pressing} onChange={(e) => set("pressing", e.target.value as Pressing)}>
-                    {["LOW", "MEDIUM", "HIGH", "VERY_HIGH"].map((v) => <option key={v} value={v}>{labelFor("pressing", v)}</option>)}
+                <label className="ju-field">
+                  Tekanan (Pressing)
+                  <select
+                    className="ju-input"
+                    value={draft.pressing}
+                    onChange={(e) => set("pressing", e.target.value as Pressing)}
+                  >
+                    {["LOW", "MEDIUM", "HIGH", "VERY_HIGH"].map((v) => (
+                      <option key={v} value={v}>
+                        {labelFor("pressing", v)}
+                      </option>
+                    ))}
                   </select>
                 </label>
-                <label className="ju-field">Garis pertahanan
-                  <select className="ju-input" value={draft.defensiveLine} onChange={(e) => set("defensiveLine", e.target.value as DefensiveLine)}>
-                    {["DEEP", "STANDARD", "HIGH"].map((v) => <option key={v} value={v}>{labelFor("defensiveLine", v)}</option>)}
+                <label className="ju-field">
+                  Garis pertahanan
+                  <select
+                    className="ju-input"
+                    value={draft.defensiveLine}
+                    onChange={(e) => set("defensiveLine", e.target.value as DefensiveLine)}
+                  >
+                    {["DEEP", "STANDARD", "HIGH"].map((v) => (
+                      <option key={v} value={v}>
+                        {labelFor("defensiveLine", v)}
+                      </option>
+                    ))}
                   </select>
                 </label>
-                <label className="ju-field">Lebar
-                  <select className="ju-input" value={draft.width} onChange={(e) => set("width", e.target.value as Width)}>
-                    {["NARROW", "STANDARD", "WIDE"].map((v) => <option key={v} value={v}>{labelFor("width", v)}</option>)}
+                <label className="ju-field">
+                  Lebar permainan
+                  <select
+                    className="ju-input"
+                    value={draft.width}
+                    onChange={(e) => set("width", e.target.value as Width)}
+                  >
+                    {["NARROW", "STANDARD", "WIDE"].map((v) => (
+                      <option key={v} value={v}>
+                        {labelFor("width", v)}
+                      </option>
+                    ))}
                   </select>
                 </label>
-                <label className="ju-field">Arah umpan
-                  <select className="ju-input" value={draft.passingStyle} onChange={(e) => set("passingStyle", e.target.value as PassingStyle)}>
-                    {["DIRECT", "MIXED", "POSSESSION"].map((v) => <option key={v} value={v}>{labelFor("passingStyle", v)}</option>)}
+                <label className="ju-field">
+                  Arah umpan
+                  <select
+                    className="ju-input"
+                    value={draft.passingStyle}
+                    onChange={(e) => set("passingStyle", e.target.value as PassingStyle)}
+                  >
+                    {["DIRECT", "MIXED", "POSSESSION"].map((v) => (
+                      <option key={v} value={v}>
+                        {labelFor("passingStyle", v)}
+                      </option>
+                    ))}
                   </select>
                 </label>
               </div>
@@ -515,52 +676,81 @@ export default function OwnerWizard() {
         {step === 3 && (
           <>
             <div className="ju-field">
-              <span>Preset arsitektur</span>
+              <span>Pilih pola komposisi skuad</span>
               <div className="ju-option-grid">
                 {PHILOSOPHY_PRESETS.map((preset) => (
-                  <button key={preset.label} type="button" className="ju-option"
+                  <button
+                    key={preset.label}
+                    type="button"
+                    className="ju-option"
                     data-on={
                       draft.philosophy.star === preset.values.star &&
                       draft.philosophy.competitive === preset.values.competitive &&
                       draft.philosophy.academy === preset.values.academy
                     }
-                    onClick={() => applyPhilosophyPreset(preset.values)}>
+                    onClick={() => applyPhilosophyPreset(preset.values)}
+                  >
                     <b>{preset.label}</b>
-                    <small>{preset.values.star}% / {preset.values.competitive}% / {preset.values.academy}%</small>
+                    <small>
+                      {preset.values.star}% Bintang · {preset.values.competitive}% Inti · {preset.values.academy}% Akademi
+                    </small>
                   </button>
                 ))}
               </div>
             </div>
 
-            {(["star", "competitive", "academy"] as const).map((k, index) => (
-              <label className="ju-field" key={k}>
-                {k === "star" ? "Pemain bintang (%)" : k === "competitive" ? "Pemain kompetitif (%)" : "Produk akademi (%)"}
-                <input
-                  ref={index === 0 ? starRef : undefined}
-                  className="ju-input"
-                  type="number"
-                  min={0}
-                  max={100}
-                  aria-invalid={!philosophyValid}
-                  aria-describedby="philosophy-total"
-                  value={draft.philosophy[k]}
-                  onChange={(e) => {
-                    setError(null)
-                    setDraft((d) => ({
-                      ...d, philosophy: { ...d.philosophy, [k]: Number(e.target.value) },
-                    }))
-                  }} />
-              </label>
-            ))}
+            <div className="ju-param-grid">
+              {(["star", "competitive", "academy"] as const).map((k, index) => {
+                const val = draft.philosophy[k]
+                const opts = PCT_OPTIONS.includes(val) ? PCT_OPTIONS : [...PCT_OPTIONS, val].sort((a, b) => a - b)
+                return (
+                  <label className="ju-field" key={k}>
+                    {k === "star" ? "Pemain bintang (%)" : k === "competitive" ? "Pemain kompetitif (%)" : "Produk akademi (%)"}
+                    <select
+                      ref={index === 0 ? starRef : undefined}
+                      className="ju-input"
+                      aria-invalid={!philosophyValid}
+                      aria-describedby="philosophy-total"
+                      value={val}
+                      onChange={(e) => {
+                        setError(null)
+                        setDraft((d) => ({
+                          ...d,
+                          philosophy: { ...d.philosophy, [k]: Number(e.target.value) },
+                        }))
+                      }}
+                    >
+                      {opts.map((pct) => (
+                        <option key={pct} value={pct}>
+                          {pct}%
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )
+              })}
+            </div>
 
-            <div id="philosophy-total" role="status" aria-live="polite"
-              className={philosophyValid ? "ju-notice" : "ju-error"}>
-              Total {philosophyTotal}% — {philosophyValid ? "tepat 100%, siap lanjut." :
-                philosophyRemainder > 0 ? `kurang ${philosophyRemainder}%.` : `lebih ${-philosophyRemainder}%.`}
+            <div
+              id="philosophy-total"
+              role="status"
+              aria-live="polite"
+              className={philosophyValid ? "ju-notice" : "ju-error"}
+            >
+              Total {philosophyTotal}% —{" "}
+              {philosophyValid
+                ? "tepat 100%, siap lanjut."
+                : philosophyRemainder > 0
+                  ? `kurang ${philosophyRemainder}%.`
+                  : `lebih ${-philosophyRemainder}%.`}
             </div>
             {!philosophyValid && (
-              <button type="button" className="ju-btn" onClick={autoBalancePhilosophy}
-                disabled={draft.philosophy.star + draft.philosophy.competitive > 100}>
+              <button
+                type="button"
+                className="ju-btn"
+                onClick={autoBalancePhilosophy}
+                disabled={draft.philosophy.star + draft.philosophy.competitive > 100}
+              >
                 Isi sisa ke produk akademi
               </button>
             )}
@@ -571,45 +761,95 @@ export default function OwnerWizard() {
           <>
             {canSeeEquity ? (
               <label className="ju-field">
-                Equity pemilik (Rp)
-                <input className="ju-input" type="number" min={1} value={draft.guardrails.equity ?? ""}
-                  onChange={(e) => setDraft((d) => ({
-                    ...d, guardrails: { ...d.guardrails, equity: Number(e.target.value) },
-                  }))} />
+                Modal pemilik klub
+                <select
+                  className="ju-input"
+                  value={currentEquity ?? ""}
+                  onChange={(e) =>
+                    setDraft((d) => ({
+                      ...d,
+                      guardrails: { ...d.guardrails, equity: Number(e.target.value) },
+                    }))
+                  }
+                >
+                  <option value="" disabled>
+                    Pilih pagu modal klub
+                  </option>
+                  {hasCustomEquity && currentEquity && (
+                    <option value={currentEquity}>{formatRupiah(currentEquity)} (tersimpan)</option>
+                  )}
+                  {EQUITY_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </label>
             ) : (
               <p className="ju-inline-note" role="status">
-                Data finansial tidak ditampilkan untuk peran Anda. Nilai Equity dikelola oleh Owner.
+                Rincian modal klub dikelola oleh Pemilik klub dan tim Keuangan.
               </p>
             )}
             <label className="ju-field">
-              Ambang SCR maksimum (%)
-              <input className="ju-input" type="number" min={58} max={100} value={draft.guardrails.scrMax}
-                onChange={(e) => setDraft((d) => ({
-                  ...d, guardrails: { ...d.guardrails, scrMax: Number(e.target.value) },
-                }))} />
-              <small className="ju-inline-note">Batas minimum 58% (zone hijau).</small>
+              Batas rasio biaya skuad (SCR maksimum)
+              <select
+                className="ju-input"
+                value={draft.guardrails.scrMax}
+                onChange={(e) =>
+                  setDraft((d) => ({
+                    ...d,
+                    guardrails: { ...d.guardrails, scrMax: Number(e.target.value) },
+                  }))
+                }
+              >
+                {hasCustomScr && <option value={draft.guardrails.scrMax}>{draft.guardrails.scrMax}% (tersimpan)</option>}
+                {SCR_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <small className="ju-inline-note">Rekomendasi aman di kisaran 58%–65% dari pendapatan klub.</small>
             </label>
           </>
         )}
       </div>
 
-      {error && <div className="ju-error" role="alert" style={{ marginTop: 16 }}>{error}</div>}
+      {error && (
+        <div className="ju-error" role="alert" style={{ marginTop: 16 }}>
+          {error}
+        </div>
+      )}
 
       {result && (
         <div style={{ marginTop: 22 }}>
           <div className="ju-grid ju-grid-4">
-            <div className="ju-card"><div className="ju-kpi-label">Formasi</div><div className="ju-kpi-value" style={{ fontSize: 20 }}>{result.baseFormation}</div></div>
-            <div className="ju-card"><div className="ju-kpi-label">Gaya main</div><div className="ju-kpi-value" style={{ fontSize: 15 }}>{result.tacticalDna}</div></div>
-            <div className="ju-card"><div className="ju-kpi-label">Total slot</div><div className="ju-kpi-value">{result.totalSlots}</div></div>
-            <div className="ju-card"><div className="ju-kpi-label">Ambang SCR Anda</div><div className="ju-kpi-value" style={{ fontSize: 20 }}>{result.scrThresholdPct}%</div><div className="ju-kpi-foot">Engine SCR penuh belum terhubung</div></div>
+            <div className="ju-card">
+              <div className="ju-kpi-label">Formasi</div>
+              <div className="ju-kpi-value" style={{ fontSize: 24 }}>{result.baseFormation}</div>
+            </div>
+            <div className="ju-card">
+              <div className="ju-kpi-label">Gaya main</div>
+              <div className="ju-kpi-value" style={{ fontSize: 20 }}>
+                {result.tacticalProfile.dnaLabel || juaraLabel(result.tacticalDna)}
+              </div>
+            </div>
+            <div className="ju-card">
+              <div className="ju-kpi-label">Total slot</div>
+              <div className="ju-kpi-value">{result.totalSlots}</div>
+            </div>
+            <div className="ju-card">
+              <div className="ju-kpi-label">Batas SCR Anda</div>
+              <div className="ju-kpi-value" style={{ fontSize: 24 }}>{result.scrThresholdPct}%</div>
+              <div className="ju-kpi-foot">Batas disiplin belanja skuad Anda</div>
+            </div>
           </div>
 
           <div className="ju-auto-note" style={{ marginTop: 14 }}>
             Profil taktik: mentalitas <b>{labelFor("mentality", result.tacticalProfile.mentality)}</b>,
             tempo <b>{labelFor("tempo", result.tacticalProfile.tempo)}</b>,
-            pressing <b>{labelFor("pressing", result.tacticalProfile.pressing)}</b>,
-            garis <b>{labelFor("defensiveLine", result.tacticalProfile.defensiveLine)}</b>,
+            tekanan <b>{labelFor("pressing", result.tacticalProfile.pressing)}</b>,
+            garis pertahanan <b>{labelFor("defensiveLine", result.tacticalProfile.defensiveLine)}</b>,
             lebar <b>{labelFor("width", result.tacticalProfile.width)}</b>,
             arah umpan <b>{labelFor("passingStyle", result.tacticalProfile.passingStyle)}</b>.
             Formasi saat menguasai bola <b>{result.tacticalProfile.formationInPossession}</b>,
@@ -619,19 +859,35 @@ export default function OwnerWizard() {
           <div className="ju-section-title">Matriks usia</div>
           <div className="ju-card">
             <table className="ju-table">
-              <thead><tr><th>Bracket</th><th>Porsi</th><th>Slot</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Kelompok usia</th>
+                  <th>Porsi</th>
+                  <th>Slot</th>
+                </tr>
+              </thead>
               <tbody>
                 {result.ageMatrix.map((a) => (
-                  <tr key={a.bracket}><td>{a.bracket}</td><td>{a.percent}%</td><td>{a.slots}</td></tr>
+                  <tr key={a.bracket}>
+                    <td>{a.bracket}</td>
+                    <td>{a.percent}%</td>
+                    <td>{a.slots}</td>
+                  </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
-          <div className="ju-section-title">Kuota grade</div>
+          <div className="ju-section-title">Kuota grade pemain</div>
           <div className="ju-card">
             <table className="ju-table">
-              <thead><tr><th>Grade</th><th>Kuota</th><th>Beban gaji</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Grade</th>
+                  <th>Kuota</th>
+                  <th>Porsi gaji</th>
+                </tr>
+              </thead>
               <tbody>
                 <tr><td>A</td><td>{result.gradeQuota.A[0]}–{result.gradeQuota.A[1]}</td><td>45–50%</td></tr>
                 <tr><td>B</td><td>{result.gradeQuota.B[0]}–{result.gradeQuota.B[1]}</td><td>35–40%</td></tr>
@@ -641,24 +897,37 @@ export default function OwnerWizard() {
           </div>
 
           <div className="ju-auto-note" style={{ marginTop: 14 }}>
-            {canSeeEquity && typeof draft.guardrails.equity === "number"
-              ? <>Equity yang Anda input: <b>{formatRupiah(draft.guardrails.equity)}</b>.</>
-              : "Data finansial tidak tersedia untuk peran Anda."}
-            Ilustrasi amortisasi: Rp 1.650.000.000 / 36 bulan = Rp 550.000.000 per tahun
-            (contoh RULEBOOK, bukan hasil klub Anda).
+            {canSeeEquity && typeof draft.guardrails.equity === "number" ? (
+              <>Modal pemilik yang dipilih: <b>{formatRupiah(draft.guardrails.equity)}</b>. </>
+            ) : (
+              "Rincian modal dikelola oleh Pemilik klub dan tim Keuangan. "
+            )}
+            Ilustrasi cicilan transfer: Rp 1.650.000.000 / 36 bulan = Rp 550.000.000 per tahun
+            (contoh simulasi cicilan 3 tahun).
           </div>
 
           <div className="ju-actions" style={{ marginTop: 18 }}>
-            <button className="ju-btn ju-btn-primary" type="button" onClick={downloadPdf} disabled={pdfLoading || !canExport}>
+            <button
+              className="ju-btn ju-btn-primary"
+              type="button"
+              onClick={downloadPdf}
+              disabled={pdfLoading || !canExport}
+            >
               <Download size={15} aria-hidden="true" /> {pdfLoading ? "Mengunduh..." : "Unduh PDF"}
             </button>
             <button className="ju-btn" type="button" onClick={savePlaybook} disabled={saveLoading}>
-              <Save size={15} aria-hidden="true" /> {saveLoading ? "Menyimpan..." : "Simpan Playbook"}
+              <Save size={15} aria-hidden="true" /> {saveLoading ? "Menyimpan..." : "Simpan ke Arsip"}
             </button>
             {saveResult && (
-              <span className="ju-notice" role="status" style={{ display: "inline-flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-                <Check size={14} aria-hidden="true" /> Playbook tersimpan (ID {saveResult.id.slice(0, 8)}).
-                <a className="ju-btn" href={`/juara/playbooks?id=${encodeURIComponent(saveResult.id)}`}>Buka arsip</a>
+              <span
+                className="ju-notice"
+                role="status"
+                style={{ display: "inline-flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}
+              >
+                <Check size={14} aria-hidden="true" /> Playbook berhasil disimpan ke arsip klub.
+                <a className="ju-btn" href={`/juara/playbooks?id=${encodeURIComponent(saveResult.id)}`}>
+                  Buka arsip
+                </a>
               </span>
             )}
             {pdfError && <span className="ju-error" role="alert">{pdfError}</span>}
@@ -669,8 +938,10 @@ export default function OwnerWizard() {
 
       {conflict && (
         <div className="ju-error ju-wizard-alert" role="alert">
-          Draf di server sudah berubah. Klik <b>Muat versi terbaru</b> untuk melihat versi server;
-          edit lokal Anda disimpan sebagai salinan dan tidak ditimpa otomatis.
+          <span>
+            Draf klub telah diperbarui anggota tim lain. Klik <b>Muat versi terbaru</b> untuk melihat pembaruan;
+            edit lokal Anda tetap tersimpan sebagai salinan.
+          </span>
           <button type="button" className="ju-btn" onClick={reloadLatestRevision}>
             Muat versi terbaru
           </button>
@@ -679,25 +950,42 @@ export default function OwnerWizard() {
 
       {localBackup && !conflict && (
         <div className="ju-notice ju-backup-note" role="status">
-          {restoredLocal
-            ? "Edit lokal sudah dipulihkan ke form. Pilih Simpan draf untuk menyimpannya; jika versi server berubah lagi, Anda akan diminta memuat versi terbaru."
-            : "Versi server sudah dimuat. Salinan edit lokal tetap tersedia. Pulihkan untuk mengisi form; perubahan baru disimpan setelah Anda memilih Simpan draf."}
+          <span>
+            {restoredLocal
+              ? "Perubahan Anda sudah dipulihkan. Pilih Simpan draf untuk menyimpan."
+              : "Versi terbaru telah dimuat. Salinan perubahan Anda tetap tersedia bila ingin dipulihkan."}
+          </span>
           <button type="button" className="ju-btn" onClick={restoreLocalEdit}>
-            Pulihkan edit lokal
+            Pulihkan edit saya
           </button>
         </div>
       )}
 
       <div className="ju-wizard-nav">
-        <button className="ju-btn ju-wizard-save" type="button" onClick={persistDraft}>Simpan draf</button>
-        {draftStatus && <span className="ju-inline-note ju-wizard-status" role="status">{draftStatus}</span>}
-        <button className="ju-btn" type="button" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>Kembali</button>
+        <button className="ju-btn ju-wizard-save" type="button" onClick={persistDraft}>
+          Simpan draf
+        </button>
+        {draftStatus && (
+          <span className="ju-inline-note ju-wizard-status" role="status">
+            {draftStatus}
+          </span>
+        )}
+        <button className="ju-btn" type="button" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>
+          Kembali
+        </button>
         {step < 4 ? (
-          <button className="ju-btn ju-btn-primary" type="button"
+          <button
+            className="ju-btn ju-btn-primary"
+            type="button"
             data-muted={step === 3 && !philosophyValid}
-            onClick={goNext}>Lanjut</button>
+            onClick={goNext}
+          >
+            Lanjut
+          </button>
         ) : (
-          <button className="ju-btn ju-btn-primary" type="button" onClick={submit}>Generate Playbook</button>
+          <button className="ju-btn ju-btn-primary" type="button" onClick={submit}>
+            Buat Playbook
+          </button>
         )}
       </div>
     </div>

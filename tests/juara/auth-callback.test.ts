@@ -16,3 +16,9 @@ test("auth callback: exchange gagal → redirect ke login dengan error", async (
   const r = await handleAuthCallback("abc", async () => ({ error: "invalid" }))
   assert.match(r, /^\/juara\/login\?error=/)
 })
+
+test("callback: next aman dipakai, tujuan luar /juara diabaikan", async () => {
+  assert.equal(await handleAuthCallback("abc", async () => ({ error: null }), "/juara/reset"), "/juara/reset")
+  assert.equal(await handleAuthCallback("abc", async () => ({ error: null }), "https://evil.com"), "/juara")
+  assert.equal(await handleAuthCallback("abc", async () => ({ error: null }), "//evil.com"), "/juara")
+})

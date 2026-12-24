@@ -20,10 +20,10 @@ type Player = {
 }
 
 const SYNTHETIC: Player[] = [
-  { id: "S1", name: "Player Alpha", pos: "GK", age: 21, minutes: 900, readiness: 82, status: "starters" },
-  { id: "S2", name: "Player Bravo", pos: "CB", age: 24, minutes: 810, readiness: 76, status: "starters" },
-  { id: "S3", name: "Player Charlie", pos: "MF", age: 19, minutes: 640, readiness: 71, status: "rotation" },
-  { id: "S4", name: "Player Delta", pos: "FW", age: 22, minutes: 520, readiness: 68, status: "rotation" },
+  { id: "S1", name: "Pemain Alpha", pos: "GK", age: 21, minutes: 900, readiness: 82, status: "Pemain inti" },
+  { id: "S2", name: "Pemain Bravo", pos: "CB", age: 24, minutes: 810, readiness: 76, status: "Pemain inti" },
+  { id: "S3", name: "Pemain Charlie", pos: "MF", age: 19, minutes: 640, readiness: 71, status: "Rotasi" },
+  { id: "S4", name: "Pemain Delta", pos: "FW", age: 22, minutes: 520, readiness: 68, status: "Rotasi" },
 ]
 
 export default function SquadPreview() {

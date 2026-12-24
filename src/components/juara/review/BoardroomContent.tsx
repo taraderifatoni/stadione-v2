@@ -1,13 +1,14 @@
 "use client"
 
 import { useRef, useState } from "react"
+import { juaraLabel } from "@/lib/juara/labels"
 
 type ViewMode = "loaded" | "empty" | "error"
 type Decision = { id: string; title: string; owner: string; status: string; impact: string }
 
 const DECISIONS: Decision[] = [
-  { id: "D1", title: "Perpanjangan kontrak pemain kunci", owner: "Sporting Director", status: "Menunggu keputusan", impact: "Skuad" },
-  { id: "D2", title: "Pagu transfer jendela berikutnya", owner: "Finance Controller", status: "Belum tersedia", impact: "Keuangan" },
+  { id: "D1", title: "Perpanjangan kontrak pemain kunci", owner: juaraLabel("SPORTING_DIRECTOR"), status: "Menunggu keputusan", impact: "Skuad" },
+  { id: "D2", title: "Pagu transfer jendela berikutnya", owner: juaraLabel("FINANCE_CONTROLLER"), status: "Belum tersedia", impact: "Keuangan" },
   { id: "D3", title: "Perjanjian sponsor", owner: "Komisi Komersial", status: "Belum tersedia", impact: "Komersial" },
 ]
 

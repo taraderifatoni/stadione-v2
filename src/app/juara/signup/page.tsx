@@ -3,7 +3,8 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowRight, CheckCircle2 } from "lucide-react"
+import { ArrowRight } from "lucide-react"
+import { createClient } from "@/lib/supabase/client"
 
 type Tier = "LIGA_1" | "LIGA_2" | "LIGA_3" | "ACADEMY_PRO"
 
@@ -29,7 +30,10 @@ export default function JuaraSignupPage() {
       })
       const body = await res.json()
       if (!res.ok) throw new Error(body.error ?? "Gagal mendaftar")
-      setDone(true)
+      const { error: loginError } = await createClient().auth.signInWithPassword({ email, password })
+      if (loginError) { setDone(true); return }
+      router.replace("/juara")
+      router.refresh()
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal mendaftar")
     } finally {
@@ -46,11 +50,11 @@ export default function JuaraSignupPage() {
           <h1>Satu akun. Satu klub. Satu arah.</h1>
           <p>
             Buat ruang kerja klub Anda dalam hitungan menit. Pemilik akun otomatis
-            menjadi Owner dengan akses penuh ke playbook dan keuangan.
+            menjadi Pemilik klub dengan akses penuh ke playbook dan keuangan.
           </p>
           <ul className="ju-feature-list">
             <li><span className="ju-feature-dot">01</span><span><b>Klub langsung aktif</b> — tanpa menunggu undangan manual.</span></li>
-            <li><span className="ju-feature-dot">02</span><span><b>Aman by design</b> — data dipisah per klub sejak baris pertama.</span></li>
+            <li><span className="ju-feature-dot">02</span><span><b>Aman</b> — data tiap klub terpisah dan hanya bisa dibuka tim klub itu.</span></li>
             <li><span className="ju-feature-dot">03</span><span><b>Siap pakai</b> — wizard 5 langkah ke playbook pertama.</span></li>
           </ul>
         </div>
@@ -61,11 +65,8 @@ export default function JuaraSignupPage() {
         <div className="ju-auth-card">
           {done ? (
             <>
-              <h2>Akun dibuat</h2>
-              <p>Klub Anda sudah aktif dan siap dipakai.</p>
-              <div className="ju-notice" role="status">
-                <CheckCircle2 size={14} aria-hidden="true" /> Pendaftaran berhasil.
-              </div>
+              <h2>Klub Anda sudah aktif</h2>
+              <p>Satu langkah lagi: masuk dengan email dan kata sandi yang baru Anda buat.</p>
               <button className="ju-btn ju-btn-primary ju-btn-wide" style={{ marginTop: 20 }} onClick={() => router.push("/juara/login")}>
                 Lanjut ke Masuk <ArrowRight size={16} aria-hidden="true" />
               </button>
@@ -73,7 +74,7 @@ export default function JuaraSignupPage() {
           ) : (
             <>
               <h2>Daftarkan klub</h2>
-              <p>Buat akun Owner untuk klub Anda.</p>
+              <p>Buat akun Pemilik untuk klub Anda.</p>
               <form className="ju-form" onSubmit={submit}>
                 <label className="ju-label">
                   Nama klub

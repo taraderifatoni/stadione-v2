@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
-import { isJuaraProtected, resolveJuaraPath } from "./lib/juara/routing"
+import { isJuaraProtected, legacyJuaraRedirect, resolveJuaraPath } from "./lib/juara/routing"
 import { classifyHost, guardPublicHost } from "./lib/host-routing"
 
 const SKIP = ["/_next/", "/api/", "/favicon", "/manifest", "/sw.js", "/.well-known", "/404"]
@@ -14,7 +14,11 @@ export function proxy(request: NextRequest) {
 
   if (shouldSkip(url.pathname)) return NextResponse.next()
 
-  // B2B executive suite: juara.stadione.pro -> /juara/*
+  // Alamat lama juara.stadione.pro -> https://stadione.pro/juara/* (308, query ikut)
+  const legacy = legacyJuaraRedirect(hostname, url.pathname, url.search)
+  if (legacy) return NextResponse.redirect(legacy, 308)
+
+  // B2B executive suite on local/dev juara.* hosts -> /juara/*
   const juaraPath = resolveJuaraPath(hostname, url.pathname)
   if (juaraPath && juaraPath !== url.pathname) {
     url.pathname = juaraPath
@@ -25,7 +29,11 @@ export function proxy(request: NextRequest) {
   if (isJuaraProtected(url.pathname)) {
     const hasSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"))
     if (!hasSession) {
+      if (url.pathname === "/juara" || url.pathname === "/juara/") {
+        return NextResponse.redirect(new URL("/juara/welcome", request.url))
+      }
       const loginUrl = new URL("/juara/login", request.url)
+      if (url.pathname !== "/juara" && url.pathname !== "/juara/") loginUrl.searchParams.set("next", url.pathname + url.search)
       return NextResponse.redirect(loginUrl)
     }
   }
