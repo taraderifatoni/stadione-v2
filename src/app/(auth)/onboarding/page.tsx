@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
-import { C } from "@/lib/design"
+import { AUTH_LIGHT as C } from "@/lib/design"
 import { ProfileForm } from "@/components/profile/ProfileForm"
 import { PROVINCES } from "@/lib/indonesia-regions"
 import { EMPTY_PROFILE, fetchProfile, saveProfile, skipOnboarding, toFormData, validateProfile, type ProfileData } from "@/lib/profile"
@@ -37,7 +37,7 @@ export default function OnboardingPage() {
     const ok = await saveProfile(supabase, userId, value, province)
     setSaving(false)
     if (!ok) { setError("Gagal menyimpan. Coba lagi."); return }
-    router.replace("/")
+    router.replace("/profile")
     router.refresh()
   }
 
@@ -51,13 +51,13 @@ export default function OnboardingPage() {
 
   return (
     <div style={{ padding: "32px 24px 40px", maxWidth: 480, margin: "0 auto" }}>
-      <div style={{ fontSize: 22, fontWeight: 800, color: C.text }}>Lengkapi profil</div>
-      <div style={{ fontSize: 13, color: C.textMuted, margin: "4px 0 24px" }}>Satu langkah singkat sebelum mulai booking.</div>
+      <div style={{ fontSize: 22, fontWeight: 800, color: C.text }}>Data saya</div>
+      <div style={{ fontSize: 13, color: C.textMuted, margin: "4px 0 24px" }}>Opsional. Kamu bisa booking dan belanja tanpa mengisi ini, dan mengubahnya kapan saja.</div>
       <form onSubmit={save}>
         <ProfileForm value={value} onChange={setValue} />
         {error && <div role="alert" style={{ fontSize: 13, color: C.primaryLight, margin: "14px 0 0" }}>{error}</div>}
-        <button className="sd-field" type="submit" disabled={saving} style={{ width: "100%", minHeight: 48, marginTop: 20, borderRadius: 10, border: "none", background: C.text, color: C.bg, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>{saving ? "Menyimpan..." : "Simpan dan lanjut"}</button>
-        <button className="sd-field" type="button" onClick={skip} style={{ width: "100%", minHeight: 44, marginTop: 8, background: "none", border: "none", color: C.textMuted, fontSize: 14, cursor: "pointer" }}>Lewati dulu</button>
+        <button className="sd-field" type="submit" disabled={saving} style={{ width: "100%", minHeight: 48, marginTop: 20, borderRadius: 10, border: "none", background: C.text, color: C.bg, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>{saving ? "Menyimpan..." : "Simpan"}</button>
+        <button className="sd-field" type="button" onClick={skip} style={{ width: "100%", minHeight: 44, marginTop: 8, background: "none", border: "none", color: C.textMuted, fontSize: 14, cursor: "pointer" }}>Nanti saja</button>
       </form>
     </div>
   )

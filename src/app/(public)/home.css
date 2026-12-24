@@ -86,3 +86,33 @@
 .bk-cta-card p{margin:0 0 20px;color:var(--muted-ink)}
 .bk-cta-card .bk-btn{margin-top:auto}
 @media(max-width:767px){.bk-cta{grid-template-columns:1fr;gap:12px}.bk-cta-card{padding:20px;border-radius:18px}.bk-cta-card .bk-btn{width:100%}}
+
+/* Beranda "Mau apa hari ini?": satu pertanyaan, tiga pilihan besar */
+.hm{padding-bottom:40px}
+.hm-h1{font-family:var(--font-display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:clamp(40px,6vw,84px);line-height:.95;margin:28px 0 22px}
+.hm-main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.hm-card{position:relative;display:block;border-radius:16px;overflow:hidden;color:#fff;text-decoration:none;min-height:clamp(150px,22vw,300px);background:#101010}
+.hm-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hm-card:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(8,8,8,.82),rgba(8,8,8,0) 62%)}
+.hm-card-tx{position:absolute;z-index:1;left:18px;right:18px;bottom:16px;display:grid;gap:2px}
+.hm-card-tx strong{font-family:var(--font-display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:clamp(26px,2.6vw,38px);line-height:1}
+.hm-card-tx span{font-size:15px}
+.hm-card:hover{filter:brightness(1.06)}
+.hm-card:focus-visible,.hm-more-item:focus-visible,.hm-next:focus-visible{outline:3px solid var(--crimson);outline-offset:3px}
+.hm-next{display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none}
+.hm-next-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#F4E9EC;color:var(--maroon);flex:none}
+.hm-next-tx{display:grid;flex:1;min-width:0}
+.hm-next-tx small{color:var(--muted-ink);font-size:13px}
+.hm-next-tx strong{font-size:18px}
+.hm-next-tx em{font-style:normal;color:var(--muted-ink);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-more-h{font-size:15px;font-weight:700;margin:26px 0 10px;color:var(--ink)}
+.hm-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:640px}
+.hm-more-item{display:grid;justify-items:center;gap:8px;padding:16px 8px;background:#fff;border:1px solid var(--line);border-radius:14px;font-weight:700;font-size:15px;color:var(--ink);text-decoration:none;min-height:88px;text-align:center}
+.hm-more-item svg{color:var(--maroon)}
+.hm-more-item:hover{background:var(--ink);color:#fff}
+.hm-more-item:hover svg{color:#fff}
+@media(max-width:767px){
+  .hm-main{grid-template-columns:1fr;gap:12px}
+  .hm-card{min-height:132px}
+  .hm-h1{font-size:40px;margin:20px 0 16px}
+}

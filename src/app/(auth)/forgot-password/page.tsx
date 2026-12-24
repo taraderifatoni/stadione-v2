@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useAuth } from "@/hooks/useAuth"
-import { C } from "@/lib/design"
+import { AUTH_LIGHT as C } from "@/lib/design"
 import { Mail } from "lucide-react"
 import Link from "next/link"
 

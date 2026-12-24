@@ -113,7 +113,7 @@ export function PublicHeader({
           {user ? (
             <ProfileMenu user={user} accent={accent} anchor="absolute" />
           ) : (
-            <Link href="/profile" className="pub-header-cta" style={{ background: ctaBg ?? "#F8F7F4", color: ctaInk }}>
+            <Link href="/login" className="pub-header-cta" style={{ background: ctaBg ?? "#F8F7F4", color: ctaInk }}>
               Masuk
             </Link>
           )}
