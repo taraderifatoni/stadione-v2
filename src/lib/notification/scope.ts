@@ -23,5 +23,5 @@ export const STADIONE_NOTIFICATION_TYPES = [
   "user.suspended", "promo.available",
   "merch.orders_open",
   // jenis lama yang masih ditulis Stadione (mis. callback pembayaran)
-  "booking", "payment", "membership", "raport", "shift",
+  "booking", "payment", "payment_issue", "membership", "raport", "shift",
 ] as const
