@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LibraryBig,
   LineChart,
+  Users,
   LogOut,
   ShieldCheck,
 } from "lucide-react"
@@ -22,6 +23,7 @@ const NAV = [
   { href: "/juara/vision", label: "Visi Klub", shortLabel: "Visi", icon: Compass },
   { href: "/juara/playbooks", label: "Playbook", shortLabel: "Playbook", icon: LibraryBig },
   { href: "/juara/projection", label: "Proyeksi Bulanan", shortLabel: "Proyeksi", icon: LineChart },
+  { href: "/juara/team", label: "Tim Klub", shortLabel: "Tim", icon: Users },
 ]
 
 const TITLES: Record<string, { title: string; sub: string }> = {
@@ -29,6 +31,7 @@ const TITLES: Record<string, { title: string; sub: string }> = {
   "/juara/vision": { title: "Visi Klub", sub: "Susun target, gaya bermain, dan rencana skuad" },
   "/juara/playbooks": { title: "Playbook", sub: "Arsip rencana resmi klub Anda" },
   "/juara/projection": { title: "Proyeksi Bulanan", sub: "Simulasi arus kas dan rasio biaya skuad klub" },
+  "/juara/team": { title: "Tim Klub", sub: "Undang pengurus dan atur peran di klub Anda" },
   "/juara/squad": { title: "Skuad Klub", sub: "Susunan pemain dan kedalaman posisi klub" },
   "/juara/squad/import": { title: "Impor Skuad", sub: "Periksa dan simpan daftar pemain klub" },
   "/juara/review/shell": { title: "Ruang Direksi", sub: "Klub contoh · Musim 2026/27" },

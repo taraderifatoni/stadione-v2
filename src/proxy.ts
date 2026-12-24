@@ -29,6 +29,9 @@ export function proxy(request: NextRequest) {
   if (isJuaraProtected(url.pathname)) {
     const hasSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"))
     if (!hasSession) {
+      if (url.pathname === "/juara" || url.pathname === "/juara/") {
+        return NextResponse.redirect(new URL("/juara/welcome", request.url))
+      }
       const loginUrl = new URL("/juara/login", request.url)
       if (url.pathname !== "/juara" && url.pathname !== "/juara/") loginUrl.searchParams.set("next", url.pathname + url.search)
       return NextResponse.redirect(loginUrl)
