@@ -11,6 +11,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/"
   const isHome =
     pathname === "/" ||
+    pathname === "/booking" ||
     pathname.startsWith("/mitra") ||
     pathname === "/my-bookings" ||
     pathname.startsWith("/my-bookings/") ||
