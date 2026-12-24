@@ -13,6 +13,7 @@ import {
   Settings,
   Ticket,
   Users,
+  type LucideIcon,
 } from "lucide-react"
 import { C } from "@/lib/design"
 import { buildWorkspaceHref } from "@/components/admin/admin-helpers"
@@ -36,6 +37,30 @@ const EMPTY_STATS: DashboardStats = {
   members: 0,
   students: 0,
   venueList: [],
+}
+
+const QUICK_ACTIONS: Array<{ icon: LucideIcon; label: string; hint: string; href: string }> = [
+  { icon: Building2, label: "Kelola Venue", hint: "Daftar, jadwal, dan harga venue", href: "/admin/venues" },
+  { icon: ClipboardCheck, label: "Pengajuan Venue", hint: "Tinjau venue yang baru mendaftar", href: "/admin/venue-applications" },
+  { icon: Calendar, label: "Semua Booking", hint: "Pantau seluruh booking lintas venue", href: "/admin/bookings" },
+  { icon: BarChart3, label: "Laporan", hint: "Pendapatan dan performa platform", href: "/admin/reports" },
+  { icon: Ticket, label: "Diskon", hint: "Kode promo dan potongan harga", href: "/admin/discounts" },
+  { icon: Settings, label: "Pengaturan", hint: "Pengaturan dan konfigurasi platform", href: "/admin/settings" },
+]
+
+const cardStyle: React.CSSProperties = {
+  background: C.surface,
+  border: `1px solid ${C.border}`,
+  borderRadius: 14,
+}
+
+const sectionTitleStyle: React.CSSProperties = {
+  fontSize: 12,
+  fontWeight: 700,
+  letterSpacing: "0.08em",
+  textTransform: "uppercase",
+  color: C.textMuted,
+  margin: 0,
 }
 
 export default function AdminDashboard() {
@@ -77,139 +102,148 @@ export default function AdminDashboard() {
       .finally(() => setLoading(false))
   }, [router])
 
-  const cards = [
+  const cards: Array<{ icon: LucideIcon; label: string; value: number }> = [
     { icon: Building2, label: "Total venue", value: stats.venues },
     { icon: Calendar, label: "Total booking", value: stats.bookings },
     { icon: Users, label: "Total member", value: stats.members },
     { icon: GraduationCap, label: "Total murid", value: stats.students },
   ]
 
-  const actions = [
-    { icon: Building2, label: "Kelola Venue", href: "/admin/venues" },
-    { icon: ClipboardCheck, label: "Pengajuan Venue", href: "/admin/venue-applications" },
-    { icon: Calendar, label: "Semua Booking", href: "/admin/bookings" },
-    { icon: BarChart3, label: "Laporan", href: "/admin/reports" },
-    { icon: Ticket, label: "Diskon", href: "/admin/discounts" },
-    { icon: Settings, label: "Pengaturan", href: "/admin/settings" },
-  ]
-
   return (
-    <div style={{ padding: 16 }}>
+    <div style={{ padding: "20px 24px 32px" }}>
+      <div style={{ marginBottom: 20 }}>
+        <h2
+          className="font-display"
+          style={{ fontSize: 28, lineHeight: 1.1, color: C.text, margin: 0, letterSpacing: "0.02em" }}
+        >
+          Ringkasan Platform
+        </h2>
+        <p style={{ fontSize: 14, color: C.textMuted, margin: "4px 0 0" }}>
+          Gambaran venue, booking, dan member Stadione hari ini.
+        </p>
+      </div>
+
       {error && <AdminErrorBanner message={error} />}
 
       {loading ? (
         <AdminLoadingState label="Memuat ringkasan admin…" count={3} />
       ) : (
         <>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, marginBottom: 20 }}>
-            {cards.map((c, i) => (
-              <div
-                key={i}
-                style={{
-                  background: C.surface,
-                  borderRadius: 14,
-                  padding: 14,
-                  border: `1px solid ${C.border}`,
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                  <div
-                    style={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: 8,
-                      background: `${C.primary}18`,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexShrink: 0,
-                    }}
-                  >
-                    <c.icon size={14} color={C.primaryLight} />
-                  </div>
-                  <span style={{ fontSize: 12, color: C.textMuted }}>{c.label}</span>
+          <div className="grid grid-cols-2 lg:grid-cols-4" style={{ gap: 12 }}>
+            {cards.map((c) => (
+              <div key={c.label} style={{ ...cardStyle, padding: "16px 18px" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+                  <span style={{ fontSize: 13, color: C.textSec, fontWeight: 500 }}>{c.label}</span>
+                  <c.icon size={16} color={C.primaryLight} aria-hidden />
                 </div>
-                <div style={{ fontSize: 22, fontWeight: 700, color: C.text }}>
+                <div className="font-display" style={{ fontSize: 34, lineHeight: 1, color: C.text }}>
                   {c.value.toLocaleString("id-ID")}
                 </div>
               </div>
             ))}
           </div>
 
-          <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 10 }}>Akses Cepat</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, marginBottom: 20 }}>
-            {actions.map((a) => (
-              <Link
-                key={a.href}
-                href={a.href}
-                style={{
-                  textDecoration: "none",
-                  background: C.surface,
-                  borderRadius: 14,
-                  padding: "14px 12px",
-                  border: `1px solid ${C.border}`,
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 6,
-                  minHeight: 72,
-                  textAlign: "center",
-                }}
-              >
-                <a.icon size={20} color={C.primaryLight} />
-                <span style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{a.label}</span>
-              </Link>
-            ))}
-          </div>
+          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_280px]" style={{ gap: 24, marginTop: 28, alignItems: "start" }}>
+            <section aria-labelledby="venue-aktif">
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+                <h3 id="venue-aktif" style={sectionTitleStyle}>
+                  Venue aktif{stats.venueList.length > 0 ? ` (${stats.venueList.length})` : ""}
+                </h3>
+                <Link href="/admin/venues" style={{ fontSize: 13, fontWeight: 600, color: C.primaryLight, textDecoration: "none" }}>
+                  Lihat semua
+                </Link>
+              </div>
 
-          <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 10 }}>Venue Aktif</div>
-          {stats.venueList.length === 0 ? (
-            <AdminEmptyState
-              icon={Building2}
-              title="Belum ada venue aktif"
-              description="Venue yang sudah disetujui akan muncul di sini supaya bisa langsung dikelola."
-              actionLabel="Lihat daftar venue"
-              actionHref="/admin/venues"
-            />
-          ) : (
-            stats.venueList.map((v) => (
-              <Link
-                key={v.id}
-                href={buildWorkspaceHref(v.slug)}
-                style={{
-                  textDecoration: "none",
-                  background: C.surface,
-                  borderRadius: 14,
-                  padding: "12px 14px",
-                  border: `1px solid ${C.border}`,
-                  marginBottom: 8,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 10,
-                  minHeight: 52,
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                  <Building2 size={18} color={C.primaryLight} style={{ flexShrink: 0 }} />
-                  <span
+              {stats.venueList.length === 0 ? (
+                <AdminEmptyState
+                  icon={Building2}
+                  title="Belum ada venue aktif"
+                  description="Venue yang sudah disetujui akan muncul di sini supaya bisa langsung dikelola."
+                  actionLabel="Lihat daftar venue"
+                  actionHref="/admin/venues"
+                />
+              ) : (
+                <div style={{ ...cardStyle, overflow: "hidden" }}>
+                  {stats.venueList.map((v, i) => (
+                    <Link
+                      key={v.id}
+                      href={buildWorkspaceHref(v.slug)}
+                      style={{
+                        textDecoration: "none",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 12,
+                        minHeight: 56,
+                        padding: "0 16px",
+                        borderTop: i === 0 ? "none" : `1px solid ${C.border}`,
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+                        <span
+                          style={{
+                            width: 32,
+                            height: 32,
+                            borderRadius: 8,
+                            background: `${C.primary}22`,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            flexShrink: 0,
+                          }}
+                        >
+                          <Building2 size={16} color={C.primaryLight} />
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 15,
+                            fontWeight: 600,
+                            color: C.text,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {v.name}
+                        </span>
+                      </div>
+                      <ChevronRight size={18} color={C.textMuted} style={{ flexShrink: 0 }} />
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section aria-labelledby="akses-cepat" style={{ marginTop: 0 }}>
+              <h3 id="akses-cepat" style={{ ...sectionTitleStyle, marginBottom: 12 }}>
+                Akses cepat
+              </h3>
+              <div style={{ ...cardStyle, overflow: "hidden" }}>
+                {QUICK_ACTIONS.map((a, i) => (
+                  <Link
+                    key={a.href}
+                    href={a.href}
                     style={{
-                      fontSize: 14,
-                      fontWeight: 600,
-                      color: C.text,
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
+                      textDecoration: "none",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 12,
+                      minHeight: 60,
+                      padding: "10px 14px",
+                      borderTop: i === 0 ? "none" : `1px solid ${C.border}`,
                     }}
                   >
-                    {v.name}
-                  </span>
-                </div>
-                <ChevronRight size={18} color={C.textMuted} style={{ flexShrink: 0 }} />
-              </Link>
-            ))
-          )}
+                    <a.icon size={18} color={C.primaryLight} style={{ flexShrink: 0 }} />
+                    <span style={{ minWidth: 0, flex: 1 }}>
+                      <span style={{ display: "block", fontSize: 14, fontWeight: 600, color: C.text }}>{a.label}</span>
+                      <span style={{ display: "block", fontSize: 12, color: C.textMuted, marginTop: 2 }}>{a.hint}</span>
+                    </span>
+                    <ChevronRight size={16} color={C.textMuted} style={{ flexShrink: 0 }} />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          </div>
         </>
       )}
     </div>
