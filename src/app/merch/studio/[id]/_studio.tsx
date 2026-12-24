@@ -8,10 +8,10 @@ import { artAssetIds, type ArtLayer } from "@/lib/merch/art/spec"
 import { clearDraft, readDraft, writeDraft } from "@/lib/merch/art/draft"
 import {
   designPayload, initialState, patchLayer, replaceAssetIds, stateFromDesign, studioQty, studioRoster,
-  STUDIO_STEPS, type StudioState, type StudioStep,
+  STUDIO_STEPS, withSavedOrder, type SavedOrderFields, type StudioState, type StudioStep,
 } from "@/lib/merch/art/studio-state"
 import { zoneForDestination } from "@/lib/merch/shipping-zone"
-import { fileToDataUrl, fmtIdr, NoticeView, postJson, useMe, useNotice } from "../../_ui"
+import { api, fileToDataUrl, fmtIdr, NoticeView, postJson, useMe, useNotice } from "../../_ui"
 import { assetUrl, JerseyCanvas, loadImage, type ArtImages, type JerseyLook } from "../../_art"
 import { DesignStep } from "./_design-step"
 import { ShippingStep, SizeStep, useVendorOptions } from "./_order-step"
@@ -31,17 +31,18 @@ function localId() {
 }
 const usedIds = (s: StudioState) => [...artAssetIds(s.art), ...(s.logoId ? [s.logoId] : [])]
 
-export function Studio({ initialDesign, initialProduct, resume = false, saved }: {
+export function Studio({ initialDesign, initialProduct, resume = false, saved, savedOrder }: {
   initialDesign?: string | null
   initialProduct?: string | null
   resume?: boolean
   saved?: any
+  savedOrder?: SavedOrderFields | null
 }) {
   const router = useRouter()
   const { me, loading: meLoading } = useMe()
   const { notice, show, clear } = useNotice()
   const [state, setState] = useState<StudioState>(() =>
-    saved ? stateFromDesign(saved) : initialState({ design: initialDesign, product: initialProduct }))
+    saved ? withSavedOrder(stateFromDesign(saved), savedOrder) : initialState({ design: initialDesign, product: initialProduct }))
   const [designId, setDesignId] = useState<string | null>(saved?.id || null)
   const [step, setStep] = useState<StudioStep>("desain")
   const [back, setBack] = useState(false)
@@ -52,8 +53,16 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved }:
   const [busy, setBusy] = useState("")
   const [error, setError] = useState("")
   const touched = useRef(false)
+  // null selama belum diketahui. Selain jawaban "buka" dari server, studio menganggap pemesanan masih tutup.
+  const [ordersOpen, setOrdersOpen] = useState<boolean | null>(null)
+  const [joined, setJoined] = useState(false)
+  useEffect(() => {
+    let cancelled = false
+    api("/api/merch/waitlist").then(r => { if (!cancelled) setOrdersOpen(r.ok && r.data.open === true) })
+    return () => { cancelled = true }
+  }, [])
 
-  const update = useCallback<Update>(fn => { touched.current = true; setError(""); setState(fn) }, [])
+  const update = useCallback<Update>(fn => { touched.current = true; setError(""); setJoined(false); setState(fn) }, [])
 
   const addFile = useCallback(async (id: string, blob: Blob) => {
     files.current[id] = blob
@@ -163,6 +172,29 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved }:
     try { if (await save()) show("ok", "Desain tersimpan. Buka lagi kapan saja dari Tim & Pesanan.") } finally { setBusy("") }
   }
 
+  /** Pemesanan belum dibuka: simpan desain, ukuran, dan tujuan, lalu masuk daftar yang akan dikabari. */
+  async function askNotice() {
+    if (joined) { router.push("/merch/my"); return }
+    if (!me) return goLogin()
+    setBusy("lanjut")
+    try {
+      const s = await save()
+      if (!s) return
+      const r = await postJson("/api/merch/waitlist", {
+        designId: s.id, qty, roster: studioRoster(s.state),
+        ...(zone ? { destination: { province: state.province, city: state.city } } : {}),
+      })
+      if (!r.ok) {
+        if (r.data?.open) setOrdersOpen(true)
+        setError(r.data?.error || "Belum bisa didaftarkan. Coba lagi.")
+        return
+      }
+      await clearDraft()
+      touched.current = false
+      setJoined(true)
+    } finally { setBusy("") }
+  }
+
   async function next() {
     setError("")
     if (step === "desain") { setStep("ukuran"); setSelected(null); setBack(state.mode === "names"); window.scrollTo({ top: 0 }); return }
@@ -182,6 +214,8 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved }:
       }
       setStep("kirim"); window.scrollTo({ top: 0 }); return
     }
+    if (ordersOpen === null) return
+    if (!ordersOpen) return askNotice()
     if (!zone) { setError("Pilih provinsi dan kota tujuan dulu."); return }
     if (vendors.loading) return
     if (!vendors.selected) { setError("Belum ada pembuat yang siap untuk jumlah ini. Coba ubah jumlahnya."); return }
@@ -205,6 +239,7 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved }:
   const needsLogin = !meLoading && !me
   const cta = step === "desain" ? "Pilih ukuran"
     : step === "ukuran" ? (state.mode === "invite" ? (needsLogin ? "Masuk & buat tim" : "Buat tim") : "Atur pengiriman")
+    : !ordersOpen ? (joined ? "Lihat desainku" : needsLogin ? "Masuk & kabari saya" : "Kabari saya")
     : needsLogin ? "Masuk & pesan" : "Lanjut bayar"
 
   if (!ready) return <div className="m-wrap"><div className="m-empty">Memuat studio…</div></div>
@@ -242,7 +277,7 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved }:
               selected={selected} setSelected={setSelected} back={back} setBack={setBack} />
           )}
           {step === "ukuran" && <SizeStep state={state} update={update} setBack={setBack} />}
-          {step === "kirim" && <ShippingStep state={state} update={update} vendors={vendors} zone={zone} qty={qty} />}
+          {step === "kirim" && <ShippingStep state={state} update={update} vendors={vendors} zone={zone} qty={qty} closed={ordersOpen === false} joined={joined} />}
         </section>
       </div>
 
@@ -253,11 +288,11 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved }:
             <strong>{fmtIdr(step === "desain" ? unit : total)}</strong>
             <span>
               {step === "desain" ? "perkiraan per jersey"
-                : step === "kirim" && vendors.selected ? `${qty} jersey, sudah termasuk ongkir`
+                : step === "kirim" && vendors.selected ? `${ordersOpen ? "" : "perkiraan "}${qty} jersey, sudah termasuk ongkir`
                 : `perkiraan ${qty} jersey, belum ongkir`}
             </span>
           </div>
-          <button type="button" className="m-btn m-btn-primary m-btn-lg" onClick={next} disabled={!!busy || meLoading}>
+          <button type="button" className="m-btn m-btn-primary m-btn-lg" onClick={next} disabled={!!busy || meLoading || (step === "kirim" && ordersOpen === null)}>
             {busy === "lanjut" ? "Sebentar…" : cta}
           </button>
         </div>

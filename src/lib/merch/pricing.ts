@@ -6,6 +6,7 @@ import {
 } from "./catalog"
 import { sha256Hex, stableStringify, isUuid } from "./http"
 import { artAssetIds, type ArtSpec } from "./art/spec"
+import { ART_ORDERS_CLOSED, artOrderBlocked } from "./art-orders"
 import { validateOrderRoster, type OrderRosterRow } from "./order-roster"
 import { parseDestination } from "./shipping-zone"
 
@@ -198,6 +199,7 @@ export async function buildQuote(
     const { data: old } = await db.from("merch_orders").select("*").eq("id", input.reorderOf).eq("buyer_id", userId).maybeSingle()
     if (!old) return { ok: false, status: 404, error: "Pesanan tidak ditemukan" }
     const oldSpec = old.snapshot?.design || {}
+    if (artOrderBlocked(oldSpec)) return { ok: false, status: 409, error: ART_ORDERS_CLOSED }
     input = {
       ...input,
       kind: old.kind || "single",
@@ -273,6 +275,7 @@ export async function buildQuote(
   if (design) {
     if (kind !== "store" && design.owner_id !== userId) return { ok: false, status: 403, error: "Desain milik akun lain" }
     if (design.status === "archived") return { ok: false, status: 409, error: "Desain diarsipkan" }
+    if (artOrderBlocked(design)) return { ok: false, status: 409, error: ART_ORDERS_CLOSED }
     product = design.product
   } else if (kind === "single") {
     const rawDesign = (input.reorderOf ? input.design : input) as Record<string, unknown>

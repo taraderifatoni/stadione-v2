@@ -1,4 +1,5 @@
 import "server-only"
+import { notifyWaitlist, waitlistSummary } from "./art-waitlist"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { allowRate, audit, fail, isUuid, json, readJson, sameOrigin } from "./http"
 import { sessionContext, grantRole, hasVendorRole, type SessionContext } from "./roles"
@@ -352,6 +353,7 @@ export async function handleAdmin(req: Request) {
     const { data: parts } = orderIds.length
       ? await db.from("merch_order_parts").select("id,order_id,part_key,payer_label,amount_idr,status,paid_at,invoice").in("order_id", orderIds)
       : { data: [] as any[] }
+    const artOrders = await waitlistSummary()
     const metrics = {
       orders: (orders.data || []).length,
       paid_orders: (orders.data || []).filter((o: any) => o.state === "paid").length,
@@ -365,7 +367,7 @@ export async function handleAdmin(req: Request) {
       reconcile_open: (queue.data || []).filter((q: any) => q.status !== "done").length,
     }
     return json({
-      ok: true, viewer: { isAdmin: ctx.isAdmin, isAuditor: ctx.isAuditor, email: ctx.user.email }, metrics,
+      ok: true, viewer: { isAdmin: ctx.isAdmin, isAuditor: ctx.isAuditor, email: ctx.user.email }, metrics, artOrders,
       vendors: vendors.data || [], services: services.data || [], sponsors: sponsors.data || [],
       proposals: proposals.data || [], licenses: licenses.data || [], designs: designs.data || [],
       stores: stores.data || [], storeProducts: storeProducts.data || [], refunds: refunds.data || [],
@@ -386,6 +388,12 @@ export async function handleAdmin(req: Request) {
   const auditAdmin = (a: string, entity: string, id: string, detail: Record<string, unknown> = {}) =>
     audit(ctx.user.id, "admin", a, entity, id, detail)
 
+  if (action === "art_waitlist_notify") {
+    const r = await notifyWaitlist()
+    if (!r.ok) return fail(r.status, r.error)
+    await auditAdmin("art_waitlist_notify", "merch_order_waitlist", ctx.user.id, { sent: r.sent })
+    return json({ ok: true, sent: r.sent })
+  }
   if (action === "vendor_verify") {
     const id = str(input.vendorId, 40), decision = str(input.decision, 20)
     if (!isUuid(id) || !["verified", "rejected", "suspended"].includes(decision)) return fail(400, "Keputusan vendor tidak valid")

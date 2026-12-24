@@ -18,14 +18,17 @@ function StudioSwitch() {
   const id = String(params?.id || "new")
   const query = useSearchParams()
   const isNew = id === "new"
-  const [saved, setSaved] = useState<{ design: any; error: string; status: number } | null>(null)
+  const [saved, setSaved] = useState<{ design: any; order: any; error: string; status: number } | null>(null)
 
   useEffect(() => {
     if (isNew) return
     let cancelled = false
-    api(`/api/merch/designs/${id}`).then(r => {
-      if (!cancelled) setSaved({ design: r.ok ? r.data.design : null, error: r.data?.error || "", status: r.status })
-    })
+    ;(async () => {
+      const r = await api(`/api/merch/designs/${id}`)
+      const design = r.ok ? r.data.design : null
+      const w = design?.art ? await api(`/api/merch/waitlist?designId=${id}`) : null
+      if (!cancelled) setSaved({ design, order: w?.ok ? w.data.entry : null, error: r.data?.error || "", status: r.status })
+    })()
     return () => { cancelled = true }
   }, [id, isNew])
 
@@ -52,7 +55,7 @@ function StudioSwitch() {
       </div>
     )
   }
-  return saved.design.art ? <Studio key={id} saved={saved.design} /> : <LegacyStudio key={id} />
+  return saved.design.art ? <Studio key={id} saved={saved.design} savedOrder={saved.order} /> : <LegacyStudio key={id} />
 }
 
 export default function StudioPage() {

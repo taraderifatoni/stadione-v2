@@ -4,7 +4,7 @@ import { Collection } from "./_collection"
 
 export const metadata: Metadata = {
   title: "Koleksi 200 Desain Jersey | Stadione Merch",
-  description: "Desain jersey sepak bola, padel, lari, dan esports. Ganti warna, nama, dan logo sendiri lalu pesan untuk timmu.",
+  description: "Desain jersey sepak bola, padel, lari, dan esports. Ganti warna, nama, dan logo sendiri untuk timmu.",
 }
 
 export default async function CollectionPage({ searchParams }: { searchParams: Promise<{ cabang?: string | string[]; gaya?: string | string[] }> }) {

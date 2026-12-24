@@ -75,7 +75,7 @@ export function SizeStep({ state, update, setBack }: { state: StudioState; updat
           <Stepper ariaLabel="Perkiraan jumlah jersey" value={state.inviteQty} min={1} max={10000}
             onChange={n => update(s => ({ ...s, inviteQty: n }))}
             chips={[12, 18, 24, 50].map(v => ({ value: v, label: `${v} jersey` }))} />
-          <p className="st-hint">Setelah tim dibuat, kamu dapat tautan untuk dibagikan. Tujuan kirim dan pembayaran diatur di halaman tim setelah semua pemain mengisi.</p>
+          <p className="st-hint">Setelah tim dibuat, kamu dapat tautan untuk dibagikan. Tujuan kirim diatur di halaman tim setelah semua pemain mengisi.</p>
         </div>
       )}
       <p className="st-hint">
@@ -118,16 +118,25 @@ export function useVendorOptions({ product, qty, zone }: { product: string; qty:
 
 const cleanProvince = (name: string) => name.replace("Daerah Khusus Ibukota ", "DKI ").replace("Daerah Istimewa ", "DI ")
 
-export function ShippingStep({ state, update, vendors, zone, qty }: {
+export function ShippingStep({ state, update, vendors, zone, qty, closed, joined }: {
   state: StudioState
   update: Update
   vendors: VendorOptions
   zone: string | null
   qty: number
+  closed: boolean
+  joined: boolean
 }) {
   const v = vendors.selected
   return (
     <div className="st-body">
+      {closed && (
+        <div className={`m-alert ${joined ? "m-alert-ok" : "m-alert-info"}`} role="status">
+          {joined
+            ? "Siap, kamu akan dikabari lewat lonceng notifikasi saat pemesanan dibuka. Desain dan ukuranmu sudah tersimpan."
+            : "Pemesanan segera dibuka. Simpan desain dan ukuranmu sekarang, nanti kami kabari begitu bisa dipesan. Belum ada yang perlu dibayar."}
+        </div>
+      )}
       <h2 className="m-h3">Dikirim ke mana?</h2>
       <div className="st-two">
         <div className="m-field">
@@ -145,9 +154,9 @@ export function ShippingStep({ state, update, vendors, zone, qty }: {
           </select>
         </div>
       </div>
-      {!zone && <p className="st-hint">Ongkir dan perkiraan tiba langsung muncul setelah kota dipilih. Alamat lengkap diisi saat membayar.</p>}
+      {!zone && <p className="st-hint">Ongkir dan perkiraan tiba langsung muncul setelah kota dipilih. {closed ? "Boleh dilewati dulu." : "Alamat lengkap diisi saat membayar."}</p>}
       {vendors.loading && <p className="st-hint" role="status">Menghitung ongkir…</p>}
-      {zone && !vendors.loading && !v && (
+      {zone && !vendors.loading && !v && !closed && (
         <div className="m-alert m-alert-info" role="status">
           {vendors.failed ? "Ongkir belum bisa dihitung. Periksa koneksimu lalu pilih kotanya lagi."
             : `Belum ada pembuat yang siap untuk ${qty} jersey ${state.product}. Coba ubah jumlahnya, atau simpan desainmu dan cek lagi nanti.`}
@@ -158,7 +167,7 @@ export function ShippingStep({ state, update, vendors, zone, qty }: {
           <div className="m-summary-row"><span>{qty} jersey {state.product}</span><span>{fmtIdr(v.unit_idr)}/jersey</span></div>
           <div className="m-summary-row"><span>Ongkir ke {state.city}</span><span>{fmtIdr(v.shipping_idr)}</span></div>
           <div className="m-summary-row"><span>Perkiraan tiba</span><span>{v.etc_min_days} sampai {v.etc_max_days} hari</span></div>
-          <div className="m-summary-row m-total"><span>Total</span><span>{fmtIdr(v.total_idr)}</span></div>
+          <div className="m-summary-row m-total"><span>{closed ? "Perkiraan total" : "Total"}</span><span>{fmtIdr(v.total_idr)}</span></div>
         </div>
       )}
       {vendors.options.length > 1 && (

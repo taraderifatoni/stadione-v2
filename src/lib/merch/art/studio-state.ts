@@ -143,6 +143,22 @@ export function moveLayer(s: StudioState, id: string, dir: 1 | -1): StudioState 
   return { ...s, art: { ...s.art, layers } }
 }
 
+/** Isian ukuran dan tujuan yang disimpan saat minta dikabari, dibuka lagi bersama desainnya. */
+export interface SavedOrderFields { roster?: OrderRosterRow[] | null; province_code?: string | null; city?: string | null }
+
+export function withSavedOrder(s: StudioState, saved: SavedOrderFields | null | undefined): StudioState {
+  if (!saved) return s
+  const next = { ...s, province: saved.city ? saved.province_code || "" : "", city: saved.province_code ? saved.city || "" : "" }
+  const rows = saved.roster || []
+  if (!rows.length) return next
+  if (rows.some(r => r.name || r.number)) {
+    return { ...next, mode: "names", players: rows.flatMap(r => Array.from({ length: r.qty }, () => ({ name: r.name, number: r.number, size: r.size }))) }
+  }
+  const sizes: Record<string, number> = {}
+  for (const r of rows) sizes[r.size] = (sizes[r.size] || 0) + r.qty
+  return { ...next, mode: "sizes", sizes }
+}
+
 export function studioRoster(s: StudioState): OrderRosterRow[] {
   if (s.mode === "names") {
     return s.players.map(p => ({ name: p.name.trim().toUpperCase(), number: p.number.trim(), size: p.size, qty: 1 }))

@@ -1,6 +1,8 @@
 import Link from "next/link"
+import { connection } from "next/server"
 import { estimateUnitIdr } from "@/lib/merch/catalog"
 import { BRANCHES, COLLECTION, designByCode, type CollectionDesign } from "@/lib/merch/art/catalog"
+import { artOrdersOpen } from "@/lib/merch/art-orders"
 import { DesignThumb } from "./_koleksi"
 import { fmtIdr } from "@/lib/merch/money"
 
@@ -20,13 +22,16 @@ const STEPS = [
   ["Terima di rumah", "Setujui contohnya dulu, baru jersey diproduksi dan dikirim."],
 ] as const
 
-export default function MerchHomePage() {
+export default async function MerchHomePage() {
+  // Dibaca tiap kunjungan supaya mengikuti pengaturan server tanpa membangun ulang.
+  await connection()
+  const open = artOrdersOpen()
   return (
     <div className="m-wrap kl-home">
       <section className="kl-hero" aria-labelledby="merch-hero-title">
         <div>
           <h1 id="merch-hero-title" className="m-h1">Jersey timmu, gayamu sendiri</h1>
-          <p>{COLLECTION.length} desain siap pakai. Ubah warnanya, pasang nama dan logo, pesan mulai satu jersey.</p>
+          <p>{COLLECTION.length} desain siap pakai. Ubah warnanya, pasang nama dan logo, {open ? "pesan mulai satu jersey." : "lalu simpan. Pemesanan segera dibuka dan kamu bisa minta dikabari."}</p>
           <div className="kl-hero-cta">
             <Link href="/merch/studio/new" className="m-btn m-btn-primary m-btn-lg">Buat jersey</Link>
             <Link href="/merch/templates" className="m-btn m-btn-lg">Lihat koleksi</Link>
@@ -64,7 +69,7 @@ export default function MerchHomePage() {
             </div>
           ))}
         </dl>
-        <p className="st-hint">Perkiraan untuk jersey bola lengan pendek, belum termasuk ongkir. Harga pasti muncul sebelum kamu membayar.</p>
+        <p className="st-hint">Perkiraan untuk jersey bola lengan pendek, belum termasuk ongkir.{open ? " Harga pasti muncul sebelum kamu membayar." : ""}</p>
       </section>
 
       <section aria-labelledby="cara-title">

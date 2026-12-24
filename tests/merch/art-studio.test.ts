@@ -4,6 +4,7 @@ import fs from "node:fs"
 import { COLLECTION, designByCode, filterCollection } from "../../src/lib/merch/art/catalog.ts"
 import { artAssetIds, artShape, isDesignCode, MAX_LAYERS, validateArt } from "../../src/lib/merch/art/spec.ts"
 import * as st from "../../src/lib/merch/art/studio-state.ts"
+import { artOrderBlocked, artOrdersOpen } from "../../src/lib/merch/art-orders.ts"
 import { validateOrderRoster } from "../../src/lib/merch/order-roster.ts"
 import { parseDestination, zoneForDestination } from "../../src/lib/merch/shipping-zone.ts"
 import { PROVINCES, REGENCIES } from "../../src/lib/indonesia-regions.ts"
@@ -103,4 +104,34 @@ test("bentuk jersey mengikuti olahraga dan lengan", () => {
   assert.equal(artShape("Lari", "Singlet"), "tank")
   assert.equal(artShape("Bola", "Panjang"), "long")
   assert.equal(artShape("Bola", "Pendek"), "tee")
+})
+
+test("pemesanan studio baru tutup secara bawaan dan hanya terbuka dengan nilai persis", () => {
+  const art = { v: 1 }
+  for (const v of [undefined, "", "true", "1", "Enabled", " enabled"]) {
+    assert.equal(artOrdersOpen({ MERCH_ART_ORDERS: v }), false)
+    assert.equal(artOrderBlocked({ art }, { MERCH_ART_ORDERS: v }), true)
+  }
+  assert.equal(artOrderBlocked({ art }, { MERCH_ART_ORDERS: "enabled" }), false)
+  // Desain dan pesanan lama tidak pernah tertahan.
+  for (const old of [null, undefined, {}, { art: null }]) assert.equal(artOrderBlocked(old, {}), false)
+})
+
+test("harga, pesanan, dan pembayaran semuanya memeriksa gerbang yang sama", () => {
+  const src = (f: string) => fs.readFileSync(`src/lib/merch/${f}.ts`, "utf8")
+  assert.equal(src("pricing").match(/artOrderBlocked\((oldSpec|design)\)/g)?.length, 2)
+  const orders = src("orders")
+  assert.ok(orders.indexOf("artOrderBlocked(quote.spec)") > 0 && orders.indexOf("artOrderBlocked(quote.spec)") < orders.indexOf("merch_reserve_quote"))
+  const pay = src("payments")
+  const gate = pay.indexOf("artOrderBlocked(order.snapshot?.design)")
+  assert.ok(gate > 0 && gate < pay.indexOf("part.checkout_url") && gate < pay.indexOf("await createDokuPayment("))
+})
+
+test("ukuran dan tujuan yang disimpan terbuka lagi bersama desainnya", () => {
+  const sizes = { ...st.initialState(), sizes: { M: 2, XL: 3 }, province: "34", city: "Kota Yogyakarta" }
+  const back = st.withSavedOrder(st.initialState(), { roster: st.studioRoster(sizes), province_code: "34", city: "Kota Yogyakarta" })
+  assert.deepEqual([back.sizes, back.province, back.city], [sizes.sizes, "34", "Kota Yogyakarta"])
+  const named = { ...st.initialState(), mode: "names" as const, players: [{ name: "RAKA", number: "7", size: "M" }, { name: "BIMA", number: "9", size: "L" }] }
+  assert.deepEqual(st.withSavedOrder(st.initialState(), { roster: st.studioRoster(named) }).players, named.players)
+  assert.deepEqual(st.withSavedOrder(st.initialState(), null), st.initialState())
 })

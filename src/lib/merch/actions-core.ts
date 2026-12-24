@@ -7,6 +7,7 @@ import { sessionContext, grantRole } from "./roles"
 import { validateDesignFields, buildQuote, smartMatch } from "./pricing"
 import { generateProductionPacket, parseAdvanceError, QC_KEYS } from "./production"
 import { createOrderFromQuote } from "./orders"
+import { artOrderBlocked } from "./art-orders"
 
 export async function handleQuote(req: Request) {
   if (!sameOrigin(req)) return fail(403, "Origin tidak diizinkan")
@@ -278,7 +279,8 @@ export async function handleTeamGet(teamId: string, userId: string, isAdmin = fa
       note: p.note || "", org_name: (smap.get(p.sponsor_id) as any)?.org_name || "Sponsor",
     }))
   }
-  return json({ ok: true, team: { ...publicTeam(team), art: await teamArt(db, team.design_id) }, members: members || [], orders: orders || [], proposals })
+  const art = await teamArt(db, team.design_id)
+  return json({ ok: true, team: { ...publicTeam(team), art }, orders_closed: artOrderBlocked({ art }), members: members || [], orders: orders || [], proposals })
 }
 
 export async function handleTeamPatch(req: Request, teamId: string) {
