@@ -1,5 +1,5 @@
 /* Booking tiga layar (rancangan 24 Des). Tema terang, kartu foto berwarna. */
-.bf{background:#F8F7F4;color:#101010;font-family:var(--font-brand);min-height:70vh;max-width:640px;margin:0 auto}
+.bf{background:#F8F7F4;color:#101010;font-family:var(--font-brand);min-height:70vh;max-width:720px;margin:0 auto}
 .bf-steps{display:flex;gap:6px;padding:12px 16px 0}
 .bf-steps span{flex:1;height:4px;border-radius:4px;background:#D4D3D9}
 .bf-steps span.on{background:#84102D}
@@ -40,7 +40,7 @@
 .bf-slot:disabled{background:#EDECEF;color:#8A8990;text-decoration:line-through;cursor:not-allowed}
 .bf-chip:focus-visible,.bf-slot:focus-visible,.bf-vcard:focus-visible,.bf-cta:focus-visible,.bf-back:focus-visible,.bf-backrow:focus-visible,.bf-promo-open:focus-visible{outline:3px solid #84102D;outline-offset:2px}
 .bf-bar{position:fixed;left:0;right:0;bottom:64px;z-index:40;background:#fff;border-top:1px solid #E3E2E6;padding-bottom:6px}
-.bf-bar-in{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px}
+.bf-bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px}
 .bf-bar-price{display:grid}
 .bf-bar-price small{color:#5F5E66;font-size:13px}
 .bf-bar-price strong{font-family:var(--font-display);font-weight:800;font-size:28px;line-height:1}
@@ -60,12 +60,10 @@
 .bf-total{border-top:1px solid #E3E2E6;padding-top:10px;font-weight:800;font-size:18px}
 .bf-hint{color:#5F5E66;font-size:14px;margin:12px 4px}
 @media(min-width:768px){
-  .bf{max-width:960px}
   .bf-venues{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bf-hero{border-radius:16px;margin:16px 16px 0;height:260px}
   .bf-slots{grid-template-columns:repeat(4,minmax(0,1fr))}
   .bf-bar{bottom:0}
   .bf-has-bar{padding-bottom:120px}
-  .bf-body{max-width:640px}
 }
 .bf-scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.bf-scroll::-webkit-scrollbar{display:none}.bf-scroll .bf-chip{flex:none}

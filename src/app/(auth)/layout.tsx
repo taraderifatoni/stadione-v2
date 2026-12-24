@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic"
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#F8F7F4]">
+    <div className="min-h-screen bg-[#F8F7F4]" style={{ fontFamily: "var(--font-brand)" }}>
       <header className="bg-[#101010]">
         <div className="mx-auto flex h-14 max-w-5xl items-center px-4">
           <Link href="/" aria-label="Kembali ke beranda Stadione">
