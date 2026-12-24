@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { validateDokuNotification } from "@/lib/doku/client"
 import { merchCallback } from "@/lib/merch/payments"
+import { membershipEndDate } from "@/lib/membership-dates"
 
 const LEGACY_TARGETS = () => {
   const paths = new Set<string>(["/api/payment/callback", "/payments/notifications"])
@@ -126,8 +127,20 @@ export async function POST(request: NextRequest) {
     await supabase.from("enrollments").update({ status: "active", payment_status: "paid" })
       .eq("id", payment.reference_id).eq("status", "unpaid")
   }
-  if (ourStatus === "paid" && payment.reference_type === "membership") {
-    await supabase.from("members").update({ status: "active" }).eq("id", payment.reference_id)
+  if (payment.reference_type === "membership") {
+    if (ourStatus === "paid") {
+      // Activate only a membership that is still waiting for this payment; dates run from the payment day
+      const { data: m } = await supabase.from("members").select("plan_id, status").eq("id", payment.reference_id).maybeSingle()
+      if (m && (m.status === "pending" || m.status === "cancelled" || m.status === "expired")) {
+        const { data: plan } = await supabase.from("membership_plans").select("billing_cycle").eq("id", m.plan_id).maybeSingle()
+        const today = new Date().toISOString().slice(0, 10)
+        await supabase.from("members").update({
+          status: "active", start_date: today, end_date: membershipEndDate(today, plan?.billing_cycle),
+        }).eq("id", payment.reference_id)
+      }
+    } else if (ourStatus === "failed" || ourStatus === "expired") {
+      await supabase.from("members").update({ status: "cancelled" }).eq("id", payment.reference_id).eq("status", "pending")
+    }
   }
 
   // POS: invoice-scoped update only (payment_details->>invoice === invoiceNumber).
