@@ -7,6 +7,7 @@ import { sessionContext, grantRole } from "./roles"
 import { validateDesignFields, buildQuote, smartMatch } from "./pricing"
 import { generateProductionPacket, parseAdvanceError, QC_KEYS } from "./production"
 import { createOrderFromQuote } from "./orders"
+import { artOrderBlocked } from "./art-orders"
 
 export async function handleQuote(req: Request) {
   if (!sameOrigin(req)) return fail(403, "Origin tidak diizinkan")
@@ -20,7 +21,7 @@ export async function handleQuote(req: Request) {
   const input = parsed.value as Record<string, unknown>
   const allowed = ["kind", "product", "template", "colors", "font", "collar", "sleeve", "name", "number", "position",
     "qty", "size", "zone", "slotId", "shippingRateId", "designId", "designRevision", "teamId", "storeSlug",
-    "storeProductId", "sponsorProposalId", "reorderOf", "design", "approvalHash"]
+    "storeProductId", "sponsorProposalId", "reorderOf", "design", "approvalHash", "roster", "destination"]
   if (Object.keys(input).some(k => !allowed.includes(k))) return fail(400, "Field tidak dikenal")
   const result = await buildQuote(user.id, input)
   if (!result.ok) {
@@ -234,6 +235,13 @@ export async function handleTeamCreate(req: Request) {
   return json({ ok: true, team: publicTeam(team), inviteToken: token }, 201)
 }
 
+/** Tampilan studio baru milik desain tim; tim lama atau tanpa desain menghasilkan null. */
+async function teamArt(db: ReturnType<typeof createAdminClient>, designId: string | null) {
+  if (!designId) return null
+  const { data } = await db.from("merch_designs").select("art").eq("id", designId).maybeSingle()
+  return data?.art ?? null
+}
+
 function publicTeam(team: any) {
   return {
     id: team.id, name: team.name, owner_id: team.owner_id, design_id: team.design_id,
@@ -271,7 +279,8 @@ export async function handleTeamGet(teamId: string, userId: string, isAdmin = fa
       note: p.note || "", org_name: (smap.get(p.sponsor_id) as any)?.org_name || "Sponsor",
     }))
   }
-  return json({ ok: true, team: publicTeam(team), members: members || [], orders: orders || [], proposals })
+  const art = await teamArt(db, team.design_id)
+  return json({ ok: true, team: { ...publicTeam(team), art }, orders_closed: artOrderBlocked({ art }), members: members || [], orders: orders || [], proposals })
 }
 
 export async function handleTeamPatch(req: Request, teamId: string) {
@@ -483,6 +492,7 @@ export async function handleJoinGet(token: string) {
     team: {
       id: team.id, name: team.name, product: team.product, template: team.template,
       colors: team.colors, font: team.font, collar: team.collar, sleeve: team.sleeve,
+      art: await teamArt(db, team.design_id),
       target_qty: team.target_qty, locked: team.locked, payer_mode: team.payer_mode,
       expires_at: team.token_expires_at,
       has_name_number: !["Topi", "Tote bag"].includes(team.product),

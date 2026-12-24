@@ -3,6 +3,8 @@
 // colour reference or 3D mesh. The 360° turntable below is an SVG fallback used when
 // no vendor-approved UV mesh exists for a category.
 
+import type { ArtSpec } from "./art/spec"
+
 export interface KitSpec {
   product: string
   template: number
@@ -14,6 +16,8 @@ export interface KitSpec {
   name?: string
   number?: string
   position?: number
+  /** Desain studio baru. Bila terisi, pratinjau digambar oleh ./art/render, bukan motif lama. */
+  art?: ArtSpec | null
 }
 
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";")

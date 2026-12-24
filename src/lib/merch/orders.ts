@@ -1,6 +1,7 @@
 import "server-only"
 import { randomBytes } from "node:crypto"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { ART_ORDERS_CLOSED, artOrderBlocked } from "./art-orders"
 import { audit, isUuid } from "./http"
 
 export const newInvoice = () => "SM-" + randomBytes(12).toString("hex").toUpperCase()
@@ -24,6 +25,8 @@ export async function createOrderFromQuote(
     await db.from("merch_quotes").update({ status: "expired" }).eq("id", quoteId).eq("status", "open")
     return { ok: false as const, status: 409, error: "Penawaran kedaluwarsa. Buat penawaran baru." }
   }
+  // Penawaran yang terbit sebelum pemesanan ditutup tidak boleh menjadi pesanan baru.
+  if (artOrderBlocked(quote.spec)) return { ok: false as const, status: 409, error: ART_ORDERS_CLOSED }
   const proposalId = quote.spec?.sponsor?.proposal_id as string | undefined
   if (proposalId) {
     const { data: prop } = await db.from("merch_sponsor_proposals").select("id,order_id,status").eq("id", proposalId).maybeSingle()
@@ -106,6 +109,7 @@ export async function getOrderView(orderId: string, userId: string) {
     product: spec.product, template: spec.template, colors: spec.colors, font: spec.font,
     collar: spec.collar, sleeve: spec.sleeve, name: spec.name, number: spec.number,
     position: spec.position, logo: null, qty: spec.qty, size: spec.size,
+    art: spec.art || null,
   }
   const canSeeAll = isBuyer
   return {
