@@ -1,182 +1,670 @@
 "use client"
+
 import { useEffect, useState } from "react"
+import Link from "next/link"
 import { useParams } from "next/navigation"
+import { BookOpen, Edit3, GraduationCap, Plus, Trash2, Users } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { C } from "@/lib/design"
-import { Plus, Edit3, Trash2, GraduationCap, Users, BookOpen } from "lucide-react"
+import { buildWorkspaceHref, formatRupiah } from "@/components/admin/admin-helpers"
+import {
+  ADMIN_ICON_BTN_STYLE,
+  ADMIN_INPUT_STYLE,
+  ADMIN_LABEL_STYLE,
+  ADMIN_PRIMARY_BTN_STYLE,
+  ADMIN_SECONDARY_BTN_STYLE,
+  AdminEmptyState,
+  AdminErrorBanner,
+  AdminLoadingState,
+  AdminStatusBadge,
+} from "@/components/admin/AdminUI"
+
+interface VenueRef {
+  id: string
+  name: string
+}
+
+interface AcademyInfo {
+  id: string
+  name: string
+}
+
+interface ProgramRow {
+  id: string
+  name: string
+  schedule?: string | null
+  price?: number | null
+  max_capacity?: number | null
+  description?: string | null
+  is_active?: boolean | null
+}
+
+interface CoachRow {
+  id: string
+  name: string
+  specialization?: string | null
+  contact?: string | null
+  is_active?: boolean | null
+}
+
+interface StudentRow {
+  id: string
+  name: string
+  age_group?: string | null
+  status?: string | null
+}
+
+interface AcademyFormState {
+  name: string
+  schedule: string
+  price: string
+  max_capacity: string
+  description: string
+  specialization: string
+  contact: string
+  is_active: boolean
+}
+
+const EMPTY_FORM: AcademyFormState = {
+  name: "",
+  schedule: "",
+  price: "",
+  max_capacity: "",
+  description: "",
+  specialization: "",
+  contact: "",
+  is_active: true,
+}
 
 export default function WorkspaceAcademy() {
   const { slug } = useParams<{ slug: string }>()
-  const [venue, setVenue] = useState<any>(null)
-  const [academy, setAcademy] = useState<any>(null)
-  const [programs, setPrograms] = useState<any[]>([])
-  const [coaches, setCoaches] = useState<any[]>([])
-  const [students, setStudents] = useState<any[]>([])
+  const [venue, setVenue] = useState<VenueRef | null>(null)
+  const [academy, setAcademy] = useState<AcademyInfo | null>(null)
+  const [programs, setPrograms] = useState<ProgramRow[]>([])
+  const [coaches, setCoaches] = useState<CoachRow[]>([])
+  const [students, setStudents] = useState<StudentRow[]>([])
+  const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState<"programs" | "coaches" | "students">("programs")
   const [showForm, setShowForm] = useState<"program" | "coach" | null>(null)
-  const [editItem, setEditItem] = useState<any>(null)
-  const [form, setForm] = useState<any>({})
+  const [editItem, setEditItem] = useState<ProgramRow | CoachRow | null>(null)
+  const [form, setForm] = useState<AcademyFormState>(EMPTY_FORM)
+  const [formErr, setFormErr] = useState("")
+  const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState("")
-  const supabase = createClient()
 
   useEffect(() => {
-    supabase.from("venues").select("id, name").eq("slug", slug).single().then(({ data: v }: any) => {
-      if (!v) return
-      setVenue(v)
-      supabase.from("academies").select("*").eq("venue_id", v.id).single().then(({ data: a }: any) => {
-        setAcademy(a || null)
-        if (a) {
-          supabase.from("programs").select("*").eq("academy_id", a.id).order("created_at", { ascending: false }).then(({ data: p }: any) => setPrograms(p || []))
-          supabase.from("coaches").select("*").eq("venue_id", v.id).order("created_at", { ascending: false }).then(({ data: c }: any) => setCoaches(c || []))
-          supabase.from("students").select("*").eq("academy_id", a.id).order("created_at", { ascending: false }).limit(30).then(({ data: s }: any) => setStudents(s || []))
+    const supabase = createClient()
+    supabase
+      .from("venues")
+      .select("id, name")
+      .eq("slug", slug)
+      .single()
+      .then(async ({ data: v }) => {
+        if (!v) {
+          setLoading(false)
+          return
         }
+        const venueRef = v as VenueRef
+        setVenue(venueRef)
+        const { data: a } = await supabase.from("academies").select("*").eq("venue_id", venueRef.id).single()
+        const academyInfo = (a as AcademyInfo | null) || null
+        setAcademy(academyInfo)
+        if (academyInfo) {
+          const [p, c, s] = await Promise.all([
+            supabase.from("programs").select("*").eq("academy_id", academyInfo.id).order("created_at", { ascending: false }),
+            supabase.from("coaches").select("*").eq("venue_id", venueRef.id).order("created_at", { ascending: false }),
+            supabase.from("students").select("*").eq("academy_id", academyInfo.id).order("created_at", { ascending: false }).limit(30),
+          ])
+          setPrograms(Array.isArray(p.data) ? (p.data as ProgramRow[]) : [])
+          setCoaches(Array.isArray(c.data) ? (c.data as CoachRow[]) : [])
+          setStudents(Array.isArray(s.data) ? (s.data as StudentRow[]) : [])
+        }
+        setLoading(false)
       })
-    })
   }, [slug])
 
   async function createAcademy() {
     if (!venue) return
-    const { data, error } = await supabase.from("academies").insert({ venue_id: venue.id, name: `${venue.name} Academy` }).select().single()
-    if (error) { setMsg(error.message); return }
-    setAcademy(data); setMsg("Akademi dibuat!")
+    setSaving(true)
+    const supabase = createClient()
+    const { data, error } = await supabase
+      .from("academies")
+      .insert({ venue_id: venue.id, name: `Akademi ${venue.name}` })
+      .select()
+      .single()
+    setSaving(false)
+    if (error) {
+      setFormErr(error.message)
+      return
+    }
+    setAcademy(data as AcademyInfo)
+    setMsg("Akademi berhasil dibuat.")
+    setTimeout(() => setMsg(""), 3000)
   }
 
-  function openForm(type: "program" | "coach", item?: any) {
+  function openForm(type: "program" | "coach", item?: ProgramRow | CoachRow) {
+    setFormErr("")
     setEditItem(item || null)
-    setForm(type === "program"
-      ? (item ? { ...item } : { name: "", schedule: "", price: "", max_capacity: "", description: "", is_active: true })
-      : (item ? { ...item } : { name: "", specialization: "", contact: "", is_active: true }))
+    if (type === "program") {
+      const prog = item as ProgramRow | undefined
+      setForm(
+        prog
+          ? {
+              ...EMPTY_FORM,
+              name: prog.name || "",
+              schedule: prog.schedule || "",
+              price: String(prog.price ?? ""),
+              max_capacity: prog.max_capacity != null ? String(prog.max_capacity) : "",
+              description: prog.description || "",
+              is_active: prog.is_active ?? true,
+            }
+          : EMPTY_FORM
+      )
+    } else {
+      const coach = item as CoachRow | undefined
+      setForm(
+        coach
+          ? {
+              ...EMPTY_FORM,
+              name: coach.name || "",
+              specialization: coach.specialization || "",
+              contact: coach.contact || "",
+              is_active: coach.is_active ?? true,
+            }
+          : EMPTY_FORM
+      )
+    }
     setShowForm(type)
   }
 
   async function saveItem() {
-    if (!academy) return
-    if (showForm === "program") {
-      const data = { ...form, academy_id: academy.id, price: Number(form.price) || 0, max_capacity: Number(form.max_capacity) || null }
-      if (editItem) await supabase.from("programs").update(data).eq("id", editItem.id)
-      else await supabase.from("programs").insert(data)
-      supabase.from("programs").select("*").eq("academy_id", academy.id).order("created_at", { ascending: false }).then(({ data: p }: any) => setPrograms(p || []))
-    } else {
-      const data = { ...form, venue_id: venue.id }
-      if (editItem) await supabase.from("coaches").update(data).eq("id", editItem.id)
-      else await supabase.from("coaches").insert(data)
-      supabase.from("coaches").select("*").eq("venue_id", venue.id).order("created_at", { ascending: false }).then(({ data: c }: any) => setCoaches(c || []))
+    if (!academy || !venue) return
+    if (!form.name.trim()) {
+      setFormErr(showForm === "program" ? "Nama program wajib diisi." : "Nama pelatih wajib diisi.")
+      return
     }
-    setShowForm(null); setMsg("Disimpan!")
+    setSaving(true)
+    setFormErr("")
+    const supabase = createClient()
+    if (showForm === "program") {
+      const data = {
+        name: form.name.trim(),
+        schedule: form.schedule.trim(),
+        description: form.description.trim(),
+        is_active: form.is_active,
+        academy_id: academy.id,
+        price: Number(form.price) || 0,
+        max_capacity: Number(form.max_capacity) || null,
+      }
+      const res = editItem
+        ? await supabase.from("programs").update(data).eq("id", editItem.id)
+        : await supabase.from("programs").insert(data)
+      if (res.error) {
+        setSaving(false)
+        setFormErr(res.error.message || "Gagal menyimpan program.")
+        return
+      }
+      const { data: p } = await supabase
+        .from("programs")
+        .select("*")
+        .eq("academy_id", academy.id)
+        .order("created_at", { ascending: false })
+      setPrograms(Array.isArray(p) ? (p as ProgramRow[]) : [])
+    } else {
+      const data = {
+        name: form.name.trim(),
+        specialization: form.specialization.trim(),
+        contact: form.contact.trim(),
+        is_active: form.is_active,
+        venue_id: venue.id,
+      }
+      const res = editItem
+        ? await supabase.from("coaches").update(data).eq("id", editItem.id)
+        : await supabase.from("coaches").insert(data)
+      if (res.error) {
+        setSaving(false)
+        setFormErr(res.error.message || "Gagal menyimpan pelatih.")
+        return
+      }
+      const { data: c } = await supabase
+        .from("coaches")
+        .select("*")
+        .eq("venue_id", venue.id)
+        .order("created_at", { ascending: false })
+      setCoaches(Array.isArray(c) ? (c as CoachRow[]) : [])
+    }
+    setSaving(false)
+    setShowForm(null)
+    setMsg("Data berhasil disimpan.")
+    setTimeout(() => setMsg(""), 2500)
   }
 
-  async function deleteItem(type: "program" | "coach", id: string) {
-    await supabase.from(type === "program" ? "programs" : "coaches").delete().eq("id", id)
-    if (type === "program") setPrograms(programs.filter(p => p.id !== id))
-    else setCoaches(coaches.filter(c => c.id !== id))
+  async function deleteItem(type: "program" | "coach", item: ProgramRow | CoachRow) {
+    const label = type === "program" ? "program" : "pelatih"
+    if (!window.confirm(`Hapus ${label} "${item.name}"? Tindakan ini tidak bisa dibatalkan.`)) return
+    const supabase = createClient()
+    await supabase.from(type === "program" ? "programs" : "coaches").delete().eq("id", item.id)
+    if (type === "program") setPrograms((prev) => prev.filter((p) => p.id !== item.id))
+    else setCoaches((prev) => prev.filter((c) => c.id !== item.id))
+    setMsg(`${type === "program" ? "Program" : "Pelatih"} berhasil dihapus.`)
+    setTimeout(() => setMsg(""), 2500)
   }
 
-  const tb = (t: string) => ({ flex: 1, padding: "10px 8px", borderRadius: 8, border: "none", background: tab === t ? C.primary : "transparent", color: tab === t ? "#fff" : C.textMuted, fontSize: 13, fontWeight: 700, cursor: "pointer", textAlign: "center" as any })
-  const is = { width: "100%", padding: "10px 12px", background: C.elevated, border: `1px solid ${C.border}`, borderRadius: 10, color: C.text, fontSize: 14, outline: "none", boxSizing: "border-box" as any, marginBottom: 10 }
-  const bs = { width: "100%", padding: "12px", borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }
+  const tabStyle = (active: boolean) => ({
+    flex: 1,
+    minHeight: 44,
+    padding: "8px 6px",
+    borderRadius: 8,
+    border: "none",
+    background: active ? C.primary : "transparent",
+    color: active ? "#FFFFFF" : C.textMuted,
+    fontSize: 13,
+    fontWeight: 700,
+    cursor: "pointer",
+    textAlign: "center" as const,
+  })
 
   return (
     <div style={{ padding: 16 }}>
-      {msg && <div style={{ background: "#1B3A1D", color: "#4CAF50", padding: 8, borderRadius: 8, fontSize: 12, textAlign: "center", marginBottom: 12 }}>{msg}</div>}
-
-      {!academy ? (
-        <div style={{ textAlign: "center", padding: 40 }}>
-          <GraduationCap size={48} color={C.textMuted} style={{ marginBottom: 12 }} />
-          <div style={{ fontSize: 15, fontWeight: 600, color: C.text, marginBottom: 4 }}>Belum ada akademi</div>
-          <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 16 }}>Buat akademi untuk venue ini</div>
-          <button onClick={createAcademy} style={bs}>Buat Akademi</button>
+      {msg && (
+        <div
+          role="status"
+          style={{
+            background: C.successBg,
+            color: "#4CAF50",
+            padding: "10px 14px",
+            borderRadius: 10,
+            fontSize: 13,
+            textAlign: "center",
+            marginBottom: 12,
+          }}
+        >
+          {msg}
         </div>
+      )}
+      {formErr && !showForm && <AdminErrorBanner message={formErr} />}
+
+      {loading ? (
+        <AdminLoadingState label="Memuat data akademi…" count={3} />
+      ) : !academy ? (
+        <AdminEmptyState
+          icon={GraduationCap}
+          title="Belum ada akademi di venue ini"
+          description="Aktifkan akademi untuk mengelola program latihan, pelatih, dan rapor perkembangan murid."
+          actionLabel={saving ? "Membuat…" : "Buat Akademi"}
+          onAction={createAcademy}
+        />
       ) : (
         <>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 12 }}>
-            {[[BookOpen, "Program", programs.length], [Users, "Coach", coaches.length], [GraduationCap, "Murid", students.length]].map(([Icon, l, v]: any, i) => (
-              <div key={i} style={{ background: C.surface, borderRadius: 14, padding: 10, border: `1px solid ${C.border}`, textAlign: "center" }}>
-                <Icon size={18} color={C.accent} style={{ marginBottom: 4 }} />
-                <div style={{ fontSize: 18, fontWeight: 700, color: C.accent }}>{v}</div><div style={{ fontSize: 11, color: C.textMuted }}>{l}</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginBottom: 14 }}>
+            {[
+              { icon: BookOpen, label: "Program", value: programs.length },
+              { icon: Users, label: "Pelatih", value: coaches.length },
+              { icon: GraduationCap, label: "Murid", value: students.length },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                style={{
+                  background: C.surface,
+                  borderRadius: 14,
+                  padding: "12px 8px",
+                  border: `1px solid ${C.border}`,
+                  textAlign: "center",
+                }}
+              >
+                <stat.icon size={18} color={C.accent} style={{ margin: "0 auto 4px", display: "block" }} />
+                <div style={{ fontSize: 18, fontWeight: 700, color: C.accent }}>{stat.value}</div>
+                <div style={{ fontSize: 12, color: C.textMuted }}>{stat.label}</div>
               </div>
             ))}
           </div>
 
-          <div style={{ display: "flex", gap: 4, marginBottom: 12, background: "#141210", borderRadius: 10, padding: 4 }}>
-            <button onClick={() => setTab("programs")} style={tb("programs")}>Program</button>
-            <button onClick={() => setTab("coaches")} style={tb("coaches")}>Coach</button>
-            <button onClick={() => setTab("students")} style={tb("students")}>Murid</button>
+          <div
+            role="tablist"
+            aria-label="Kategori akademi"
+            style={{
+              display: "flex",
+              gap: 4,
+              marginBottom: 14,
+              background: C.surface,
+              borderRadius: 12,
+              padding: 4,
+              border: `1px solid ${C.border}`,
+            }}
+          >
+            <button type="button" role="tab" aria-selected={tab === "programs"} onClick={() => setTab("programs")} style={tabStyle(tab === "programs")}>
+              Program
+            </button>
+            <button type="button" role="tab" aria-selected={tab === "coaches"} onClick={() => setTab("coaches")} style={tabStyle(tab === "coaches")}>
+              Pelatih
+            </button>
+            <button type="button" role="tab" aria-selected={tab === "students"} onClick={() => setTab("students")} style={tabStyle(tab === "students")}>
+              Murid
+            </button>
           </div>
 
           {(tab === "programs" || tab === "coaches") && (
-            <button onClick={() => openForm(tab === "programs" ? "program" : "coach")} style={{ ...bs, marginBottom: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Plus size={14} />Tambah {tab === "programs" ? "Program" : "Coach"}</button>
+            <button
+              type="button"
+              onClick={() => openForm(tab === "programs" ? "program" : "coach")}
+              style={{ ...ADMIN_PRIMARY_BTN_STYLE, width: "100%", marginBottom: 12 }}
+            >
+              <Plus size={16} />
+              <span>Tambah {tab === "programs" ? "Program" : "Pelatih"}</span>
+            </button>
           )}
 
-          {tab === "programs" && (programs.length === 0 ? <div style={{ textAlign: "center", padding: 40, color: C.textMuted, fontSize: 13 }}>Belum ada program</div> : programs.map((p: any) => (
-            <div key={p.id} style={{ background: C.surface, borderRadius: 14, padding: 12, border: `1px solid ${C.border}`, marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "start" }}>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{p.name}</div>
-                <div style={{ fontSize: 11, color: C.textMuted }}>{p.schedule || "-"} · Kapasitas {p.max_capacity || "∞"}</div>
-                {p.price > 0 && <div style={{ fontSize: 13, fontWeight: 600, color: C.accent }}>Rp {Number(p.price).toLocaleString("id-ID")}</div>}
-              </div>
-              <div style={{ display: "flex", gap: 4 }}>
-                <button onClick={() => openForm("program", p)} style={{ padding: 6, borderRadius: 8, border: "none", background: "transparent", color: C.accent, cursor: "pointer" }}><Edit3 size={14} /></button>
-                <button onClick={() => deleteItem("program", p.id)} style={{ padding: 6, borderRadius: 8, border: "none", background: "transparent", color: C.danger, cursor: "pointer" }}><Trash2 size={14} /></button>
-              </div>
-            </div>
-          )))}
+          {tab === "programs" &&
+            (programs.length === 0 ? (
+              <AdminEmptyState
+                icon={BookOpen}
+                title="Belum ada program latihan"
+                description="Tambahkan jadwal kelas latihan beserta biaya dan kuota peserta."
+                actionLabel="Tambah program"
+                onAction={() => openForm("program")}
+              />
+            ) : (
+              programs.map((p) => (
+                <div
+                  key={p.id}
+                  style={{
+                    background: C.surface,
+                    borderRadius: 14,
+                    padding: 14,
+                    border: `1px solid ${C.border}`,
+                    marginBottom: 8,
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    gap: 10,
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{p.name}</div>
+                    <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>
+                      {p.schedule || "Jadwal belum diatur"} · Kapasitas {p.max_capacity || "tanpa batas"}
+                    </div>
+                    {Number(p.price) > 0 && (
+                      <div style={{ fontSize: 14, fontWeight: 700, color: C.accent, marginTop: 4 }}>
+                        {formatRupiah(p.price)}
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                    <button
+                      type="button"
+                      aria-label={`Ubah program ${p.name}`}
+                      onClick={() => openForm("program", p)}
+                      style={{ ...ADMIN_ICON_BTN_STYLE, color: C.accent }}
+                    >
+                      <Edit3 size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Hapus program ${p.name}`}
+                      onClick={() => deleteItem("program", p)}
+                      style={{ ...ADMIN_ICON_BTN_STYLE, color: "#F97066" }}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+              ))
+            ))}
 
-          {tab === "coaches" && (coaches.length === 0 ? <div style={{ textAlign: "center", padding: 40, color: C.textMuted, fontSize: 13 }}>Belum ada coach</div> : coaches.map((c: any) => (
-            <div key={c.id} style={{ background: C.surface, borderRadius: 14, padding: 12, border: `1px solid ${C.border}`, marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "start" }}>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{c.name}</div>
-                <div style={{ fontSize: 11, color: C.textMuted }}>{c.specialization || "-"} · {c.contact || "-"}</div>
-              </div>
-              <div style={{ display: "flex", gap: 4 }}>
-                <button onClick={() => openForm("coach", c)} style={{ padding: 6, borderRadius: 8, border: "none", background: "transparent", color: C.accent, cursor: "pointer" }}><Edit3 size={14} /></button>
-                <button onClick={() => deleteItem("coach", c.id)} style={{ padding: 6, borderRadius: 8, border: "none", background: "transparent", color: C.danger, cursor: "pointer" }}><Trash2 size={14} /></button>
-              </div>
-            </div>
-          )))}
+          {tab === "coaches" &&
+            (coaches.length === 0 ? (
+              <AdminEmptyState
+                icon={Users}
+                title="Belum ada pelatih"
+                description="Catat profil pelatih beserta spesialisasi dan nomor kontak yang bisa dihubungi."
+                actionLabel="Tambah pelatih"
+                onAction={() => openForm("coach")}
+              />
+            ) : (
+              coaches.map((c) => (
+                <div
+                  key={c.id}
+                  style={{
+                    background: C.surface,
+                    borderRadius: 14,
+                    padding: 14,
+                    border: `1px solid ${C.border}`,
+                    marginBottom: 8,
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    gap: 10,
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{c.name}</div>
+                    <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>
+                      {c.specialization || "Umum"} · {c.contact || "Belum ada kontak"}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                    <button
+                      type="button"
+                      aria-label={`Ubah pelatih ${c.name}`}
+                      onClick={() => openForm("coach", c)}
+                      style={{ ...ADMIN_ICON_BTN_STYLE, color: C.accent }}
+                    >
+                      <Edit3 size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Hapus pelatih ${c.name}`}
+                      onClick={() => deleteItem("coach", c)}
+                      style={{ ...ADMIN_ICON_BTN_STYLE, color: "#F97066" }}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+              ))
+            ))}
 
-          {tab === "students" && (students.length === 0 ? <div style={{ textAlign: "center", padding: 40, color: C.textMuted, fontSize: 13 }}>Belum ada murid</div> : students.map((s: any) => (
-            <div key={s.id} style={{ background: C.surface, borderRadius: 14, padding: 12, border: `1px solid ${C.border}`, marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 500, color: C.text }}>{s.name}</div>
-                <div style={{ fontSize: 11, color: C.textMuted }}>{s.age_group || "Semua umur"}</div>
-              </div>
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <a href={`/admin/w/${slug}/academy/report?student=${s.id}`} style={{ fontSize: 11, fontWeight: 600, padding: "4px 10px", borderRadius: 6, border: `1px solid ${C.border}`, color: C.text, textDecoration: "none" }}>Raport</a>
-                <span style={{ fontSize: 11, fontWeight: 600, padding: "4px 10px", borderRadius: 6, background: s.status === "active" ? "#1B3A1D" : "#3A1515", color: s.status === "active" ? "#4CAF50" : "#C62828" }}>{s.status}</span>
-              </div>
-            </div>
-          )))}
+          {tab === "students" &&
+            (students.length === 0 ? (
+              <AdminEmptyState
+                icon={GraduationCap}
+                title="Belum ada murid terdaftar"
+                description="Murid yang mendaftar ke program akademi venue Anda akan muncul di sini."
+              />
+            ) : (
+              students.map((s) => (
+                <div
+                  key={s.id}
+                  style={{
+                    background: C.surface,
+                    borderRadius: 14,
+                    padding: 14,
+                    border: `1px solid ${C.border}`,
+                    marginBottom: 8,
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: 10,
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{s.name}</div>
+                    <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>
+                      {s.age_group || "Semua umur"}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center", flexShrink: 0 }}>
+                    <Link
+                      href={`${buildWorkspaceHref(slug, "academy/report")}?student=${encodeURIComponent(s.id)}`}
+                      style={{
+                        ...ADMIN_SECONDARY_BTN_STYLE,
+                        padding: "0 14px",
+                        fontSize: 13,
+                      }}
+                    >
+                      Rapor
+                    </Link>
+                    <AdminStatusBadge status={s.status} />
+                  </div>
+                </div>
+              ))
+            ))}
         </>
       )}
 
       {showForm && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 16 }}>
-          <div style={{ background: C.surface, borderRadius: 16, padding: 24, maxWidth: 400, width: "100%", maxHeight: "80vh", overflow: "auto", border: `1px solid ${C.border}` }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: C.text, marginBottom: 16 }}>{editItem ? "Edit" : "Tambah"} {showForm === "program" ? "Program" : "Coach"}</div>
-            <label style={{ fontSize: 12, color: C.textSec, display: "block", marginBottom: 4 }}>Nama</label>
-            <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} style={is} />
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={editItem ? "Ubah data akademi" : "Tambah data akademi"}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.8)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 100,
+            padding: 16,
+          }}
+        >
+          <div
+            style={{
+              background: C.surface,
+              borderRadius: 16,
+              padding: 20,
+              maxWidth: 420,
+              width: "100%",
+              maxHeight: "86vh",
+              overflowY: "auto",
+              border: `1px solid ${C.border}`,
+            }}
+          >
+            <div style={{ fontSize: 16, fontWeight: 700, color: C.text, marginBottom: 14 }}>
+              {editItem ? "Ubah" : "Tambah"} {showForm === "program" ? "Program" : "Pelatih"}
+            </div>
+            {formErr && <AdminErrorBanner message={formErr} />}
+
+            <div style={{ marginBottom: 12 }}>
+              <label htmlFor="academy-form-name" style={ADMIN_LABEL_STYLE}>
+                Nama {showForm === "program" ? "program" : "pelatih"}
+              </label>
+              <input
+                id="academy-form-name"
+                type="text"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                style={ADMIN_INPUT_STYLE}
+              />
+            </div>
+
             {showForm === "program" ? (
               <>
-                <label style={{ fontSize: 12, color: C.textSec, display: "block", marginBottom: 4 }}>Jadwal</label>
-                <input value={form.schedule} onChange={e => setForm({ ...form, schedule: e.target.value })} placeholder="Senin & Rabu 16:00-18:00" style={is} />
-                <label style={{ fontSize: 12, color: C.textSec, display: "block", marginBottom: 4 }}>Harga (Rp)</label>
-                <input type="number" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} style={is} />
-                <label style={{ fontSize: 12, color: C.textSec, display: "block", marginBottom: 4 }}>Kapasitas Maks</label>
-                <input type="number" value={form.max_capacity} onChange={e => setForm({ ...form, max_capacity: e.target.value })} style={is} />
-                <label style={{ fontSize: 12, color: C.textSec, display: "block", marginBottom: 4 }}>Deskripsi</label>
-                <input value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} style={is} />
+                <div style={{ marginBottom: 12 }}>
+                  <label htmlFor="academy-form-schedule" style={ADMIN_LABEL_STYLE}>
+                    Jadwal latihan
+                  </label>
+                  <input
+                    id="academy-form-schedule"
+                    type="text"
+                    value={form.schedule}
+                    onChange={(e) => setForm({ ...form, schedule: e.target.value })}
+                    placeholder="Senin & Rabu 16:00–18:00"
+                    style={ADMIN_INPUT_STYLE}
+                  />
+                </div>
+                <div style={{ marginBottom: 12 }}>
+                  <label htmlFor="academy-form-price" style={ADMIN_LABEL_STYLE}>
+                    Biaya (Rp)
+                  </label>
+                  <input
+                    id="academy-form-price"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    value={form.price}
+                    onChange={(e) => setForm({ ...form, price: e.target.value })}
+                    style={ADMIN_INPUT_STYLE}
+                  />
+                </div>
+                <div style={{ marginBottom: 12 }}>
+                  <label htmlFor="academy-form-capacity" style={ADMIN_LABEL_STYLE}>
+                    Kapasitas maksimal
+                  </label>
+                  <input
+                    id="academy-form-capacity"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    value={form.max_capacity}
+                    onChange={(e) => setForm({ ...form, max_capacity: e.target.value })}
+                    style={ADMIN_INPUT_STYLE}
+                  />
+                </div>
+                <div style={{ marginBottom: 16 }}>
+                  <label htmlFor="academy-form-desc" style={ADMIN_LABEL_STYLE}>
+                    Deskripsi singkat
+                  </label>
+                  <textarea
+                    id="academy-form-desc"
+                    rows={3}
+                    value={form.description}
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    style={{ ...ADMIN_INPUT_STYLE, resize: "vertical" }}
+                  />
+                </div>
               </>
             ) : (
               <>
-                <label style={{ fontSize: 12, color: C.textSec, display: "block", marginBottom: 4 }}>Spesialisasi</label>
-                <input value={form.specialization} onChange={e => setForm({ ...form, specialization: e.target.value })} style={is} />
-                <label style={{ fontSize: 12, color: C.textSec, display: "block", marginBottom: 4 }}>Kontak</label>
-                <input value={form.contact} onChange={e => setForm({ ...form, contact: e.target.value })} style={is} />
+                <div style={{ marginBottom: 12 }}>
+                  <label htmlFor="academy-coach-spec" style={ADMIN_LABEL_STYLE}>
+                    Spesialisasi
+                  </label>
+                  <input
+                    id="academy-coach-spec"
+                    type="text"
+                    placeholder="Contoh: Futsal U-12, Bulutangkis"
+                    value={form.specialization}
+                    onChange={(e) => setForm({ ...form, specialization: e.target.value })}
+                    style={ADMIN_INPUT_STYLE}
+                  />
+                </div>
+                <div style={{ marginBottom: 16 }}>
+                  <label htmlFor="academy-coach-contact" style={ADMIN_LABEL_STYLE}>
+                    Nomor telepon / WA
+                  </label>
+                  <input
+                    id="academy-coach-contact"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="08xxxxxxxxxx"
+                    value={form.contact}
+                    onChange={(e) => setForm({ ...form, contact: e.target.value })}
+                    style={ADMIN_INPUT_STYLE}
+                  />
+                </div>
               </>
             )}
+
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => setShowForm(null)} style={{ ...bs, background: "transparent", border: `1px solid ${C.border}`, color: C.text, width: "auto", flex: 1 }}>Batal</button>
-              <button onClick={saveItem} style={{ ...bs, width: "auto", flex: 1 }}>Simpan</button>
+              <button
+                type="button"
+                onClick={() => setShowForm(null)}
+                style={{ ...ADMIN_SECONDARY_BTN_STYLE, flex: 1 }}
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={saveItem}
+                style={{ ...ADMIN_PRIMARY_BTN_STYLE, flex: 1, opacity: saving ? 0.65 : 1 }}
+              >
+                {saving ? "Menyimpan…" : "Simpan"}
+              </button>
             </div>
           </div>
         </div>

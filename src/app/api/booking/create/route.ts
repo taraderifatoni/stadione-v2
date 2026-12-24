@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createDokuPayment, getAppPublicUrl } from "@/lib/doku/client"
 import { addHours, computeBookingPrice } from "@/lib/booking/server-pricing"
+import { isVenueBookable, NOT_BOOKABLE_MESSAGE } from "@/lib/booking/eligibility"
 import { findFreeSlotIds, getRequestUser, releaseStalePending, validateRequest } from "@/lib/booking/server-booking"
 
 /**
@@ -27,6 +28,8 @@ export async function POST(request: NextRequest) {
   const admin = createAdminClient()
   const { data: court } = await admin.from("courts").select("id, name, venue_id").eq("id", courtId).eq("is_active", true).maybeSingle()
   if (!court) return NextResponse.json({ error: "Lapangan tidak ditemukan" }, { status: 404 })
+
+  if (!(await isVenueBookable(admin, court.venue_id))) return NextResponse.json({ error: NOT_BOOKABLE_MESSAGE }, { status: 403 })
 
   const priced = await computeBookingPrice(admin, {
     courtId, venueId: court.venue_id, date, startTime: startFull, hours, userId: user.id, promoCode,

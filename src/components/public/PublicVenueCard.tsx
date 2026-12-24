@@ -44,7 +44,7 @@ export function PublicVenueCard({ venue }: { venue: VenueCardData }) {
                 </strong>
               </>
             ) : (
-              <span className="pub-price-label">Harga tampil di halaman venue</span>
+              <span className="pub-price-label">Lihat detail venue</span>
             )}
           </div>
           <span className="pub-venue-go">

@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test:cms": "node --test tests/text-article-policy.test.ts",
-    "verify:release": "bash scripts/ops/verify-release.sh ."
+    "verify:release": "bash scripts/ops/verify-release.sh .",
+    "preview:mock": "node scripts/preview/run-mock.mjs",
+    "preview:shots": "node scripts/preview/shots.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",

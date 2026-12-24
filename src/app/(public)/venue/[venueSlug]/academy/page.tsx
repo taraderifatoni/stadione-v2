@@ -11,7 +11,7 @@ export default function VenueAcademyPage() {
 
   return (
     <div>
-      <TopBar title="Akademi" left={<ChevronLeft size={20} color={C.text} onClick={() => router.push(`/venue/${venueSlug}`)} style={{ cursor: "pointer" }} />} />
+      <TopBar mobileOnly title="Akademi" left={<ChevronLeft size={20} color={C.text} onClick={() => router.push(`/venue/${venueSlug}`)} style={{ cursor: "pointer" }} />} />
       <div style={{ padding: "0 16px 16px" }}>
         <div style={{ textAlign: "center", padding: 60, color: C.textMuted }}>
           <p style={{ fontSize: 14 }}>Akademi Olahraga</p>

@@ -33,11 +33,11 @@ function Report() {
   }, [studentId, supabase])
 
   const back = <ChevronLeft size={20} color={C.text} onClick={() => router.back()} style={{ cursor: "pointer" }} />
-  if (loading) return <div><TopBar title="Raport" left={back} /><div style={{ textAlign: "center", padding: 60, color: C.textMuted }}>Memuat...</div></div>
+  if (loading) return <div><TopBar mobileOnly title="Raport" left={back} /><div style={{ textAlign: "center", padding: 60, color: C.textMuted }}>Memuat...</div></div>
 
   if (!studentId) return (
     <div>
-      <TopBar title="Raport" left={back} />
+      <TopBar mobileOnly title="Raport" left={back} />
       <div style={{ padding: "0 16px 16px" }}>
         {children.length === 0
           ? <div style={{ textAlign: "center", paddingTop: 60, fontSize: 13, color: C.textMuted }}>Belum ada anak terdaftar. Daftarkan anak ke program akademi dulu.</div>
@@ -50,13 +50,13 @@ function Report() {
   )
 
   if (!student) return (
-    <div><TopBar title="Raport" left={back} /><div style={{ textAlign: "center", paddingTop: 60, fontSize: 13, color: C.textMuted }}>Murid tidak ditemukan.</div></div>
+    <div><TopBar mobileOnly title="Raport" left={back} /><div style={{ textAlign: "center", paddingTop: 60, fontSize: 13, color: C.textMuted }}>Murid tidak ditemukan.</div></div>
   )
 
   const latest = reports[0]
   return (
     <div>
-      <TopBar title="Raport" sub={student.name} left={back} />
+      <TopBar mobileOnly title="Raport" sub={student.name} left={back} />
       <div style={{ padding: "0 16px 16px" }}>
         <div style={{ textAlign: "center", padding: "16px 0" }}>
           <div style={{ fontSize: 18, fontWeight: 700, color: C.text }}>{student.name}</div>

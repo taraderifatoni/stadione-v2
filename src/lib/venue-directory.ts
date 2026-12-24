@@ -1,3 +1,4 @@
+import { getBookableVenueIds } from "@/lib/booking/eligibility"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { findFreeSlotIds, validateRequest } from "@/lib/booking/server-booking"
 import { classifyVenue, matchesVenueQuery, type SportKey } from "@/lib/sport-art"
@@ -11,11 +12,15 @@ export type VenueCardData = {
   sport: SportKey
   courtCount: number
   minPrice?: number
+  /** Punya pemilik terdaftar dan harga terkonfirmasi, jadi boleh di-booking. */
+  bookable: boolean
 }
 
 export type VenueDirectory = {
   venues: VenueCardData[]
   totalVenues: number
+  /** Venue yang benar-benar boleh di-booking sekarang. */
+  bookableVenues: number
   totalCourts: number
   topCities: string[]
   cities: string[]
@@ -65,6 +70,7 @@ export async function getVenueDirectory(): Promise<VenueDirectory> {
     supabase.from("pricing_rules").select("court_id, base_price").eq("is_active", true).limit(1000),
   ])
 
+  const bookableIds = await getBookableVenueIds(supabase)
   const venueRows = (venuesRes.data || []) as VenueRow[]
   const courts = (courtsRes.data || []) as CourtRow[]
   const pricing = (pricingRes.data || []) as PricingRow[]
@@ -100,7 +106,9 @@ export async function getVenueDirectory(): Promise<VenueDirectory> {
         activeDomains: parseDomains(venue.active_domains),
         sport: classifyVenue(venue),
         courtCount: courtIds.length,
-        minPrice,
+        // harga isian venue yang belum dikonfirmasi tidak ditampilkan
+        minPrice: bookableIds.has(venue.id) ? minPrice : undefined,
+        bookable: bookableIds.has(venue.id),
       }
     })
     .sort((a, b) => b.courtCount - a.courtCount)
@@ -120,6 +128,7 @@ export async function getVenueDirectory(): Promise<VenueDirectory> {
   return {
     venues,
     totalVenues: venues.length,
+    bookableVenues: venues.filter((v) => v.bookable).length,
     totalCourts: courts.length,
     cities: [...cityCounts.keys()].sort((a, b) => a.localeCompare(b, "id")),
     topCities: [...cityCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([city]) => city),

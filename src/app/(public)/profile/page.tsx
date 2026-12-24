@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
-import { CreditCard, Calendar, Users, Bell, Settings, Shield, LogOut, ChevronRight } from "lucide-react"
+import { UserRound, Calendar, Users, Bell, Settings, Shield, LogOut, ChevronRight } from "lucide-react"
 import { C } from "@/lib/design"
 import { fetchProfile } from "@/lib/profile"
 import { TopBar } from "@/components/shared/TopBar"
@@ -63,9 +63,9 @@ export default function ProfilePage() {
   if (!user) {
     return (
       <div>
-        <TopBar title="Profil" />
+        <TopBar mobileOnly title="Profil" />
         <div style={{ padding: "60px 16px", textAlign: "center" }}>
-          <div style={{ fontSize: 48, marginBottom: 12 }}>👤</div>
+          <UserRound size={48} color={C.textMuted} style={{ marginBottom: 12 }} />
           <div style={{ fontSize: 18, fontWeight: 700, color: C.text, marginBottom: 8 }}>Belum login</div>
           <div style={{ fontSize: 13, color: C.textMuted, marginBottom: 20 }}>Login untuk melihat profil dan riwayat booking Anda.</div>
           <button onClick={() => router.push("/login")} style={{ padding: "12px 28px", borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>Login</button>
@@ -76,7 +76,7 @@ export default function ProfilePage() {
 
   return (
     <div>
-      <TopBar title="Profil" />
+      <TopBar mobileOnly title="Profil" />
       <div style={{ padding: "0 16px 16px" }}>
         <div style={{ textAlign: "center", padding: "20px 0" }}>
           <div style={{ width: 72, height: 72, borderRadius: 24, background: C.primary, margin: "0 auto 12px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, fontWeight: 800, color: "#fff" }}>{initial}</div>
@@ -101,7 +101,6 @@ export default function ProfilePage() {
         </Card>
 
         <ListItem icon={Calendar} title="Booking Saya" subtitle="Lihat riwayat & batalkan" onClick={() => router.push("/my-bookings")} />
-        <ListItem icon={CreditCard} title="Riwayat pembayaran" onClick={() => router.push("/profile/payments")} />
         <ListItem icon={Bell} title="Pengaturan notifikasi" onClick={() => router.push("/notifications")} />
         <ListItem icon={Settings} title="Pengaturan akun" subtitle="Nama, data diri, alamat, kata sandi" onClick={() => router.push("/profile/account")} />
 

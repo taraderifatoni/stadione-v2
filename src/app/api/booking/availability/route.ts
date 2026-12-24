@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { computeBookingPrice } from "@/lib/booking/server-pricing"
+import { isVenueBookable, NOT_BOOKABLE_MESSAGE } from "@/lib/booking/eligibility"
 import {
   BOOKING_CLOSE_HOUR, BOOKING_OPEN_HOUR, findFreeSlotIds, getRequestUser, releaseStalePending, validateRequest,
 } from "@/lib/booking/server-booking"
@@ -16,6 +17,8 @@ export async function GET(request: NextRequest) {
   const admin = createAdminClient()
   const { data: court } = await admin.from("courts").select("id, venue_id").eq("id", courtId).eq("is_active", true).maybeSingle()
   if (!court) return NextResponse.json({ error: "Lapangan tidak ditemukan" }, { status: 404 })
+
+  if (!(await isVenueBookable(admin, court.venue_id))) return NextResponse.json({ error: NOT_BOOKABLE_MESSAGE }, { status: 403 })
 
   const user = await getRequestUser(request)
   await releaseStalePending(admin, courtId, date)

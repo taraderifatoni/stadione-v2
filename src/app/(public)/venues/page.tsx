@@ -34,7 +34,7 @@ export default async function VenuesPage({
       availabilityNote = avail.error
       results = []
     } else {
-      results = results.filter((v) => avail.ids.has(v.id))
+      results = results.filter((v) => v.bookable && avail.ids.has(v.id))
     }
   } else if (filters.date || filters.time) {
     availabilityNote = "Pilih tanggal dan jam sekaligus untuk melihat lapangan yang kosong."
@@ -44,7 +44,7 @@ export default async function VenuesPage({
     <div className="pub">
       <TopBar
         title="Semua venue"
-        sub={`${directory.totalVenues} venue aktif · ${directory.totalCourts} lapangan`}
+        sub={`${directory.totalVenues} venue di ${directory.cities.length || 1} kota`}
         mobileOnly
       />
 
@@ -52,7 +52,7 @@ export default async function VenuesPage({
         <div className="pub-page-head hidden md:block">
           <h1 className="pub-page-title">Semua venue</h1>
           <p className="pub-page-sub">
-            {directory.totalVenues} venue aktif · {directory.totalCourts} lapangan
+            {directory.totalVenues} venue di {directory.cities.length || 1} kota
           </p>
         </div>
 
