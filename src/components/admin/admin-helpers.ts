@@ -41,8 +41,8 @@ export function isCmsPath(pathname: string | null | undefined): boolean {
 export function isAdminNavActive(pathname: string | null | undefined, href: string): boolean {
   const current = normalizeAdminPath(pathname)
   const target = normalizeAdminPath(href)
-  if (target === "/admin/dashboard") {
-    return current === "/admin/dashboard"
+  if (target === "/admin/dashboard" || target === "/admin/merch/admin") {
+    return current === target
   }
   return current === target || current.startsWith(`${target}/`)
 }

@@ -15,7 +15,6 @@ import {
   Menu,
   Newspaper,
   Percent,
-  Settings,
   Shirt,
   Shield,
   Ticket,
@@ -42,45 +41,40 @@ interface NavGroup {
 const ADMIN_NAV_GROUPS: NavGroup[] = [
   {
     title: "Ringkasan",
-    items: [
-      { href: "/admin/dashboard", label: "Beranda", icon: LayoutDashboard },
-    ],
+    items: [{ href: "/admin/dashboard", label: "Beranda", icon: LayoutDashboard }],
   },
   {
-    title: "Operasional",
+    title: "Venue",
     items: [
-      { href: "/admin/bookings", label: "Booking", icon: Calendar },
-      { href: "/admin/venues", label: "Kelola Venue", icon: Building2 },
       { href: "/admin/venue-applications", label: "Pengajuan Venue", icon: ClipboardCheck },
+      { href: "/admin/venues", label: "Kelola Venue", icon: Building2 },
+      { href: "/admin/bookings", label: "Booking", icon: Calendar },
       { href: "/admin/members", label: "Member", icon: Users },
       { href: "/admin/academy", label: "Akademi", icon: GraduationCap },
+      { href: "/admin/fees", label: "Biaya Platform", icon: Percent },
     ],
   },
   {
     title: "Merch",
-    items: [{ href: "/merch/admin", label: "Konsol Merch", icon: Shirt }],
-  },
-  {
-    title: "Keuangan",
     items: [
-      { href: "/admin/reports", label: "Laporan", icon: BarChart3 },
-      { href: "/admin/fees", label: "Biaya Platform", icon: Percent },
-      { href: "/admin/discounts", label: "Diskon", icon: Ticket },
+      { href: "/merch/admin", label: "Konsol Merch", icon: Shirt },
+      { href: "/merch/admin/vendor", label: "Vendor", icon: ClipboardCheck },
+      { href: "/merch/admin/pesanan", label: "Pesanan & produksi", icon: Calendar },
+      { href: "/merch/admin/refund", label: "Refund & sengketa", icon: BarChart3 },
     ],
   },
   {
-    title: "Konten",
+    title: "Editorial",
     items: [{ href: "/admin/cms", label: "Editorial", icon: Newspaper }],
   },
   {
-    title: "Orang & akses",
+    title: "Platform",
     items: [
       { href: "/admin/users", label: "Pengguna", icon: Shield },
+      { href: "/admin/reports", label: "Laporan", icon: BarChart3 },
+      { href: "/admin/discounts", label: "Diskon", icon: Ticket },
+      { href: "/admin/settings", label: "Pengumuman", icon: Megaphone },
     ],
-  },
-  {
-    title: "Sistem",
-    items: [{ href: "/admin/settings", label: "Pengumuman", icon: Megaphone }],
   },
 ]
 
