@@ -25,11 +25,20 @@ export async function POST(req: Request) {
   const { id, decision, reason } = await req.json().catch(() => ({}))
   if (typeof id !== "string" || !["approved", "rejected"].includes(decision)) return NextResponse.json({ error: "Permintaan tidak valid" }, { status: 400 })
 
-  const note = typeof reason === "string" && reason in REJECT_REASONS ? reason : null
+  const note = typeof reason === "string" && Object.hasOwn(REJECT_REASONS, reason) ? reason : null
   const db = createAdminClient()
   const { data: app } = await db.from("venue_applications").select("*").eq("id", id).maybeSingle()
   if (!app) return NextResponse.json({ error: "Pengajuan tidak ditemukan" }, { status: 404 })
   if (app.status !== "pending") return NextResponse.json({ error: "Pengajuan sudah diputuskan" }, { status: 409 })
+
+  // Klaim dulu secara atomik: hanya satu admin yang bisa memindahkan status dari "pending". Yang kalah mendapat 409
+  // dan tidak membuat venue apa pun, jadi dua persetujuan bersamaan tidak menghasilkan dua venue.
+  const decidedAt = new Date().toISOString()
+  const { data: claimed } = await db.from("venue_applications").update({
+    status: decision, decision_note: decision === "rejected" ? note : null, decided_by: auth.userId, decided_at: decidedAt,
+  }).eq("id", id).eq("status", "pending").select("id")
+  if (!claimed?.length) return NextResponse.json({ error: "Pengajuan sudah diputuskan" }, { status: 409 })
+  const release = () => db.from("venue_applications").update({ status: "pending", decision_note: null, decided_by: null, decided_at: null, venue_id: null }).eq("id", id)
 
   let venueId: string | null = null
   if (decision === "approved") {
@@ -42,20 +51,19 @@ export async function POST(req: Request) {
         active_domains: ["booking"], status: "active",
       }).select("id").maybeSingle()
       if (data) venue = data
-      else if (!/duplicate|unique/i.test(error?.message || "")) return NextResponse.json({ error: "Gagal membuat venue" }, { status: 500 })
+      else if (!/duplicate|unique/i.test(error?.message || "")) { await release(); return NextResponse.json({ error: "Gagal membuat venue" }, { status: 500 }) }
     }
-    if (!venue) return NextResponse.json({ error: "Gagal membuat slug venue unik" }, { status: 500 })
+    if (!venue) { await release(); return NextResponse.json({ error: "Gagal membuat slug venue unik" }, { status: 500 }) }
     const { error: roleErr } = await db.from("venue_roles").upsert({ user_id: app.applicant_id, venue_id: venue.id, role: "owner" }, { onConflict: "user_id,venue_id" })
     if (roleErr) {
       await db.from("venues").delete().eq("id", venue.id)
+      await release()
       return NextResponse.json({ error: "Gagal memberi peran pemilik" }, { status: 500 })
     }
     venueId = venue.id
+    const { error: linkErr } = await db.from("venue_applications").update({ venue_id: venueId }).eq("id", id)
+    if (linkErr) return NextResponse.json({ error: "Venue dibuat tetapi gagal ditautkan ke pengajuan. Hubungi tim teknis." }, { status: 500 })
   }
-  const { error } = await db.from("venue_applications").update({
-    status: decision, venue_id: venueId, decision_note: decision === "rejected" ? note : null, decided_by: auth.userId, decided_at: new Date().toISOString(),
-  }).eq("id", id).eq("status", "pending")
-  if (error) return NextResponse.json({ error: "Gagal menyimpan keputusan" }, { status: 500 })
   // Kabar ke pendaftar. Gagal kirim tidak membatalkan keputusan; status tetap terlihat di halaman pengajuan.
   try {
     if (decision === "approved" && venueId) {

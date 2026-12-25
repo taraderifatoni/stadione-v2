@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { getSessionUser, isPlatformAdmin } from "@/lib/require-platform-admin"
 import { BANKS, maskAccountNumber, parseAccountNumber } from "@/lib/partner/banks"
+import { decryptAccountNumber, encryptAccountNumber, payoutKeyConfigured } from "@/lib/partner/crypto"
 
 export const runtime = "nodejs"
 
@@ -33,7 +34,7 @@ async function read(kind: Kind, refId: string) {
   const { data } = await createAdminClient().from("partner_payout_accounts")
     .select("bank_code, bank_name, account_number, account_holder, updated_at").eq("kind", kind).eq("ref_id", refId).maybeSingle()
   if (!data) return null
-  return { bank_code: data.bank_code, bank_name: data.bank_name, masked: maskAccountNumber(data.account_number), holder: data.account_holder, updated_at: data.updated_at }
+  return { bank_code: data.bank_code, bank_name: data.bank_name, masked: maskAccountNumber(decryptAccountNumber(data.account_number)), holder: data.account_holder, updated_at: data.updated_at }
 }
 
 export async function GET(req: Request) {
@@ -62,10 +63,11 @@ export async function POST(req: Request) {
   if (!number) return NextResponse.json({ error: "Nomor rekening harus 6 sampai 20 angka" }, { status: 400 })
   if (holder.length < 2 || holder.length > 80) return NextResponse.json({ error: "Isi nama pemilik rekening sesuai buku tabungan" }, { status: 400 })
 
+  if (!payoutKeyConfigured()) return NextResponse.json({ error: "Penyimpanan rekening belum siap. Hubungi tim Stadione." }, { status: 503 })
   const db = createAdminClient()
   const before = await read(kind, refId)
   const { error } = await db.from("partner_payout_accounts").upsert({
-    kind, ref_id: refId, bank_code: bankCode, bank_name: BANKS[bankCode], account_number: number,
+    kind, ref_id: refId, bank_code: bankCode, bank_name: BANKS[bankCode], account_number: encryptAccountNumber(number),
     account_holder: holder, updated_by: user.id, updated_at: new Date().toISOString(),
   }, { onConflict: "kind,ref_id" })
   if (error) return NextResponse.json({ error: "Gagal menyimpan rekening" }, { status: 500 })

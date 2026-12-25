@@ -266,6 +266,7 @@ export default function PartnerPage() {
           </p>
         </div>
         <div className="m-btn-row">
+          <Link href="/merch/partner/bantuan" className="m-btn">Bantuan pelanggan</Link>
           <Link href="/merch/my" className="m-btn">Akun saya</Link>
           {data?.vendors?.length > 1 && (
             <select className="m-select" style={{ width: "auto" }} value={vendorId} onChange={e => { setVendorId(e.target.value); load(e.target.value) }} aria-label="Pilih vendor">

@@ -54,8 +54,10 @@ async function handle(request: NextRequest) {
   }
 
   // 3) Legacy notification validation (currency, amount, status)
+  // DOKU's VA/QRIS notifications carry no order.currency (all DOKU Checkout amounts are IDR);
+  // reject only when a currency is present and is not IDR.
   const currency = payload.order?.currency
-  if (currency !== "IDR") {
+  if (currency !== undefined && currency !== null && currency !== "IDR") {
     return NextResponse.json({ error: "Unsupported currency" }, { status: 400 })
   }
   const declaredAmount = Number(payload.order?.amount)
