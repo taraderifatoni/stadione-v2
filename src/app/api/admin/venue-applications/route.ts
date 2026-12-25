@@ -62,7 +62,7 @@ export async function POST(req: Request) {
       const { data: v } = await db.from("venues").select("slug").eq("id", venueId).maybeSingle()
       await sendNotification({
         userId: app.applicant_id, type: "venue.approved", title: "Venue kamu disetujui",
-        body: `${app.venue_name} sudah tayang di Stadione. Atur lapangan dan harga supaya bisa mulai menerima booking.`,
+        body: `${app.venue_name} sudah terdaftar di Stadione. Tambah lapangan dan harga supaya pemain bisa mulai memesan.`,
         link: v ? `/admin/w/${v.slug}/courts` : "/mitra/venue", metadata: { venue_id: venueId },
       })
     } else if (decision === "rejected") {

@@ -65,7 +65,7 @@ export function buildVenueChecklist(f: VenueFacts): SetupProgress {
       done: f.hasPayout, href: `${base}/courts#rekening`, cta: "Isi rekening",
     },
     {
-      key: "live", title: "Venue tayang dan bisa dipesan", hint: "Otomatis aktif setelah lapangan dan harga siap.",
+      key: "live", title: "Siap dipesan pemain", hint: "Aktif otomatis setelah jam buka, lapangan, dan harga siap.",
       done: f.bookable,
     },
     {

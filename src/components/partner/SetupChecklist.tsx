@@ -6,7 +6,7 @@ import type { SetupProgress } from "@/lib/partner/checklist"
 import { C } from "@/lib/design"
 
 /** Kartu "Langkah awal" untuk mitra baru: progres, daftar langkah, dan satu tombol ke langkah berikutnya. */
-export default function SetupChecklist({ progress, title = "Langkah awal" }: { progress: SetupProgress; title?: string }) {
+export default function SetupChecklist({ progress, title = "Langkah awal", compact = false }: { progress: SetupProgress; title?: string; compact?: boolean }) {
   if (progress.complete) return null
   const next = progress.next
   return (
@@ -19,7 +19,13 @@ export default function SetupChecklist({ progress, title = "Langkah awal" }: { p
         style={{ height: 6, borderRadius: 3, background: C.elevated, margin: "10px 0 14px", overflow: "hidden" }}>
         <div style={{ width: `${progress.percent}%`, height: "100%", background: C.primary, transition: "width .3s" }} />
       </div>
-      <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10 }}>
+      {compact && next && (
+        <p style={{ margin: 0, fontSize: 13, color: C.text }}>
+          Berikutnya: <strong>{next.title}</strong>
+          <span style={{ display: "block", color: C.textMuted, fontSize: 12 }}>{next.hint}</span>
+        </p>
+      )}
+      {!compact && <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10 }}>
         {progress.steps.map((s) => (
           <li key={s.key} style={{ display: "flex", gap: 10, alignItems: "flex-start", opacity: s.done ? 0.65 : 1 }}>
             <span aria-hidden style={{ marginTop: 2, color: s.done ? "#4CAF50" : C.textMuted }}>
@@ -31,8 +37,8 @@ export default function SetupChecklist({ progress, title = "Langkah awal" }: { p
             </span>
           </li>
         ))}
-      </ol>
-      {next?.href && next.cta && (
+      </ol>}
+      {!compact && next?.href && next.cta && (
         <Link href={next.href} style={{
           marginTop: 14, minHeight: 44, display: "flex", alignItems: "center", justifyContent: "center",
           borderRadius: 10, background: C.primary, color: "#fff", fontWeight: 600, fontSize: 14, textDecoration: "none",

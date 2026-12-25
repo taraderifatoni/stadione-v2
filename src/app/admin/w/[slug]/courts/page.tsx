@@ -72,26 +72,35 @@ export default function CourtsPage() {
   }
 
   if (!ctx) return null
+  const firstTime = !!snap && snap.courts.length === 0
   if (!snap) return <div style={{ padding: 16 }}>{error ? <AdminErrorBanner message={error} /> : <AdminLoadingState label="Memuat lapangan…" count={3} />}</div>
 
   return (
-    <div style={{ padding: 16, maxWidth: 720 }}>
+    <div style={{ padding: 16, maxWidth: 1040 }}>
+      <style>{`.cp-grid{display:grid;gap:0}.cp-side{margin-bottom:16px}@media(min-width:960px){.cp-grid{grid-template-columns:minmax(0,1fr) 320px;column-gap:20px}.cp-main{grid-column:1;grid-row:1}.cp-side{grid-column:2;grid-row:1;position:sticky;top:16px;align-self:start}}`}</style>
       {error && <AdminErrorBanner message={error} />}
       {msg && <div role="status" style={{ background: C.successBg, color: "#4CAF50", padding: "10px 14px", borderRadius: 10, fontSize: 13, marginBottom: 12 }}>{msg}</div>}
-      <SetupChecklist progress={snap.progress} />
+      <div className="cp-grid">
+      <div className="cp-side"><SetupChecklist progress={snap.progress} compact={firstTime} /></div>
+      <div className="cp-main">
+      {firstTime && (
+        <p style={{ fontSize: 13, color: C.textSec, margin: "0 0 12px" }}>
+          Langkah {snap.hours ? 2 : 1} dari 2: {snap.hours ? "Lapangan pertama dan harganya" : "Jam buka venue"}. Setelah itu kamu bisa mengatur rekening dan menerima booking.
+        </p>
+      )}
 
-      <section style={card}>
+      {(!firstTime || !snap.hours) && <section style={card}>
         <strong style={{ color: C.text }}>Jam buka</strong>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 10, alignItems: "end", marginTop: 10 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, alignItems: "end", marginTop: 10 }}>
           <div><label style={ADMIN_LABEL_STYLE} htmlFor="h-open">Buka</label>
             <select id="h-open" style={ADMIN_INPUT_STYLE} value={open} onChange={(e) => setOpen(e.target.value)}>{HOURS.slice(0, -1).map((h) => <option key={h}>{h}</option>)}</select></div>
           <div><label style={ADMIN_LABEL_STYLE} htmlFor="h-close">Tutup</label>
             <select id="h-close" style={ADMIN_INPUT_STYLE} value={close} onChange={(e) => setClose(e.target.value)}>{HOURS.slice(1).map((h) => <option key={h}>{h}</option>)}</select></div>
-          <button type="button" style={ADMIN_PRIMARY_BTN_STYLE} disabled={busy} onClick={() => send({ action: "set_hours", open, close }, "Jam buka tersimpan.")}>Simpan</button>
+          <button type="button" style={{ ...ADMIN_PRIMARY_BTN_STYLE, gridColumn: "1 / -1" }} disabled={busy} onClick={() => send({ action: "set_hours", open, close }, "Jam buka tersimpan.")}>{firstTime ? "Simpan dan lanjut" : "Simpan"}</button>
         </div>
-      </section>
+      </section>}
 
-      <section style={card}>
+      {!firstTime && <section style={card}>
         <strong style={{ color: C.text }}>Lapangan kamu ({snap.courts.length})</strong>
         {snap.courts.length === 0 && <p style={{ fontSize: 13, color: C.textMuted, margin: "8px 0 0" }}>Belum ada lapangan. Tambahkan yang pertama di bawah.</p>}
         {snap.courts.map((c) => (
@@ -117,11 +126,10 @@ export default function CourtsPage() {
             )}
           </div>
         ))}
-      </section>
+      </section>}
 
-
-      <section style={card}>
-        <strong style={{ color: C.text }}>Tambah lapangan</strong>
+      {(!firstTime || snap.hours) && <section style={card}>
+        <strong style={{ color: C.text }}>{firstTime ? "Lapangan pertama" : "Tambah lapangan"}</strong>
         <div style={{ display: "grid", gap: 10, marginTop: 10 }}>
           <div><label style={ADMIN_LABEL_STYLE} htmlFor="c-name">Nama lapangan</label>
             <input id="c-name" style={ADMIN_INPUT_STYLE} value={name} maxLength={60} placeholder="Contoh: Lapangan 1" onChange={(e) => setName(e.target.value)} /></div>
@@ -136,9 +144,11 @@ export default function CourtsPage() {
             {busy ? "Menyimpan…" : "Tambah lapangan"}
           </button>
         </div>
-      </section>
+      </section>}
 
-      {ctx.role === "owner" && <PayoutForm kind="venue" refId={ctx.venue.id} theme="admin" onSaved={() => fetch(`/api/venue/setup?venueId=${ctx.venue.id}`).then((r) => r.json()).then((d) => setSnap(d))} />}
+      {!firstTime && ctx.role === "owner" && <PayoutForm kind="venue" refId={ctx.venue.id} theme="admin" onSaved={() => fetch(`/api/venue/setup?venueId=${ctx.venue.id}`).then((r) => r.json()).then((d) => setSnap(d))} />}
+      </div>
+      </div>
     </div>
   )
 }

@@ -77,7 +77,7 @@ export default function VenuePartnerPage() {
                   {a.status === "pending" && <p>Tim Stadione sedang meninjau data venue kamu. Hasilnya kami kabari lewat WhatsApp dan notifikasi di akun ini.</p>}
                   {a.status === "approved" && (
                     <>
-                      <p>Venue kamu sudah tayang. Satu langkah lagi: pilih jam buka, tambah lapangan, dan atur harga supaya pemain bisa memesan.</p>
+                      <p>Venue kamu sudah terdaftar di Stadione. Pemain baru bisa memesan setelah kamu menambah jam buka, lapangan, dan harga. Hanya butuh beberapa menit.</p>
                       <a className="mt-submit" style={{ display: "block", marginTop: 12, padding: "14px 18px", textAlign: "center", textDecoration: "none" }} href={a.venue_slug ? `/admin/w/${a.venue_slug}/courts` : "/profile"}>Atur lapangan dan harga</a>
                     </>
                   )}
