@@ -20,6 +20,7 @@
   color: #F8F7F4;
   min-height: 100%;
   padding: 20px 24px 40px;
+  font-family: inherit;
 }
 .merch-admin-dark .m-card { box-shadow: none; border: 1px solid #3A3A3E; }
 .merch-admin-dark .m-table th { background: #26262A; color: #9A99A1; }
@@ -34,3 +35,14 @@
 .merch-admin-dark .m-btn-primary, .merch-admin-dark .m-btn-ink { background: #84102D; color: #FFFFFF; border-color: #84102D; }
 .merch-admin-dark .m-link { color: #FF304F; }
 .merch-admin-dark .m-empty { color: #9A99A1; border-color: #3A3A3E; }
+
+/* Badge dan tab terbaca di latar gelap, tanpa garis kuning. */
+.merch-admin-dark .m-pill { background: #26262A; color: #F8F7F4; border-color: #3A3A3E; }
+.merch-admin-dark .m-pill-ok { background: rgba(76,175,80,.14); color: #7EE787; border-color: rgba(76,175,80,.4); }
+.merch-admin-dark .m-pill-warn { background: rgba(255,179,0,.14); color: #FFD27A; border-color: rgba(255,179,0,.4); }
+.merch-admin-dark .m-pill-danger { background: rgba(249,112,102,.14); color: #FFA39B; border-color: rgba(249,112,102,.4); }
+.merch-admin-dark .m-pill-lime { background: #84102D; color: #FFFFFF; border-color: #84102D; }
+.merch-admin-dark .m-tab[data-active="true"] { box-shadow: none; }
+.merch-admin-dark .m-table td { border-bottom-color: #3A3A3E; }
+.merch-admin-dark .m-small { color: #9A99A1; }
+.merch-admin-dark .m-kicker { color: #9A99A1; }

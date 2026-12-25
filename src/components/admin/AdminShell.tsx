@@ -70,7 +70,7 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
   },
   {
     title: "Konten",
-    items: [{ href: "/admin/cms", label: "Konten & CMS", icon: Newspaper }],
+    items: [{ href: "/admin/cms", label: "Editorial", icon: Newspaper }],
   },
   {
     title: "Orang & akses",

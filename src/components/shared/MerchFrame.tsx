@@ -10,7 +10,7 @@ import { BottomNav } from "@/components/shared/BottomNav"
 export function MerchFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   if (pathname?.startsWith("/merch/admin")) {
-    return <div className="merch-root min-h-screen">{children}</div>
+    return <>{children}</>
   }
   return (
     <div className="merch-root flex min-h-screen flex-col" data-merch-shell="v1" style={{ background: "#F8F7F4" }}>

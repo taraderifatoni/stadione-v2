@@ -369,9 +369,9 @@ export function ContentWorkspace() {
   const usageReady = Number(usage.limit) > 0 && Number.isFinite(Number(usage.used));
   return (
     <div className="min-h-[60vh] text-[#F8F7F4]">
-      <header className="flex flex-wrap items-center justify-between gap-4 pb-1">
+      <header className="flex flex-wrap items-center justify-between gap-4 px-4 pt-5 pb-3 sm:px-6 lg:px-8">
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold tracking-[-.02em]">Konten & CMS</h1>
+          <h1 className="truncate text-2xl font-bold tracking-[-.02em]">Editorial</h1>
           <p className="text-sm text-[#9A99A1]">Artikel, Reel, dan jadwal tayang Stadione</p>
         </div>
         <div className="flex items-center gap-2">
@@ -721,7 +721,7 @@ function ContentBoard({
   return (
     <div className="p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="text-sm text-[#9A99A1]">Klik kartu untuk membuka dan mengubah konten.</div>
+        <div />
         <button type="button" onClick={onShowList} className="text-xs font-bold text-[#FF304F] hover:underline">
           Lihat sebagai daftar
         </button>
@@ -740,8 +740,19 @@ function ContentBoard({
               {col.list.length === 0 && <li className="px-2 py-6 text-center text-xs text-[#9A99A1]">Kosong</li>}
               {col.list.slice(0, 40).map((item) => {
                 const { article, social } = pairOf(item);
-                const hasReel = Boolean(social && (social.format === "REEL" || (social.assets || []).some((a) => Boolean(a.video_url))));
+                const hasVideo = Boolean(social && (social.format === "REEL" || (social.assets || []).some((a) => Boolean(a.video_url))));
                 const socialLive = Boolean(social && (social.status === "PUBLISHED" || social.external_url));
+                const socialScheduled = Boolean(social && social.status === "SCHEDULED" && social.scheduled_at);
+                const reelState = !social
+                  ? "belum dibuat"
+                  : socialLive
+                    ? "tayang"
+                    : socialScheduled
+                      ? `terjadwal ${formatDate(social.scheduled_at as string, false)}`
+                      : hasVideo
+                        ? "siap"
+                        : "belum";
+                const reelOk = Boolean(social) && (socialLive || socialScheduled || hasVideo);
                 const chip = (label: string, state: string, ok: boolean) => (
                   <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${ok ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-white/10 bg-white/5 text-[#9A99A1]"}`}>
                     {label}: {state}
@@ -760,14 +771,8 @@ function ContentBoard({
                       </div>
                       <div className="line-clamp-2 text-sm font-semibold leading-snug text-[#F8F7F4]">{item.title}</div>
                       <div className="flex flex-wrap gap-1">
-                        {col.key === "PUBLISHED" ? (
-                          <>
-                            {article && chip("Artikel", article.status === "PUBLISHED" ? "tayang" : "belum", article.status === "PUBLISHED")}
-                            {chip("Reel/IG", social ? (socialLive ? "tayang" : "belum") : "belum dibuat", socialLive)}
-                          </>
-                        ) : (
-                          chip("Reel", hasReel ? "siap" : "belum", hasReel)
-                        )}
+                        {col.key === "PUBLISHED" && article && chip("Artikel", article.status === "PUBLISHED" ? "tayang" : "belum", article.status === "PUBLISHED")}
+                        {chip(col.key === "PUBLISHED" ? "Reel/IG" : "Reel", reelState, reelOk)}
                       </div>
                       <div className="text-[11px] text-[#9A99A1]">
                         {col.key === "SCHEDULED" && item.scheduled_at

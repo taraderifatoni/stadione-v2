@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { AdminShell } from "@/components/admin/AdminShell"
+import { AdminPageHeader } from "@/components/admin/AdminUI"
 import "../merch-admin-dark.css"
 import Link from "next/link"
 import {
@@ -154,19 +155,19 @@ function MerchAdminConsole() {
 
   return (
     <div className="m-wrap">
-      <div className="m-row-between" style={{ marginBottom: 14 }}>
-        <div>
-          <div className="m-kicker">Konsol admin</div>
-          <h1 className="m-h2" style={{ margin: "6px 0 4px" }}>Operasi Merch</h1>
-          <div className="m-row" style={{ gap: 8 }}>
-            <span className="m-pill">{data.viewer?.email}</span>
-            {data.viewer?.isAdmin ? <span className="m-pill m-pill-ok">admin</span> : <span className="m-pill">auditor (baca saja)</span>}
-          </div>
-        </div>
-        <div className="m-btn-row">
-          <button type="button" className="m-btn" disabled={busy === "reload"} onClick={async () => { setBusy("reload"); await load(); setBusy("") }}>Muat ulang</button>
-          <Link href="/merch/my" className="m-btn">Akun saya</Link>
-        </div>
+      <AdminPageHeader
+        title="Konsol Merch"
+        subtitle="Operasi admin Merch: pesanan, vendor, refund, dan audit"
+        actions={
+          <>
+            <button type="button" className="m-btn" disabled={busy === "reload"} onClick={async () => { setBusy("reload"); await load(); setBusy("") }}>Muat ulang</button>
+            <Link href="/merch/my" className="m-btn">Akun saya</Link>
+          </>
+        }
+      />
+      <div className="m-row" style={{ gap: 8, marginTop: -8, marginBottom: 14 }}>
+        <span className="m-pill">{data.viewer?.email}</span>
+        {data.viewer?.isAdmin ? <span className="m-pill m-pill-ok">admin</span> : <span className="m-pill">auditor (baca saja)</span>}
       </div>
       <NoticeView notice={notice} />
       {error && <div style={{ marginBottom: 12 }}><Alert kind="error">{error}</Alert></div>}
@@ -702,9 +703,6 @@ function MerchAdminConsole() {
                   </div>
                 )
               })}
-            </div>
-            <div className="m-small" style={{ color: "#9A99A1" }}>
-              Kartu hanya bisa dibuka. Status pembayaran tidak berubah dari sini.
             </div>
           </div>
           <div className="m-card m-stack">
