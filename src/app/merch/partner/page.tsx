@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { MOTIF_NAMES, PRODUCTS } from "@/lib/merch/catalog"
 import { PROVINCES, REGENCIES } from "@/lib/indonesia-regions"
+import PayoutForm from "@/components/partner/PayoutForm"
+import { buildVendorChecklist } from "@/lib/partner/checklist"
 import { roundToStep, sanitizeSlug, slugify, suggestSku } from "@/lib/merch/form-helpers"
 import {
   api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, NeedLogin, StatePill, Stepper, fileToDataUrl,
@@ -264,6 +266,7 @@ export default function PartnerPage() {
           </p>
         </div>
         <div className="m-btn-row">
+          <Link href="/merch/partner/bantuan" className="m-btn">Bantuan pelanggan</Link>
           <Link href="/merch/my" className="m-btn">Akun saya</Link>
           {data?.vendors?.length > 1 && (
             <select className="m-select" style={{ width: "auto" }} value={vendorId} onChange={e => { setVendorId(e.target.value); load(e.target.value) }} aria-label="Pilih vendor">
@@ -401,12 +404,44 @@ export default function PartnerPage() {
                 </button>
               )}
             </div>
-            {vendor.status !== "verified" && (
+            {(() => {
+              const prog = buildVendorChecklist({ status: vendor.status, serviceCount: services.length, slotCount: slots.length, orderCount: orders.length, hasPayout: !!vendor.payout_bank_masked })
+              if (prog.complete) return null
+              const tabOf: Record<string, "layanan" | "kapasitas" | "penawaran"> = { service: "layanan", capacity: "kapasitas", first: "penawaran" }
+              return (
+                <div className="m-stack" aria-label="Langkah awal vendor">
+                  <div className="m-row-between">
+                    <strong>Langkah awal</strong>
+                    <span className="m-small m-muted">{prog.doneCount} dari {prog.total} selesai</span>
+                  </div>
+                  <div role="progressbar" aria-valuenow={prog.percent} aria-valuemin={0} aria-valuemax={100} style={{ height: 6, borderRadius: 3, background: "rgba(128,128,128,.2)", overflow: "hidden" }}>
+                    <div style={{ width: `${prog.percent}%`, height: "100%", background: "currentColor", opacity: 0.8 }} />
+                  </div>
+                  <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
+                    {prog.steps.map(st => (
+                      <li key={st.key} style={{ display: "flex", gap: 8, opacity: st.done ? 0.6 : 1 }}>
+                        <span aria-hidden>{st.done ? "✓" : "○"}</span>
+                        <span>
+                          <span style={{ fontWeight: 600, textDecoration: st.done ? "line-through" : "none" }}>{st.title}</span>
+                          {!st.done && <span className="m-small m-muted" style={{ display: "block" }}>{st.hint}</span>}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                  {prog.next && tabOf[prog.next.key] && (
+                    <div><button type="button" className="m-btn m-btn-primary" onClick={() => setTab(tabOf[prog.next!.key])}>{prog.next.cta}</button></div>
+                  )}
+                </div>
+              )
+            })()}
+            {(vendor.status === "rejected" || vendor.status === "suspended") && (
               <Alert kind="info">
                 {vendor.status === "pending" ? "Menunggu verifikasi admin. Layanan bisa disiapkan, namun penawaran pesanan baru aktif setelah vendor terverifikasi." : vendor.status === "rejected" || vendor.status === "suspended" ? "Vendor belum/tidak aktif. Hubungi admin Merch." : "Lengkapi layanan dengan profil produksi, lalu ajukan verifikasi."}
               </Alert>
             )}
           </div>
+
+          {isOwner && <div style={{ marginBottom: 16 }}><PayoutForm kind="vendor" refId={vendor.id} theme="merch" onSaved={() => load(vendorId)} /></div>}
 
           <div className="m-tabs" role="tablist">
             {([["layanan", `Layanan (${services.length})`], ["kapasitas", `Kapasitas (${slots.length})`], ["penawaran", `Penawaran (${offers.length})`], ["pesanan", `Pesanan (${orders.length})`]] as const).map(([k, label]) => (

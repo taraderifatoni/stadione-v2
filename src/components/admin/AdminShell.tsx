@@ -21,6 +21,7 @@ import {
   Users,
   X,
   type LucideIcon,
+  LifeBuoy,
 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { C } from "@/lib/design"
@@ -48,6 +49,7 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin/venue-applications", label: "Mitra", icon: ClipboardCheck },
       { href: "/admin/bookings", label: "Booking", icon: Calendar },
+      { href: "/admin/kendala/venue", label: "Kendala & bantuan", icon: LifeBuoy },
       { href: "/admin/customers", label: "Pelanggan", icon: Users },
       { href: "/admin/venue-promos", label: "Promo mitra", icon: Ticket },
       { href: "/admin/academy", label: "Akademi", icon: GraduationCap },
@@ -62,6 +64,7 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
       { href: "/merch/admin/pesanan", label: "Pesanan & produksi", icon: Calendar },
       { href: "/merch/admin/pelanggan", label: "Pelanggan", icon: Users },
       { href: "/merch/admin/refund", label: "Refund & sengketa", icon: BarChart3 },
+      { href: "/admin/kendala/merch", label: "Kendala & bantuan", icon: LifeBuoy },
       { href: "/merch/admin/lainnya", label: "Lainnya", icon: MoreHorizontal },
     ],
   },
@@ -73,6 +76,7 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
     title: "Platform",
     items: [
       { href: "/admin/users", label: "Pengguna", icon: Shield },
+      { href: "/admin/cs", label: "Kotak masuk bantuan", icon: LifeBuoy },
       { href: "/admin/reports", label: "Laporan", icon: BarChart3 },
       { href: "/admin/discounts", label: "Promo platform", icon: Ticket },
       { href: "/admin/settings", label: "Pengumuman", icon: Megaphone },

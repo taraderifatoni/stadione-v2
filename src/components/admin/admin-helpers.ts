@@ -80,6 +80,9 @@ const ADMIN_PAGE_META: Record<string, AdminPageMeta> = {
   "/admin/customers": { title: "Pelanggan", subtitle: "Pemesan lapangan dan member" },
   "/admin/fees": { title: "Biaya Platform", subtitle: "Komisi per transaksi" },
   "/admin/users": { title: "Kelola Pengguna", subtitle: "Hak akses venue" },
+  "/admin/cs": { title: "Kotak masuk bantuan", subtitle: "Pertanyaan dan kendala pelanggan" },
+  "/admin/kendala/venue": { title: "Kendala Venue", subtitle: "Masalah booking dan venue" },
+  "/admin/kendala/merch": { title: "Kendala Merch", subtitle: "Masalah pesanan jersey" },
   "/admin/settings": { title: "Pengumuman", subtitle: "Kabar untuk pengelola venue" },
 }
 

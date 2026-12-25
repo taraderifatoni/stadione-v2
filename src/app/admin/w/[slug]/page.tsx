@@ -17,15 +17,19 @@ import { C } from "@/lib/design"
 import { createClient } from "@/lib/supabase/client"
 import { buildWorkspaceHref, formatRupiahCompact } from "@/components/admin/admin-helpers"
 import { AdminLoadingState } from "@/components/admin/AdminUI"
+import SetupChecklist from "@/components/partner/SetupChecklist"
+import type { SetupProgress } from "@/lib/partner/checklist"
 
 export default function WorkspaceDashboard() {
   const { slug } = useParams<{ slug: string }>()
   const ctx = useVenue()
   const [stats, setStats] = useState({ bookings: 0, members: 0, students: 0, revenue: 0 })
   const [loading, setLoading] = useState(true)
+  const [setup, setSetup] = useState<SetupProgress | null>(null)
 
   useEffect(() => {
     if (!ctx) return
+    fetch(`/api/venue/setup?venueId=${ctx.venue.id}`).then((r) => (r.ok ? r.json() : null)).then((d) => d && setSetup(d.progress)).catch(() => {})
     const supabase = createClient()
     const vid = ctx.venue.id
     const today = new Date().toISOString().split("T")[0]
@@ -68,6 +72,7 @@ export default function WorkspaceDashboard() {
 
   const actions = [
     { icon: Calendar, label: "Booking", href: buildWorkspaceHref(slug, "bookings") },
+    { icon: Settings, label: "Lapangan & harga", href: buildWorkspaceHref(slug, "courts") },
     { icon: Users, label: "Member", href: buildWorkspaceHref(slug, "members") },
     { icon: UserCog, label: "Staf", href: buildWorkspaceHref(slug, "staff") },
     { icon: GraduationCap, label: "Akademi", href: buildWorkspaceHref(slug, "academy") },
@@ -81,6 +86,7 @@ export default function WorkspaceDashboard() {
         <AdminLoadingState label="Memuat ringkasan venue…" count={3} />
       ) : (
         <>
+          {setup && <SetupChecklist progress={setup} />}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, marginBottom: 20 }}>
             {items.map((s, i) => (
               <div

@@ -63,6 +63,9 @@ export type NotificationType =
   | "promo.available"
   // Merch
   | "merch.orders_open"
+  // Layanan pelanggan
+  | "cs.reply"
+  | "cs.new"
 
 export type NotificationChannel = "in_app" | "push" | "email"
 
