@@ -7,11 +7,12 @@ export async function sendEmailNotification(payload: NotificationPayload) {
 
   let email = ""
   try {
-    // Alamat email ada di skema auth, bukan di tabel yang bisa dibaca lewat PostgREST.
+    // auth.users tidak terbuka lewat REST; pakai API admin Auth.
     const { data } = await createAdminClient().auth.admin.getUserById(payload.userId)
-    email = data.user?.email || ""
+    email = data?.user?.email || ""
   } catch { return }
   if (!email) return
 
-  await sendMail({ to: email, subject: payload.title, text: payload.body })
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://stadione.pro").replace(/\/$/, "")
+  await sendMail({ to: email, subject: payload.title, text: payload.link ? `${payload.body}\n\n${site}${payload.link}` : payload.body })
 }

@@ -1,16 +1,18 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Megaphone, Plus } from "lucide-react"
+import { Plus } from "lucide-react"
 import { C } from "@/lib/design"
 import {
   ADMIN_INPUT_STYLE,
   ADMIN_LABEL_STYLE,
   ADMIN_PRIMARY_BTN_STYLE,
   ADMIN_SECONDARY_BTN_STYLE,
-  AdminEmptyState,
+  AdminColumn,
+  AdminDataTable,
   AdminErrorBanner,
   AdminLoadingState,
+  AdminPageHeader,
 } from "@/components/admin/AdminUI"
 
 interface AnnouncementRow {
@@ -88,104 +90,59 @@ export default function AdminSettings() {
     }
   }
 
+  const columns: AdminColumn<AnnouncementRow>[] = [
+    { key: "title", label: "Judul", render: (a) => <span style={{ fontWeight: 600 }}>{a.title}</span> },
+    { key: "body", label: "Isi", render: (a) => <span style={{ color: C.textSec }}>{a.body || "-"}</span> },
+  ]
+
   return (
-    <div style={{ padding: 16 }}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-          marginBottom: 14,
-          flexWrap: "wrap",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Megaphone size={18} color={C.primaryLight} />
-          <span style={{ fontSize: 15, fontWeight: 700, color: C.text }}>Pengumuman Platform</span>
-        </div>
-        {!showForm && (
-          <button
-            type="button"
-            onClick={() => {
-              setError("")
-              setShowForm(true)
-            }}
-            style={ADMIN_PRIMARY_BTN_STYLE}
-          >
-            <Plus size={16} />
-            Buat pengumuman
-          </button>
-        )}
-      </div>
+    <div style={{ padding: "20px 24px 40px" }}>
+      <AdminPageHeader
+        title="Pengumuman"
+        subtitle="Kabar untuk seluruh pengelola venue"
+        actions={
+          !showForm ? (
+            <button
+              type="button"
+              onClick={() => {
+                setError("")
+                setShowForm(true)
+              }}
+              style={ADMIN_PRIMARY_BTN_STYLE}
+            >
+              <Plus size={16} />
+              Buat pengumuman
+            </button>
+          ) : undefined
+        }
+      />
 
       {msg && (
-        <div
-          role="status"
-          style={{
-            background: C.successBg,
-            color: "#4CAF50",
-            padding: "10px 14px",
-            borderRadius: 10,
-            fontSize: 13,
-            marginBottom: 12,
-          }}
-        >
+        <div role="status" style={{ background: C.successBg, color: "#4CAF50", padding: "10px 14px", borderRadius: 10, fontSize: 13, marginBottom: 12 }}>
           {msg}
         </div>
       )}
       {error && <AdminErrorBanner message={error} />}
 
       {showForm && (
-        <div
-          style={{
-            background: C.surface,
-            borderRadius: 14,
-            padding: 16,
-            border: `1px solid ${C.border}`,
-            marginBottom: 16,
-          }}
-        >
+        <div style={{ background: C.surface, borderRadius: 14, padding: 18, border: `1px solid ${C.border}`, marginBottom: 16, maxWidth: 720 }}>
           <div style={{ marginBottom: 12 }}>
             <label htmlFor="announcement-title" style={ADMIN_LABEL_STYLE}>
-              Judul pengumuman
+              Judul
             </label>
-            <input
-              id="announcement-title"
-              type="text"
-              placeholder="Contoh: Pemeliharaan sistem akhir pekan"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              style={ADMIN_INPUT_STYLE}
-            />
+            <input id="announcement-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} style={ADMIN_INPUT_STYLE} />
           </div>
           <div style={{ marginBottom: 14 }}>
             <label htmlFor="announcement-body" style={ADMIN_LABEL_STYLE}>
               Isi pengumuman
             </label>
-            <textarea
-              id="announcement-body"
-              placeholder="Tulis informasi singkat dan jelas untuk pengelola venue…"
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              rows={3}
-              style={{ ...ADMIN_INPUT_STYLE, resize: "vertical" }}
-            />
+            <textarea id="announcement-body" rows={3} value={body} onChange={(e) => setBody(e.target.value)} style={{ ...ADMIN_INPUT_STYLE, resize: "vertical" }} />
           </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              style={{ ...ADMIN_SECONDARY_BTN_STYLE, flex: 1 }}
-            >
+          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+            <button type="button" onClick={() => setShowForm(false)} style={ADMIN_SECONDARY_BTN_STYLE}>
               Batal
             </button>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={create}
-              style={{ ...ADMIN_PRIMARY_BTN_STYLE, flex: 1, opacity: saving ? 0.65 : 1 }}
-            >
+            <button type="button" disabled={saving} onClick={create} style={{ ...ADMIN_PRIMARY_BTN_STYLE, opacity: saving ? 0.65 : 1 }}>
               {saving ? "Menyimpan…" : "Terbitkan"}
             </button>
           </div>
@@ -193,33 +150,9 @@ export default function AdminSettings() {
       )}
 
       {loading ? (
-        <AdminLoadingState label="Memuat pengumuman…" count={3} />
-      ) : announcements.length === 0 ? (
-        <AdminEmptyState
-          icon={Megaphone}
-          title="Belum ada pengumuman"
-          description="Buat pengumuman pertama untuk mengabari pengelola venue soal pembaruan atau jadwal penting."
-          actionLabel="Buat pengumuman"
-          onAction={() => setShowForm(true)}
-        />
+        <AdminLoadingState label="Memuat pengumuman…" count={2} />
       ) : (
-        announcements.map((a) => (
-          <div
-            key={a.id}
-            style={{
-              background: C.surface,
-              borderRadius: 14,
-              padding: 14,
-              border: `1px solid ${C.border}`,
-              marginBottom: 8,
-            }}
-          >
-            <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{a.title}</div>
-            {a.body && (
-              <div style={{ fontSize: 13, color: C.textMuted, marginTop: 4, lineHeight: 1.5 }}>{a.body}</div>
-            )}
-          </div>
-        ))
+        <AdminDataTable columns={columns} rows={announcements} emptyText="Belum ada pengumuman." />
       )}
     </div>
   )

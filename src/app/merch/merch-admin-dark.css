@@ -1,0 +1,60 @@
+/* Konsol admin Merch: variabel warna gelap, dibatasi pada wrapper .merch-admin-dark. */
+.merch-admin-dark {
+  --m-bg: #101010;
+  --m-bg-soft: #1B1B1E;
+  --m-panel: #1B1B1E;
+  --m-panel-2: #26262A;
+  --m-line: #3A3A3E;
+  --m-line-2: #3A3A3E;
+  --m-ink: #F8F7F4;
+  --m-ink-2: #C9C8CE;
+  --m-muted: #9A99A1;
+  --m-accent: #FF304F;
+  --m-accent-text: #FF304F;
+  --m-danger: #F97066;
+  --m-warn: #FFB300;
+  --m-ok: #4CAF50;
+  --ink: #F8F7F4;
+  --paper: #101010;
+  background: #101010;
+  color: #F8F7F4;
+  min-height: 100%;
+  padding: 20px 24px 40px;
+  font-family: inherit;
+  --m-radius: 16px;
+  --m-radius-sm: 12px;
+}
+.merch-admin-dark .m-card { box-shadow: none; border: 1px solid #3A3A3E; }
+.merch-admin-dark .m-table th { background: #26262A; color: #9A99A1; }
+.merch-admin-dark .m-table td, .merch-admin-dark .m-table tr { border-color: #3A3A3E; }
+.merch-admin-dark .m-table tbody tr:hover { background: #26262A; }
+.merch-admin-dark input, .merch-admin-dark select, .merch-admin-dark textarea {
+  background: #101010; color: #F8F7F4; border-color: #3A3A3E;
+}
+.merch-admin-dark .m-tab { color: #C9C8CE; }
+.merch-admin-dark .m-tab[data-active="true"] { background: #84102D; color: #FFFFFF; }
+.merch-admin-dark .m-btn { background: #26262A; color: #F8F7F4; border-color: #3A3A3E; }
+.merch-admin-dark .m-btn-primary, .merch-admin-dark .m-btn-ink { background: #84102D; color: #FFFFFF; border-color: #84102D; }
+.merch-admin-dark .m-link { color: #FF304F; }
+.merch-admin-dark .m-empty { color: #9A99A1; border-color: #3A3A3E; }
+
+/* Badge dan tab terbaca di latar gelap, tanpa garis kuning. */
+.merch-admin-dark .m-pill { background: #26262A; color: #F8F7F4; border-color: #3A3A3E; }
+.merch-admin-dark .m-pill-ok { background: rgba(76,175,80,.14); color: #7EE787; border-color: rgba(76,175,80,.4); }
+.merch-admin-dark .m-pill-warn { background: rgba(255,179,0,.14); color: #FFD27A; border-color: rgba(255,179,0,.4); }
+.merch-admin-dark .m-pill-danger { background: rgba(249,112,102,.14); color: #FFA39B; border-color: rgba(249,112,102,.4); }
+.merch-admin-dark .m-pill-lime { background: #84102D; color: #FFFFFF; border-color: #84102D; }
+.merch-admin-dark .m-tab[data-active="true"] { box-shadow: none; }
+.merch-admin-dark .m-table td { border-bottom-color: #3A3A3E; }
+.merch-admin-dark .m-small { color: #9A99A1; }
+.merch-admin-dark .m-kicker { color: #9A99A1; }
+.merch-admin-dark .m-user-list { background: #101010; border-color: #3A3A3E; color: #F8F7F4; }
+.merch-admin-dark .m-user-list * { color: inherit; }
+.merch-admin-dark .m-user-list .m-muted { color: #9A99A1; }
+
+/* Judul bagian mengikuti gaya admin: tidak kapital, tidak miring, huruf tebal biasa. */
+.merch-admin-dark .m-h2, .merch-admin-dark .m-h3 { font-family: inherit; font-style: normal; text-transform: none; font-weight: 700; letter-spacing: -0.01em; }
+.merch-admin-dark .m-h3 { font-size: 18px; line-height: 1.3; }
+.merch-admin-dark .m-h2 { font-size: 20px; line-height: 1.3; }
+.merch-admin-dark .m-btn, .merch-admin-dark .m-tab, .merch-admin-dark .m-pill { border-radius: 999px; }
+.merch-admin-dark input, .merch-admin-dark select, .merch-admin-dark textarea { border-radius: 12px; }
