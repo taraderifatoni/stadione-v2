@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Check, X } from "lucide-react"
 import { C } from "@/lib/design"
+import { REJECT_REASONS } from "@/lib/partner/reject-reasons"
 import {
   ADMIN_PRIMARY_BTN_STYLE,
   ADMIN_SECONDARY_BTN_STYLE,
@@ -37,6 +38,7 @@ export default function VenueApplicationsAdmin() {
   const [busyId, setBusyId] = useState<string | null>(null)
   const [error, setError] = useState("")
   const [msg, setMsg] = useState("")
+  const [reasons, setReasons] = useState<Record<string, string>>({})
 
   useEffect(() => {
     let live = true
@@ -62,7 +64,7 @@ export default function VenueApplicationsAdmin() {
     const r = await fetch("/api/admin/venue-applications", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, decision }),
+      body: JSON.stringify({ id, decision, reason: reasons[id] }),
     })
     const failure = r.ok ? "" : (await r.json().catch(() => ({}))).error || "Gagal menyimpan keputusan."
     const next = await fetchApps()
@@ -99,7 +101,16 @@ export default function VenueApplicationsAdmin() {
         const isBusy = busyId === a.id
         return (
           <div style={{ display: "inline-flex", gap: 8, justifyContent: "flex-end", flexWrap: "nowrap" }}>
-            <button type="button" disabled={isBusy} onClick={() => decide(a.id, "rejected")} style={{ ...ADMIN_SECONDARY_BTN_STYLE, color: "#FCA5A5", opacity: isBusy ? 0.65 : 1, minHeight: 40, whiteSpace: "nowrap" }}>
+            <select
+              aria-label="Alasan jika ditolak"
+              value={reasons[a.id] || ""}
+              onChange={(e) => setReasons({ ...reasons, [a.id]: e.target.value })}
+              style={{ minHeight: 40, maxWidth: 190, borderRadius: 10, background: C.elevated, color: C.text, border: `1px solid ${C.border}`, padding: "0 8px", fontSize: 12 }}
+            >
+              <option value="">Alasan jika ditolak</option>
+              {Object.entries(REJECT_REASONS).map(([k, t]) => <option key={k} value={k}>{t.split(".")[0]}</option>)}
+            </select>
+            <button type="button" disabled={isBusy || !reasons[a.id]} onClick={() => decide(a.id, "rejected")} style={{ ...ADMIN_SECONDARY_BTN_STYLE, color: "#FCA5A5", opacity: isBusy ? 0.65 : 1, minHeight: 40, whiteSpace: "nowrap" }}>
               <X size={15} />
               <span>Tolak</span>
             </button>
