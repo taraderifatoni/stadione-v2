@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Alert, NeedLogin, postJson, useMe } from "../../_ui"
 
@@ -11,17 +11,17 @@ interface Player { name: string; number: string; size: string }
 export default function FollowupPage() {
   const router = useRouter()
   const { me, loading } = useMe()
-  const [orderId, setOrderId] = useState("")
   const [players, setPlayers] = useState<Player[]>([{ name: "", number: "", size: "L" }])
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
 
-  useEffect(() => { setOrderId(new URLSearchParams(window.location.search).get("order") || "") }, [])
   if (loading) return <div className="m-wrap m-wrap-narrow"><div className="m-empty">Memuat…</div></div>
   if (!me) return <div className="m-wrap m-wrap-narrow"><NeedLogin title="Masuk untuk memesan susulan" /></div>
 
   const set = (i: number, patch: Partial<Player>) => setPlayers(p => p.map((x, j) => (j === i ? { ...x, ...patch } : x)))
   async function submit() {
+    const orderId = new URLSearchParams(window.location.search).get("order") || ""
+    if (!orderId) { setError("Pesanan awal tidak ditemukan. Buka lagi dari halaman pesanan."); return }
     setBusy(true); setError("")
     const roster = players.map(p => ({ name: p.name.trim(), number: p.number.trim(), size: p.size, qty: 1 }))
     const r = await postJson("/api/merch/quote", { followupOf: orderId, qty: players.length, roster })
@@ -53,7 +53,7 @@ export default function FollowupPage() {
         </div>
       ))}
       {error && <Alert kind="error">{error}</Alert>}
-      <button type="button" className="m-btn m-btn-primary m-btn-lg" disabled={busy || !orderId} onClick={submit}>{busy ? "Sebentar…" : "Lihat harga susulan"}</button>
+      <button type="button" className="m-btn m-btn-primary m-btn-lg" disabled={busy} onClick={submit}>{busy ? "Sebentar…" : "Lihat harga susulan"}</button>
     </div>
   )
 }
