@@ -1,18 +1,13 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Users } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
-import { C } from "@/lib/design"
 import { formatDateId } from "@/components/admin/admin-helpers"
-import {
-  AdminEmptyState,
-  AdminLoadingState,
-  AdminStatusBadge,
-} from "@/components/admin/AdminUI"
+import { AdminColumn, AdminDataTable, AdminLoadingState, AdminPageHeader, AdminStatusBadge } from "@/components/admin/AdminUI"
 
 interface AdminMemberRow {
   id: string
+  user_id?: string | null
   end_date?: string | null
   status?: string | null
   venues?: { name?: string | null; slug?: string | null } | null
@@ -22,78 +17,44 @@ interface AdminMemberRow {
 export default function AdminMembers() {
   const [members, setMembers] = useState<AdminMemberRow[]>([])
   const [loading, setLoading] = useState(true)
+  const [names, setNames] = useState<Record<string, string>>({})
 
   useEffect(() => {
     const supabase = createClient()
     supabase
       .from("members")
-      .select("*, venues(name, slug), membership_plans(name)")
+      .select("id, user_id, end_date, status, venues(name, slug), membership_plans(name)")
       .order("created_at", { ascending: false })
-      .limit(50)
+      .limit(200)
       .then(({ data }) => {
-        setMembers(Array.isArray(data) ? (data as AdminMemberRow[]) : [])
+        const rows = Array.isArray(data) ? (data as unknown as AdminMemberRow[]) : []
+        setMembers(rows)
         setLoading(false)
+        const ids = [...new Set(rows.map((r) => r.user_id).filter(Boolean))] as string[]
+        if (ids.length > 0) {
+          fetch(`/api/admin/people?ids=${ids.join(",")}`)
+            .then((r) => (r.ok ? r.json() : { names: {} }))
+            .then((body: { names: Record<string, string> }) => setNames(body.names || {}))
+            .catch(() => setNames({}))
+        }
       })
   }, [])
 
+  const columns: AdminColumn<AdminMemberRow>[] = [
+    { key: "name", label: "Nama", render: (m) => <span style={{ fontWeight: 600 }}>{m.user_id ? names[m.user_id] || "Memuat…" : "Tanpa nama"}</span> },
+    { key: "plan", label: "Paket", render: (m) => <span style={{ fontWeight: 600 }}>{m.membership_plans?.name || "Member"}</span> },
+    { key: "venue", label: "Venue", render: (m) => m.venues?.name || "-" },
+    { key: "end", label: "Berlaku s/d", width: 170, render: (m) => formatDateId(m.end_date) },
+    { key: "status", label: "Status", width: 150, render: (m) => <AdminStatusBadge status={m.status} /> },
+  ]
+
   return (
-    <div style={{ padding: 16 }}>
+    <div style={{ padding: "20px 24px 40px" }}>
+      <AdminPageHeader title="Member" subtitle={`${members.length.toLocaleString("id-ID")} member dari semua venue`} />
       {loading ? (
         <AdminLoadingState label="Memuat daftar member…" count={4} />
       ) : (
-        <>
-          <div style={{ fontSize: 14, fontWeight: 600, color: C.textSec, marginBottom: 12 }}>
-            {members.length.toLocaleString("id-ID")} member dari semua venue
-          </div>
-
-          {members.length === 0 ? (
-            <AdminEmptyState
-              icon={Users}
-              title="Belum ada member"
-              description="Anggota membership dari seluruh venue akan muncul di sini setelah ada yang mendaftar."
-              actionLabel="Lihat daftar venue"
-              actionHref="/admin/venues"
-            />
-          ) : (
-            members.map((m) => (
-              <div
-                key={m.id}
-                style={{
-                  background: C.surface,
-                  borderRadius: 14,
-                  padding: 14,
-                  border: `1px solid ${C.border}`,
-                  marginBottom: 8,
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  gap: 12,
-                }}
-              >
-                <div style={{ minWidth: 0 }}>
-                  <div
-                    style={{
-                      fontSize: 14,
-                      fontWeight: 600,
-                      color: C.text,
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {m.membership_plans?.name || "Member"}
-                  </div>
-                  <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>
-                    {m.venues?.name || "Venue"} · Berlaku s/d {formatDateId(m.end_date)}
-                  </div>
-                </div>
-                <div style={{ flexShrink: 0 }}>
-                  <AdminStatusBadge status={m.status} />
-                </div>
-              </div>
-            ))
-          )}
-        </>
+        <AdminDataTable columns={columns} rows={members} emptyText="Belum ada member." maxHeight="calc(100vh - 200px)" />
       )}
     </div>
   )

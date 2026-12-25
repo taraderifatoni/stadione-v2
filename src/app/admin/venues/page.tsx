@@ -8,8 +8,6 @@ import {
   type VenueListItem,
   buildWorkspaceHref,
   filterVenues,
-  formatDomainLabel,
-  parseActiveDomains,
 } from "@/components/admin/admin-helpers"
 import {
   ADMIN_INPUT_STYLE,
@@ -17,6 +15,7 @@ import {
   AdminEmptyState,
   AdminErrorBanner,
   AdminLoadingState,
+  AdminPageHeader,
   AdminStatusBadge,
 } from "@/components/admin/AdminUI"
 
@@ -43,7 +42,8 @@ export default function AdminVenues() {
   const filtered = useMemo(() => filterVenues(venues, query), [venues, query])
 
   return (
-    <div style={{ padding: 16 }}>
+    <div style={{ padding: "20px 24px 40px" }}>
+      <AdminPageHeader title="Kelola Venue" subtitle={`${venues.length.toLocaleString("id-ID")} venue terdaftar`} />
       <div
         style={{
           display: "flex",
@@ -95,8 +95,7 @@ export default function AdminVenues() {
           onAction={() => setQuery("")}
         />
       ) : (
-        filtered.map((v) => {
-          const domains = parseActiveDomains(v.active_domains)
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">{filtered.map((v) => {
           return (
             <Link
               key={v.id}
@@ -108,7 +107,6 @@ export default function AdminVenues() {
                 borderRadius: 14,
                 padding: 16,
                 border: `1px solid ${C.border}`,
-                marginBottom: 10,
               }}
             >
               <div
@@ -139,26 +137,17 @@ export default function AdminVenues() {
                 </div>
                 <AdminStatusBadge status={v.status || "pending"} />
               </div>
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                {domains.map((d) => (
-                  <span
-                    key={d}
-                    style={{
-                      fontSize: 11,
-                      fontWeight: 600,
-                      padding: "3px 8px",
-                      borderRadius: 6,
-                      background: `${C.primary}22`,
-                      color: C.primaryLight,
-                    }}
-                  >
-                    {formatDomainLabel(d)}
-                  </span>
-                ))}
+              <div style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: 13, color: C.textSec }}>
+                <span>
+                  <strong style={{ color: C.text }}>{v.courts_count ?? 0}</strong> lapangan
+                </span>
+                <span>
+                  <strong style={{ color: C.text }}>{v.bookings_today ?? 0}</strong> booking hari ini
+                </span>
               </div>
             </Link>
           )
-        })
+        })}</div>
       )}
     </div>
   )
