@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { getRequestUser } from "@/lib/booking/server-booking"
+import { NOT_VERIFIED_BODY } from "@/lib/auth/verification"
 
 /**
  * POST /api/booking/promo { venueId, code, hours }
@@ -10,6 +11,8 @@ import { getRequestUser } from "@/lib/booking/server-booking"
 export async function POST(request: NextRequest) {
   const user = await getRequestUser(request)
   if (!user) return NextResponse.json({ valid: false, error: "Silakan login dulu" }, { status: 401 })
+
+  if (!user.verified) return NextResponse.json({ valid: false, ...NOT_VERIFIED_BODY }, { status: 403 })
 
   let body: any
   try { body = await request.json() } catch { return NextResponse.json({ valid: false, error: "Invalid JSON" }, { status: 400 }) }

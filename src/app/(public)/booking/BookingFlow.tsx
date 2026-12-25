@@ -1,5 +1,6 @@
 "use client"
 
+import VerifyPrompt from "@/components/shared/VerifyPrompt"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -56,6 +57,7 @@ export function BookingFlow({ venues }: { venues: BookableVenue[] }) {
   const [promoCode, setPromoCode] = useState("")
   const [promoDiscount, setPromoDiscount] = useState(0)
   const [promoError, setPromoError] = useState("")
+  const [needVerify, setNeedVerify] = useState(false)
 
   const wantedTime = useRef("")
   const timeRef = useRef("")
@@ -149,10 +151,12 @@ export function BookingFlow({ venues }: { venues: BookableVenue[] }) {
 
   function resetPick() { setTime(""); setPromoDiscount(0); setPromoError(""); setMsg("") }
 
-  async function usePromo() {
+  async function tryPromo() {
     if (!venue || !promoCode || !chosen?.price) return
     const result = await validatePromo(venue.id, promoCode, hours)
+    if (result.code === "EMAIL_NOT_VERIFIED") { setNeedVerify(true); setPromoError(""); return }
     if (!result.valid || !result.promo) { setPromoError(result.error || "Kode promo tidak valid"); return }
+    setNeedVerify(false)
     setPromoDiscount(applyPromo(chosen.price, result.promo).discount)
     setPromoError("")
   }
@@ -316,12 +320,13 @@ export function BookingFlow({ venues }: { venues: BookableVenue[] }) {
         {promoOpen ? (
           <div className="bf-promo">
             <input value={promoCode} onChange={(e) => setPromoCode(e.target.value.toUpperCase())} placeholder="Kode promo" aria-label="Kode promo" />
-            <button type="button" onClick={usePromo}>Pakai</button>
+            <button type="button" onClick={tryPromo}>Pakai</button>
           </div>
         ) : (
           <button type="button" className="bf-promo-open" onClick={() => setPromoOpen(true)}><Ticket size={18} aria-hidden="true" /> Punya kode promo? <b>Pakai</b></button>
         )}
         {promoError && <p className="bf-err" role="alert">{promoError}</p>}
+        {needVerify && <VerifyPrompt variant="inline" force onVerified={() => { setNeedVerify(false); tryPromo() }} />}
 
         <div className="bf-lines">
           <div><span>Sewa {hours} jam</span><span>{formatRupiah(basePrice)}</span></div>

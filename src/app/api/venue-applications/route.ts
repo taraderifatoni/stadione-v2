@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { isVerified } from "@/lib/auth/verification"
 import { getSessionUser } from "@/lib/require-platform-admin"
 import { PROVINCES, REGENCIES } from "@/lib/indonesia-regions"
 
@@ -35,7 +36,7 @@ export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: "Origin tidak diizinkan" }, { status: 403 })
   const user = await getSessionUser()
   if (!user) return NextResponse.json({ error: "Masuk terlebih dahulu" }, { status: 401 })
-  if (!user.email_confirmed_at) return NextResponse.json({ error: "Verifikasi email Anda dulu sebelum mendaftar sebagai pengelola" }, { status: 403 })
+  if (!isVerified(user)) return NextResponse.json({ error: "Verifikasi email Anda dulu sebelum mendaftar sebagai pengelola" }, { status: 403 })
 
   let b: Record<string, unknown>
   try { b = await req.json() } catch { return NextResponse.json({ error: "JSON tidak valid" }, { status: 400 }) }
