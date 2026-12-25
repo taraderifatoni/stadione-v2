@@ -46,3 +46,6 @@
 .merch-admin-dark .m-table td { border-bottom-color: #3A3A3E; }
 .merch-admin-dark .m-small { color: #9A99A1; }
 .merch-admin-dark .m-kicker { color: #9A99A1; }
+.merch-admin-dark .m-user-list { background: #101010; border-color: #3A3A3E; color: #F8F7F4; }
+.merch-admin-dark .m-user-list * { color: inherit; }
+.merch-admin-dark .m-user-list .m-muted { color: #9A99A1; }
