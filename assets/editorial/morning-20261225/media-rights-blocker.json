@@ -1,0 +1,309 @@
+{
+  "checked_at": "2026-12-25T00:13:33.267Z",
+  "phase": "BLOCKED_MEDIA_RIGHTS",
+  "failure": {
+    "stage": "COVER_MEDIA_RIGHTS",
+    "reason": "A relevant athlete photograph with verified Stadione reuse rights was not established among the reviewed candidates. Unesa and IESF reserve rights; KONI attribution is not a licence. Initial Commons results yielded no relevant verified athlete image. No rights-holder message sent; no photo downloaded or used in a cover.",
+    "scope": "Reviewed candidates and initial Commons results only; not a claim no licensed images exist elsewhere."
+  },
+  "base_commit": "1a5479498d04ef78417d9da07bbdd18b9481358c",
+  "window_utc": {
+    "start": "2026-12-25T00:04:30.782Z",
+    "end": "2026-12-25T02:04:30.782Z"
+  },
+  "target": {
+    "id": "46252ca2-e25f-4cc5-97d7-d0bbe7e585c1",
+    "status": "DRAFT",
+    "format": "CAROUSEL",
+    "plan_key": "2026-12-25:fri-am",
+    "pillar": "Olahraga Indonesia",
+    "scheduled_at": "2026-12-25T01:00:00+00:00",
+    "time_wib": "25 Desember 2026 08.00 WIB",
+    "parent_id": null,
+    "archived_at": null,
+    "tombstone": null,
+    "attempts": 0
+  },
+  "calendar": {
+    "weekly_limit": 12,
+    "matrix": "Friday08/20 WIB",
+    "serial_framework": "Panduan Pekan Ini",
+    "existing_pillar_preserved": "Olahraga Indonesia",
+    "current_week_scheduled_published_routine": 0,
+    "illustration_required": false
+  },
+  "research": {
+    "pool_date": "2026-12-25",
+    "pool_fetched_at": "2026-12-25T00:04:31.569Z",
+    "pillar": "Olahraga Indonesia",
+    "groups": {
+      "google_trends_trending_now": {
+        "cached": true,
+        "discovered": 12,
+        "eligible": 12
+      },
+      "google_news": {
+        "cached": true,
+        "discovered": 15,
+        "eligible": 14
+      },
+      "bing_videos": {
+        "cached": true,
+        "discovered": 20,
+        "eligible": 20
+      }
+    },
+    "source_review": [
+      {
+        "source": "source-kominfo",
+        "role": "SUPPORTING_SHARED_NARRATIVE",
+        "published": "2026-12-24 17:49 WIB",
+        "full_body_lines": [
+          12,
+          30
+        ],
+        "url": "https://kominfo.jatimprov.go.id/berita/sport-science-dan-ai-jadi-strategi-timnas-esports-indonesia-raih-juara-umum-wec-2026",
+        "title": "Sport Science dan AI Jadi Strategi Timnas Esports Indonesia Raih Juara Umum WEC 2026 — Dinas Komunikasi dan Informatika Provinsi Jawa Timur",
+        "checked_at": "2026-12-25T00:05:36.609Z",
+        "characters": 3864,
+        "lines": 67,
+        "body_sha256": "86e6e5ff9a7c3c8eda8480d2ddef08328a76b6074a837e2f290df06b656c75c4",
+        "private_proof": "source-kominfo/browser-cdp-private.json"
+      },
+      {
+        "source": "source-koni",
+        "role": "SUPPORTING_SHARED_NARRATIVE",
+        "published": "2026-12-24T15:53:07+00:00",
+        "full_body_lines": [
+          41,
+          83
+        ],
+        "url": "https://konijawatimur.co/2026/12/24/kontingen-esports-indonesia-juara-umum-karena-sentuhan-pelatih-unesa/",
+        "title": "Kontingen Esports Indonesia Juara Umum, karena Sentuhan Pelatih UNESA | Koni Jawa Timur",
+        "checked_at": "2026-12-25T00:05:23.690Z",
+        "characters": 5628,
+        "lines": 141,
+        "body_sha256": "04972ca798eee4d35e00b319f72980a36de1ba4cf46f028754cb5d336f99065a",
+        "private_proof": "source-koni/browser-cdp-private.json"
+      },
+      {
+        "source": "source-unesa",
+        "role": "PRIMARY_COACHING_ACCOUNT",
+        "published": "2026-12-23",
+        "full_body_lines": [
+          6,
+          28
+        ],
+        "url": "https://www.unesa.ac.id/menilik-peran-dosen-unesa-di-balik-perjalanan-timnas-esports-indonesia-menjuarai-wec-2026/",
+        "title": "Menilik Peran Dosen Unesa di Balik Perjalanan Timnas Esports Indonesia Menjuarai WEC 2026 - Universitas Negeri Surabaya",
+        "checked_at": "2026-12-25T00:07:07.222Z",
+        "characters": 4032,
+        "lines": 105,
+        "body_sha256": "f67bb217a4be584b7cb6b3d1f43325ba7627246169eb0c1f78df704ce4403ac3",
+        "private_proof": "source-unesa/browser-cdp-private.json"
+      },
+      {
+        "source": "source-iesf-result",
+        "role": "PRIMARY_EVENT_RESULT_INDEPENDENT_FROM_UNESA",
+        "published": "2026-12-21T13:42:14.998Z",
+        "full_body_lines": [
+          8,
+          65
+        ],
+        "url": "https://iesf.org/news/indonesia-grand-champion-wec26-main",
+        "title": "Indonesia Makes History as Three-Time IESF Grand Champion at WEC26",
+        "checked_at": "2026-12-25T00:08:19.443Z",
+        "characters": 3355,
+        "lines": 110,
+        "body_sha256": "6ca8c90808eab1775fa2af193dc8c627e2cf6bf35bbe8729f359155179125851",
+        "private_proof": "source-iesf-result/browser-cdp-private.json"
+      },
+      {
+        "source": "source-tennis",
+        "role": "REJECTED_OLD_EVENT",
+        "page_date": "2026-03-07 14:00",
+        "event_date": "2026-03-06",
+        "pool_date_claim": "2026-12-24",
+        "reason": "Search recency is not event recency.",
+        "url": "https://tribratanews.polri.go.id/article/petenis-indonesia-janice-tjen-dan-hao-ching-chan-kalahkan-mantan-partnernya",
+        "title": "Petenis Indonesia Janice Tjen dan Hao Ching Chan Kalahkan Mantan Partnernya - Tribratanews - Portal Berita Resmi Kepolisian RI",
+        "checked_at": "2026-12-25T00:05:17.438Z",
+        "characters": 4027,
+        "lines": 159,
+        "body_sha256": "09036adb73574417e846d2c75518c2300f4f787ca19fc0be9fa16d63b01b833d",
+        "private_proof": "source-tennis/browser-cdp-private.json"
+      }
+    ],
+    "full_topic_reports_read": 4,
+    "independent_primary_accounts": [
+      "IESF tournament results",
+      "Unesa institutional coaching account"
+    ],
+    "dependence_limit": "IESF event-organiser result report is separate from Unesa institutional coaching report. Kominfo and KONI repeat the same Donny quotation and are supporting publications, not independent measurements of AI impact.",
+    "facts_review": "Result numbers corroborated by event organiser; preparation figures and AI use attributed to Unesa. No quantified causal AI effect or new roster claim.",
+    "rejected_old_topic": "Janice Tjen page is March7/event March6 despite December24 search result date.",
+    "cms_event_candidate_matches": [],
+    "cms_false_positives_reviewed": "Four broad esport substring hits were Esport3 football source credits, not WEC stories.",
+    "instagram_duplicates": [],
+    "deduplication_scope": "At most100 recent captions for candidate terms; five latest metadata and up to three insights; not full semantic event deduplication or account totals"
+  },
+  "editorial_preparation": {
+    "title": "Tiga emas esports, kerja tim di belakang layar",
+    "genre": "NEWS",
+    "paragraphs": 7,
+    "complete_draft_before_pagination": true,
+    "private_path": "/opt/stadione-editorial/morning-20261225/editorial-preparation.json",
+    "sha256": "ff490207723a85deb1d8d83e8b7b8a341ae40d028d1397eba9269d5842222831",
+    "article_digest": "NOT_CREATED_OR_CMS_APPROVED",
+    "canonical_packet": "NOT_CREATED",
+    "pagination": "NOT_RUN",
+    "benchmark_ids": [
+      "goal-20261224-flick-postmatch-quote-led-news",
+      "goal-20261222-concussion-substitution-rule-explainer-news",
+      "goal-20261220-raphinha-barcelona-match-report-news"
+    ]
+  },
+  "media_rights": {
+    "stage": "COVER_MEDIA_RIGHTS",
+    "decision": "HOLD",
+    "images_downloaded_for_production": 0,
+    "images_visually_reviewed": false,
+    "candidates": [
+      {
+        "publisher": "Unesa",
+        "image_url": "https://www.unesa.ac.id/images/foto-23-12-2026-10-22-55-8311.jpg",
+        "page": "source-unesa",
+        "proof": "cover-unesa-metadata",
+        "rights": "PERMISSION_UNCONFIRMED",
+        "evidence": "Footer All Rights Reserved; no explicit Stadione reuse licence captured.",
+        "subject_identity": "NOT_VISUALLY_VERIFIED"
+      },
+      {
+        "publisher": "KONI Jatim",
+        "image_url": "https://konijawatimur.co/wp-content/uploads/2026/12/IMG-20261224-WA0018-696x464.jpg",
+        "page": "source-koni",
+        "proof": "cover-koni-metadata",
+        "rights": "PERMISSION_UNCONFIRMED",
+        "evidence": "Photo credit Timnas Esports Indonesia establishes attribution, not permission.",
+        "subject_identity": "NOT_VISUALLY_VERIFIED"
+      },
+      {
+        "publisher": "IESF",
+        "image_url": "https://iesf.org/_next/image?url=%2Fuploads%2Fnews%2Fnews-1797860415088-40264976.webp&w=828&q=75",
+        "page": "source-iesf-result",
+        "proof": "cover-iesf-metadata",
+        "rights": "PERMISSION_UNCONFIRMED",
+        "evidence": "Terms intellectual property and media rights retained by IESF/licensors. User content licence grants rights to IESF, not Stadione. No public reuse grant established.",
+        "subject_identity": "NOT_VISUALLY_VERIFIED"
+      }
+    ],
+    "additional_check": {
+      "source": "cover-rights-discovery",
+      "query": "Indonesia esports",
+      "scope": "Initial Commons MediaSearch visible first20filelinks only; logos and unrelated team/event images. Individual file licences not assessed because no relevant athlete image was identified.",
+      "result": "NO_USABLE_MATCH_IDENTIFIED_IN_REVIEWED_RESULTS"
+    },
+    "limitation": "This is a scoped rights check, not proof no licensed photos exist elsewhere or in all user libraries. No request sent to rights holders."
+  },
+  "runtime": {
+    "active_root": "/opt/stadione-releases/3e7b226",
+    "missing_paths": [],
+    "publisher_timer": {
+      "LastTriggerUSec": "Fri 2026-12-25 00:13:16 UTC",
+      "ActiveState": "active",
+      "SubState": "waiting"
+    },
+    "publisher_service": {
+      "Result": "success",
+      "ExecMainExitTimestamp": "Fri 2026-12-25 00:13:16 UTC",
+      "ExecMainStatus": "0"
+    },
+    "note": "Service status does not prove target publication."
+  },
+  "references": {
+    "entries": 71,
+    "latest_read_at": "2026-12-24T00:37:57.000Z",
+    "age_hours": 23.592042777777777,
+    "fresh_at_check": true,
+    "fresh_at_slot": true,
+    "sha256": "ffba2a66cc345bf589c1edb10334d9fb11547a3f0e3304a43dd3a7e2eeb845c0",
+    "runtime_identical_committed": true,
+    "active_reader_identical": true,
+    "writer_brief_news_ids": [
+      "goal-20261224-flick-postmatch-quote-led-news",
+      "goal-20261222-concussion-substitution-rule-explainer-news",
+      "goal-20261220-raphinha-barcelona-match-report-news"
+    ]
+  },
+  "instagram_readonly": {
+    "checked_at": "2026-12-25T00:13:28.465Z",
+    "account": "stadione.id",
+    "media_count": 5,
+    "latest": [
+      {
+        "id": "18140089309579179",
+        "published_at": "2026-12-24T12:01:17+0000",
+        "format": "REELS",
+        "metrics": {
+          "views": 37,
+          "reach": 25,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18208436953381167",
+        "published_at": "2026-12-23T12:01:36+0000",
+        "format": "REELS",
+        "metrics": {
+          "views": 120,
+          "reach": 98,
+          "likes": 3,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 3
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18139338544805433",
+        "published_at": "2026-12-22T16:14:08+0000",
+        "format": "REELS",
+        "metrics": {
+          "views": 145,
+          "reach": 117,
+          "likes": 2,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 2
+        },
+        "unavailable": null
+      }
+    ],
+    "duplicate_candidates": [],
+    "error": null,
+    "scope": "At most100 recent captions for candidate terms; five latest metadata and up to three insights; not full semantic event deduplication or account totals",
+    "captions_checked": 100
+  },
+  "verification": {
+    "cms_rows": 383,
+    "all_cms_rows_identical": true,
+    "target_attempts_identical": true,
+    "cms_mutations": 0,
+    "render": "NOT_RUN",
+    "audio": "NOT_APPLICABLE_CAROUSEL_NO_MUSIC_ADDED",
+    "article_pair": "NOT_CREATED_IN_CMS",
+    "publication": "NOT_ATTEMPTED",
+    "production_idempotence": "NOT_RUN; no production call, CMS and target attempts unchanged",
+    "target_metrics": null,
+    "metrics_limit": "Actual historical snapshots only; unavailable is not zero; no age-matched24h/7d or retention inference."
+  },
+  "protected": "No13WIB/additional/SCHEDULED/PUBLISHED/archive/tombstone/other-draft mutations; no reseeding/rescheduling, renderer/credentials/code/deployment/symlink/services/restart changes.",
+  "remaining": "Provide a relevant original athlete photo with verified reuse rights; then perform cover review, canonical packet audit, shared preview/render QA and paired ARTICLE approval/scheduling for a still-eligible slot. Never resurrect an elapsed slot."
+}
