@@ -691,12 +691,12 @@
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: var(--app-nav-h, 0px);
     z-index: 50;
     display: grid;
     grid-template-columns: 1fr 1.35fr;
     gap: 10px;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    padding: 10px 16px;
     background: rgba(248, 247, 244, 0.94);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--line, #E5E3DE);

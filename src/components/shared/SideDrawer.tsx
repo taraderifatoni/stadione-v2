@@ -45,8 +45,8 @@ export function SideDrawer({ open, onClose, user, pathname, accent = C.primaryLi
 
   return (
     <>
-      <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 100 }} />
-      <div style={{ position: "fixed", left: 0, top: 0, bottom: 0, width: 280, background: S.surface, zIndex: 101, display: "flex", flexDirection: "column", borderRight: `1px solid ${S.border}` }}>
+      <div onClick={onClose} style={{ position: "fixed", inset: "0 0 var(--app-nav-h, 0px) 0", background: "rgba(0,0,0,0.5)", zIndex: 100 }} />
+      <div style={{ position: "fixed", left: 0, top: 0, bottom: "var(--app-nav-h, 0px)", width: 280, background: S.surface, zIndex: 101, display: "flex", flexDirection: "column", borderRight: `1px solid ${S.border}` }}>
         <div style={{ padding: "16px", borderBottom: `1px solid ${S.border}` }}>
           <span style={{ fontSize: 18, fontWeight: 800, color: accent, letterSpacing: 2 }}>STADIONE</span>
         </div>
