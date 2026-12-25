@@ -68,10 +68,19 @@
 .st-stage { position: sticky; top: 56px; z-index: 5; background: #ECEAE5; border-radius: 18px; padding: 8px; display: grid; justify-items: center; }
 .st-canvas { position: relative; width: min(100%, 36svh, 340px); }
 .st-grid[data-step="ukuran"] .st-canvas, .st-grid[data-step="kirim"] .st-canvas { width: min(46%, 22svh); }
-.st-side { position: absolute; left: 10px; bottom: 10px; display: flex; flex-direction: column; background: #fff; border-radius: 12px; padding: 3px; }
+.st-side { position: absolute; z-index: 2; left: 10px; bottom: 10px; display: flex; flex-direction: column; background: #fff; border-radius: 12px; padding: 3px; }
 .st-side button { min-height: 40px; padding: 0 10px; border: 0; border-radius: 9px; background: none; font-size: 12.5px; font-weight: 700; color: var(--m-ink-2); cursor: pointer; }
 .st-side button[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.st-page .st-save { position: absolute; right: 10px; top: 10px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: #fff; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.st-page .st-save { position: absolute; z-index: 2; right: 10px; top: 10px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: #fff; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.st-3d { position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none; touch-action: pan-y; cursor: grab; border-radius: 12px; }
+.st-3d[data-ready="true"] { opacity: 1; pointer-events: auto; transition: opacity .25s; }
+.st-3d:active { cursor: grabbing; }
+.st-3d canvas { display: block; width: 100%; height: 100%; }
+.st-page .st-view { position: absolute; left: 10px; top: 10px; z-index: 2; min-width: 44px; min-height: 40px; border: 0; border-radius: 12px; background: #fff; font-size: 13px; font-weight: 700; color: var(--m-ink-2); cursor: pointer; }
+.st-page .st-view[aria-pressed="true"], .st-shorts button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.st-shorts { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: grid; justify-items: end; gap: 4px; max-width: 84px; }
+.st-shorts button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: #fff; font-size: 12.5px; font-weight: 700; color: var(--m-ink-2); cursor: pointer; }
+.st-shorts small { font-size: 11.5px; line-height: 1.25; text-align: right; color: var(--m-ink-2); }
 .st-layer { position: absolute; padding: 0; border: 1.5px dashed transparent; background: none; cursor: move; touch-action: none; min-width: 28px; min-height: 28px; border-radius: 4px; }
 .st-layer[data-active="true"] { border-color: var(--crimson); }
 
