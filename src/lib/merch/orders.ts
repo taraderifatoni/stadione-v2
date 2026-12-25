@@ -96,7 +96,7 @@ export async function getOrderView(orderId: string, userId: string) {
   const [{ data: parts }, { data: fulfillment }, { data: events }, { data: disputes }, { data: refunds }, { data: packet }, { data: qc }] =
     await Promise.all([
       db.from("merch_order_parts").select("id,part_key,payer_label,amount_idr,status,checkout_url,paid_at,payer_user_id,created_at").eq("order_id", orderId).order("created_at"),
-      db.from("merch_fulfillments").select("production_state,proof_approved_at,carrier,tracking_no,shipped_at,delivered_at,updated_at").eq("order_id", orderId).maybeSingle(),
+      db.from("merch_fulfillments").select("production_state,proof_approved_at,carrier,tracking_no,shipped_at,delivered_at,updated_at,decision,decision_due_at,ready_at,promised_days").eq("order_id", orderId).maybeSingle(),
       db.from("merch_fulfillment_events").select("from_state,to_state,actor_role,note,created_at").eq("order_id", orderId).order("created_at"),
       db.from("merch_disputes").select("id,reason,detail,status,resolution,created_at,resolved_at").eq("order_id", orderId).order("created_at", { ascending: false }),
       db.from("merch_refunds").select("id,amount_idr,reason,status,created_at,decided_at,processed_at").eq("order_id", orderId).order("created_at", { ascending: false }),

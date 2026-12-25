@@ -17,6 +17,8 @@ import { Jersey3d, useJersey3d } from "../../_jersey3d"
 import { layerHalf } from "@/lib/merch/art/fit3d"
 import { DesignStep } from "./_design-step"
 import { ShippingStep, useVendorOptions } from "./_order-step"
+import { priceOf } from "./_partner-choice"
+import { MIN_ORDER_QTY } from "@/lib/merch/partner-rules"
 import { SizeStep } from "./_roster-step"
 import { checkPlayers } from "@/lib/merch/roster-import"
 
@@ -208,6 +210,7 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
     setError("")
     if (step === "desain") { setStep("ukuran"); setSelected(null); setBack(state.mode === "names"); window.scrollTo({ top: 0 }); return }
     if (step === "ukuran") {
+      if (qty < MIN_ORDER_QTY && state.mode !== "invite") { setError(`Pesanan jersey minimal ${MIN_ORDER_QTY} pcs.`); return }
       if (qty < 1) { setError("Isi minimal satu jersey dulu."); return }
       if (state.mode === "names") {
         const c = checkPlayers(state.players).count
@@ -241,7 +244,8 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
       const roster = studioRoster(s.state)
       const r = await postJson("/api/merch/quote", {
         kind: "single", designId: s.id, designRevision: s.revision, qty, roster, zone,
-        slotId: vendors.selected.slot_id, destination: { province: state.province, city: state.city },
+        slotId: vendors.selected.slot_id, rushDays: vendors.rushDays ?? undefined,
+        negotiationId: vendors.agreed?.id, destination: { province: state.province, city: state.city },
       })
       if (!r.ok) { setError(r.data?.error || "Harga belum bisa dikunci. Coba lagi."); return }
       await clearDraft()
@@ -249,7 +253,8 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
     } finally { setBusy("") }
   }
 
-  const total = vendors.selected && step === "kirim" ? Number(vendors.selected.total_idr) : unit * qty
+  const total = vendors.selected && step === "kirim"
+    ? priceOf(vendors.selected, qty, vendors.rushDays, vendors.agreed?.agreed_unit_idr ?? null).total : unit * qty
   const needsLogin = !meLoading && !me
   const cta = step === "desain" ? "Pesan"
     : step === "ukuran" ? (state.mode === "invite" ? (needsLogin ? "Masuk & buat tim" : "Buat tim") : "Cek pesanan")

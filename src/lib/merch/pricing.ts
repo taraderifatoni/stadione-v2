@@ -9,6 +9,7 @@ import { artAssetIds, type ArtSpec } from "./art/spec"
 import { ART_ORDERS_CLOSED, artOrderBlocked } from "./art-orders"
 import { validateOrderRoster, type OrderRosterRow } from "./order-roster"
 import { parseDestination } from "./shipping-zone"
+import { STANDARD_DAYS, canNegotiate, qtyError, readyAt, rushAllowed, rushFee } from "./partner-rules"
 
 export interface DesignRow {
   id: string; owner_id: string; name: string; product: string; template: number; colors: string[]
@@ -73,6 +74,14 @@ export interface MatchedVendor {
   service_id: string; slot_id: string; sku: string; unit_idr: number; qty: number; moq: number; remaining: number
   compat_score: number; shipping_idr: number; total_idr: number; etc_min_days: number; etc_max_days: number
   carrier: string; score: number; unavailable_reason?: string
+  /** Mitra teratas yang tersedia; pembeli boleh memilih mitra lain di bawahnya. */
+  recommended: boolean
+  standard_days: number
+  /** Paling cepat berapa hari bila pembeli minta kilat; null bila mitra tidak melayani kilat. */
+  rush_min_days: number | null
+  /** Perkiraan siap diambil bila pesanan diterima mitra sekarang (ISO). Tanggal pasti muncul setelah mitra menerima. */
+  ready_estimate: string
+  negotiable: boolean
 }
 export interface MatchInput { product: string; qty: number; zone: string }
 
@@ -104,7 +113,8 @@ export async function smartMatch(input: MatchInput) {
     let reason: string | undefined
     if (!v) reason = "Data vendor tidak ditemukan"
     else if (v.status !== "verified") reason = "Vendor belum terverifikasi"
-    else if (qty < Number(s.moq)) reason = `MOQ vendor ${s.moq} pcs`
+    else if (qtyError(qty)) reason = qtyError(qty) as string
+    else if (qty < Number(s.moq)) reason = `Minimal pesanan di mitra ini ${s.moq} pcs`
     else if (!slot) reason = "Kapasitas atau nomor slot belum tersedia"
     else if (!rate) reason = "Tarif ongkir zona belum tersedia"
     const compat = [v?.status === "verified" ? 1 : 0, slot ? 1 : 0, rate ? 1 : 0].reduce((a, b) => a + b, 0)
@@ -120,7 +130,11 @@ export async function smartMatch(input: MatchInput) {
       etc_min_days: (Number(rate?.etd_min_days) || 0) + Number(s.lead_days),
       etc_max_days: (Number(rate?.etd_max_days) || 0) + Number(s.lead_days),
       carrier: rate ? `${rate.carrier} ${rate.service}` : "", score: Math.round(score * 10) / 10,
-      unavailable_reason: reason,
+      unavailable_reason: reason, recommended: false,
+      standard_days: Number(v?.standard_days) || STANDARD_DAYS,
+      rush_min_days: v?.rush_min_days == null ? null : Number(v.rush_min_days),
+      ready_estimate: readyAt(new Date(), Number(v?.standard_days) || STANDARD_DAYS).toISOString(),
+      negotiable: canNegotiate(qty) && !reason,
     })
   }
   options.sort((a, b) => {
@@ -128,6 +142,8 @@ export async function smartMatch(input: MatchInput) {
     if (au !== bu) return au - bu
     return b.score - a.score
   })
+  const top = options.find(o => !o.unavailable_reason)
+  if (top) top.recommended = true
   return { options, shipping: rate || null, rfq: qty >= RFQ_THRESHOLD_QTY }
 }
 
@@ -191,6 +207,10 @@ export async function buildQuote(
   let inputQty = Number(input.qty)
   if (!Number.isInteger(inputQty) || inputQty < 1 || inputQty > MAX_TEAM_QTY) {
     return { ok: false, status: 400, error: "Jumlah pesanan 1-10000 pcs" }
+  }
+  if (kind !== "store") {
+    const minErr = qtyError(inputQty)
+    if (minErr) return { ok: false, status: 422, error: minErr }
   }
 
   // Reorder: derive inputs from an owned previous order snapshot (fresh server pricing).
@@ -369,12 +389,41 @@ export async function buildQuote(
     service = sv; slot = sl
   }
   const { data: vendor } = await db.from("merch_vendors")
-    .select("id,name,status,lead_days,rating,qc_pass_rate").eq("id", service.vendor_id).maybeSingle()
+    .select("id,name,status,lead_days,rating,qc_pass_rate,standard_days,rush_min_days").eq("id", service.vendor_id).maybeSingle()
   if (!vendor || vendor.status !== "verified") return { ok: false, status: 409, error: "Vendor belum terverifikasi" }
 
-  const unitIdr = kind === "store" ? Number(storeProduct.price_idr) : tierUnitIdr(Number(service.unit_idr), service.tiers, inputQty)
+  let unitIdr = kind === "store" ? Number(storeProduct.price_idr) : tierUnitIdr(Number(service.unit_idr), service.tiers, inputQty)
+  // Harga hasil nego: hanya bila sudah disepakati mitra, milik pembeli ini, belum kedaluwarsa, dan cocok dengan pesanan.
+  let negotiationId: string | null = null
+  if (input.negotiationId != null && input.negotiationId !== "") {
+    if (kind === "store" || !isUuid(input.negotiationId)) return { ok: false, status: 400, error: "Nego tidak valid" }
+    const { data: n } = await db.from("merch_negotiations").select("*").eq("id", input.negotiationId).maybeSingle()
+    if (!n || n.buyer_id !== userId || n.status !== "accepted" || !n.locked_until || new Date(n.locked_until).getTime() <= Date.now()) {
+      return { ok: false, status: 409, error: "Harga hasil nego sudah tidak berlaku. Ajukan lagi atau pesan dengan harga biasa." }
+    }
+    if (n.service_id !== service.id || n.slot_id !== slot.id || n.qty !== inputQty || !canNegotiate(inputQty)) {
+      return { ok: false, status: 409, error: "Harga hasil nego tidak cocok dengan pesanan ini" }
+    }
+    if (!Number.isInteger(n.agreed_unit_idr) || n.agreed_unit_idr >= unitIdr) {
+      return { ok: false, status: 409, error: "Harga hasil nego tidak valid" }
+    }
+    unitIdr = n.agreed_unit_idr
+    negotiationId = n.id
+  }
   const subtotalIdr = unitIdr * inputQty
   const discountIdr = 0
+  // Kilat: 25% dari nilai pesanan, tidak ikut dinego. Hanya bila mitra melayani dan hari yang diminta masuk akal.
+  let rushIdr = 0
+  let promisedDays = Number(vendor.standard_days) || STANDARD_DAYS
+  if (input.rushDays != null && input.rushDays !== "") {
+    const rd = Number(input.rushDays)
+    if (kind === "store") return { ok: false, status: 400, error: "Produk toko tidak bisa kilat" }
+    if (!rushAllowed(rd, vendor.rush_min_days, Number(vendor.standard_days) || STANDARD_DAYS)) {
+      return { ok: false, status: 409, error: "Mitra ini belum bisa mengerjakan secepat itu. Pilih jadwal standar atau mitra lain." }
+    }
+    rushIdr = rushFee(subtotalIdr - discountIdr).total
+    promisedDays = rd
+  }
 
   // Shipping
   let destination: { province_code: string; province: string; city: string } | null = null
@@ -415,12 +464,12 @@ export async function buildQuote(
     sponsorPayerId = sp.owner_id
     if (team && prop.team_id && prop.team_id !== team.id) return { ok: false, status: 409, error: "Proposal untuk tim lain" }
     if (prop.team_id && kind !== "team") return { ok: false, status: 409, error: "Proposal khusus tim" }
-    const gross = subtotalIdr - discountIdr + shippingIdr
+    const gross = subtotalIdr - discountIdr + shippingIdr + rushIdr
     if (prop.subsidy_idr >= gross) return { ok: false, status: 409, error: "Subsidi melebihi nilai pesanan" }
     sponsorIdr = Number(prop.subsidy_idr)
     sponsorPlacement = prop.placement
   }
-  const totalIdr = subtotalIdr - discountIdr + shippingIdr
+  const totalIdr = subtotalIdr - discountIdr + shippingIdr + rushIdr
 
   let parts: QuotePart[]
   try {
@@ -463,9 +512,10 @@ export async function buildQuote(
     },
     pricing: {
       unit_idr: unitIdr, subtotal_idr: subtotalIdr, discount_idr: discountIdr,
-      shipping_idr: shippingIdr, total_idr: totalIdr,
+      shipping_idr: shippingIdr, rush_idr: rushIdr, total_idr: totalIdr,
       cost_idr: tierUnitIdr(Number(service.unit_idr), service.tiers, inputQty),
     },
+    schedule: { promised_days: promisedDays, rush: rushIdr > 0, negotiation_id: negotiationId },
     sponsor: sponsorIdr > 0 ? { proposal_id: input.sponsorProposalId, amount_idr: sponsorIdr, placement: sponsorPlacement } : null,
     parts: parts.map(p => ({ part_key: p.part_key, payer_label: p.payer_label, amount_idr: p.amount_idr, payer_user_id: p.payer_user_id || null })),
   }
@@ -524,7 +574,8 @@ export async function buildQuote(
     buyer_id: userId, kind, design_id: design?.id ?? null, design_revision: design?.revision ?? 1,
     team_id: team?.id ?? null, service_id: service.id, slot_id: slot.id, shipping_rate_id: rate.id,
     qty: inputQty, unit_idr: unitIdr, subtotal_idr: subtotalIdr, shipping_idr: shippingIdr,
-    discount_idr: discountIdr, sponsor_idr: sponsorIdr, total_idr: totalIdr, parts,
+    discount_idr: discountIdr, sponsor_idr: sponsorIdr, rush_idr: rushIdr, promised_days: promisedDays,
+    negotiation_id: negotiationId, total_idr: totalIdr, parts,
     spec: snapshotSpec, spec_hash: finalHash, status: "open", expires_at: expiresAt,
   }
   const { data: quote, error } = await db.from("merch_quotes").insert(row).select("*").single()

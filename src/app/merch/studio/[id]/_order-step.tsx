@@ -6,6 +6,8 @@ import { checkPlayers } from "@/lib/merch/roster-import"
 import { PROVINCES, REGENCIES } from "@/lib/indonesia-regions"
 import { api, fmtIdr } from "../../_ui"
 import type { Update } from "./_studio"
+import { MIN_ORDER_QTY } from "@/lib/merch/partner-rules"
+import { NegotiationBox, PartnerList, SchedulePicker, priceOf, type Negotiation } from "./_partner-choice"
 
 export interface VendorOptions {
   loading: boolean
@@ -13,6 +15,10 @@ export interface VendorOptions {
   options: any[]
   selected: any | null
   choose: (slotId: string) => void
+  rushDays: number | null
+  setRushDays: (d: number | null) => void
+  agreed: Negotiation | null
+  setAgreed: (n: Negotiation | null) => void
 }
 
 /** Pembuat yang siap untuk produk, jumlah, dan tujuan ini. Pilihan terbaik dari server terpilih otomatis. */
@@ -20,6 +26,8 @@ export function useVendorOptions({ product, qty, zone }: { product: string; qty:
   const key = zone && qty > 0 ? `product=${encodeURIComponent(product)}&qty=${qty}&zone=${encodeURIComponent(zone)}` : ""
   const [result, setResult] = useState<{ key: string; options: any[]; failed: boolean }>({ key: "", options: [], failed: false })
   const [slot, setSlot] = useState("")
+  const [rushDays, setRushDays] = useState<number | null>(null)
+  const [agreed, setAgreed] = useState<Negotiation | null>(null)
   useEffect(() => {
     if (!key) return
     let cancelled = false
@@ -34,7 +42,9 @@ export function useVendorOptions({ product, qty, zone }: { product: string; qty:
   const open = options.filter(o => !o.unavailable_reason && o.slot_id)
   return {
     loading: !!key && !fresh, failed: fresh && result.failed, options: open,
-    selected: open.find(o => o.slot_id === slot) || open[0] || null, choose: setSlot,
+    selected: open.find(o => o.slot_id === slot) || open[0] || null,
+    choose: (id: string) => { setSlot(id); setRushDays(null); setAgreed(null) },
+    rushDays, setRushDays, agreed, setAgreed,
   }
 }
 
@@ -82,29 +92,25 @@ export function ShippingStep({ state, update, vendors, zone, qty, closed, joined
       {zone && !vendors.loading && !v && !closed && (
         <div className="m-alert m-alert-info" role="status">
           {vendors.failed ? "Ongkir belum bisa dihitung. Periksa koneksimu lalu pilih kotanya lagi."
+            : qty < MIN_ORDER_QTY ? `Pesanan jersey minimal ${MIN_ORDER_QTY} pcs. Tambah jumlahnya dulu di langkah ukuran.`
             : `Belum ada pembuat yang siap untuk ${qty} jersey ${state.product}. Coba ubah jumlahnya, atau simpan desainmu dan cek lagi nanti.`}
         </div>
       )}
-      {v && (
-        <div className="m-card m-summary">
-          <div className="m-summary-row"><span>{qty} jersey {state.product}</span><span>{fmtIdr(v.unit_idr)}/jersey</span></div>
-          <div className="m-summary-row"><span>Ongkir ke {state.city}</span><span>{fmtIdr(v.shipping_idr)}</span></div>
-          <div className="m-summary-row"><span>Perkiraan tiba</span><span>{v.etc_min_days} sampai {v.etc_max_days} hari</span></div>
-          <div className="m-summary-row m-total"><span>{closed ? "Perkiraan total" : "Total"}</span><span>{fmtIdr(v.total_idr)}</span></div>
-        </div>
-      )}
-      {vendors.options.length > 1 && (
-        <div className="st-field">
-          <span className="st-label">Pembuat jersey</span>
-          <div className="st-modes" role="group" aria-label="Pembuat jersey">
-            {vendors.options.slice(0, 4).map(o => (
-              <button key={o.slot_id} type="button" aria-pressed={o.slot_id === v?.slot_id} onClick={() => vendors.choose(o.slot_id)}>
-                <strong>{o.vendor_name}</strong><span>{o.city ? `${o.city}, ` : ""}{fmtIdr(o.total_idr)}, tiba {o.etc_min_days} sampai {o.etc_max_days} hari</span>
-              </button>
-            ))}
+      {vendors.options.length > 0 && <PartnerList options={vendors.options} selectedSlot={v?.slot_id} onChoose={vendors.choose} />}
+      {v && <SchedulePicker option={v} qty={qty} rushDays={vendors.rushDays} onRush={vendors.setRushDays} agreedUnit={vendors.agreed?.agreed_unit_idr ?? null} />}
+      {v && !closed && <NegotiationBox option={v} qty={qty} onAgreed={vendors.setAgreed} />}
+      {v && (() => {
+        const p = priceOf(v, qty, vendors.rushDays, vendors.agreed?.agreed_unit_idr ?? null)
+        return (
+          <div className="m-card m-summary">
+            <div className="m-summary-row"><span>{qty} jersey {state.product}</span><span>{fmtIdr(p.unit)}/jersey</span></div>
+            {p.rush > 0 && <div className="m-summary-row"><span>Biaya kilat 25%</span><span>{fmtIdr(p.rush)}</span></div>}
+            <div className="m-summary-row"><span>Ongkir ke {state.city}</span><span>{fmtIdr(v.shipping_idr)}</span></div>
+            <div className="m-summary-row"><span>Perkiraan tiba</span><span>{v.etc_min_days} sampai {v.etc_max_days} hari</span></div>
+            <div className="m-summary-row m-total"><span>{closed ? "Perkiraan total" : "Total"}</span><span>{fmtIdr(p.total)}</span></div>
           </div>
-        </div>
-      )}
+        )
+      })()}
       <p className="st-hint">Kamu akan melihat contoh dari pembuat dan menyetujuinya sebelum jersey diproduksi.</p>
     </div>
   )

@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { allowRate, audit, fail, json } from "@/lib/merch/http"
 import { sessionContext } from "@/lib/merch/roles"
 import { reconcile } from "@/lib/merch/payments"
+import { sweepDecisions } from "@/lib/merch/partner-flow"
 
 export const runtime = "nodejs"
 
@@ -27,6 +28,8 @@ export async function POST(req: Request) {
   const { data: exp } = await db.rpc("merch_expire_stale", {})
   if (typeof exp === "number") expired = exp
 
+  const decisions = await sweepDecisions().catch(() => ({ expired: 0, moved: 0, stuck: 0 }))
+
   const { data: claimed } = await db.rpc("merch_events_claim", { p_limit: 25 })
   const queue = Array.isArray(claimed) ? claimed : claimed ? [claimed] : []
   const invoices = new Set<string>()
@@ -51,7 +54,7 @@ export async function POST(req: Request) {
     }
   }
   await audit(null, "system", "worker_reconcile", "merch_reconcile_queue", "", {
-    expired, claimed: queue.length, invoices: invoices.size, settled, deferred,
+    expired, decisions, claimed: queue.length, invoices: invoices.size, settled, deferred,
   })
-  return json({ ok: true, expired, event_count: queue.length, invoices: invoices.size, settled, deferred })
+  return json({ ok: true, expired, decisions, event_count: queue.length, invoices: invoices.size, settled, deferred })
 }

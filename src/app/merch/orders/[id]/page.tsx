@@ -276,6 +276,8 @@ export default function OrderDetailPage() {
             {!order.fulfillment && <div className="m-empty">Produksi dimulai setelah semua pembayaran lunas.</div>}
             {fulf && (
               <div className="m-summary">
+                <div className="m-summary-row"><span>Mitra pembuat</span><span>{fulf.decision === "accepted" ? "Sudah menerima pesananmu" : "Menunggu mitra menerima. Bila tidak ada jawaban, pesananmu dipindah ke mitra lain."}</span></div>
+                <div className="m-summary-row"><span>Siap diambil</span><span>{fulf.ready_at ? `${fmtDate(fulf.ready_at)}, jam 10.00 WIB` : `Dihitung setelah mitra menerima (${fulf.promised_days || 10} hari)`}</span></div>
                 <div className="m-summary-row"><span>Status produksi</span><span>{fulf.production_state || "-"}</span></div>
                 <div className="m-summary-row"><span>Contoh desain disetujui</span><span>{fulf.proof_approved_at ? fmtDate(fulf.proof_approved_at) : "belum"}</span></div>
                 <div className="m-summary-row"><span>Kurir / resi</span><span>{fulf.carrier || "-"} {fulf.tracking_no ? `· ${fulf.tracking_no}` : ""}</span></div>

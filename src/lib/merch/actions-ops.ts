@@ -4,6 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { allowRate, audit, fail, isUuid, json, readJson, sameOrigin } from "./http"
 import { sessionContext, grantRole, hasVendorRole, type SessionContext } from "./roles"
 import { PRODUCTS } from "./catalog"
+import { partnerDecide, partnerNegotiationAnswer, partnerNegotiations, sweepDecisions } from "./partner-flow"
+import { STANDARD_DAYS } from "./partner-rules"
 import { generateProductionPacket, parseAdvanceError, QC_KEYS } from "./production"
 
 const ROLE_VALUES = ["buyer", "vendor_owner", "vendor_operator", "vendor_finance", "admin", "auditor", "creator", "sponsor", "store_owner"]
@@ -41,6 +43,8 @@ export async function handlePartner(req: Request) {
     const { data: services } = await db.from("merch_vendor_services").select("*").eq("vendor_id", selected.id).order("created_at", { ascending: false })
     const { data: slots } = await db.from("merch_slots").select("*").eq("vendor_id", selected.id).order("valid_until", { ascending: false })
     const { data: offers } = await db.from("merch_vendor_offers").select("*").eq("vendor_id", selected.id).order("created_at", { ascending: false }).limit(50)
+    await sweepDecisions()
+    const negotiations = await partnerNegotiations(selected.id)
     const { data: fulfillments } = await db.from("merch_fulfillments").select("*").eq("vendor_id", selected.id).order("updated_at", { ascending: false }).limit(100)
     const orderIds = ((fulfillments || []) as any[]).map(f => f.order_id)
     const { data: orders } = orderIds.length
@@ -56,7 +60,7 @@ export async function handlePartner(req: Request) {
     return json({
       ok: true, vendors: vendors || [], vendor: selected, services: services || [], slots: slots || [],
       offers: offers || [], orders: orders || [], fulfillments: fulfillments || [], qc: qc || [],
-      packets: packets || [], myRoles: ctx.grants.filter(g => g.vendor_id === selected.id).map(g => g.role),
+      packets: packets || [], negotiations, myRoles: ctx.grants.filter(g => g.vendor_id === selected.id).map(g => g.role),
     })
   }
   if (req.method !== "POST") return fail(405, "Metode tidak diizinkan")
@@ -103,6 +107,20 @@ export async function handlePartner(req: Request) {
     }
     if (input.lead_days !== undefined) {
       const d = Number(input.lead_days); if (!Number.isInteger(d) || d < 1 || d > 120) return fail(400, "Estimasi hari tidak valid"); patch.lead_days = d
+    }
+    if (input.instagram !== undefined) patch.instagram = str(input.instagram, 60).replace(/^@/, "")
+    if (input.whatsapp !== undefined) patch.whatsapp = str(input.whatsapp, 30)
+    if (input.bio !== undefined) patch.bio = str(input.bio, 400)
+    const stdDays = input.standard_days !== undefined ? Number(input.standard_days) : Number(vendor.standard_days || STANDARD_DAYS)
+    if (!Number.isInteger(stdDays) || stdDays < 1 || stdDays > 60) return fail(400, "Hari pengerjaan standar 1-60")
+    if (input.standard_days !== undefined) patch.standard_days = stdDays
+    if (input.rush_min_days !== undefined) {
+      if (input.rush_min_days === null || input.rush_min_days === "") patch.rush_min_days = null
+      else {
+        const r = Number(input.rush_min_days)
+        if (!Number.isInteger(r) || r < 1 || r >= stdDays) return fail(400, "Kilat paling cepat harus kurang dari hari standar")
+        patch.rush_min_days = r
+      }
     }
     const { error } = await db.from("merch_vendors").update(patch).eq("id", vendorId)
     if (error) return fail(500, "Gagal memperbarui vendor")
@@ -169,8 +187,13 @@ export async function handlePartner(req: Request) {
         profile.qc_checklist = [...new Set(p.qc_checklist as string[])]
       }
     } else if (action === "service_update" && input.production_profile) profile = input.production_profile as any
+    let floor: number | null = null
+    if (input.floor_unit_idr !== undefined && input.floor_unit_idr !== null && input.floor_unit_idr !== "") {
+      floor = money(input.floor_unit_idr)
+      if (!(floor >= 1000 && floor < unit)) return fail(400, "Harga terendah nego harus di bawah harga satuan")
+    }
     const row: Record<string, unknown> = {
-      vendor_id: vendorId, category, sku, unit_idr: unit, moq, lead_days: lead, tiers,
+      vendor_id: vendorId, category, sku, unit_idr: unit, moq, lead_days: lead, tiers, floor_unit_idr: floor,
       production_profile: profile,
       size_chart: input.size_chart && typeof input.size_chart === "object" ? input.size_chart : {},
     }
@@ -314,6 +337,11 @@ export async function handlePartner(req: Request) {
     if (error) return fail(/forbidden/.test(error.message) ? 403 : /missing|not found/.test(error.message) ? 404 : 409, parseAdvanceError(error.message))
     return json({ ok: true, state: data })
   }
+  if (action === "decide") {
+    if (!["vendor_owner", "vendor_operator"].includes(vendorRole)) return fail(403, "Hanya pemilik atau operator yang dapat menjawab pesanan")
+    return partnerDecide(ctx, vendorId, input)
+  }
+  if (action === "nego_answer") return partnerNegotiationAnswer(ctx, vendorId, input)
   return fail(400, "Aksi partner tidak dikenal")
 }
 
@@ -528,6 +556,9 @@ export async function handleAdmin(req: Request) {
     const { data: p } = await db.from("merch_payouts").select("*").eq("id", id).maybeSingle()
     if (!p) return fail(404, "Payout tidak ditemukan")
     if (p.status !== "pending") return fail(409, "Payout tertahan atau sudah dibayar")
+    if (!p.eligible_at || new Date(p.eligible_at).getTime() > Date.now()) {
+      return fail(409, "Dana mitra baru bisa dicairkan 3 hari setelah barang diterima pembeli")
+    }
     const { error } = await db.from("merch_payouts").update({ status: "paid", paid_at: now }).eq("id", id).eq("status", "pending")
     if (error) return fail(500, "Gagal menandai payout")
     await auditAdmin("payout_paid", "merch_payouts", id, { amount_idr: p.amount_idr })
