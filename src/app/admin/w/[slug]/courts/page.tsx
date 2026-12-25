@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { useVenue } from "../layout"
 import { C } from "@/lib/design"
+import PayoutForm from "@/components/partner/PayoutForm"
 import SetupChecklist from "@/components/partner/SetupChecklist"
 import type { SetupProgress } from "@/lib/partner/checklist"
 import {
@@ -117,6 +118,8 @@ export default function CourtsPage() {
           </div>
         ))}
       </section>
+
+      {ctx.role === "owner" && <PayoutForm kind="venue" refId={ctx.venue.id} theme="admin" onSaved={() => fetch(`/api/venue/setup?venueId=${ctx.venue.id}`).then((r) => r.json()).then((d) => setSnap(d))} />}
 
       <section style={card}>
         <strong style={{ color: C.text }}>Tambah lapangan</strong>

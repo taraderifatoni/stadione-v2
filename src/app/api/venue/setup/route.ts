@@ -46,6 +46,7 @@ async function snapshot(venueId: string) {
     ? await db.from("pricing_rules").select("court_id, day_type, base_price, name, is_active").in("court_id", ids).eq("is_active", true)
     : { data: [] as { court_id: string; day_type: string; base_price: number; name: string }[] }
   const { count: bookingCount } = await db.from("bookings").select("id", { count: "exact", head: true }).eq("venue_id", venueId)
+  const { data: payout } = await db.from("partner_payout_accounts").select("id").eq("kind", "venue").eq("ref_id", venueId).maybeSingle()
   const bookable = (await getBookableVenueIds(db)).has(venueId)
   const hours = venue.operating_hours as { open?: string; close?: string } | null
   const hasHours = !!(hours && typeof hours.open === "string" && typeof hours.close === "string")
@@ -58,7 +59,7 @@ async function snapshot(venueId: string) {
       const pick = (d: string) => Number(mine.find((r) => r.day_type === d)?.base_price ?? 0) || null
       return { id: c.id, name: c.name, type: c.court_type, typeLabel: COURT_TYPES[c.court_type] || c.court_type, active: c.is_active, weekday: pick("weekday"), weekend: pick("weekend") }
     }),
-    progress: buildVenueChecklist({ slug: venue.slug, hasHours, courtCount: active.length, hasRealPrice, bookable, bookingCount: bookingCount || 0 }),
+    progress: buildVenueChecklist({ slug: venue.slug, hasHours, courtCount: active.length, hasRealPrice, bookable, hasPayout: !!payout, bookingCount: bookingCount || 0 }),
   }
 }
 

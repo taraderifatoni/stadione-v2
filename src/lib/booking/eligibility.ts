@@ -17,6 +17,11 @@ const PLACEHOLDER_PRICES = new Set([100000, 150000])
 /** Nama aturan harga yang ditulis pengelola lewat dashboard. Harga ini selalu dianggap harga sungguhan, berapa pun nilainya. */
 export const OWNER_PRICE_RULE = "Harga pemilik"
 
+/** Harga dianggap sungguhan bila ditulis pengelola lewat dashboard, atau bukan angka isian bawaan impor. */
+export function isRealPrice(ruleName: string | null | undefined, basePrice: number | string): boolean {
+  return ruleName === OWNER_PRICE_RULE || !PLACEHOLDER_PRICES.has(Number(basePrice))
+}
+
 export function allowedSlugs(): Set<string> {
   const raw = process.env.BOOKING_ALLOW_SLUGS ?? "iron-gym-jakarta"
   return new Set(raw.split(",").map((s) => s.trim()).filter(Boolean))
@@ -38,7 +43,7 @@ export async function getBookableVenueIds(admin: SupabaseClient): Promise<Set<st
   const hasRealPrice = new Set<string>()
   for (const r of (rules.data || []) as { court_id: string; base_price: number | string; name?: string }[]) {
     const venueId = venueOfCourt.get(r.court_id)
-    if (venueId && (r.name === OWNER_PRICE_RULE || !PLACEHOLDER_PRICES.has(Number(r.base_price)))) hasRealPrice.add(venueId)
+    if (venueId && isRealPrice(r.name, r.base_price)) hasRealPrice.add(venueId)
   }
   const ok = new Set<string>()
   for (const v of (venues.data || []) as VenueRow[]) {

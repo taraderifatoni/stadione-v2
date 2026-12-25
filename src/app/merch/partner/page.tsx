@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { MOTIF_NAMES, PRODUCTS } from "@/lib/merch/catalog"
 import { PROVINCES, REGENCIES } from "@/lib/indonesia-regions"
+import PayoutForm from "@/components/partner/PayoutForm"
 import { buildVendorChecklist } from "@/lib/partner/checklist"
 import { roundToStep, sanitizeSlug, slugify, suggestSku } from "@/lib/merch/form-helpers"
 import {
@@ -403,7 +404,7 @@ export default function PartnerPage() {
               )}
             </div>
             {(() => {
-              const prog = buildVendorChecklist({ status: vendor.status, serviceCount: services.length, slotCount: slots.length, orderCount: orders.length })
+              const prog = buildVendorChecklist({ status: vendor.status, serviceCount: services.length, slotCount: slots.length, orderCount: orders.length, hasPayout: !!vendor.payout_bank_masked })
               if (prog.complete) return null
               const tabOf: Record<string, "layanan" | "kapasitas" | "penawaran"> = { service: "layanan", capacity: "kapasitas", first: "penawaran" }
               return (
@@ -438,6 +439,8 @@ export default function PartnerPage() {
               </Alert>
             )}
           </div>
+
+          {isOwner && <div style={{ marginBottom: 16 }}><PayoutForm kind="vendor" refId={vendor.id} theme="merch" onSaved={() => load(vendorId)} /></div>}
 
           <div className="m-tabs" role="tablist">
             {([["layanan", `Layanan (${services.length})`], ["kapasitas", `Kapasitas (${slots.length})`], ["penawaran", `Penawaran (${offers.length})`], ["pesanan", `Pesanan (${orders.length})`]] as const).map(([k, label]) => (

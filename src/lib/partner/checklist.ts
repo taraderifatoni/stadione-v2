@@ -40,6 +40,7 @@ export interface VenueFacts {
   courtCount: number
   hasRealPrice: boolean
   bookable: boolean
+  hasPayout: boolean
   bookingCount: number
 }
 
@@ -60,6 +61,10 @@ export function buildVenueChecklist(f: VenueFacts): SetupProgress {
       done: f.hasRealPrice, href: `${base}/courts`, cta: "Atur harga",
     },
     {
+      key: "payout", title: "Isi rekening pencairan", hint: "Tempat hasil booking ditransfer. Tidak menghalangi booking masuk.",
+      done: f.hasPayout, href: `${base}/courts#rekening`, cta: "Isi rekening",
+    },
+    {
       key: "live", title: "Venue tayang dan bisa dipesan", hint: "Otomatis aktif setelah lapangan dan harga siap.",
       done: f.bookable,
     },
@@ -75,6 +80,7 @@ export interface VendorFacts {
   serviceCount: number
   slotCount: number
   orderCount: number
+  hasPayout: boolean
 }
 
 export function buildVendorChecklist(f: VendorFacts): SetupProgress {
@@ -93,6 +99,10 @@ export function buildVendorChecklist(f: VendorFacts): SetupProgress {
       key: "submit", title: "Ajukan verifikasi", hint: "Tim Stadione memeriksa profil dan layananmu.",
       done: submitted, cta: "Ajukan verifikasi",
     },
+    {
+      key: "payout", title: "Isi rekening pencairan", hint: "Tempat hasil produksi ditransfer. Tidak menghalangi pesanan masuk.",
+      done: f.hasPayout, cta: "Isi rekening",
+    },
     { key: "verified", title: "Terverifikasi", hint: "Setelah ini kamu bisa menerima penawaran pesanan.", done: f.status === "verified" },
     {
       key: "first", title: "Terima pesanan pertama", hint: "Kirim penawaran ke tim yang mencari pembuat jersey.",
@@ -101,10 +111,4 @@ export function buildVendorChecklist(f: VendorFacts): SetupProgress {
   ])
 }
 
-/** Alasan penolakan pendaftaran venue yang bisa dipilih admin. Kunci disimpan, teks ditampilkan ke pendaftar. */
-export const REJECT_REASONS: Record<string, string> = {
-  data_incomplete: "Data venue belum lengkap. Kirim ulang dengan nomor WhatsApp dan alamat yang jelas.",
-  not_reachable: "Kami belum berhasil menghubungi nomor WhatsApp yang kamu isi.",
-  out_of_scope: "Venue belum sesuai dengan jenis olahraga yang kami layani saat ini.",
-  duplicate: "Venue ini sudah terdaftar. Hubungi pengelola awalnya atau tim kami.",
-}
+export { REJECT_REASONS } from "./reject-reasons.ts"
