@@ -13,6 +13,8 @@ import {
 import { zoneForDestination } from "@/lib/merch/shipping-zone"
 import { api, fileToDataUrl, fmtIdr, NoticeView, postJson, useMe, useNotice } from "../../_ui"
 import { assetUrl, JerseyCanvas, loadImage, type ArtImages, type JerseyLook } from "../../_art"
+import { Jersey3d, useJersey3d } from "../../_jersey3d"
+import { layerHalf } from "@/lib/merch/art/fit3d"
 import { DesignStep } from "./_design-step"
 import { ShippingStep, SizeStep, useVendorOptions } from "./_order-step"
 
@@ -46,6 +48,8 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
   const [designId, setDesignId] = useState<string | null>(saved?.id || null)
   const [step, setStep] = useState<StudioStep>("desain")
   const [back, setBack] = useState(false)
+  const [turnKey, setTurnKey] = useState(0)
+  const [shorts, setShorts] = useState(true)
   const [selected, setSelected] = useState<string | null>(null)
   const [images, setImages] = useState<ArtImages>({})
   const files = useRef<Record<string, Blob>>({})
@@ -134,6 +138,9 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
     name: samplePlayer?.name || state.name, number: samplePlayer?.number || state.number,
     position: state.position, logoId: state.logoId, art: state.art,
   }), [state, samplePlayer])
+
+  const view = useJersey3d(look)
+  const faceSide = (v: boolean) => { setBack(v); setTurnKey(k => k + 1) }
 
   /** Unggah gambar yang masih di perangkat, lalu simpan desain ke akun. */
   async function save(): Promise<{ id: string; revision: number; state: StudioState } | null> {
@@ -261,12 +268,22 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
       </ol>
       <div className="st-grid" data-step={step}>
         <section className="st-stage" aria-label="Pratinjau jersey">
-          <Stage look={look} images={images} back={back} selected={selected} onSelect={setSelected}
+          <Stage look={look} images={images} back={back} setBack={setBack} turnKey={turnKey} view={view} shorts={shorts}
+            selected={selected} onSelect={setSelected}
             onMove={(id, patch) => update(s => patchLayer(s, id, patch))} editable={step === "desain"} />
           <div className="st-side" role="group" aria-label="Sisi jersey">
-            <button type="button" aria-pressed={!back} onClick={() => setBack(false)}>Depan</button>
-            <button type="button" aria-pressed={back} onClick={() => setBack(true)}>Belakang</button>
+            <button type="button" aria-pressed={!back} onClick={() => faceSide(false)}>Depan</button>
+            <button type="button" aria-pressed={back} onClick={() => faceSide(true)}>Belakang</button>
           </div>
+          {step === "desain" && view.available && (
+            <button type="button" className="st-view" aria-pressed={view.wanted} onClick={() => view.choose(!view.wanted)}>3D</button>
+          )}
+          {view.wanted && (
+            <div className="st-shorts">
+              {step === "desain" && <button type="button" aria-pressed={shorts} onClick={() => setShorts(v => !v)}>Celana</button>}
+              {shorts && <small>Celana tidak termasuk</small>}
+            </div>
+          )}
           <button type="button" className="st-save" onClick={saveOnly} disabled={!!busy}>{busy === "simpan" ? "Menyimpan…" : "Simpan"}</button>
         </section>
 
@@ -302,10 +319,14 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
 }
 
 /** Kanvas dengan lapisan yang bisa disentuh dan digeser langsung. */
-function Stage({ look, images, back, selected, onSelect, onMove, editable }: {
+function Stage({ look, images, back, setBack, turnKey, view, shorts, selected, onSelect, onMove, editable }: {
   look: JerseyLook
   images: ArtImages
   back: boolean
+  setBack: (back: boolean) => void
+  turnKey: number
+  view: ReturnType<typeof useJersey3d>
+  shorts: boolean
   selected: string | null
   onSelect: (id: string | null) => void
   onMove: (id: string, patch: Partial<ArtLayer>) => void
@@ -321,15 +342,19 @@ function Stage({ look, images, back, selected, onSelect, onMove, editable }: {
     const r = box.current!.getBoundingClientRect()
     return { x: 12 + ((e.clientX - r.left) / r.width) * 376, y: 24 + ((e.clientY - r.top) / r.height) * 374 }
   }
-  const half = (l: ArtLayer) => l.type === "text"
-    ? { w: Math.max(18, (l.text || "").length * 5.6) * l.scale, h: 14 * l.scale }
-    : { w: 32 * l.scale, h: 32 * l.scale }
+  // Gambar biasa tetap tampil sampai jersey 3D siap, lalu dilepas.
+  const [ready3d, setReady3d] = useState(false)
+  const solid = view.wanted && ready3d
 
   return (
     <div className="st-canvas" ref={box}>
-      <JerseyCanvas look={look} images={images} back={back} scale={dragging ? 1 : 2} />
-      {layers.map(l => {
-        const s = half(l)
+      {view.wanted && (
+        <Jersey3d look={look} images={images} back={back} turnKey={turnKey} shorts={shorts} forced={view.forced} editable={editable}
+          selected={selected} onReady={setReady3d} onFail={view.giveUp} onBack={setBack} onSelect={onSelect} onMove={onMove} />
+      )}
+      {solid ? <div className="art-canvas" aria-hidden="true" /> : <JerseyCanvas look={look} images={images} back={back} scale={dragging ? 1 : 2} />}
+      {!solid && layers.map(l => {
+        const s = layerHalf(l)
         const active = l.id === selected
         return (
           <button
