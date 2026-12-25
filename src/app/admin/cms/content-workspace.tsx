@@ -227,6 +227,7 @@ export function ContentWorkspace() {
   const [kind, setKind] = useState("ALL");
   const [status, setStatus] = useState("ALL");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [trendOpen, setTrendOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [selected, setSelected] = useState<ContentItem | null>(null);
@@ -243,6 +244,7 @@ export function ContentWorkspace() {
       const trends = await trendResponse.json();
       if (!contentResponse.ok)
         throw new Error(content.error || "CMS gagal dimuat");
+      setLoadError("");
       setItems(content.items || []);
       // Insight collection is independent of the content/schedule load.
       setInsightsLoading(true);
@@ -267,7 +269,9 @@ export function ContentWorkspace() {
       );
       setPool(trends.run?.pool || null);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "CMS gagal dimuat");
+      const message = error instanceof Error ? error.message : "CMS gagal dimuat";
+      setLoadError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -369,6 +373,11 @@ export function ContentWorkspace() {
   const usageReady = Number(usage.limit) > 0 && Number.isFinite(Number(usage.used));
   return (
     <div className="min-h-[60vh] text-[#F8F7F4]">
+      {loadError && (
+        <div role="alert" className="mx-4 mt-4 rounded-xl border border-[#7A2A36] bg-[#2A1418] px-4 py-3 text-sm text-[#FCA5A5] sm:mx-6 lg:mx-8">
+          <strong>Editorial belum bisa dimuat.</strong> {loadError}. Papan di bawah kosong sampai data berhasil dimuat. Jika akun ini bukan platform admin, minta akses ke tim.
+        </div>
+      )}
       <header className="flex flex-wrap items-center justify-between gap-4 px-4 pt-5 pb-3 sm:px-6 lg:px-8">
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-bold tracking-[-.02em]">Editorial</h1>
