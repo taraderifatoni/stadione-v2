@@ -35,7 +35,7 @@
 .m-footer { border-top: 1px solid var(--m-line); padding: 28px 20px 48px; color: var(--m-muted); font-size: 12px; }
 .m-footer-inner { max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
 @media (max-width: 767px) {
-  .merch-root .m-footer { padding-bottom: 84px; }
+  .merch-root .m-footer { padding-bottom: 28px; }
 }
 
 .m-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--m-ink); }
@@ -909,7 +909,7 @@ nav.m-tabs { background: #fff; border-bottom: 1px solid var(--line); padding-bot
     position: fixed;
     left: 0;
     right: 0;
-    bottom: calc(59px + env(safe-area-inset-bottom));
+    bottom: var(--app-nav-h, 0px);
     z-index: 45;
     display: flex;
     align-items: center;
@@ -968,10 +968,12 @@ nav.m-tabs { background: #fff; border-bottom: 1px solid var(--line); padding-bot
   }
 }
 
-/* At exact 768px viewport, Tailwind md:hidden hides BottomNav, so anchor sticky bar to bottom safe-area */
-@media (min-width: 768px) and (max-width: 768px) {
-  .m-studio-sticky-bar {
-    bottom: 0;
-    padding-bottom: calc(10px + env(safe-area-inset-bottom));
-  }
+/* Di 768px ke atas menu bawah tidak ada (--app-nav-h = 0), jadi bilah menempel di dasar layar. */
+@media (min-width: 768px) {
+  .m-studio-sticky-bar { bottom: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 }
+
+/* Tautan kaki halaman: pengganti sub-header Merch. */
+.m-footer-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.m-footer-links a { min-height: 44px; display: inline-flex; align-items: center; color: var(--m-ink-2); font-weight: 600; font-size: 13.5px; text-decoration: none; }
+.m-footer-links a:hover { text-decoration: underline; }

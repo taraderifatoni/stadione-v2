@@ -299,3 +299,27 @@ textarea:focus-visible, summary:focus-visible, [role="button"]:focus-visible, [t
 
 /* Cincin fokus brand kit v3 untuk kolom dan tombol formulir profil */
 .sd-field:focus-visible { outline: 2px solid #F8F7F4; outline-offset: 2px; }
+
+/* ===== Menu bawah HP (satu-satunya, dipasang di layout akar: GlobalBottomNav) =====
+   - Di HP (< 768px) selalu tampil, di semua halaman, kecuali halaman yang menandai diri `data-no-app-nav`
+     (admin, POS, konsol admin Merch, ruang kerja Juara; semuanya punya navigasi sendiri).
+   - --app-nav-h = tinggi menu + area aman. Bilah tombol melayang, pemandu, dialog, dan lembar bawah
+     memakai variabel ini agar tidak pernah menutupi atau tertutup menu. Di desktop nilainya 0. */
+:root { --app-nav-h: 0px; }
+.gbn { display: none; }
+@media (max-width: 767px) {
+  body:not(:has([data-no-app-nav])) { --app-nav-h: calc(59px + env(safe-area-inset-bottom)); padding-bottom: var(--app-nav-h); }
+  body:not(:has([data-no-app-nav])) .gbn { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; padding-bottom: env(safe-area-inset-bottom); }
+  /* Halaman layar penuh tidak boleh lebih tinggi dari ruang di atas menu. */
+  body:not(:has([data-no-app-nav])) .min-h-screen,
+  body:not(:has([data-no-app-nav])) .merch-root,
+  body:not(:has([data-no-app-nav])) .ju-auth,
+  body:not(:has([data-no-app-nav])) .ju-root { min-height: calc(100dvh - var(--app-nav-h)); }
+  /* Dialog, lembar bawah, dan laci berhenti tepat di atas menu. */
+  [data-slot="dialog-overlay"], [data-slot="sheet-overlay"], [data-slot="drawer-overlay"] { bottom: var(--app-nav-h); }
+  [data-slot="dialog-content"] { top: calc(50% - var(--app-nav-h) / 2); max-height: calc(100dvh - var(--app-nav-h) - 1.5rem); overflow-y: auto; }
+  [data-slot="sheet-content"][data-side="bottom"] { bottom: var(--app-nav-h); max-height: calc(100dvh - var(--app-nav-h) - 1rem); overflow-y: auto; }
+  [data-slot="drawer-viewport"] { bottom: var(--app-nav-h); }
+  /* Toast naik di atas menu. */
+  [data-sonner-toaster] { --mobile-offset-bottom: calc(var(--app-nav-h) + 8px); }
+}

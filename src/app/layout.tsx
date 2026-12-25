@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { Toaster } from "@/components/ui/sonner"
 import { Providers } from "./providers"
+import { GlobalBottomNav } from "@/components/shared/GlobalBottomNav"
 import "./globals.css"
 
 export const metadata: Metadata = {
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: `if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js')};` }} />
         <TooltipProvider>
           <Providers>{children}</Providers>
+          <GlobalBottomNav />
           <Toaster richColors closeButton />
         </TooltipProvider>
       </body>

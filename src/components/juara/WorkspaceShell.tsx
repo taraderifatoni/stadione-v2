@@ -74,7 +74,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const initial = (user?.email ?? "?").slice(0, 1).toUpperCase()
 
   return (
-    <div className="ju-shell">
+    <div className="ju-shell" data-no-app-nav>
       <aside className="ju-sidebar" data-collapsed={collapsed} aria-label="Navigasi desktop">
         <div className="ju-sidebar-top">
           <Link href="/juara" className="ju-brandmark" aria-label="Stadione JUARA">
