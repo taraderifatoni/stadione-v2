@@ -29,6 +29,54 @@ function buildBuyers(orders: any[]) {
   return [...map.values()].sort((a, b) => b.paidIdr - a.paidIdr)
 }
 
+/** Tabel pembeli Merch. Nama diambil dari /api/admin/people (khusus admin platform, hanya nama). */
+function BuyerTable({ buyers }: { buyers: Array<{ id: string; orders: number; paidIdr: number; last: string }> }) {
+  const [names, setNames] = useState<Record<string, string>>({})
+  const [nameState, setNameState] = useState<"idle" | "loading" | "failed" | "done">("idle")
+  const idsKey = buyers.map((b) => b.id).filter((id) => id !== "tanpa-id").join(",")
+  useEffect(() => {
+    if (!idsKey) return
+    let cancelled = false
+    setNameState("loading")
+    fetch(`/api/admin/people?ids=${idsKey}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((body: { names: Record<string, string> }) => {
+        if (cancelled) return
+        setNames(body.names || {})
+        setNameState("done")
+      })
+      .catch(() => { if (!cancelled) setNameState("failed") })
+    return () => { cancelled = true }
+  }, [idsKey])
+  return (
+    <div className="m-card m-stack">
+      <h2 className="m-h3" style={{ margin: 0 }}>Pelanggan Merch</h2>
+      <p className="m-small" style={{ color: "#9A99A1", margin: 0 }}>
+        Pembeli dari pesanan Merch, diurutkan dari total lunas terbesar. Hanya nama, tanpa email.
+        {nameState === "failed" && " Nama tidak bisa dimuat untuk akun ini, jadi yang tampil \"Tanpa nama\"."}
+      </p>
+      <div className="m-table-wrap">
+        <table className="m-table">
+          <thead><tr><th>Pembeli</th><th>Jumlah pesanan</th><th>Total lunas</th><th>Pesanan terakhir</th></tr></thead>
+          <tbody>
+            {buyers.map((b) => (
+              <tr key={b.id}>
+                <td style={{ fontWeight: 700 }}>
+                  {b.id === "tanpa-id" ? "Tanpa akun" : nameState === "loading" ? "Memuat…" : (names[b.id] || "Tanpa nama")}
+                </td>
+                <td>{b.orders}</td>
+                <td>{fmtIdr(b.paidIdr)}</td>
+                <td>{b.last ? fmtDate(b.last) : "-"}</td>
+              </tr>
+            ))}
+            {buyers.length === 0 && <tr><td colSpan={4}><div className="m-empty">Belum ada pembeli.</div></td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
 const PRODUCTION_STAGES: Array<{ state: string; label: string }> = [
   { state: "paid", label: "Lunas, siap produksi" },
   { state: "in_production", label: "Diproduksi" },
@@ -700,26 +748,7 @@ function MerchAdminConsole({ initialTab = "ikhtisar" }: { initialTab?: Tab }) {
       )}
 
       {tab === "pelanggan" && (
-        <div className="m-card m-stack">
-          <h2 className="m-h3" style={{ margin: 0 }}>Pelanggan Merch</h2>
-          <p className="m-small" style={{ color: "#9A99A1", margin: 0 }}>Pembeli dari pesanan. Nama belum tercatat di pesanan Merch, jadi yang tampil ID pembeli.</p>
-          <div className="m-table-wrap">
-            <table className="m-table">
-              <thead><tr><th>Pembeli</th><th>Pesanan</th><th>Total lunas</th><th>Pesanan terakhir</th></tr></thead>
-              <tbody>
-                {buyers.map((b) => (
-                  <tr key={b.id}>
-                    <td className="m-mono">{b.id === "tanpa-id" ? "Tanpa ID" : `${String(b.id).slice(0, 8)}…`}</td>
-                    <td>{b.orders}</td>
-                    <td>{fmtIdr(b.paidIdr)}</td>
-                    <td>{b.last ? fmtDate(b.last) : "-"}</td>
-                  </tr>
-                ))}
-                {buyers.length === 0 && <tr><td colSpan={4}><div className="m-empty">Belum ada pembeli.</div></td></tr>}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <BuyerTable buyers={buyers} />
       )}
       {tab === "pesanan" && (
         <div className="m-stack">
@@ -756,7 +785,7 @@ function MerchAdminConsole({ initialTab = "ikhtisar" }: { initialTab?: Tab }) {
             </div>
             ) : (
               <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
-                {[...vendors.map((v: any) => ({ key: v.id, label: v.name || "Vendor" })), { key: "_none", label: "Belum ditugaskan" }].map((col) => {
+                {[...vendors.map((v: any) => ({ key: v.id, label: v.name || "Vendor" })), { key: "_none", label: "Belum dibayar" }].map((col) => {
                   const items = orders.filter((o: any) => {
                     const pay = payouts.find((p: any) => p.order_id === o.id)
                     return col.key === "_none" ? !pay : pay?.vendor_id === col.key
