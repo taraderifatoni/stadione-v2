@@ -64,3 +64,31 @@
 .cs-topic { min-height: 64px; padding: 14px 16px; text-align: left; border-radius: 14px; border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; }
 .cs-topic:hover, .cs-topic:focus-visible { border-color: #84102D; outline: none; box-shadow: 0 0 0 2px rgba(132,16,45,.35); }
 .cs-group { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; margin: 16px 0 0; font-weight: 700; }
+
+/* Pemandu: kecil dan di pinggir, tidak menutupi tombol utama. Di HP ada di atas menu bawah. */
+.gd-fab { position: fixed; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 45; width: 44px; height: 44px; border-radius: 999px; border: 1px solid rgba(128,128,128,.45); background: rgba(16,16,16,.88); color: #F8F7F4; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; backdrop-filter: blur(6px); font: inherit; font-size: 14px; font-weight: 600; }
+.gd-fab-label { display: none; }
+.gd-panel { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; max-height: min(72vh, 560px); display: flex; flex-direction: column; background: #101010; color: #F8F7F4; border-radius: 16px 16px 0 0; border: 1px solid rgba(128,128,128,.35); box-shadow: 0 -8px 30px rgba(0,0,0,.35); padding-bottom: env(safe-area-inset-bottom); }
+.gd-head { padding: 12px 16px; border-bottom: 1px solid rgba(128,128,128,.28); }
+.gd-x { min-width: 44px; min-height: 44px; background: transparent; border: none; color: inherit; font-size: 16px; cursor: pointer; }
+.gd-body { flex: 1; overflow: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; min-height: 160px; }
+.gd-bot, .gd-me { max-width: 88%; padding: 10px 14px; border-radius: 14px; font-size: 14.5px; line-height: 1.5; }
+.gd-bot { align-self: flex-start; border: 1px solid rgba(128,128,128,.35); }
+.gd-me { align-self: flex-end; background: rgba(132,16,45,.35); border: 1px solid rgba(132,16,45,.6); }
+.gd-bot p, .gd-me p { margin: 0; }
+.gd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.gd-act { min-height: 44px; display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 10px; background: #84102D; color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; }
+.gd-nh { display: inline-block; margin-top: 8px; font-size: 12px; opacity: .7; color: inherit; text-decoration: underline; min-height: 24px; }
+.gd-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.gd-chip { min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(128,128,128,.5); background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+.gd-form { display: flex; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid rgba(128,128,128,.28); }
+.gd-input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(128,128,128,.5); background: #1B1B1E; color: inherit; font: inherit; font-size: 16px; }
+.gd-send { min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; background: #84102D; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.gd-send[disabled] { opacity: .5; }
+@media (min-width: 768px) {
+  .gd-fab { right: 24px; bottom: 24px; width: auto; padding: 0 16px 0 12px; }
+  .gd-fab-label { display: inline; }
+  .gd-panel { left: auto; right: 24px; bottom: 24px; width: 380px; border-radius: 16px; max-height: 560px; }
+}
+
+.gd-sub{font-size:11px;font-weight:500;opacity:.7;margin-top:1px}

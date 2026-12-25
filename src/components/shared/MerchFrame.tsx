@@ -5,6 +5,7 @@ import { ACCENTS } from "@/lib/design"
 import { PublicHeader } from "@/components/shared/PublicHeader"
 import { MerchSubnav } from "@/components/shared/MerchSubnav"
 import { BottomNav } from "@/components/shared/BottomNav"
+import { GuideLauncher } from "@/components/cs/GuideLauncher"
 
 /** Konsol admin Merch memakai kerangka admin Stadione, jadi header dan menu toko tidak tampil di sana. */
 export function MerchFrame({ children }: { children: React.ReactNode }) {
@@ -30,6 +31,7 @@ export function MerchFrame({ children }: { children: React.ReactNode }) {
             <span>Harga akhir muncul di penawaran sebelum kamu bayar.</span>
           </div>
         </footer>
+        <GuideLauncher />
         <div className="merch-bottom-nav fixed inset-x-0 bottom-0 z-50 md:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
           <BottomNav accent={ACCENTS.merch.accent} />
         </div>
