@@ -38,3 +38,13 @@ test("pemeriksaan: nomor ganda, ukuran kosong, nama panjang", () => {
   assert.equal(issues[2].length, 1)
   assert.equal(count, 4)
 })
+
+test("tabel dengan judul di atas baris kolom, nomor teks dan angka", () => {
+  const r = parseTableRows([
+    ["DAFTAR TIM FUTSAL ABC", "", ""], ["", "", ""], ["No", "Nama Pemain", "Size"],
+    ["007", "Budi", "L"], ["7", "Andi", "xxl"], ["'08", "Eko", "S"],
+  ])
+  assert.deepEqual(r.players, [
+    { name: "BUDI", number: "7", size: "L" }, { name: "ANDI", number: "7", size: "2XL" }, { name: "EKO", number: "8", size: "S" },
+  ])
+})

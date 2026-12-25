@@ -104,7 +104,9 @@ const COL_SIZE = /^(ukuran|size|uk|ukr)$/i
 /** Baris dari berkas Excel atau CSV. Memakai judul kolom bila ada, kalau tidak membaca tiap baris seperti tempelan. */
 export function parseTableRows(rows: CellRow[]): ImportResult {
   const trimmed = rows.slice(0, MAX_IMPORT_ROWS + 20).map(r => r.slice(0, 20).map(c => String(c ?? "").slice(0, 80)))
-  const head = trimmed[0] || []
+  // Judul tabel atau baris kosong boleh ada di atas; cari baris judul kolom di 10 baris pertama.
+  const at = Math.max(0, trimmed.slice(0, 10).findIndex(r => r.some(c => COL_NAME.test(c.trim()) || COL_NUM.test(c.trim()) || COL_SIZE.test(c.trim()))))
+  const head = trimmed[at] || []
   const iName = head.findIndex(c => COL_NAME.test(c.trim()))
   const iNum = head.findIndex(c => COL_NUM.test(c.trim()))
   const iSize = head.findIndex(c => COL_SIZE.test(c.trim()))
@@ -112,11 +114,11 @@ export function parseTableRows(rows: CellRow[]): ImportResult {
   const out: ImportedPlayer[] = []
   let skipped = 0
   let truncated = rows.length > MAX_IMPORT_ROWS + 20
-  for (const r of hasHeader ? trimmed.slice(1) : trimmed) {
+  for (const r of hasHeader ? trimmed.slice(at + 1) : trimmed) {
     let p: ImportedPlayer | null
     if (hasHeader) {
       const name = iName >= 0 ? cleanName(r[iName] || "") : ""
-      const num = iNum >= 0 ? NUMBER_RE.exec((r[iNum] || "").trim())?.[1]?.replace(/^0+(?=\d)/, "") || "" : ""
+      const num = iNum >= 0 ? NUMBER_RE.exec((r[iNum] || "").trim().replace(/^['`]+/, ""))?.[1]?.replace(/^0+(?=\d)/, "") || "" : ""
       const size = iSize >= 0 ? normalizeSize(r[iSize] || "") : ""
       p = name || num || size ? { name, number: num, size } : null
     } else p = parseCells(r)
