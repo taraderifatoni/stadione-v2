@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 import { adminEmails } from "@/lib/merch/roles"
 import { sendNotification } from "@/lib/notification/notify"
-import { topicById, firstResponseDue, type CsRefType } from "./topics"
+import { topicById, firstResponseDue, REF_STATUS_LABEL, fmtDay, fmtClock, type CsRefType } from "./topics"
 
 export type { CsConversation, CsActor } from "./access"
 export { canAccess, isStaffActor } from "./access"
@@ -137,7 +137,23 @@ export async function listForStaff(a: CsActor, f: { scope?: string; problem?: bo
   if (f.status === "aktif") q = q.neq("status", "resolved")
   else if (f.status) q = q.eq("status", f.status)
   const { data } = await q
-  return ((data ?? []) as CsConversation[]).filter((c) => c.requester_id !== a.userId && canAccess(a, c) === "staff")
+  const rows = ((data ?? []) as CsConversation[]).filter((c) => c.requester_id !== a.userId && canAccess(a, c) === "staff")
+  const names = await requesterNames(rows.map((r) => r.requester_id))
+  const now = Date.now()
+  // Urutan: lewat target dulu, lalu menunggu kami (target terdekat), lalu menunggu pelanggan, terakhir selesai.
+  const rank = (c: CsConversation) => c.status === "resolved" ? 3 : c.status === "waiting_customer" ? 2
+    : !c.first_responded_at && new Date(c.first_response_due_at).getTime() < now ? 0 : 1
+  return rows.map((c) => ({ ...c, requester_name: names.get(c.requester_id) ?? "Pelanggan" }))
+    .sort((x, y) => rank(x) - rank(y) || (rank(x) <= 1 ? +new Date(x.first_response_due_at) - +new Date(y.first_response_due_at) : +new Date(y.last_message_at) - +new Date(x.last_message_at)))
+}
+
+/** Nama depan saja untuk tim; pelanggan tanpa nama tersimpan disebut "Pelanggan". */
+export async function requesterNames(ids: string[]) {
+  const out = new Map<string, string>()
+  if (!ids.length) return out
+  const { data } = await createAdminClient().from("user_profiles").select("user_id, full_name").in("user_id", [...new Set(ids)])
+  for (const r of data ?? []) { const f = String(r.full_name ?? "").trim().split(/\s+/)[0]; if (f) out.set(r.user_id, f) }
+  return out
 }
 
 export async function listMine(userId: string) {
@@ -160,15 +176,15 @@ export async function refContext(c: CsConversation): Promise<{ title: string; ro
     const { data: b } = await db.from("bookings").select("booking_date, start_time, end_time, status, final_price, venues(name)").eq("id", c.ref_id).maybeSingle()
     if (!b) return null
     return { title: "Booking", rows: [
-      ["Venue", (b.venues as unknown as { name?: string } | null)?.name ?? "-"], ["Tanggal", String(b.booking_date)],
-      ["Jam", `${String(b.start_time).slice(0, 5)}-${String(b.end_time).slice(0, 5)}`], ["Status", String(b.status)], ["Total", rp(b.final_price)],
+      ["Venue", (b.venues as unknown as { name?: string } | null)?.name ?? "-"], ["Tanggal", fmtDay(String(b.booking_date))],
+      ["Jam", `${fmtClock(String(b.start_time))}-${fmtClock(String(b.end_time))}`], ["Status", REF_STATUS_LABEL[String(b.status)] ?? String(b.status)], ["Total", rp(b.final_price)],
     ] }
   }
   const { data: o } = await db.from("merch_orders").select("invoice, state, total_idr, created_at").eq("id", c.ref_id).maybeSingle()
   if (!o) return null
   const vendor = c.vendor_id ? (await db.from("merch_vendors").select("name").eq("id", c.vendor_id).maybeSingle()).data?.name : null
   return { title: "Pesanan jersey", rows: [
-    ["Nomor", `…${String(o.invoice ?? "").slice(-6)}`], ["Status", String(o.state)], ["Total", rp(o.total_idr)],
-    ["Dipesan", new Date(o.created_at).toLocaleDateString("id-ID")], ["Mitra produksi", vendor ?? "belum ditentukan"],
+    ["Nomor", `…${String(o.invoice ?? "").slice(-6)}`], ["Status", REF_STATUS_LABEL[String(o.state)] ?? String(o.state)], ["Total", rp(o.total_idr)],
+    ["Dipesan", new Date(o.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" })], ["Mitra produksi", vendor ?? "belum ditentukan"],
   ] }
 }

@@ -1,29 +1,30 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { CS_STATUS_LABEL, replyPromise, topicById } from "@/lib/cs/topics"
+import { CANNED_REPLIES, CS_STATUS_LABEL, REPLY_NOTE, fmtWib } from "@/lib/cs/topics"
 import "./cs.css"
 
 interface Msg { id: string; sender_role: "customer" | "staff" | "bot"; body: string; created_at: string }
 interface Conv { id: string; subject: string; topic: string; status: keyof typeof CS_STATUS_LABEL; csat: number | null; first_response_due_at: string; first_responded_at: string | null }
-
-const fmt = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+type Ctx = { title: string; rows: [string, string][] } | null
 
 /** Percakapan satu pertanyaan. staff=true: tampilan tim (admin/mitra), selain itu tampilan pelanggan. */
-export function CsThread({ id, staff = false, onContext }: { id: string; staff?: boolean; onContext?: (c: { title: string; rows: [string, string][] } | null) => void }) {
+export function CsThread({ id, staff = false, onContext }: { id: string; staff?: boolean; onContext?: (c: Ctx) => void }) {
   const [conv, setConv] = useState<Conv | null>(null)
   const [msgs, setMsgs] = useState<Msg[]>([])
+  const [name, setName] = useState("")
   const [text, setText] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [missing, setMissing] = useState(false)
+  const [now, setNow] = useState(0)
   const endRef = useRef<HTMLDivElement>(null)
 
   const load = useCallback(async () => {
     const r = await fetch(`/api/cs/conversations/${id}`)
     if (!r.ok) { setMissing(true); return }
     const j = await r.json()
-    setConv(j.conversation); setMsgs(j.messages); onContext?.(j.context ?? null)
+    setConv(j.conversation); setMsgs(j.messages); setName(j.requesterName ?? ""); setNow(Date.now()); onContext?.(j.context ?? null)
   }, [id, onContext])
 
   useEffect(() => { const t0 = setTimeout(load, 0); const t = setInterval(load, 20000); return () => { clearTimeout(t0); clearInterval(t) } }, [load])
@@ -40,17 +41,18 @@ export function CsThread({ id, staff = false, onContext }: { id: string; staff?:
   if (missing) return <p className="cs-sub">Percakapan tidak ditemukan.</p>
   if (!conv) return <p className="cs-sub">Memuat…</p>
   const mine = staff ? "staff" : "customer"
-  const late = !conv.first_responded_at && conv.status !== "resolved" && new Date(conv.first_response_due_at) < new Date()
+  const late = !conv.first_responded_at && conv.status !== "resolved" && now > 0 && new Date(conv.first_response_due_at).getTime() < now
 
   return (
-    <div>
+    <div className="cs-wrap">
       <div className="cs-row">
         <div>
           <h2 className="cs-h">{conv.subject}</h2>
           <p className="cs-sub">
+            {staff && <>{name || "Pelanggan"} · </>}
             <span className={`cs-badge cs-badge-${conv.status}`}>{CS_STATUS_LABEL[conv.status]}</span>
             {late && staff && <> <span className="cs-badge cs-badge-late">Lewat target balasan</span></>}
-            {!staff && !conv.first_responded_at && conv.status === "open" && <> {replyPromise(topicById(conv.topic)?.replyHours ?? 24)}</>}
+            {!staff && !conv.first_responded_at && conv.status === "open" && <> {REPLY_NOTE}</>}
           </p>
         </div>
         {conv.status !== "resolved"
@@ -62,7 +64,7 @@ export function CsThread({ id, staff = false, onContext }: { id: string; staff?:
         {msgs.map((m) => (
           <div key={m.id} className={`cs-msg ${m.sender_role === mine ? "cs-msg-mine" : "cs-msg-other"}`}>
             {m.body}
-            <span className="cs-msg-time">{m.sender_role === "customer" ? (staff ? "Pelanggan" : "Anda") : "Tim Stadione"} · {fmt(m.created_at)}</span>
+            <span className="cs-msg-time">{m.sender_role === "customer" ? (staff ? name || "Pelanggan" : "Anda") : "Tim Stadione"} · {fmtWib(m.created_at)}</span>
           </div>
         ))}
         <div ref={endRef} />
@@ -81,11 +83,17 @@ export function CsThread({ id, staff = false, onContext }: { id: string; staff?:
       )}
 
       {conv.status !== "resolved" && (
-        <form onSubmit={async (e) => { e.preventDefault(); if (text.trim() && (await call(`/api/cs/conversations/${id}/messages`, "POST", { body: text }))) setText("") }}>
-          <label className="cs-label" htmlFor="cs-reply">{staff ? "Balasan untuk pelanggan" : "Tulis pesan"}</label>
+        <form className={`cs-composer${staff ? "" : " cs-composer-cust"}`} onSubmit={async (e) => { e.preventDefault(); if (text.trim() && (await call(`/api/cs/conversations/${id}/messages`, "POST", { body: text }))) setText("") }}>
+          {staff && (
+            <select className="cs-field" aria-label="Balasan siap pakai" value="" onChange={(e) => { const t = CANNED_REPLIES[Number(e.target.value)]?.text; if (t) setText(t) }}>
+              <option value="">Balasan siap pakai (boleh diubah)…</option>
+              {CANNED_REPLIES.map((c, i) => <option key={c.label} value={i}>{c.label}</option>)}
+            </select>
+          )}
+          <label className="cs-label" htmlFor="cs-reply">{staff ? `Balasan untuk ${name || "pelanggan"}` : "Tulis pesan"}</label>
           <textarea id="cs-reply" className="cs-field" rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
           {error && <p className="cs-err" role="alert">{error}</p>}
-          <p><button className="cs-btn" disabled={busy || !text.trim()}>Kirim</button></p>
+          <p style={{ margin: "8px 0 0" }}><button className="cs-btn" disabled={busy || !text.trim()}>Kirim</button></p>
         </form>
       )}
       {conv.status === "resolved" && error && <p className="cs-err" role="alert">{error}</p>}

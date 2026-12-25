@@ -2,11 +2,11 @@
 
 import { Fragment, useCallback, useEffect, useState } from "react"
 import { C } from "@/lib/design"
-import { CS_SCOPE_LABEL, CS_STATUS_LABEL } from "@/lib/cs/topics"
+import { CS_SCOPE_LABEL, CS_STATUS_LABEL, fmtWib } from "@/lib/cs/topics"
 import { CsThread } from "./CsThread"
 import "./cs.css"
 
-interface Row { id: string; subject: string; scope: "venue" | "merch" | "umum"; status: keyof typeof CS_STATUS_LABEL; is_problem: boolean; first_response_due_at: string; first_responded_at: string | null; last_message_at: string }
+interface Row { id: string; requester_name?: string; subject: string; scope: "venue" | "merch" | "umum"; status: keyof typeof CS_STATUS_LABEL; is_problem: boolean; first_response_due_at: string; first_responded_at: string | null; last_message_at: string }
 type Ctx = { title: string; rows: [string, string][] } | null
 
 /**
@@ -38,9 +38,9 @@ export function CsInbox({ initialScope = "", problemOnly = false, selectedId = n
   const late = (r: Row) => !r.first_responded_at && r.status !== "resolved" && new Date(r.first_response_due_at).getTime() < now
 
   return (
-    <div style={{ color: C.text }}>
-      <h1 style={{ fontSize: 22, margin: "0 0 4px" }}>{title}</h1>
-      <p className="cs-sub">Satu antrean untuk venue dan Merch. Setiap percakapan sudah terhubung ke booking atau pesanannya.</p>
+    <div style={{ color: C.text, padding: "20px 24px" }}>
+      <h1 style={{ fontSize: 22, fontWeight: 700, margin: "0 0 4px" }}>{title}</h1>
+      <p className="cs-sub">Diurutkan dari yang paling mendesak. Setiap percakapan sudah terhubung ke booking atau pesanannya.</p>
       <div className="cs-chips" role="group" aria-label="Filter">
         {!initialScope && [["", "Semua"], ["venue", "Venue"], ["merch", "Merch"], ["umum", "Umum"]].map(([v, l]) => (
           <button key={v} className="cs-chip" aria-pressed={scope === v} onClick={() => setScope(v)}>{l}</button>
@@ -64,7 +64,7 @@ export function CsInbox({ initialScope = "", problemOnly = false, selectedId = n
                   <span className={`cs-badge cs-badge-${r.status}`}>{CS_STATUS_LABEL[r.status]}</span>
                 </span>
               </div>
-              <p className="cs-sub">{CS_SCOPE_LABEL[r.scope]} · {new Date(r.last_message_at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
+              <p className="cs-sub">{r.requester_name ?? "Pelanggan"} · {CS_SCOPE_LABEL[r.scope]} · {fmtWib(r.last_message_at)}</p>
             </button>
           ))}
         </section>

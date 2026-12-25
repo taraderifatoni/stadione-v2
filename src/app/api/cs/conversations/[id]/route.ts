@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { getSessionUser } from "@/lib/require-platform-admin"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { csActor, canAccess, getConversation, readerDb, refContext } from "@/lib/cs/service"
+import { csActor, canAccess, getConversation, readerDb, refContext, requesterNames } from "@/lib/cs/service"
 import { sameOrigin } from "@/lib/merch/http"
 
 export const runtime = "nodejs"
@@ -16,7 +16,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!conv || !role) return NextResponse.json({ error: "Tidak ditemukan" }, { status: 404 })
   const { data: messages } = await (await readerDb(actor)).from("stadione_cs_messages")
     .select("id, sender_role, body, created_at").eq("conversation_id", id).order("created_at")
-  return NextResponse.json({ conversation: conv, messages: messages ?? [], viewer: role, context: await refContext(conv) })
+  return NextResponse.json({ conversation: conv, messages: messages ?? [], viewer: role, context: await refContext(conv), requesterName: role === "staff" ? ((await requesterNames([conv.requester_id])).get(conv.requester_id) ?? "Pelanggan") : undefined })
 }
 
 /** action: resolve | reopen (pelanggan atau staf), csat (pelanggan, 1-5), assign (staf, ke diri sendiri). */

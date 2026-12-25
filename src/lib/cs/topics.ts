@@ -43,7 +43,38 @@ export function firstResponseDue(topic: CsTopic, from = new Date()): Date {
   return new Date(from.getTime() + topic.replyHours * 3_600_000)
 }
 
-/** Kalimat janji balasan untuk pelanggan. */
-export function replyPromise(hours: number): string {
-  return hours <= 2 ? "Biasanya kami balas dalam 2 jam." : hours < 24 ? `Kami usahakan balas dalam ${hours} jam.` : "Kami balas paling lambat 1 hari."
+/** Janji ke pelanggan. Target jam (replyHours) hanya untuk internal, belum dijanjikan ke publik. */
+export const REPLY_NOTE = "Kami kabari lewat notifikasi dan email begitu dibalas."
+
+/** Label ramah untuk status booking dan pesanan jersey. */
+export const REF_STATUS_LABEL: Record<string, string> = {
+  pending: "Menunggu pembayaran", paid: "Dibayar", confirmed: "Terkonfirmasi", ongoing: "Berlangsung",
+  completed: "Selesai", cancelled: "Dibatalkan", refunded: "Dikembalikan", quoted: "Penawaran", creating: "Diproses",
+  expired: "Kedaluwarsa",
 }
+
+const WIB = "Asia/Jakarta"
+/** "25 Des, 08.30 WIB" untuk waktu kejadian (stempel waktu server). */
+export function fmtWib(iso: string): string {
+  const d = new Date(iso)
+  const date = d.toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: WIB })
+  const time = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: WIB }).replace(":", ".")
+  return `${date}, ${time} WIB`
+}
+/** "Min, 27 Des" untuk tanggal kalender (YYYY-MM-DD), tanpa geser zona waktu. */
+export function fmtDay(ymd: string): string {
+  const d = new Date(`${ymd}T00:00:00Z`)
+  return d.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })
+}
+export const fmtClock = (t: string) => t.slice(0, 5).replace(":", ".")
+
+/** Balasan siap pakai untuk tim; dipilih lalu boleh diubah sebelum dikirim. */
+export const CANNED_REPLIES: { label: string; text: string }[] = [
+  { label: "Menerima dan mengecek", text: "Terima kasih sudah memberi tahu. Kami cek sekarang dan kabari Anda secepatnya." },
+  { label: "Pembayaran sudah masuk", text: "Pembayaran Anda sudah kami terima dan booking sudah kami konfirmasi. Mohon maaf atas keterlambatannya." },
+  { label: "Minta bukti pembayaran", text: "Boleh kirimkan tangkapan layar bukti pembayaran Anda di sini? Kami cocokkan dengan data kami." },
+  { label: "Jadwal pengganti", text: "Mohon maaf jadwal tersebut sudah terisi. Kami carikan jadwal pengganti di hari yang sama atau pengembalian dana penuh, mana yang Anda pilih?" },
+  { label: "Maaf barang cacat", text: "Mohon maaf atas barang yang tidak sesuai. Kami sudah teruskan ke mitra produksi untuk perbaikan atau penggantian dan kabari Anda begitu ada kepastian." },
+  { label: "Pesanan sedang diproduksi", text: "Pesanan Anda sedang dalam proses produksi. Kami kabari lewat notifikasi begitu siap dikirim." },
+  { label: "Sudah beres", text: "Masalah ini sudah kami tangani. Kalau masih ada yang kurang pas, balas pesan ini ya." },
+]
