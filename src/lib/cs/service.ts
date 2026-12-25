@@ -150,3 +150,25 @@ export async function getConversation(id: string, a: CsActor) {
   const { data } = await (await readerDb(a)).from("stadione_cs_conversations").select("*").eq("id", id).maybeSingle()
   return (data as CsConversation | null) ?? null
 }
+
+/** Ringkasan booking/pesanan yang dibicarakan, untuk panel samping tim. Tanpa nama atau kontak pelanggan. */
+export async function refContext(c: CsConversation): Promise<{ title: string; rows: [string, string][] } | null> {
+  if (!c.ref_id) return null
+  const db = createAdminClient()
+  const rp = (n: number) => `Rp ${Number(n).toLocaleString("id-ID")}`
+  if (c.ref_type === "booking") {
+    const { data: b } = await db.from("bookings").select("booking_date, start_time, end_time, status, final_price, venues(name)").eq("id", c.ref_id).maybeSingle()
+    if (!b) return null
+    return { title: "Booking", rows: [
+      ["Venue", (b.venues as unknown as { name?: string } | null)?.name ?? "-"], ["Tanggal", String(b.booking_date)],
+      ["Jam", `${String(b.start_time).slice(0, 5)}-${String(b.end_time).slice(0, 5)}`], ["Status", String(b.status)], ["Total", rp(b.final_price)],
+    ] }
+  }
+  const { data: o } = await db.from("merch_orders").select("invoice, state, total_idr, created_at").eq("id", c.ref_id).maybeSingle()
+  if (!o) return null
+  const vendor = c.vendor_id ? (await db.from("merch_vendors").select("name").eq("id", c.vendor_id).maybeSingle()).data?.name : null
+  return { title: "Pesanan jersey", rows: [
+    ["Nomor", `…${String(o.invoice ?? "").slice(-6)}`], ["Status", String(o.state)], ["Total", rp(o.total_idr)],
+    ["Dipesan", new Date(o.created_at).toLocaleDateString("id-ID")], ["Mitra produksi", vendor ?? "belum ditentukan"],
+  ] }
+}

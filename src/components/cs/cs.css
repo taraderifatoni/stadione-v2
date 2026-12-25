@@ -15,7 +15,7 @@
 .cs-badge-open { border-color: #C9962B; color: #C9962B; }
 .cs-badge-waiting_customer { border-color: #3E7BC4; color: #3E7BC4; }
 .cs-badge-resolved { border-color: #16794A; color: #16794A; }
-.cs-badge-late { border-color: #C8102E; color: #C8102E; }
+.cs-badge-late { border-color: #FF304F; color: #FF304F; }
 .cs-thread { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
 .cs-msg { max-width: 86%; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(128,128,128,.28); white-space: pre-wrap; word-break: break-word; font-size: 15px; }
 .cs-msg-mine { align-self: flex-end; background: rgba(132,16,45,.16); border-color: rgba(132,16,45,.45); }
@@ -25,3 +25,21 @@
 .cs-qa summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .cs-qa p { margin: 0 0 12px; font-size: 14px; line-height: 1.55; opacity: .88; }
 .cs-err { color: #C8102E; font-size: 13px; margin: 8px 0 0; }
+
+/* Kotak masuk tim: tiga kolom di layar lebar (daftar | percakapan | pesanan terkait), satu kolom di HP. */
+.cs-inbox { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+.cs-inbox-list, .cs-inbox-main, .cs-inbox-side { min-width: 0; }
+.cs-inbox[data-sel="1"] .cs-inbox-list { display: none; }
+.cs-inbox[data-sel="0"] .cs-inbox-main, .cs-inbox[data-sel="0"] .cs-inbox-side { display: none; }
+.cs-back { display: inline-flex; margin-bottom: 8px; }
+.cs-sel { outline: 2px solid #84102D; }
+@media (min-width: 1100px) {
+  .cs-inbox { grid-template-columns: 340px minmax(0, 1fr) 280px; }
+  .cs-inbox[data-sel] .cs-inbox-list, .cs-inbox[data-sel] .cs-inbox-main, .cs-inbox[data-sel] .cs-inbox-side { display: block; }
+  .cs-inbox-list { max-height: calc(100vh - 220px); overflow: auto; }
+  .cs-back { display: none; }
+  .cs-empty-main { display: block !important; }
+}
+.cs-empty-main { display: none; opacity: .65; padding: 40px 0; text-align: center; }
+.cs-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 8px 0 0; font-size: 14px; }
+.cs-dl dt { opacity: .65; } .cs-dl dd { margin: 0; text-align: right; }

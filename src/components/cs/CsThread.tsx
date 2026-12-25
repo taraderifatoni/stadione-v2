@@ -10,7 +10,7 @@ interface Conv { id: string; subject: string; topic: string; status: keyof typeo
 const fmt = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
 
 /** Percakapan satu pertanyaan. staff=true: tampilan tim (admin/mitra), selain itu tampilan pelanggan. */
-export function CsThread({ id, staff = false }: { id: string; staff?: boolean }) {
+export function CsThread({ id, staff = false, onContext }: { id: string; staff?: boolean; onContext?: (c: { title: string; rows: [string, string][] } | null) => void }) {
   const [conv, setConv] = useState<Conv | null>(null)
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [text, setText] = useState("")
@@ -23,8 +23,8 @@ export function CsThread({ id, staff = false }: { id: string; staff?: boolean })
     const r = await fetch(`/api/cs/conversations/${id}`)
     if (!r.ok) { setMissing(true); return }
     const j = await r.json()
-    setConv(j.conversation); setMsgs(j.messages)
-  }, [id])
+    setConv(j.conversation); setMsgs(j.messages); onContext?.(j.context ?? null)
+  }, [id, onContext])
 
   useEffect(() => { const t0 = setTimeout(load, 0); const t = setInterval(load, 20000); return () => { clearTimeout(t0); clearInterval(t) } }, [load])
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }) }, [msgs.length])
