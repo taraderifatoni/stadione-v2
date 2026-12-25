@@ -12,6 +12,7 @@ import {
   formatRupiah,
   formatShortTime,
 } from "@/components/admin/admin-helpers"
+import { withCourtName } from "@/lib/admin/booking-courts"
 import {
   AdminEmptyState,
   AdminLoadingState,
@@ -42,7 +43,7 @@ export default function WorkspaceReports() {
     Promise.all([
       supabase
         .from("bookings")
-        .select("*, courts(name)")
+        .select("*, court_slots(courts(name))")
         .eq("venue_id", vid)
         .order("booking_date", { ascending: false })
         .limit(30),
@@ -53,7 +54,7 @@ export default function WorkspaceReports() {
         .order("created_at", { ascending: false })
         .limit(10),
     ]).then(([b, s]) => {
-      setBookings(Array.isArray(b.data) ? (b.data as ReportBookingRow[]) : [])
+      setBookings(Array.isArray(b.data) ? (b.data as Array<Record<string, unknown>>).map((row) => withCourtName(row) as unknown as ReportBookingRow) : [])
       setShiftCount(Array.isArray(s.data) ? s.data.length : 0)
       setLoading(false)
     })
