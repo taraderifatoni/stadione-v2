@@ -1,6 +1,8 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { Suspense, useEffect, useMemo, useState } from "react"
+import { useSearchParams } from "next/navigation"
+import { SegmentTabs } from "@/components/admin/SegmentTabs"
 import { createClient } from "@/lib/supabase/client"
 import { formatDateId, formatRupiah } from "@/components/admin/admin-helpers"
 import { AdminDataTable, AdminErrorBanner, AdminLoadingState, AdminPageHeader, type AdminColumn } from "@/components/admin/AdminUI"
@@ -10,11 +12,13 @@ type MemberRow = { id: string; user_id: string | null; status: string | null; en
 
 const PAID_BOOKING = ["paid", "confirmed", "completed"]
 
-export default function AdminCustomers() {
+function CustomersView() {
   const [bookers, setBookers] = useState<BookerRow[]>([])
   const [members, setMembers] = useState<MemberRow[]>([])
   const [names, setNames] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
+  const searchParams = useSearchParams()
+  const [section, setSection] = useState<"pemesan" | "member">(searchParams.get("tab") === "member" ? "member" : "pemesan")
   const [error, setError] = useState("")
 
   useEffect(() => {
@@ -71,15 +75,22 @@ export default function AdminCustomers() {
   return (
     <div style={{ padding: "20px 24px 40px" }}>
       <AdminPageHeader title="Pelanggan" subtitle="Pemesan lapangan dan member di semua venue" />
+      <SegmentTabs active={section} onSelect={(k) => setSection(k as "pemesan" | "member")} tabs={[{ key: "pemesan", label: "Pemesan lapangan" }, { key: "member", label: "Member" }]} />
       {error && <AdminErrorBanner message={error} />}
       {loading ? <AdminLoadingState label="Memuat pelanggan…" count={3} /> : (
         <>
-          <h2 style={{ fontSize: 16, fontWeight: 700, margin: "0 0 10px" }}>Pemesan lapangan</h2>
-          <AdminDataTable columns={bookerColumns} rows={bookers.map((b) => ({ ...b, id: b.userId }))} emptyText="Belum ada pemesan." maxHeight="calc(50vh)" />
-          <h2 style={{ fontSize: 16, fontWeight: 700, margin: "24px 0 10px" }}>Member</h2>
-          <AdminDataTable columns={memberColumns} rows={members} emptyText="Belum ada member." maxHeight="calc(50vh)" />
+          {section === "pemesan" ? (
+            <AdminDataTable columns={bookerColumns} rows={bookers.map((b) => ({ ...b, id: b.userId }))} emptyText="Belum ada pemesan." maxHeight="calc(70vh)" />
+          ) : (
+            <AdminDataTable columns={memberColumns} rows={members} emptyText="Belum ada member." maxHeight="calc(70vh)" />
+          )}
         </>
       )}
     </div>
   )
+}
+
+
+export default function AdminCustomers() {
+  return <Suspense fallback={null}><CustomersView /></Suspense>
 }

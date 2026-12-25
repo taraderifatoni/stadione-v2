@@ -89,14 +89,23 @@ export type Tab = "ikhtisar" | "vendor" | "sponsor" | "lisensi" | "toko" | "refu
 const ROLE_OPTIONS = ["buyer", "vendor_owner", "vendor_operator", "vendor_finance", "admin", "auditor", "creator", "sponsor", "store_owner"]
 const VENDOR_ROLES = ["vendor_owner", "vendor_operator", "vendor_finance"]
 
-function MerchAdminConsole({ initialTab = "ikhtisar" }: { initialTab?: Tab }) {
+const SECTION_TITLES: Partial<Record<Tab | "lainnya", { title: string; subtitle: string }>> = {
+  ikhtisar: { title: "Konsol Merch", subtitle: "Ringkasan operasi Merch: pesanan, vendor, refund, dan audit" },
+  vendor: { title: "Vendor", subtitle: "Vendor produksi, status verifikasi, dan layanan yang ditawarkan" },
+  pesanan: { title: "Pesanan & produksi", subtitle: "Pesanan lunas sampai diterima, per tahap atau per vendor" },
+  pelanggan: { title: "Pelanggan Merch", subtitle: "Pembeli Merch dan total pembelian lunas" },
+  refund: { title: "Refund & sengketa", subtitle: "Permintaan refund dan sengketa yang perlu diputuskan" },
+  lainnya: { title: "Lainnya", subtitle: "Sponsor, lisensi desain, toko, peran akses, dan audit" },
+}
+
+function MerchAdminConsole({ initialTab = "ikhtisar" }: { initialTab?: Tab | "lainnya" }) {
   const { me, loading: meLoading } = useMe()
   const { notice, show } = useNotice()
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [busy, setBusy] = useState("")
-  const [tab, setTab] = useState<Tab>(initialTab)
+  const [tab, setTab] = useState<Tab>(initialTab === "lainnya" ? "sponsor" : initialTab)
   const [prodView, setProdView] = useState<"tahap" | "vendor">("tahap")
 
   const [selectedUser, setSelectedUser] = useState<{ id: string; name: string; email: string } | null>(null)
@@ -226,8 +235,8 @@ function MerchAdminConsole({ initialTab = "ikhtisar" }: { initialTab?: Tab }) {
   return (
     <div className="m-wrap">
       <AdminPageHeader
-        title="Konsol Merch"
-        subtitle="Operasi admin Merch: pesanan, vendor, refund, dan audit"
+        title={(SECTION_TITLES[initialTab] || SECTION_TITLES.ikhtisar)!.title}
+        subtitle={(SECTION_TITLES[initialTab] || SECTION_TITLES.ikhtisar)!.subtitle}
         actions={
           <>
             <button type="button" className="m-btn" disabled={busy === "reload"} onClick={async () => { setBusy("reload"); await load(); setBusy("") }}>Muat ulang</button>
@@ -243,6 +252,7 @@ function MerchAdminConsole({ initialTab = "ikhtisar" }: { initialTab?: Tab }) {
       {error && <div style={{ marginBottom: 12 }}><Alert kind="error">{error}</Alert></div>}
       {!isAdmin && <Alert kind="info">Mode auditor: seluruh data dapat dilihat, aksi perubahan dinonaktifkan.</Alert>}
 
+      {initialTab === "ikhtisar" && (<>
       <div className="m-grid m-grid-metrics" style={{ marginBottom: 14 }}>
         {[
           ["Pembayaran belum cocok", metrics.reconcile_open], ["Refund diminta", metrics.refunds_requested],
@@ -267,18 +277,20 @@ function MerchAdminConsole({ initialTab = "ikhtisar" }: { initialTab?: Tab }) {
         ))}
       </div>
 
+      </>)}
+      {initialTab === "lainnya" && (
       <div className="m-tabs" role="tablist">
         {([
-          ["ikhtisar", "Ikhtisar"], ["vendor", `Vendor (${metrics.vendors_pending || 0})`], ["sponsor", `Sponsor (${metrics.proposals_pending || 0})`],
+          ["sponsor", `Sponsor (${metrics.proposals_pending || 0})`],
           ["lisensi", `Lisensi (${licenses.filter((l: any) => l.status === "pending").length})`], ["toko", `Toko (${stores.filter((s: any) => s.moderation === "pending").length})`],
-          ["refund", `Refund & Sengketa (${metrics.refunds_requested || 0}/${metrics.disputes_open || 0})`], ["peran", "Peran"],
-          ["pesanan", "Pesanan & Payout"], ["pelanggan", "Pelanggan"], ["audit", "Audit & Retensi"],
+          ["peran", "Peran"], ["audit", "Audit & Retensi"],
         ] as const).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className="m-tab" data-active={tab === k} onClick={() => setTab(k as Tab)}>{label}</button>
         ))}
       </div>
+      )}
 
-      {tab === "ikhtisar" && (
+      {tab === "ikhtisar" && initialTab === "ikhtisar" && (
         <div className="m-grid m-grid-2" style={{ alignItems: "start" }}>
           <div className="m-card m-stack">
             <div className="m-row-between">
@@ -937,8 +949,8 @@ function MerchAdminConsole({ initialTab = "ikhtisar" }: { initialTab?: Tab }) {
   )
 }
 
-/** Satu konsol Merch untuk semua halaman Merch admin; initialTab menentukan tab yang dibuka. */
-export function MerchAdminView({ initialTab }: { initialTab?: Tab }) {
+/** Satu komponen untuk semua halaman Merch admin; initialTab menentukan halaman dan isinya. */
+export function MerchAdminView({ initialTab }: { initialTab?: Tab | "lainnya" }) {
   return (
     <AdminShell>
       <div className="merch-admin-dark">

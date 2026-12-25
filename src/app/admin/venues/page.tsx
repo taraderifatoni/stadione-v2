@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { Building2, ClipboardCheck, Search } from "lucide-react"
 import { C } from "@/lib/design"
+import { SegmentTabs } from "@/components/admin/SegmentTabs"
 import {
   type VenueListItem,
   buildWorkspaceHref,
@@ -43,7 +44,8 @@ export default function AdminVenues() {
 
   return (
     <div style={{ padding: "20px 24px 40px" }}>
-      <AdminPageHeader title="Kelola Venue" subtitle={`${venues.length.toLocaleString("id-ID")} venue terdaftar`} />
+      <AdminPageHeader title="Mitra" subtitle={`${venues.length.toLocaleString("id-ID")} venue terdaftar`} />
+      <SegmentTabs active="daftar" tabs={[{ key: "pengajuan", label: "Pengajuan", href: "/admin/venue-applications" }, { key: "daftar", label: "Daftar venue" }]} />
       <div
         style={{
           display: "flex",
