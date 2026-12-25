@@ -47,3 +47,17 @@ export function guardPublicHost(host: string | null | undefined, pathname: strin
   if (!PUBLIC_HOSTS.has(normalizeHost(host))) return { action: "not_found" }
   return { action: "redirect", location: `https://${target}${pathname}${search}` }
 }
+
+/** Path di host admin yang tetap dilayani apa adanya (bukan diberi awalan /admin). */
+export const ADMIN_HOST_PASSTHROUGH = ["/merch/admin", "/merch/my"] as const
+
+/**
+ * Path internal untuk request di host admin, atau null jika path dilayani apa adanya.
+ * Dipakai proxy agar setiap tautan menu admin menuju halaman yang ada.
+ */
+export function adminHostRewrite(pathname: string): string | null {
+  if (pathname.startsWith("/admin")) return null
+  if (pathname === "/login" || pathname === "/register" || pathname === "/notifications") return null
+  if (ADMIN_HOST_PASSTHROUGH.some((p) => pathname === p || pathname.startsWith(p + "/"))) return null
+  return "/admin" + pathname
+}

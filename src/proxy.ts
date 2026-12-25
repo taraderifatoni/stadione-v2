@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { isJuaraProtected, legacyJuaraRedirect, resolveJuaraPath } from "./lib/juara/routing"
-import { classifyHost, guardPublicHost } from "./lib/host-routing"
+import { adminHostRewrite, classifyHost, guardPublicHost } from "./lib/host-routing"
 
 const SKIP = ["/_next/", "/api/", "/favicon", "/manifest", "/sw.js", "/.well-known", "/404"]
 
@@ -55,9 +55,12 @@ export function proxy(request: NextRequest) {
     url.pathname = "/pos" + url.pathname
     return NextResponse.rewrite(url)
   }
-  if (isAdmin && !url.pathname.startsWith("/admin") && url.pathname !== "/login" && url.pathname !== "/register" && url.pathname !== "/notifications" && !shouldSkip(url.pathname)) {
-    url.pathname = "/admin" + url.pathname
-    return NextResponse.rewrite(url)
+  if (isAdmin && !shouldSkip(url.pathname)) {
+    const rewritten = adminHostRewrite(url.pathname)
+    if (rewritten) {
+      url.pathname = rewritten
+      return NextResponse.rewrite(url)
+    }
   }
 
   return NextResponse.next()

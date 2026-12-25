@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { createClient } from "@/lib/supabase/client"
 import { C } from "@/lib/design"
 import { formatClock, formatDayShort, formatRupiah } from "@/components/admin/admin-helpers"
 import { AdminColumn, AdminDataTable, AdminErrorBanner, AdminLoadingState, AdminPageHeader, AdminStatusBadge } from "@/components/admin/AdminUI"
@@ -33,18 +32,15 @@ export default function AdminBookings() {
   const [focusId] = useState(() => (typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("booking") || ""))
 
   useEffect(() => {
-    const supabase = createClient()
-    const todayWib = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())
-    supabase
-      .from("bookings")
-      .select("id, user_id, booking_date, start_time, end_time, final_price, status, courts(name), venues(name, slug)")
-      .gte("booking_date", todayWib)
-      .order("booking_date", { ascending: true })
-      .order("start_time", { ascending: true })
-      .limit(300)
-      .then(({ data, error: err }) => {
-        if (err) setError("Gagal memuat booking. Muat ulang halaman.")
-        const rows = Array.isArray(data) ? (data as AdminBookingRow[]) : []
+    let live = true
+    fetch("/api/admin/bookings")
+      .then(async (r) => {
+        if (!r.ok) throw new Error(String(r.status))
+        return (await r.json()) as { bookings: AdminBookingRow[] }
+      })
+      .then((body) => {
+        if (!live) return
+        const rows = Array.isArray(body.bookings) ? body.bookings : []
         rows.sort((a, b) => `${a.booking_date}${a.start_time}`.localeCompare(`${b.booking_date}${b.start_time}`))
         setBookings(rows)
         setLoading(false)
@@ -52,10 +48,16 @@ export default function AdminBookings() {
         if (ids.length > 0) {
           fetch(`/api/admin/people?ids=${ids.join(",")}`)
             .then((r) => (r.ok ? r.json() : { names: {} }))
-            .then((body: { names: Record<string, string> }) => setNames(body.names || {}))
+            .then((people: { names: Record<string, string> }) => setNames(people.names || {}))
             .catch(() => setNames({}))
         }
       })
+      .catch(() => {
+        if (!live) return
+        setError("Gagal memuat booking. Muat ulang halaman.")
+        setLoading(false)
+      })
+    return () => { live = false }
   }, [])
 
   const filtered = useMemo(() => {
@@ -82,7 +84,7 @@ export default function AdminBookings() {
 
   return (
     <div style={{ padding: "20px 24px 40px" }}>
-      <AdminPageHeader title="Booking" subtitle={`${bookings.length} booking terbaru · pendapatan lunas ${formatRupiah(revenue)}`} />
+      <AdminPageHeader title="Booking" subtitle={error ? "Data booking belum bisa dimuat" : loading ? "Memuat booking…" : `${bookings.length} booking terbaru · pendapatan lunas ${formatRupiah(revenue)}`} />
 
       {error && <AdminErrorBanner message={error} />}
 
@@ -138,7 +140,7 @@ export default function AdminBookings() {
           <AdminDataTable
             columns={columns}
             rows={filtered}
-            emptyText="Tidak ada booking yang cocok."
+            emptyText={error ? "Booking belum bisa ditampilkan." : "Belum ada booking yang cocok. Booking dari semua venue muncul di sini."}
             maxHeight="calc(100vh - 260px)"
             highlightId={focusId || undefined}
           />
@@ -160,7 +162,7 @@ export default function AdminBookings() {
           </div>
         )
       )}
-      <div style={{ marginTop: 8, fontSize: 12, color: C.textMuted }}>Menampilkan {filtered.length} dari {bookings.length} booking terbaru.</div>
+      {!error && !loading && <div style={{ marginTop: 8, fontSize: 12, color: C.textMuted }}>Menampilkan {filtered.length} dari {bookings.length} booking terbaru.</div>}
     </div>
   )
 }
