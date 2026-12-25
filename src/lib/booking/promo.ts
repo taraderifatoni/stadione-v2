@@ -12,7 +12,7 @@ export interface Promo {
   is_active: boolean
 }
 
-export async function validatePromo(venueId: string, code: string, totalHours: number): Promise<{ valid: boolean; error?: string; promo?: Promo }> {
+export async function validatePromo(venueId: string, code: string, totalHours: number): Promise<{ valid: boolean; error?: string; code?: string; promo?: Promo }> {
   // Server lookup: the promos table is not readable by customers (see migration 20261223000001).
   try {
     const res = await fetch("/api/booking/promo", {
@@ -20,7 +20,7 @@ export async function validatePromo(venueId: string, code: string, totalHours: n
       body: JSON.stringify({ venueId, code, hours: totalHours }),
     })
     const data = await res.json()
-    if (!data.valid) return { valid: false, error: data.error || "Kode promo tidak valid" }
+    if (!data.valid) return { valid: false, error: data.error || "Kode promo tidak valid", code: data.code }
     return { valid: true, promo: data.promo as Promo }
   } catch {
     return { valid: false, error: "Gagal memeriksa kode promo" }

@@ -29,8 +29,16 @@ export default function RegisterPage() {
   const [msg, setMsg] = useState("")
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
-  const { signUp } = useAuth()
+  const { signUp, supabase } = useAuth()
+  // Daftar email baru dibuka bila pengiriman email sudah terbukti jalan (NEXT_PUBLIC_EMAIL_SIGNUP=on).
+  const emailSignup = process.env.NEXT_PUBLIC_EMAIL_SIGNUP === "on"
   const router = useRouter()
+
+  async function handleGoogle() {
+    setError("")
+    const { error: err } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/auth/callback` } })
+    if (err) setError("Gagal masuk dengan Google. Coba lagi.")
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -38,7 +46,7 @@ export default function RegisterPage() {
     setMsg("")
     setLoading(true)
     const { error: err } = await signUp(email, password, name)
-    if (err) setError(err.message.includes("already") ? "Email sudah terdaftar" : "Terjadi kesalahan")
+    if (err) setError(err.message.includes("already") ? "Email sudah terdaftar" : /send|smtp|mail/i.test(err.message) ? "Email verifikasi belum bisa dikirim sekarang. Daftar dengan Google, atau coba lagi nanti." : "Terjadi kesalahan")
     else setMsg("Cek email Anda untuk verifikasi akun.")
     setLoading(false)
   }
@@ -51,7 +59,14 @@ export default function RegisterPage() {
         </Link>
         <div style={{ fontSize: 22, fontWeight: 800, color: C.text, marginBottom: 4 }}>Buat akun</div>
         <div style={{ fontSize: 13, color: C.textMuted, marginBottom: 24 }}>Daftar untuk mulai booking</div>
-        <form onSubmit={handleSubmit}>
+        <Btn full onClick={handleGoogle} style={{ marginBottom: 16 }}>Daftar dengan Google</Btn>
+        {!emailSignup && (
+          <p role="status" style={{ fontSize: 13, color: C.textSec, lineHeight: 1.5, margin: "0 0 16px" }}>
+            Pendaftaran dengan email sedang disiapkan. Untuk sekarang, daftar dengan Google: satu ketukan, langsung bisa dipakai.
+          </p>
+        )}
+        {error && !emailSignup && <div style={{ fontSize: 12, color: C.danger, marginBottom: 14 }}>{error}</div>}
+        {emailSignup && <form onSubmit={handleSubmit}>
           <Input label="Nama lengkap" placeholder="Nama Anda" icon={User} value={name} onChange={(e: any) => setName(e.target.value)} />
           <Input label="Email" placeholder="nama@email.com" icon={Mail} value={email} onChange={(e: any) => setEmail(e.target.value)} />
           <Input label="No. telepon" placeholder="08xxxxxxxxxx" icon={Phone} value={phone} onChange={(e: any) => setPhone(e.target.value)} />
@@ -59,7 +74,7 @@ export default function RegisterPage() {
           {error && <div style={{ fontSize: 12, color: C.danger, marginBottom: 14 }}>{error}</div>}
           {msg && <div style={{ fontSize: 12, color: C.success, marginBottom: 14 }}>{msg}</div>}
           <Btn primary full onClick={handleSubmit} style={{ marginTop: 8 }}>{loading ? "Mendaftar..." : "Daftar"}</Btn>
-        </form>
+        </form>}
         <div style={{ textAlign: "center", marginTop: 16, fontSize: 13, color: C.textMuted }}>
           Sudah punya akun? <Link href="/login" style={{ color: C.primaryLight, textDecoration: "none" }}>Masuk</Link>
         </div>

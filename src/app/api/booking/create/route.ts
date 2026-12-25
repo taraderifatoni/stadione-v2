@@ -1,3 +1,4 @@
+import { requireVerified } from "@/lib/auth/require-verified"
 import { NextRequest, NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createDokuPayment, getAppPublicUrl } from "@/lib/doku/client"
@@ -18,6 +19,10 @@ export async function POST(request: NextRequest) {
   let body: any
   try { body = await request.json() } catch { return NextResponse.json({ error: "Invalid JSON" }, { status: 400 }) }
   const { courtId, date, promoCode } = body
+  if (promoCode) {
+    const blocked = requireVerified(user.verified)
+    if (blocked) return blocked
+  }
   const hours = Number(body.hours)
   const startTime = String(body.startTime || "")
   const startFull = startTime.length === 5 ? `${startTime}:00` : startTime

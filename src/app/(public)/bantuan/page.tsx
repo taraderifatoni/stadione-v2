@@ -25,7 +25,7 @@ function Content() {
   // Langkah: pilih topik besar, lihat jawaban cepat, baru buka formulir kalau belum terbantu.
   const [form, setForm] = useState(!!initialTopic)
   const [refId, setRefId] = useState(sp.get("ref") ?? "")
-  const [message, setMessage] = useState("")
+  const [message, setMessage] = useState(sp.get("pesan") ?? "")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
 

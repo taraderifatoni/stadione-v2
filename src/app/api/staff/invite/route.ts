@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { sendMail } from "@/lib/mail/send"
 import { canManageVenue, getSessionUser } from "@/lib/require-platform-admin"
 
 export async function POST(request: NextRequest) {
@@ -27,28 +28,10 @@ export async function POST(request: NextRequest) {
   const token = invite?.token
   const inviteUrl = `https://stadione.pro/invite?token=${token}`
 
-  // Send email via local Postfix sendmail
-  const message = [
-    `From: Stadione <info@stadione.pro>`,
-    `To: ${email}`,
-    `Subject: Undangan Staff Stadione`,
-    `Content-Type: text/plain; charset=UTF-8`,
-    ``,
-    `Anda diundang sebagai ${role} di Stadione.`,
-    ``,
-    `Klik tautan ini untuk menerima undangan:`,
-    inviteUrl,
-    ``,
-    `Salam,`,
-    `Tim Stadione`,
-  ].join("\n")
-
-  try {
-    const { spawn } = await import("child_process")
-    const proc = spawn("sendmail", ["-t", "-oi", "-f", "info@stadione.pro"], { stdio: ["pipe", "ignore", "pipe"] })
-    proc.stdin.write(message)
-    proc.stdin.end()
-  } catch {}
+  await sendMail({
+    to: email, subject: "Undangan Staff Stadione",
+    text: [`Anda diundang sebagai ${role} di Stadione.`, ``, `Klik tautan ini untuk menerima undangan:`, inviteUrl, ``, `Salam,`, `Tim Stadione`].join("\n"),
+  })
 
   return NextResponse.json({ success: true, token })
 }
