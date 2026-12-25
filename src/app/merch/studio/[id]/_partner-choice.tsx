@@ -89,7 +89,7 @@ export function NegotiationBox({ option, qty, onAgreed }: { option: any; qty: nu
   const fetchMine = useCallback(async (): Promise<Negotiation | null> => {
     if (!slot) return null
     const r = await api(`/api/merch/negotiate?slotId=${slot}`)
-    return ((r.ok ? r.data.negotiations : []) as Negotiation[]).find(x => x.qty === qty && !["declined", "expired", "used"].includes(x.status)) || null
+    return (((r.ok && r.data?.negotiations) || []) as Negotiation[]).find(x => x.qty === qty && !["declined", "expired", "used"].includes(x.status)) || null
   }, [slot, qty])
   const apply = useCallback((mine: Negotiation | null) => {
     setN(mine)

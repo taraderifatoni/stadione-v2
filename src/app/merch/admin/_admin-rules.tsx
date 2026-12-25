@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { fmtDate } from "../_ui"
 
 type Act = (body: Record<string, unknown>, okText: string, key?: string) => Promise<any>
 
@@ -66,7 +65,7 @@ export function AdminRules({ data, act, busy, canEdit }: { data: any; act: Act; 
         <div style={{ maxHeight: 260, overflow: "auto" }}>
           {holidays.map(h => (
             <div key={h.day} className="m-row-between" style={{ padding: "4px 0" }}>
-              <span>{fmtDate(h.day)} · {h.name}</span>
+              <span>{new Date(`${h.day}T12:00:00+07:00`).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" })} · {h.name}</span>
               {canEdit && <button type="button" className="m-btn m-btn-sm" disabled={!!busy} onClick={() => act({ action: "holiday_remove", day: h.day }, "Tanggal libur dihapus.", `hd:${h.day}`)}>Hapus</button>}
             </div>
           ))}
