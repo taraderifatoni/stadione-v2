@@ -198,6 +198,6 @@
   .st-grid[data-step="ukuran"] .st-stage, .st-grid[data-step="kirim"] .st-stage { position: relative; top: auto; }
 }
 @media (max-width: 767px) {
-  .st-bar { bottom: calc(60px + env(safe-area-inset-bottom)); padding-bottom: 10px; }
+  .st-bar { bottom: var(--app-nav-h, calc(60px + env(safe-area-inset-bottom))); padding-bottom: 10px; }
   .st-page { padding-bottom: 180px; }
 }
