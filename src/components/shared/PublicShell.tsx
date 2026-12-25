@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { C, ACCENTS } from "@/lib/design"
 import { BottomNav } from "./BottomNav"
 import { PublicHeader } from "./PublicHeader"
+import VerifyPrompt from "./VerifyPrompt"
 
 /** Responsive shell for the public Stadione site: top header on desktop, bottom tabs on mobile. */
 export function PublicShell({ children }: { children: React.ReactNode }) {
@@ -25,6 +26,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen w-full" style={{ background: isHome ? "#F8F7F4" : C.bg }}>
       <div className="flex min-w-0 flex-1 flex-col">
         <PublicHeader mobile />
+        <VerifyPrompt />
         <main
           id="isi"
           tabIndex={-1}

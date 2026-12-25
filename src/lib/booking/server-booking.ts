@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { createClient as createServerSupabase } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { addHours } from "./server-pricing"
+import { isVerified } from "@/lib/auth/verification"
 import { pickFreeSlotIds, type BusyBooking, type SlotRow } from "./lanes"
 
 export const BOOKING_OPEN_HOUR = 6
@@ -18,13 +19,13 @@ export function nowWib(): { date: string; minutes: number } {
   return { date: d.toISOString().slice(0, 10), minutes: d.getUTCHours() * 60 + d.getUTCMinutes() }
 }
 
-export async function getRequestUser(request: Request): Promise<{ id: string; email: string; name: string } | null> {
+export async function getRequestUser(request: Request): Promise<{ id: string; email: string; name: string; verified: boolean } | null> {
   const bearer = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "")
   const supa = bearer ? createAdminClient() : await createServerSupabase()
   const { data } = bearer ? await supa.auth.getUser(bearer) : await supa.auth.getUser()
   const u = data?.user
   if (!u) return null
-  return { id: u.id, email: u.email || "", name: (u.user_metadata?.name as string) || u.email || "Customer" }
+  return { id: u.id, email: u.email || "", name: (u.user_metadata?.name as string) || u.email || "Customer", verified: isVerified(u) }
 }
 
 export function validateRequest(date: string, startTime: string, hours: number): string | null {

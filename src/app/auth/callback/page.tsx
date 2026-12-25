@@ -23,8 +23,11 @@ export default function AuthCallbackPage() {
       try {
         const merch = window.sessionStorage.getItem("stadione_oauth_merch")
         const next = window.sessionStorage.getItem("stadione_oauth_next")
+        const verifyNext = window.localStorage.getItem("stadione_verify_next")
         if (merch) dest = safeMerchRedirect(merch === "1" ? "/merch" : merch)
         else if (next) dest = safeNextPath(next)
+        else if (verifyNext) dest = safeNextPath(verifyNext) // kembali ke halaman asal setelah klik tautan verifikasi
+        window.localStorage.removeItem("stadione_verify_next")
         window.sessionStorage.removeItem("stadione_oauth_merch")
         window.sessionStorage.removeItem("stadione_oauth_next")
       } catch { /* penyimpanan tidak tersedia: beranda */ }
