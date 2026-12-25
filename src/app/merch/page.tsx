@@ -17,8 +17,8 @@ const HERO = ["ES-20", "SB-20", "PD-20"]
 const pick = (codes: readonly string[]) => codes.map(designByCode).filter((d): d is CollectionDesign => !!d)
 
 const STEPS = [
-  ["Pilih desain", "Ganti warna, nama tim, logo, dan sponsor sesukamu."],
-  ["Isi ukuran", "Isi sendiri, atau bagikan tautan supaya pemain mengisi ukurannya."],
+  ["Rancang jersey", "Pilih desain, ganti warna, pasang nama tim, logo, dan sponsor."],
+  ["Tekan Pesan", "Tempel daftar tim dari WhatsApp, upload Excel, atau isi satu per satu. Kami cek nomor ganda dan ukuran kosong."],
   ["Terima di rumah", "Setujui contohnya dulu, baru jersey diproduksi dan dikirim."],
 ] as const
 

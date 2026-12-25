@@ -181,3 +181,19 @@
   .st-canvas, .st-grid[data-step="ukuran"] .st-canvas, .st-grid[data-step="kirim"] .st-canvas { width: min(100%, 60vh, 560px); }
   .st-panel { padding-top: 0; }
 }
+
+/* Daftar tim: tempel, upload, tabel yang bisa dikoreksi. */
+.rs-text { width: 100%; min-height: 140px; resize: vertical; line-height: 1.5; font-weight: 500; }
+.rs-count { font-weight: 600; color: var(--m-ink-2); }
+.rs-other { display: grid; gap: 8px; margin-top: 4px; }
+.st-players li { align-items: start; }
+.st-players li[data-bad="true"] .m-input[aria-invalid="true"], .st-players li[data-bad="true"] .m-select[aria-invalid="true"] { border-color: var(--m-danger); box-shadow: 0 0 0 1px var(--m-danger); }
+.st-players .rs-issue { grid-column: 1 / -1; margin: 0; }
+.rs-issue { margin: 0; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: var(--m-danger); }
+.rs-review { display: grid; gap: 10px; padding: 14px 16px; }
+.rs-review ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rs-review li { padding: 6px 10px; border-radius: 999px; background: var(--m-line); font-size: 14px; }
+/* Di HP, setelah desain selesai pratinjau ikut tergulir supaya tidak menutupi tabel daftar tim. */
+@media (max-width: 767px) {
+  .st-grid[data-step="ukuran"] .st-stage, .st-grid[data-step="kirim"] .st-stage { position: static; }
+}
