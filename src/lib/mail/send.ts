@@ -5,7 +5,7 @@
  * Tanda tangan DKIM stadione.pro dipasang oleh Postfix (OpenDKIM), bukan oleh kode ini.
  * Email verifikasi akun dan reset kata sandi TIDAK lewat sini: itu dikirim auth server (GOTRUE_SMTP_*).
  */
-export interface MailInput { to: string; subject: string; text: string; replyTo?: string }
+export interface MailInput { to: string; subject: string; text: string; /** Bila ada, surat dikirim multipart (HTML + teks cadangan). */ html?: string; replyTo?: string }
 export interface MailResult { ok: boolean; error?: string }
 
 const ADDRESS = /^[^\s@<>"',;]+@[^\s@<>"',;]+$/
@@ -33,11 +33,18 @@ export async function sendMail(m: MailInput): Promise<MailResult> {
   if (bad) return { ok: false, error: bad }
   try {
     const { spawn } = await import("child_process")
-    const message = [
+    const boundary = `stadione-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`
+    const b64 = (v: string) => Buffer.from(v, "utf8").toString("base64").replace(/(.{76})/g, "$1\n")
+    const head = [
       `From: ${fromName} <${fromAddress()}>`, `To: ${m.to}`, ...(m.replyTo ? [`Reply-To: ${m.replyTo}`] : []),
-      `Subject: ${encodeSubject(m.subject)}`, `MIME-Version: 1.0`, `Content-Type: text/plain; charset=UTF-8`,
-      `Content-Transfer-Encoding: 8bit`, ``, m.text,
-    ].join("\n")
+      `Subject: ${encodeSubject(m.subject)}`, `MIME-Version: 1.0`,
+    ]
+    const message = m.html
+      ? [...head, `Content-Type: multipart/alternative; boundary="${boundary}"`, ``,
+          `--${boundary}`, `Content-Type: text/plain; charset=UTF-8`, `Content-Transfer-Encoding: base64`, ``, b64(m.text),
+          `--${boundary}`, `Content-Type: text/html; charset=UTF-8`, `Content-Transfer-Encoding: base64`, ``, b64(m.html),
+          `--${boundary}--`, ``].join("\n")
+      : [...head, `Content-Type: text/plain; charset=UTF-8`, `Content-Transfer-Encoding: 8bit`, ``, m.text].join("\n")
     await new Promise<void>((resolve, reject) => {
       const proc = spawn("sendmail", ["-t", "-oi", "-f", fromAddress()], { stdio: ["pipe", "ignore", "pipe"] })
       proc.stdin.write(message); proc.stdin.end()

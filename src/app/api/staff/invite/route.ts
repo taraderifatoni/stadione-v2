@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { sendMail } from "@/lib/mail/send"
+import { staffInviteEmail } from "@/lib/mail/templates"
 import { canManageVenue, getSessionUser } from "@/lib/require-platform-admin"
 
 export async function POST(request: NextRequest) {
@@ -28,10 +29,7 @@ export async function POST(request: NextRequest) {
   const token = invite?.token
   const inviteUrl = `https://stadione.pro/invite?token=${token}`
 
-  await sendMail({
-    to: email, subject: "Undangan Staff Stadione",
-    text: [`Anda diundang sebagai ${role} di Stadione.`, ``, `Klik tautan ini untuk menerima undangan:`, inviteUrl, ``, `Salam,`, `Tim Stadione`].join("\n"),
-  })
+  await sendMail({ to: email, ...staffInviteEmail({ role, url: inviteUrl }) })
 
   return NextResponse.json({ success: true, token })
 }
