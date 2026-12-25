@@ -150,7 +150,7 @@ export default function AdminBookings() {
                   {venueName} <span style={{ fontWeight: 500, color: C.textMuted, fontSize: 13 }}>· {filtered.filter((b) => (b.venues?.name || "Venue tanpa nama") === venueName).length} booking</span>
                 </h2>
                 <AdminDataTable
-                  columns={columns}
+                  columns={columns.filter((c) => c.key !== "venue")}
                   rows={filtered.filter((b) => (b.venues?.name || "Venue tanpa nama") === venueName)}
                   emptyText="Tidak ada booking."
                   highlightId={focusId || undefined}

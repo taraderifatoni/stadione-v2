@@ -132,7 +132,7 @@ export default function AdminDiscounts() {
   return (
     <div style={{ padding: "20px 24px 40px" }}>
       <AdminPageHeader
-        title="Diskon"
+        title="Promo platform"
         subtitle={`${discounts.length} kode promo`}
         actions={
           !showForm ? (

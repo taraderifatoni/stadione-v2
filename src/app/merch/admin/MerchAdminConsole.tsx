@@ -9,6 +9,26 @@ import {
   api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, NeedLogin, StateMessage, StatePill, SectionHead,
 } from "../_ui"
 
+const STATE_LABEL_FOR_VIEW: Record<string, string> = {
+  quoted: "Penawaran", creating: "Membuat invoice", pending: "Menunggu bayar", paid: "Lunas",
+  in_production: "Diproduksi", shipped: "Dikirim", delivered: "Diterima", refunded: "Direfund", expired: "Kedaluwarsa",
+}
+const BUYER_PAID_STATES = ["paid", "in_production", "shipped", "delivered"]
+
+/** Pembeli dari pesanan: jumlah pesanan, total lunas, dan pesanan terakhir. Hanya ID pembeli, tanpa email. */
+function buildBuyers(orders: any[]) {
+  const map = new Map<string, { id: string; orders: number; paidIdr: number; last: string }>()
+  for (const o of orders) {
+    const id = o.buyer_id || "tanpa-id"
+    const cur = map.get(id) || { id, orders: 0, paidIdr: 0, last: "" }
+    cur.orders += 1
+    if (BUYER_PAID_STATES.includes(o.state)) cur.paidIdr += Number(o.total_idr || 0) - Number(o.refunded_idr || 0)
+    if (!cur.last || String(o.created_at) > cur.last) cur.last = String(o.created_at || "")
+    map.set(id, cur)
+  }
+  return [...map.values()].sort((a, b) => b.paidIdr - a.paidIdr)
+}
+
 const PRODUCTION_STAGES: Array<{ state: string; label: string }> = [
   { state: "paid", label: "Lunas, siap produksi" },
   { state: "in_production", label: "Diproduksi" },
@@ -16,7 +36,7 @@ const PRODUCTION_STAGES: Array<{ state: string; label: string }> = [
   { state: "delivered", label: "Diterima" },
 ]
 
-export type Tab = "ikhtisar" | "vendor" | "sponsor" | "lisensi" | "toko" | "refund" | "peran" | "pesanan" | "audit"
+export type Tab = "ikhtisar" | "vendor" | "sponsor" | "lisensi" | "toko" | "refund" | "peran" | "pesanan" | "pelanggan" | "audit"
 
 const ROLE_OPTIONS = ["buyer", "vendor_owner", "vendor_operator", "vendor_finance", "admin", "auditor", "creator", "sponsor", "store_owner"]
 const VENDOR_ROLES = ["vendor_owner", "vendor_operator", "vendor_finance"]
@@ -29,6 +49,7 @@ function MerchAdminConsole({ initialTab = "ikhtisar" }: { initialTab?: Tab }) {
   const [error, setError] = useState("")
   const [busy, setBusy] = useState("")
   const [tab, setTab] = useState<Tab>(initialTab)
+  const [prodView, setProdView] = useState<"tahap" | "vendor">("tahap")
 
   const [selectedUser, setSelectedUser] = useState<{ id: string; name: string; email: string } | null>(null)
   const [userQuery, setUserQuery] = useState("")
@@ -131,6 +152,7 @@ function MerchAdminConsole({ initialTab = "ikhtisar" }: { initialTab?: Tab }) {
 
   const metrics = data.metrics || {}
   const vendors = data.vendors || []
+  const buyers = buildBuyers(data.orders || [])
   const services = data.services || []
   const sponsors = data.sponsors || []
   const proposals = data.proposals || []
@@ -202,7 +224,7 @@ function MerchAdminConsole({ initialTab = "ikhtisar" }: { initialTab?: Tab }) {
           ["ikhtisar", "Ikhtisar"], ["vendor", `Vendor (${metrics.vendors_pending || 0})`], ["sponsor", `Sponsor (${metrics.proposals_pending || 0})`],
           ["lisensi", `Lisensi (${licenses.filter((l: any) => l.status === "pending").length})`], ["toko", `Toko (${stores.filter((s: any) => s.moderation === "pending").length})`],
           ["refund", `Refund & Sengketa (${metrics.refunds_requested || 0}/${metrics.disputes_open || 0})`], ["peran", "Peran"],
-          ["pesanan", "Pesanan & Payout"], ["audit", "Audit & Retensi"],
+          ["pesanan", "Pesanan & Payout"], ["pelanggan", "Pelanggan"], ["audit", "Audit & Retensi"],
         ] as const).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className="m-tab" data-active={tab === k} onClick={() => setTab(k as Tab)}>{label}</button>
         ))}
@@ -677,10 +699,38 @@ function MerchAdminConsole({ initialTab = "ikhtisar" }: { initialTab?: Tab }) {
         </div>
       )}
 
+      {tab === "pelanggan" && (
+        <div className="m-card m-stack">
+          <h2 className="m-h3" style={{ margin: 0 }}>Pelanggan Merch</h2>
+          <p className="m-small" style={{ color: "#9A99A1", margin: 0 }}>Pembeli dari pesanan. Nama belum tercatat di pesanan Merch, jadi yang tampil ID pembeli.</p>
+          <div className="m-table-wrap">
+            <table className="m-table">
+              <thead><tr><th>Pembeli</th><th>Pesanan</th><th>Total lunas</th><th>Pesanan terakhir</th></tr></thead>
+              <tbody>
+                {buyers.map((b) => (
+                  <tr key={b.id}>
+                    <td className="m-mono">{b.id === "tanpa-id" ? "Tanpa ID" : `${String(b.id).slice(0, 8)}…`}</td>
+                    <td>{b.orders}</td>
+                    <td>{fmtIdr(b.paidIdr)}</td>
+                    <td>{b.last ? fmtDate(b.last) : "-"}</td>
+                  </tr>
+                ))}
+                {buyers.length === 0 && <tr><td colSpan={4}><div className="m-empty">Belum ada pembeli.</div></td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
       {tab === "pesanan" && (
         <div className="m-stack">
           <div className="m-card m-stack">
             <h2 className="m-h3" style={{ margin: 0 }}>Produksi</h2>
+            <div role="group" aria-label="Tampilan produksi" style={{ display: "inline-flex", gap: 6 }}>
+              {([["tahap", "Per tahap"], ["vendor", "Per vendor"]] as const).map(([key, label]) => (
+                <button key={key} type="button" className={prodView === key ? "m-tab" : "m-btn"} aria-pressed={prodView === key} data-active={prodView === key ? "true" : "false"} onClick={() => setProdView(key)}>{label}</button>
+              ))}
+            </div>
+            {prodView === "tahap" ? (
             <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
               {PRODUCTION_STAGES.map((stage) => {
                 const items = orders.filter((o: any) => o.state === stage.state)
@@ -704,6 +754,34 @@ function MerchAdminConsole({ initialTab = "ikhtisar" }: { initialTab?: Tab }) {
                 )
               })}
             </div>
+            ) : (
+              <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
+                {[...vendors.map((v: any) => ({ key: v.id, label: v.name || "Vendor" })), { key: "_none", label: "Belum ditugaskan" }].map((col) => {
+                  const items = orders.filter((o: any) => {
+                    const pay = payouts.find((p: any) => p.order_id === o.id)
+                    return col.key === "_none" ? !pay : pay?.vendor_id === col.key
+                  })
+                  return (
+                    <div key={col.key} style={{ background: "#1B1B1E", border: "1px solid #3A3A3E", borderRadius: 12, padding: 10, display: "flex", flexDirection: "column", gap: 8, minHeight: 120 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "#9A99A1" }}>
+                        <span>{col.label}</span>
+                        <span>{items.length}</span>
+                      </div>
+                      {items.length === 0 && <div className="m-small" style={{ color: "#9A99A1", padding: "6px 2px" }}>Kosong</div>}
+                      {items.slice(0, 12).map((o: any) => (
+                        <Link key={o.id} href={`/merch/orders/${o.id}`} style={{ display: "block", textDecoration: "none", color: "#F8F7F4", background: "#101010", border: "1px solid #3A3A3E", borderRadius: 10, padding: "8px 10px" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontWeight: 700, fontSize: 14 }}>
+                            <span>{o.invoice || String(o.id).slice(0, 8)}</span>
+                            <span>{fmtIdr(o.total_idr)}</span>
+                          </div>
+                          <div className="m-small" style={{ color: "#9A99A1" }}>{STATE_LABEL_FOR_VIEW[o.state] || o.state}</div>
+                        </Link>
+                      ))}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </div>
           <div className="m-card m-stack">
             <h2 className="m-h3" style={{ margin: 0 }}>Pesanan terbaru</h2>
