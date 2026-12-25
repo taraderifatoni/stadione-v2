@@ -2,7 +2,7 @@ import Link from "next/link"
 
 export default function NotFound() {
   return (
-    <div style={{ minHeight: "100vh", background: "#101010", display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <div style={{ minHeight: "calc(100dvh - var(--app-nav-h, 0px))", background: "#101010", display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ textAlign: "center", padding: 40, maxWidth: 360 }}>
         <div style={{ fontSize: 72, fontWeight: 900, color: "#84102D", lineHeight: 1 }}>404</div>
         <div style={{ fontSize: 18, fontWeight: 700, color: "#F8F7F4", marginTop: 16 }}>Halaman tidak ditemukan</div>

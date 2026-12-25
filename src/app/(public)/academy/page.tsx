@@ -100,7 +100,7 @@ export default function AcademyPage() {
       </div>
 
       {program && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.6)", zIndex: 100, display: "flex", alignItems: "flex-end", justifyContent: "center" }} onClick={() => !busy && setProgram(null)}>
+        <div style={{ position: "fixed", inset: "0 0 var(--app-nav-h, 0px) 0", background: "rgba(0,0,0,.6)", zIndex: 100, display: "flex", alignItems: "flex-end", justifyContent: "center" }} onClick={() => !busy && setProgram(null)}>
           <div onClick={e => e.stopPropagation()} style={{ background: C.bg, width: "100%", maxWidth: 480, borderRadius: "18px 18px 0 0", padding: 16, maxHeight: "90vh", overflowY: "auto" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
               <div><div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>Daftarkan anak</div><div style={{ fontSize: 12, color: C.textMuted }}>{program.name}</div></div>

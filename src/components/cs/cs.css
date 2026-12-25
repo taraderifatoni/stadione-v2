@@ -66,9 +66,9 @@
 .cs-group { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; margin: 16px 0 0; font-weight: 700; }
 
 /* Pemandu: kecil dan di pinggir, tidak menutupi tombol utama. Di HP ada di atas menu bawah. */
-.gd-fab { position: fixed; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 45; width: 44px; height: 44px; border-radius: 999px; border: 1px solid rgba(128,128,128,.45); background: rgba(16,16,16,.88); color: #F8F7F4; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; backdrop-filter: blur(6px); font: inherit; font-size: 14px; font-weight: 600; }
+.gd-fab { position: fixed; right: 12px; bottom: calc(var(--app-nav-h, 0px) + 16px); z-index: 45; width: 44px; height: 44px; border-radius: 999px; border: 1px solid rgba(128,128,128,.45); background: rgba(16,16,16,.88); color: #F8F7F4; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; backdrop-filter: blur(6px); font: inherit; font-size: 14px; font-weight: 600; }
 .gd-fab-label { display: none; }
-.gd-panel { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; max-height: min(72vh, 560px); display: flex; flex-direction: column; background: #101010; color: #F8F7F4; border-radius: 16px 16px 0 0; border: 1px solid rgba(128,128,128,.35); box-shadow: 0 -8px 30px rgba(0,0,0,.35); padding-bottom: env(safe-area-inset-bottom); }
+.gd-panel { position: fixed; z-index: 60; left: 0; right: 0; bottom: var(--app-nav-h, 0px); max-height: min(72dvh - var(--app-nav-h, 0px), 560px); display: flex; flex-direction: column; background: #101010; color: #F8F7F4; border-radius: 16px 16px 0 0; border: 1px solid rgba(128,128,128,.35); box-shadow: 0 -8px 30px rgba(0,0,0,.35); }
 .gd-head { padding: 12px 16px; border-bottom: 1px solid rgba(128,128,128,.28); }
 .gd-x { min-width: 44px; min-height: 44px; background: transparent; border: none; color: inherit; font-size: 16px; cursor: pointer; }
 .gd-body { flex: 1; overflow: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; min-height: 160px; }

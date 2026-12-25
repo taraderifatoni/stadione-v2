@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:mobile-nav": "node tests/mobile-nav/bottom-nav.e2e.mjs",
     "test:cms": "node --test tests/text-article-policy.test.ts",
     "verify:release": "bash scripts/ops/verify-release.sh .",
     "preview:mock": "node scripts/preview/run-mock.mjs",
