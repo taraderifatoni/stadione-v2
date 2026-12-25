@@ -78,12 +78,13 @@ export default function VenuePartnerPage() {
                   {a.status === "approved" && (
                     <>
                       <p>Venue kamu sudah tayang. Satu langkah lagi: pilih jam buka, tambah lapangan, dan atur harga supaya pemain bisa memesan.</p>
-                      <a className="mt-submit" style={{ display: "inline-block", textAlign: "center", textDecoration: "none" }} href={a.venue_slug ? `/admin/w/${a.venue_slug}/courts` : "/profile"}>Atur lapangan dan harga</a>
+                      <a className="mt-submit" style={{ display: "block", marginTop: 12, padding: "14px 18px", textAlign: "center", textDecoration: "none" }} href={a.venue_slug ? `/admin/w/${a.venue_slug}/courts` : "/profile"}>Atur lapangan dan harga</a>
                     </>
                   )}
                   {a.status === "rejected" && <p>{(a.decision_note && REJECT_REASONS[a.decision_note]) || "Pendaftaran belum bisa kami setujui. Kamu bisa mengirim ulang dengan data yang diperbarui."} Kamu bisa mendaftar ulang di bawah.</p>}
                 </div>
               ))}
+              {apps.some(a => a.status !== "rejected") && <p className="mt-lead" style={{ marginTop: 18 }}>Punya venue lain? Daftarkan di bawah.</p>}
               <form onSubmit={submit}>
                 <div className="mt-field">
                   <label htmlFor="vn">Nama venue</label>

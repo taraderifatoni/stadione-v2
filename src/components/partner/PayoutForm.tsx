@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { C } from "@/lib/design"
 import { BANKS } from "@/lib/partner/banks"
 import { ADMIN_INPUT_STYLE, ADMIN_LABEL_STYLE, ADMIN_PRIMARY_BTN_STYLE } from "@/components/admin/AdminUI"
 
@@ -41,7 +42,7 @@ export default function PayoutForm({ kind, refId, theme, onSaved }: { kind: "ven
 
   if (account === undefined) return null
   return (
-    <section id="rekening" aria-label="Rekening pencairan" style={admin ? { background: "var(--surface, #14181f)", border: "1px solid rgba(128,128,128,.25)", borderRadius: 14, padding: 16, marginBottom: 16 } : undefined} className={admin ? undefined : "m-card m-stack"}>
+    <section id="rekening" aria-label="Rekening pencairan" style={admin ? { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: 16, marginBottom: 16, color: C.text } : undefined} className={admin ? undefined : "m-card m-stack"}>
       <strong>Rekening pencairan</strong>
       <p style={{ margin: "4px 0 10px", fontSize: 13, opacity: 0.75 }}>
         Hasil {kind === "venue" ? "booking" : "produksi"} ditransfer ke rekening ini. Nomor lengkap hanya terlihat oleh kamu sebagai pemilik dan tim Stadione. Pencairan saat ini diproses manual.

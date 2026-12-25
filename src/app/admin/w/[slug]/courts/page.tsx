@@ -119,7 +119,6 @@ export default function CourtsPage() {
         ))}
       </section>
 
-      {ctx.role === "owner" && <PayoutForm kind="venue" refId={ctx.venue.id} theme="admin" onSaved={() => fetch(`/api/venue/setup?venueId=${ctx.venue.id}`).then((r) => r.json()).then((d) => setSnap(d))} />}
 
       <section style={card}>
         <strong style={{ color: C.text }}>Tambah lapangan</strong>
@@ -138,6 +137,8 @@ export default function CourtsPage() {
           </button>
         </div>
       </section>
+
+      {ctx.role === "owner" && <PayoutForm kind="venue" refId={ctx.venue.id} theme="admin" onSaved={() => fetch(`/api/venue/setup?venueId=${ctx.venue.id}`).then((r) => r.json()).then((d) => setSnap(d))} />}
     </div>
   )
 }
