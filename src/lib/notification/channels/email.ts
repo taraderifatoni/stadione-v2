@@ -1,35 +1,17 @@
 import type { NotificationPayload } from "@/types"
 import { createAdminClient } from "@/lib/supabase/admin"
-
-const isServer = typeof window === "undefined"
+import { sendMail } from "@/lib/mail/send"
 
 export async function sendEmailNotification(payload: NotificationPayload) {
-  if (!isServer) return // Email only works server-side
+  if (typeof window !== "undefined") return // surat hanya dikirim dari server
 
   let email = ""
   try {
-    const supabase = createAdminClient()
-    const { data } = await supabase.from("auth.users").select("email").eq("id", payload.userId).single()
-    email = data?.email || ""
+    // Alamat email ada di skema auth, bukan di tabel yang bisa dibaca lewat PostgREST.
+    const { data } = await createAdminClient().auth.admin.getUserById(payload.userId)
+    email = data.user?.email || ""
   } catch { return }
-
   if (!email) return
 
-  const message = [
-    `From: Stadione <info@stadione.pro>`,
-    `To: ${email}`,
-    `Subject: ${payload.title}`,
-    `Content-Type: text/plain; charset=UTF-8`,
-    ``,
-    payload.body,
-  ].join("\n")
-
-  const { spawn } = await import("child_process")
-  return new Promise<void>((resolve, reject) => {
-    const proc = spawn("sendmail", ["-t", "-oi", "-f", "info@stadione.pro"], { stdio: ["pipe", "ignore", "pipe"] })
-    proc.stdin.write(message)
-    proc.stdin.end()
-    proc.on("close", code => code === 0 ? resolve() : reject(new Error(`sendmail exited ${code}`)))
-    proc.on("error", reject)
-  })
+  await sendMail({ to: email, subject: payload.title, text: payload.body })
 }
