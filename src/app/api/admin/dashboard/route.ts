@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { requirePlatformAdmin } from "@/lib/require-platform-admin"
+import { withCourtName } from "@/lib/admin/booking-courts"
 
 // Tanggal "hari ini" mengikuti zona waktu Indonesia (WIB), bukan UTC server.
 function todayWib(): string {
@@ -40,7 +41,7 @@ export async function GET() {
       date: today,
       bookings: todayRows.length,
       revenue: todayRevenue,
-      schedule: todayBookings.data || [],
+      schedule: (todayBookings.data || []).map((row) => withCourtName(row as { court_slots?: unknown })),
     },
     venueApplications: pendingVenueApps.data || [],
     paymentIssues: issues.error ? [] : issues.data || [],
