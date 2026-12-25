@@ -603,7 +603,7 @@ Dampak: tanpa perubahan produksi; data UAT dibersihkan
   formasi yang hilang dan hasil engine dirender rapi; registrasi klub dibuka via
   `POST /api/juara/v1/auth/register` + M-09 `juara_create_owner_club()`;
   auth guard mengizinkan `/juara/signup` dan `/juara/auth/*`.
-- Akun demo sementara: `demo@juara.stadione.pro` / `JuaraDemo2026!` (klub Klub Demo
+- Akun demo sementara: `demo@juara.stadione.pro` / `[sandi dihapus; diatur ulang di produksi]` (klub Klub Demo
   JUARA). Dicatat sebagai beta-only, harus dihapus sebelum peluncuran umum.
 - Tindak lanjut audit CTO: kredensial demo ditarik dari HTML halaman login produksi
   (risiko sandi publik), kini hanya di dokumen internal & disampaikan ke Owner;

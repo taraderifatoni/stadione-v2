@@ -43,7 +43,7 @@ keputusan: prioritas tunggal = JUARA bisa dipakai manusia, bukan sekadar build h
 ## Akun demo (sementara)
 
 - Email: `demo@juara.stadione.pro`
-- Password: `JuaraDemo2026!`
+- Password: `[sandi dihapus; diatur ulang di produksi]`
 - Klub: Klub Demo JUARA (Liga 2), peran OWNER.
 
 Kredensial awalnya ditampilkan di halaman login, tetapi **CTO menemukan risiko
