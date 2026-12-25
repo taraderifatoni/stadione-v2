@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   const { id, decision, reason } = await req.json().catch(() => ({}))
   if (typeof id !== "string" || !["approved", "rejected"].includes(decision)) return NextResponse.json({ error: "Permintaan tidak valid" }, { status: 400 })
 
-  const note = typeof reason === "string" && reason in REJECT_REASONS ? reason : null
+  const note = typeof reason === "string" && Object.hasOwn(REJECT_REASONS, reason) ? reason : null
   const db = createAdminClient()
   const { data: app } = await db.from("venue_applications").select("*").eq("id", id).maybeSingle()
   if (!app) return NextResponse.json({ error: "Pengajuan tidak ditemukan" }, { status: 404 })

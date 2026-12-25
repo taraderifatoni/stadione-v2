@@ -92,7 +92,7 @@ export async function addMessage(conv: CsConversation, senderId: string, role: "
   await db.from("stadione_cs_messages").insert({ conversation_id: conv.id, sender_id: senderId, sender_role: role, body })
   const patch: Record<string, unknown> = { last_message_at: new Date().toISOString(), last_sender_role: role }
   if (role === "staff") {
-    patch.status = "waiting_customer"
+    patch.status = "waiting_customer"; patch.resolved_at = null
     if (!conv.first_responded_at) patch.first_responded_at = new Date().toISOString()
     if (!conv.assigned_to) patch.assigned_to = senderId
   } else {
