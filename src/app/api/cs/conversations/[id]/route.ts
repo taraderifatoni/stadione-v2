@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { getSessionUser } from "@/lib/require-platform-admin"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { csActor, canAccess, getConversation } from "@/lib/cs/service"
+import { csActor, canAccess, getConversation, readerDb } from "@/lib/cs/service"
 import { sameOrigin } from "@/lib/merch/http"
 
 export const runtime = "nodejs"
@@ -10,11 +10,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params
   const user = await getSessionUser()
   if (!user) return NextResponse.json({ error: "Masuk terlebih dahulu" }, { status: 401 })
-  const conv = await getConversation(id)
   const actor = await csActor(user.id, user.email)
+  const conv = await getConversation(id, actor)
   const role = conv && canAccess(actor, conv)
   if (!conv || !role) return NextResponse.json({ error: "Tidak ditemukan" }, { status: 404 })
-  const { data: messages } = await createAdminClient().from("stadione_cs_messages")
+  const { data: messages } = await (await readerDb(actor)).from("stadione_cs_messages")
     .select("id, sender_role, body, created_at").eq("conversation_id", id).order("created_at")
   return NextResponse.json({ conversation: conv, messages: messages ?? [], viewer: role })
 }
@@ -25,8 +25,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params
   const user = await getSessionUser()
   if (!user) return NextResponse.json({ error: "Masuk terlebih dahulu" }, { status: 401 })
-  const conv = await getConversation(id)
   const actor = await csActor(user.id, user.email)
+  const conv = await getConversation(id, actor)
   const role = conv && canAccess(actor, conv)
   if (!conv || !role) return NextResponse.json({ error: "Tidak ditemukan" }, { status: 404 })
   const body = (await req.json().catch(() => null)) as { action?: string; csat?: number } | null

@@ -1,5 +1,6 @@
 import "server-only"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { createClient } from "@/lib/supabase/server"
 import { adminEmails } from "@/lib/merch/roles"
 import { sendNotification } from "@/lib/notification/notify"
 import { topicById, firstResponseDue, type CsRefType } from "./topics"
@@ -23,6 +24,14 @@ export async function csActor(userId: string, email: string | null | undefined):
     venueIds: venueRows.filter((r) => r.venue_id && ["owner", "manager", "staff"].includes(r.role)).map((r) => r.venue_id as string),
     vendorIds: merchRows.filter((r) => r.vendor_id && ["vendor_owner", "vendor_operator"].includes(r.role)).map((r) => r.vendor_id as string),
   }
+}
+
+/**
+ * Klien untuk MEMBACA percakapan. Pengguna biasa dan mitra memakai sesi mereka sendiri, jadi batas akses
+ * ditegakkan database (RLS), bukan hanya kode. Admin platform dan admin Merch lewat email memakai klien server.
+ */
+export async function readerDb(a: CsActor) {
+  return a.platformAdmin || a.merchAdmin ? createAdminClient() : await createClient()
 }
 
 /** Pelanggan boleh mengaitkan hanya pesanan miliknya sendiri. Mengembalikan tujuan (venue/vendor) dari pesanan itu. */
@@ -91,7 +100,7 @@ export async function addMessage(conv: CsConversation, senderId: string, role: "
   }
   await db.from("stadione_cs_conversations").update(patch).eq("id", conv.id)
   if (role === "staff") {
-    await sendNotification({ userId: conv.requester_id, type: "cs.reply", title: "Tim Stadione membalas", body: "Ada balasan untuk pertanyaan Anda.", link: `/bantuan/${conv.id}`, metadata: { conversation_id: conv.id } }).catch(() => {})
+    await sendNotification({ userId: conv.requester_id, type: "cs.reply", title: "Tim Stadione membalas", body: `Ada balasan untuk "${conv.subject}". Buka untuk membaca dan membalas.`, channels: ["in_app", "push", "email"], link: `/bantuan/${conv.id}`, metadata: { conversation_id: conv.id } }).catch(() => {})
   } else if (conv.status === "resolved") {
     await notifyStaff(conv)
   }
@@ -121,7 +130,7 @@ async function notifyStaff(conv: CsConversation) {
 
 /** Daftar percakapan yang boleh dilihat aktor ini (admin/mitra). Pelanggan memakai listMine. */
 export async function listForStaff(a: CsActor, f: { scope?: string; problem?: boolean; status?: string }) {
-  const db = createAdminClient()
+  const db = await readerDb(a)
   let q = db.from("stadione_cs_conversations").select("*").order("last_message_at", { ascending: false }).limit(200)
   if (f.scope) q = q.eq("scope", f.scope)
   if (f.problem) q = q.eq("is_problem", true)
@@ -132,12 +141,12 @@ export async function listForStaff(a: CsActor, f: { scope?: string; problem?: bo
 }
 
 export async function listMine(userId: string) {
-  const { data } = await createAdminClient().from("stadione_cs_conversations").select("*")
+  const { data } = await (await createClient()).from("stadione_cs_conversations").select("*")
     .eq("requester_id", userId).order("last_message_at", { ascending: false }).limit(50)
   return (data ?? []) as CsConversation[]
 }
 
-export async function getConversation(id: string) {
-  const { data } = await createAdminClient().from("stadione_cs_conversations").select("*").eq("id", id).maybeSingle()
+export async function getConversation(id: string, a: CsActor) {
+  const { data } = await (await readerDb(a)).from("stadione_cs_conversations").select("*").eq("id", id).maybeSingle()
   return (data as CsConversation | null) ?? null
 }

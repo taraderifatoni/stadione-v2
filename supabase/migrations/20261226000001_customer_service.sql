@@ -1,7 +1,7 @@
 -- Layanan pelanggan (CS) Stadione, 25 Des 2026. BELUM diterapkan ke produksi.
 -- Database dipakai bersama Beautifio, jadi semua nama diawali "stadione_cs_" supaya tidak bentrok.
--- Backend-only (pola yang sama dengan tabel Merch): RLS aktif, hak anon/authenticated dicabut,
--- semua akses lewat API server yang memeriksa siapa boleh melihat apa.
+-- Baca: dibatasi di tingkat database (RLS) per pengguna: pelanggan melihat miliknya, mitra venue hanya venue-nya,
+-- vendor Merch hanya pesanannya, admin platform semua. Tulis: hanya lewat API server (service_role).
 -- Tidak mengubah tabel yang sudah ada.
 begin;
 
@@ -50,9 +50,30 @@ create table if not exists public.stadione_cs_messages (
 );
 create index if not exists stadione_cs_msg_conv on public.stadione_cs_messages(conversation_id, created_at);
 
+-- Boleh baca sebagai tim? Fungsi ini membaca merch_roles yang tertutup bagi pengguna biasa, maka SECURITY DEFINER.
+create or replace function public.stadione_cs_staff_can_read(c_scope text, c_venue uuid, c_vendor uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.venue_roles r where r.user_id = auth.uid() and r.role = 'platform_admin')
+    or (c_scope = 'venue' and c_venue is not null and exists (
+      select 1 from public.venue_roles r where r.user_id = auth.uid() and r.venue_id = c_venue and r.role in ('owner','manager','staff')))
+    or (c_scope = 'merch' and (
+      exists (select 1 from public.merch_roles m where m.user_id = auth.uid() and m.role = 'admin')
+      or (c_vendor is not null and exists (
+        select 1 from public.merch_roles m where m.user_id = auth.uid() and m.vendor_id = c_vendor and m.role in ('vendor_owner','vendor_operator')))));
+$$;
+revoke all on function public.stadione_cs_staff_can_read(text, uuid, uuid) from public, anon;
+grant execute on function public.stadione_cs_staff_can_read(text, uuid, uuid) to authenticated, service_role;
+
 alter table public.stadione_cs_conversations enable row level security;
 alter table public.stadione_cs_messages enable row level security;
 revoke all on public.stadione_cs_conversations, public.stadione_cs_messages from public, anon, authenticated;
+grant select on public.stadione_cs_conversations, public.stadione_cs_messages to authenticated;
 grant select, insert, update, delete on public.stadione_cs_conversations, public.stadione_cs_messages to service_role;
+
+create policy stadione_cs_conv_read on public.stadione_cs_conversations for select to authenticated
+  using (requester_id = auth.uid() or public.stadione_cs_staff_can_read(scope, venue_id, vendor_id));
+create policy stadione_cs_msg_read on public.stadione_cs_messages for select to authenticated
+  using (exists (select 1 from public.stadione_cs_conversations c where c.id = conversation_id
+    and (c.requester_id = auth.uid() or public.stadione_cs_staff_can_read(c.scope, c.venue_id, c.vendor_id))));
 
 commit;

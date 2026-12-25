@@ -9,8 +9,9 @@ export async function sendEmailNotification(payload: NotificationPayload) {
   let email = ""
   try {
     const supabase = createAdminClient()
-    const { data } = await supabase.from("auth.users").select("email").eq("id", payload.userId).single()
-    email = data?.email || ""
+    // auth.users tidak terbuka lewat REST; pakai API admin Auth.
+    const { data } = await supabase.auth.admin.getUserById(payload.userId)
+    email = data?.user?.email || ""
   } catch { return }
 
   if (!email) return
@@ -21,7 +22,7 @@ export async function sendEmailNotification(payload: NotificationPayload) {
     `Subject: ${payload.title}`,
     `Content-Type: text/plain; charset=UTF-8`,
     ``,
-    payload.body,
+    payload.link ? `${payload.body}\n\n${(process.env.NEXT_PUBLIC_SITE_URL || "https://stadione.pro").replace(/\/$/, "")}${payload.link}` : payload.body,
   ].join("\n")
 
   const { spawn } = await import("child_process")

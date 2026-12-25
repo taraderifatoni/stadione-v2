@@ -11,8 +11,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params
   const user = await getSessionUser()
   if (!user) return NextResponse.json({ error: "Masuk terlebih dahulu" }, { status: 401 })
-  const conv = await getConversation(id)
-  const role = conv && canAccess(await csActor(user.id, user.email), conv)
+  const actor = await csActor(user.id, user.email)
+  const conv = await getConversation(id, actor)
+  const role = conv && canAccess(actor, conv)
   if (!conv || !role) return NextResponse.json({ error: "Tidak ditemukan" }, { status: 404 })
   const body = (await req.json().catch(() => null)) as { body?: string } | null
   const text = (body?.body ?? "").trim()
