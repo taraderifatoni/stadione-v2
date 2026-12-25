@@ -4,13 +4,14 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
 import { PROVINCES, REGENCIES } from "@/lib/indonesia-regions"
+import { REJECT_REASONS } from "@/lib/partner/checklist"
 import "../../home.css"
 import "./mitra.css"
 
 const SPORTS = ["Futsal", "Sepak bola", "Mini soccer", "Badminton", "Basket", "Voli", "Tenis", "Padel", "Renang", "Gym / fitness", "Lainnya"]
 export default function VenuePartnerPage() {
   const [user, setUser] = useState<{ id: string } | null | undefined>(undefined)
-  const [apps, setApps] = useState<{ id: string; venue_name: string; city: string; status: string }[]>([])
+  const [apps, setApps] = useState<{ id: string; venue_name: string; city: string; status: string; decision_note?: string | null; venue_slug?: string | null }[]>([])
   const [sports, setSports] = useState<string[]>([])
   const [province, setProvince] = useState("")
   const [city, setCity] = useState("")
@@ -65,12 +66,25 @@ export default function VenuePartnerPage() {
           )}
           {user && (
             <>
-              {apps.length > 0 && (
-                <div className="mt-apps">
-                  <strong>Pengajuan Anda</strong>
-                  {apps.map(a => <div key={a.id}>{a.venue_name} ({a.city}): {a.status === "pending" ? "menunggu tinjauan" : a.status === "approved" ? "disetujui" : "belum disetujui"}</div>)}
+              {apps.map(a => (
+                <div key={a.id} className="mt-apps" role="status">
+                  <strong>{a.venue_name} ({a.city})</strong>
+                  <ol style={{ listStyle: "none", display: "flex", gap: 6, padding: 0, margin: "8px 0", fontSize: 12 }}>
+                    <li>✓ Terkirim</li>
+                    <li>{a.status === "pending" ? "● Sedang ditinjau" : "✓ Ditinjau"}</li>
+                    <li>{a.status === "approved" ? "✓ Disetujui" : a.status === "rejected" ? "✕ Belum disetujui" : "○ Hasil"}</li>
+                  </ol>
+                  {a.status === "pending" && <p>Tim Stadione sedang meninjau data venue kamu. Hasilnya kami kabari lewat WhatsApp dan notifikasi di akun ini.</p>}
+                  {a.status === "approved" && (
+                    <>
+                      <p>Venue kamu sudah terdaftar di Stadione. Pemain baru bisa memesan setelah kamu menambah jam buka, lapangan, dan harga. Hanya butuh beberapa menit.</p>
+                      <a className="mt-submit" style={{ display: "block", marginTop: 12, padding: "14px 18px", textAlign: "center", textDecoration: "none" }} href={a.venue_slug ? `/admin/w/${a.venue_slug}/courts` : "/profile"}>Atur lapangan dan harga</a>
+                    </>
+                  )}
+                  {a.status === "rejected" && <p>{(a.decision_note && REJECT_REASONS[a.decision_note]) || "Pendaftaran belum bisa kami setujui. Kamu bisa mengirim ulang dengan data yang diperbarui."} Kamu bisa mendaftar ulang di bawah.</p>}
                 </div>
-              )}
+              ))}
+              {apps.some(a => a.status !== "rejected") && <p className="mt-lead" style={{ marginTop: 18 }}>Punya venue lain? Daftarkan di bawah.</p>}
               <form onSubmit={submit}>
                 <div className="mt-field">
                   <label htmlFor="vn">Nama venue</label>
