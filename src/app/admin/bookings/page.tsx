@@ -26,6 +26,7 @@ export default function AdminBookings() {
   const [error, setError] = useState("")
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState("all")
+  const [view, setView] = useState<"all" | "venue">("all")
   const [date, setDate] = useState("")
   // Baris dari tautan "Buka booking" di Beranda. Dibaca sekali saat halaman dibuka.
   const [names, setNames] = useState<Record<string, string>>({})
@@ -102,6 +103,19 @@ export default function AdminBookings() {
           aria-label="Filter tanggal"
           style={{ minHeight: 40, padding: "8px 12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.text, fontSize: 14 }}
         />
+        <div role="group" aria-label="Tampilan" style={{ display: "inline-flex", border: `1px solid ${C.border}`, borderRadius: 10, overflow: "hidden" }}>
+          {([["all", "Semua"], ["venue", "Per venue"]] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setView(key)}
+              aria-pressed={view === key}
+              style={{ minHeight: 40, padding: "0 14px", fontSize: 14, fontWeight: 700, border: 0, cursor: "pointer", background: view === key ? C.primary : C.surface, color: view === key ? "#FFFFFF" : C.textSec }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value)}
@@ -120,13 +134,31 @@ export default function AdminBookings() {
       {loading ? (
         <AdminLoadingState label="Memuat daftar booking…" count={4} />
       ) : (
-        <AdminDataTable
-          columns={columns}
-          rows={filtered}
-          emptyText="Tidak ada booking yang cocok."
-          maxHeight="calc(100vh - 260px)"
-          highlightId={focusId || undefined}
-        />
+        view === "all" ? (
+          <AdminDataTable
+            columns={columns}
+            rows={filtered}
+            emptyText="Tidak ada booking yang cocok."
+            maxHeight="calc(100vh - 260px)"
+            highlightId={focusId || undefined}
+          />
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+            {[...new Set(filtered.map((b) => b.venues?.name || "Venue tanpa nama"))].map((venueName) => (
+              <section key={venueName} aria-label={venueName}>
+                <h2 style={{ fontSize: 16, fontWeight: 700, color: C.text, margin: "0 0 8px" }}>
+                  {venueName} <span style={{ fontWeight: 500, color: C.textMuted, fontSize: 13 }}>· {filtered.filter((b) => (b.venues?.name || "Venue tanpa nama") === venueName).length} booking</span>
+                </h2>
+                <AdminDataTable
+                  columns={columns}
+                  rows={filtered.filter((b) => (b.venues?.name || "Venue tanpa nama") === venueName)}
+                  emptyText="Tidak ada booking."
+                  highlightId={focusId || undefined}
+                />
+              </section>
+            ))}
+          </div>
+        )
       )}
       <div style={{ marginTop: 8, fontSize: 12, color: C.textMuted }}>Menampilkan {filtered.length} dari {bookings.length} booking terbaru.</div>
     </div>

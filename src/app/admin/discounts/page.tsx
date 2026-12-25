@@ -23,6 +23,14 @@ interface DiscountRow {
   valid_until?: string | null
   current_usage?: number | null
   max_total_usage?: number | null
+  platform_share_pct?: number | null
+}
+
+/** Siapa yang menanggung potongan: data platform_discounts.platform_share_pct (100 = platform, 0 = mitra). */
+function bearerLabel(share: number | null | undefined) {
+  if (share === null || share === undefined || Number(share) >= 100) return "Platform"
+  if (Number(share) <= 0) return "Mitra"
+  return `Patungan (platform ${Number(share)}%)`
 }
 
 async function fetchDiscounts(): Promise<{ items: DiscountRow[]; error: string }> {
@@ -116,6 +124,7 @@ export default function AdminDiscounts() {
   const columns: AdminColumn<DiscountRow>[] = [
     { key: "code", label: "Kode", render: (d) => <span style={{ fontWeight: 700, letterSpacing: "0.04em" }}>{d.code}</span> },
     { key: "value", label: "Diskon", align: "right", width: 110, render: (d) => <span style={{ fontFamily: `"Barlow Condensed", "Barlow", sans-serif`, fontWeight: 800, fontSize: 20, color: C.accent }}>{d.discount_value}%</span> },
+    { key: "bearer", label: "Ditanggung", width: 190, render: (d) => bearerLabel(d.platform_share_pct) },
     { key: "until", label: "Berlaku s/d", width: 170, render: (d) => formatDateId(d.valid_until) },
     { key: "usage", label: "Terpakai", align: "right", width: 170, render: (d) => `${d.current_usage || 0} / ${d.max_total_usage || "tanpa batas"}` },
   ]
