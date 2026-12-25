@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { answer, GUIDE_CHIPS, notHelpfulHref, type GuideAction, type GuideContext, type GuideReply } from "@/lib/cs/guide/engine"
+import { answer, chipsFor, notHelpfulHref, type GuideAction, type GuideContext, type GuideReply } from "@/lib/cs/guide/engine"
 import "./cs.css"
 
 /**
@@ -23,15 +23,19 @@ export function GuideLauncher() {
   const inputRef = useRef<HTMLInputElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
 
-  const ctxPromise = useRef<Promise<GuideContext | null> | null>(null)
+  const ctxCache = useRef<{ at: number; p: Promise<GuideContext | null> } | null>(null)
   const loadCtx = useCallback(() => {
-    ctxPromise.current ??= fetch("/api/cs/refs").then(async (r) => {
-      if (!r.ok) return null
-      const j = await r.json()
-      const c = { bookings: j.bookings ?? [], orders: j.orders ?? [] } as GuideContext
-      setCtx(c); return c
-    }).catch(() => null)
-    return ctxPromise.current
+    const now = Date.now()
+    if (!ctxCache.current || now - ctxCache.current.at > 60_000) {
+      const p = fetch("/api/cs/guide/context", { cache: "no-store" }).then(async (r) => {
+        if (!r.ok) return null
+        const j = await r.json()
+        const c = (j.context ?? null) as GuideContext | null
+        setCtx(c); return c
+      }).catch(() => null)
+      ctxCache.current = { at: now, p }
+    }
+    return ctxCache.current.p
   }, [])
 
   useEffect(() => { if (open) { setTimeout(() => { void loadCtx(); inputRef.current?.focus() }, 0) } }, [open, loadCtx])
@@ -67,7 +71,7 @@ export function GuideLauncher() {
       {open && (
         <div className="gd-panel" role="dialog" aria-label="Pemandu Stadione">
           <div className="cs-row gd-head">
-            <strong>Pemandu Stadione</strong>
+            <div><strong>Pemandu Stadione</strong><div className="gd-sub">Aktif 24 jam</div></div>
             <button className="gd-x" aria-label="Tutup" onClick={() => setOpen(false)}>✕</button>
           </div>
           <div className="gd-body" aria-live="polite">
@@ -82,7 +86,7 @@ export function GuideLauncher() {
                 )}
               </div>
             ))}
-            {msgs.length === 1 && <div className="gd-chips">{GUIDE_CHIPS.map((c) => <button key={c} className="gd-chip" onClick={() => void ask(c)}>{c}</button>)}</div>}
+            {msgs.length === 1 && <div className="gd-chips">{chipsFor(ctx).map((c) => <button key={c} className="gd-chip" onClick={() => void ask(c)}>{c}</button>)}</div>}
             <div ref={endRef} />
           </div>
           <form className="gd-form" onSubmit={(e) => { e.preventDefault(); void ask(text) }}>
