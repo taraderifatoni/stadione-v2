@@ -10,9 +10,18 @@ export async function GET(request: NextRequest) {
   const admin = createAdminClient()
 
   if (kind === "venues") {
-    const { data, error } = await admin.from("venues").select("*").order("created_at", { ascending: false }).limit(200)
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-    return NextResponse.json(data || [])
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())
+    const [venuesRes, courtsRes, todayRes] = await Promise.all([
+      admin.from("venues").select("*").order("created_at", { ascending: false }).limit(200),
+      admin.from("courts").select("venue_id").limit(5000),
+      admin.from("bookings").select("venue_id").eq("booking_date", today).limit(5000),
+    ])
+    if (venuesRes.error) return NextResponse.json({ error: venuesRes.error.message }, { status: 500 })
+    const courtCount: Record<string, number> = {}
+    for (const c of (courtsRes.data || []) as Array<{ venue_id: string }>) courtCount[c.venue_id] = (courtCount[c.venue_id] || 0) + 1
+    const todayCount: Record<string, number> = {}
+    for (const b of (todayRes.data || []) as Array<{ venue_id: string }>) todayCount[b.venue_id] = (todayCount[b.venue_id] || 0) + 1
+    return NextResponse.json((venuesRes.data || []).map((v) => ({ ...v, courts_count: courtCount[v.id] || 0, bookings_today: todayCount[v.id] || 0 })))
   }
 
   if (kind === "reports") {

@@ -7,6 +7,7 @@ import { AdminColumn, AdminDataTable, AdminLoadingState, AdminPageHeader, AdminS
 
 interface AdminMemberRow {
   id: string
+  user_id?: string | null
   end_date?: string | null
   status?: string | null
   venues?: { name?: string | null; slug?: string | null } | null
@@ -16,21 +17,31 @@ interface AdminMemberRow {
 export default function AdminMembers() {
   const [members, setMembers] = useState<AdminMemberRow[]>([])
   const [loading, setLoading] = useState(true)
+  const [names, setNames] = useState<Record<string, string>>({})
 
   useEffect(() => {
     const supabase = createClient()
     supabase
       .from("members")
-      .select("id, end_date, status, venues(name, slug), membership_plans(name)")
+      .select("id, user_id, end_date, status, venues(name, slug), membership_plans(name)")
       .order("created_at", { ascending: false })
       .limit(200)
       .then(({ data }) => {
-        setMembers(Array.isArray(data) ? (data as unknown as AdminMemberRow[]) : [])
+        const rows = Array.isArray(data) ? (data as unknown as AdminMemberRow[]) : []
+        setMembers(rows)
         setLoading(false)
+        const ids = [...new Set(rows.map((r) => r.user_id).filter(Boolean))] as string[]
+        if (ids.length > 0) {
+          fetch(`/api/admin/people?ids=${ids.join(",")}`)
+            .then((r) => (r.ok ? r.json() : { names: {} }))
+            .then((body: { names: Record<string, string> }) => setNames(body.names || {}))
+            .catch(() => setNames({}))
+        }
       })
   }, [])
 
   const columns: AdminColumn<AdminMemberRow>[] = [
+    { key: "name", label: "Nama", render: (m) => <span style={{ fontWeight: 600 }}>{m.user_id ? names[m.user_id] || "Memuat…" : "-"}</span> },
     { key: "plan", label: "Paket", render: (m) => <span style={{ fontWeight: 600 }}>{m.membership_plans?.name || "Member"}</span> },
     { key: "venue", label: "Venue", render: (m) => m.venues?.name || "-" },
     { key: "end", label: "Berlaku s/d", width: 170, render: (m) => formatDateId(m.end_date) },

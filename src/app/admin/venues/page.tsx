@@ -140,22 +140,14 @@ export default function AdminVenues() {
                 </div>
                 <AdminStatusBadge status={v.status || "pending"} />
               </div>
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                {domains.map((d) => (
-                  <span
-                    key={d}
-                    style={{
-                      fontSize: 11,
-                      fontWeight: 600,
-                      padding: "3px 8px",
-                      borderRadius: 6,
-                      background: `${C.primary}22`,
-                      color: C.primaryLight,
-                    }}
-                  >
-                    {formatDomainLabel(d)}
-                  </span>
-                ))}
+              <div style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: 13, color: C.textSec }}>
+                <span>
+                  <strong style={{ color: C.text }}>{v.courts_count ?? 0}</strong> lapangan
+                </span>
+                <span>
+                  <strong style={{ color: C.text }}>{v.bookings_today ?? 0}</strong> booking hari ini
+                </span>
+                {domains.length > 0 && <span style={{ color: C.textMuted }}>{domains.map((d) => formatDomainLabel(d)).join(" · ")}</span>}
               </div>
             </Link>
           )

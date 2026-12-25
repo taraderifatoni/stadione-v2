@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { Calendar, DollarSign, Users } from "lucide-react"
 import { C } from "@/lib/design"
 import { formatRupiah } from "@/components/admin/admin-helpers"
-import { AdminColumn, AdminDataTable, AdminErrorBanner, AdminLoadingState, AdminPageHeader } from "@/components/admin/AdminUI"
+import { AdminErrorBanner, AdminLoadingState, AdminPageHeader } from "@/components/admin/AdminUI"
 
 interface TopVenue {
   id: string
@@ -44,10 +44,6 @@ export default function AdminReports() {
     { icon: Users, label: "Total member", value: stats.members.toLocaleString("id-ID") },
   ]
 
-  const columns: AdminColumn<TopVenue>[] = [
-    { key: "rank", label: "#", width: 60, render: (v) => stats.topVenues.indexOf(v) + 1 },
-    { key: "name", label: "Venue", render: (v) => <span style={{ fontWeight: 600 }}>{v.name || "Venue"}</span> },
-  ]
 
   return (
     <div style={{ padding: "20px 24px 40px" }}>
@@ -69,8 +65,6 @@ export default function AdminReports() {
             ))}
           </div>
 
-          <h3 style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: C.textMuted, margin: "24px 0 10px" }}>Venue terbaru</h3>
-          <AdminDataTable columns={columns} rows={stats.topVenues} emptyText="Belum ada venue terdaftar." />
         </>
       )}
     </div>

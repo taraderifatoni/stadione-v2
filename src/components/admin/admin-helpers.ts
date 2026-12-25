@@ -196,7 +196,7 @@ export function formatShortTime(timeStr?: string | null): string {
 export function formatDateId(dateStr?: string | null): string {
   if (!dateStr) return "-"
   const parsed = new Date(dateStr)
-  if (Number.isNaN(parsed.getTime())) return dateStr
+  if (Number.isNaN(parsed.getTime())) return "-"
   return parsed.toLocaleDateString("id-ID", {
     day: "numeric",
     month: "short",
@@ -211,6 +211,8 @@ export interface VenueListItem {
   slug?: string | null
   status?: string | null
   active_domains?: unknown
+  courts_count?: number
+  bookings_today?: number
 }
 
 export function filterVenues<T extends VenueListItem>(venues: T[], query: string): T[] {

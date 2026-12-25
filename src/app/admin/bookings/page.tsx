@@ -8,6 +8,7 @@ import { AdminColumn, AdminDataTable, AdminErrorBanner, AdminLoadingState, Admin
 
 interface AdminBookingRow {
   id: string
+  user_id?: string | null
   booking_date?: string | null
   start_time?: string | null
   end_time?: string | null
@@ -27,20 +28,30 @@ export default function AdminBookings() {
   const [status, setStatus] = useState("all")
   const [date, setDate] = useState("")
   // Baris dari tautan "Buka booking" di Beranda. Dibaca sekali saat halaman dibuka.
+  const [names, setNames] = useState<Record<string, string>>({})
   const [focusId] = useState(() => (typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("booking") || ""))
 
   useEffect(() => {
     const supabase = createClient()
     supabase
       .from("bookings")
-      .select("id, booking_date, start_time, end_time, final_price, status, courts(name), venues(name, slug)")
+      .select("id, user_id, booking_date, start_time, end_time, final_price, status, courts(name), venues(name, slug)")
       .order("booking_date", { ascending: true })
       .order("start_time", { ascending: true })
       .limit(200)
       .then(({ data, error: err }) => {
         if (err) setError("Gagal memuat booking. Muat ulang halaman.")
-        setBookings(Array.isArray(data) ? (data as AdminBookingRow[]) : [])
+        const rows = Array.isArray(data) ? (data as AdminBookingRow[]) : []
+        rows.sort((a, b) => `${a.booking_date}${a.start_time}`.localeCompare(`${b.booking_date}${b.start_time}`))
+        setBookings(rows)
         setLoading(false)
+        const ids = [...new Set(rows.map((r) => r.user_id).filter(Boolean))] as string[]
+        if (ids.length > 0) {
+          fetch(`/api/admin/people?ids=${ids.join(",")}`)
+            .then((r) => (r.ok ? r.json() : { names: {} }))
+            .then((body: { names: Record<string, string> }) => setNames(body.names || {}))
+            .catch(() => setNames({}))
+        }
       })
   }, [])
 
@@ -57,6 +68,7 @@ export default function AdminBookings() {
   const revenue = bookings.filter((b) => PAID.includes(String(b.status))).reduce((s, b) => s + Number(b.final_price || 0), 0)
 
   const columns: AdminColumn<AdminBookingRow>[] = [
+    { key: "customer", label: "Pelanggan", width: 180, render: (b) => <span style={{ fontWeight: 600 }}>{b.user_id ? names[b.user_id] || "Memuat…" : "-"}</span> },
     { key: "date", label: "Tanggal", width: 150, render: (b) => formatDayShort(b.booking_date) },
     { key: "time", label: "Jam", width: 130, render: (b) => `${formatClock(b.start_time)} – ${formatClock(b.end_time)}` },
     { key: "venue", label: "Venue", render: (b) => <span style={{ fontWeight: 600 }}>{b.venues?.name || "-"}</span> },
