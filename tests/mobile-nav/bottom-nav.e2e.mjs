@@ -107,7 +107,7 @@ async function main() {
     for (let i = 0; i < 90; i++) { try { const r = await fetch(BASE + "/login"); if (r.status < 500) break } catch {} await new Promise((r) => setTimeout(r, 1000)) }
   }
   const { chromium } = await loadPlaywright()
-  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined })
+  const browser = await chromium.launch({ args: ["--host-resolver-rules=MAP admin.localhost 127.0.0.1, MAP pos.localhost 127.0.0.1"], executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined })
   try {
     for (const w of [360, 390]) {
       const ctx = await browser.newContext({ viewport: { width: w, height: 760 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true })
@@ -116,6 +116,12 @@ async function main() {
       for (const p of OWN_NAV) {
         await page.goto(BASE + p, { waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => {}); await page.waitForTimeout(600)
         if (await page.getByTestId("app-bottom-nav").first().isVisible().catch(() => false)) fail(`${p} @${w}: menu publik tampil di halaman bernavigasi sendiri`)
+      }
+      // 404 di host admin/pos: menu publik tidak boleh tampil
+      for (const h of ["admin.localhost", "pos.localhost"]) {
+        await page.goto(`http://${h}:${PORT}/halaman-yang-tidak-ada`, { waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => {}); await page.waitForTimeout(1200)
+        if (!page.url().includes(h)) { fail(`404 di ${h} @${w}: host tidak bisa dibuka`); continue }
+        if (await page.getByTestId("app-bottom-nav").first().isVisible().catch(() => false)) fail(`404 di ${h} @${w}: menu publik tampil`)
       }
       // desktop: tidak ada menu bawah
       await ctx.close()

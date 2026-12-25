@@ -1,6 +1,8 @@
 "use client"
 
+import { useSyncExternalStore } from "react"
 import { usePathname } from "next/navigation"
+import { classifyHost } from "@/lib/host-routing"
 import { ACCENTS, C } from "@/lib/design"
 import { BottomNav } from "./BottomNav"
 
@@ -15,8 +17,13 @@ import { BottomNav } from "./BottomNav"
  * - Tinggi menu tersedia sebagai variabel CSS `--app-nav-h`. Bilah tombol melayang (Pesan,
  *   Bayar, pemandu) memakai `bottom: var(--app-nav-h, 0px)` supaya tidak tertutup.
  */
+const noop = () => () => {}
+
 export function GlobalBottomNav() {
   const pathname = usePathname() || "/"
+  // Host admin dan POS punya navigasi sendiri, termasuk di halaman 404 dan galat yang tidak memakai layout admin.
+  const staffHost = useSyncExternalStore(noop, () => classifyHost(window.location.host) !== "public", () => false)
+  if (staffHost) return null
   const accent = pathname.startsWith("/merch") ? ACCENTS.merch.accent : ACCENTS.public.accent
   return (
     <div className="gbn" data-testid="app-bottom-nav" style={{ background: C.surface }}>
