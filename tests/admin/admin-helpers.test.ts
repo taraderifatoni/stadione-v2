@@ -103,7 +103,7 @@ test("formatRupiah, formatRupiahCompact, formatShortTime, dan formatDateId memfo
   assert.equal(formatShortTime("18:30"), "18:30")
   assert.equal(formatShortTime(""), "-")
 
-  assert.equal(formatDateId("bukan-tanggal"), "bukan-tanggal")
+  assert.equal(formatDateId("bukan-tanggal"), "-")
   assert.equal(formatDateId(null), "-")
   assert.match(formatDateId("2026-12-24"), /24/)
 })
