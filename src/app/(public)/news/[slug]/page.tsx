@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import PublicNotFound from "../../not-found"
 import { ExternalLink } from "lucide-react"
 import {
   articleBlocks, articleCta, articleImage, blocksWithReel, readMinutes,
@@ -37,7 +37,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function NewsDetailPage({ params }: Props) {
   const { slug } = await params
   const article = await getPublishedArticle(slug).catch(() => null)
-  if (!article) notFound()
+  // Tidak memakai notFound(): di rute ini ia menghasilkan halaman kosong tanpa header dan menu bawah.
+  // Kerangka publik tetap tampil; mesin pencari diberi noindex lewat generateMetadata.
+  if (!article) return <PublicNotFound />
   const image = articleImage(article)
   const [reel, candidates] = await Promise.all([
     getPublishedReel(article.id).catch(() => null),

@@ -27,7 +27,7 @@ export interface StudioState {
 }
 export type StudioStep = "desain" | "ukuran" | "kirim"
 export const STUDIO_STEPS: ReadonlyArray<{ id: StudioStep; label: string }> = [
-  { id: "desain", label: "Desain" }, { id: "ukuran", label: "Ukuran" }, { id: "kirim", label: "Kirim" },
+  { id: "desain", label: "Desain" }, { id: "ukuran", label: "Daftar tim" }, { id: "kirim", label: "Cek & kirim" },
 ]
 
 export const DEFAULT_DESIGN = "SB-06"

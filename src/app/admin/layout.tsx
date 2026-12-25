@@ -11,11 +11,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // Workspace (/admin/w/*) memiliki satu header khusus sendiri. CMS kini memakai kerangka admin yang sama.
   if (isWorkspacePath(pathname)) {
     return (
-      <div style={{ minHeight: "100vh", backgroundColor: C.bg }}>
+      <div data-no-app-nav style={{ minHeight: "100vh", backgroundColor: C.bg }}>
         {children}
       </div>
     )
   }
 
-  return <AdminShell>{children}</AdminShell>
+  return <div data-no-app-nav style={{ display: "contents" }}><AdminShell>{children}</AdminShell></div>
 }

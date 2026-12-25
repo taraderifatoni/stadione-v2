@@ -1,89 +1,11 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { estimateUnitIdr, STANDARD_SIZES } from "@/lib/merch/catalog"
-import { MAX_ORDER_ROSTER_ROWS } from "@/lib/merch/order-roster"
-import type { Player, RosterMode, StudioState } from "@/lib/merch/art/studio-state"
+import { studioRoster, type StudioState } from "@/lib/merch/art/studio-state"
+import { checkPlayers } from "@/lib/merch/roster-import"
 import { PROVINCES, REGENCIES } from "@/lib/indonesia-regions"
-import { api, fmtIdr, Stepper } from "../../_ui"
+import { api, fmtIdr } from "../../_ui"
 import type { Update } from "./_studio"
-
-const MODES: ReadonlyArray<{ id: RosterMode; label: string; hint: string }> = [
-  { id: "sizes", label: "Tanpa nama", hint: "Cukup isi jumlah tiap ukuran." },
-  { id: "names", label: "Nama per pemain", hint: "Tiap jersey punya nama, nomor, dan ukuran sendiri." },
-  { id: "invite", label: "Pemain isi sendiri", hint: "Bagikan satu tautan, tiap pemain mengisi nama dan ukurannya." },
-]
-
-export function SizeStep({ state, update, setBack }: { state: StudioState; update: Update; setBack: (b: boolean) => void }) {
-  const setPlayer = (i: number, p: Partial<Player>) =>
-    update(s => ({ ...s, players: s.players.map((x, j) => (j === i ? { ...x, ...p } : x)) }))
-  const addPlayer = () => update(s => {
-    const last = s.players[s.players.length - 1]
-    const used = new Set(s.players.map(p => p.number))
-    let n = Number(last?.number || 0) + 1
-    while (used.has(String(n))) n++
-    return { ...s, players: [...s.players, { name: "", number: last?.number ? String(Math.min(999, n)) : "", size: last?.size || "L" }] }
-  })
-  return (
-    <div className="st-body">
-      <h2 className="m-h3">Berapa dan ukuran apa?</h2>
-      <div className="st-modes" role="group" aria-label="Cara mengisi ukuran">
-        {MODES.map(m => (
-          <button key={m.id} type="button" aria-pressed={state.mode === m.id} onClick={() => { setBack(m.id === "names"); update(s => ({ ...s, mode: m.id })) }}>
-            <strong>{m.label}</strong><span>{m.hint}</span>
-          </button>
-        ))}
-      </div>
-
-      {state.mode === "sizes" && (
-        <ul className="st-sizes">
-          {STANDARD_SIZES.map(z => (
-            <li key={z}>
-              <b>{z}</b>
-              <Stepper ariaLabel={`Jumlah ukuran ${z}`} value={state.sizes[z] || 0} min={0} max={2000}
-                onChange={n => update(s => ({ ...s, sizes: { ...s.sizes, [z]: n } }))} />
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {state.mode === "names" && (
-        <>
-          <ul className="st-players">
-            {state.players.map((p, i) => (
-              <li key={i}>
-                <input className="m-input" aria-label={`Nama pemain ${i + 1}`} placeholder={`Nama ${i + 1}`} maxLength={16} value={p.name}
-                  onChange={e => setPlayer(i, { name: e.target.value.toUpperCase().replace(/[^A-Z0-9 .'-]/g, "") })} />
-                <input className="m-input" aria-label={`Nomor pemain ${i + 1}`} placeholder="No" inputMode="numeric" maxLength={3} value={p.number}
-                  onChange={e => setPlayer(i, { number: e.target.value.replace(/\D/g, "") })} />
-                <select className="m-select" aria-label={`Ukuran pemain ${i + 1}`} value={p.size} onChange={e => setPlayer(i, { size: e.target.value })}>
-                  {STANDARD_SIZES.map(z => <option key={z}>{z}</option>)}
-                </select>
-                <button type="button" aria-label={`Hapus pemain ${i + 1}`} disabled={state.players.length === 1}
-                  onClick={() => update(s => ({ ...s, players: s.players.filter((_, j) => j !== i) }))}>×</button>
-              </li>
-            ))}
-          </ul>
-          <button type="button" className="m-btn m-btn-block" disabled={state.players.length >= MAX_ORDER_ROSTER_ROWS} onClick={addPlayer}>Tambah pemain</button>
-          <p className="st-hint">Kalau pemainnya banyak, pilih Pemain isi sendiri supaya kamu tidak mengetik semuanya.</p>
-        </>
-      )}
-
-      {state.mode === "invite" && (
-        <div className="st-box">
-          <h2>Kira-kira berapa jersey?</h2>
-          <Stepper ariaLabel="Perkiraan jumlah jersey" value={state.inviteQty} min={1} max={10000}
-            onChange={n => update(s => ({ ...s, inviteQty: n }))}
-            chips={[12, 18, 24, 50].map(v => ({ value: v, label: `${v} jersey` }))} />
-          <p className="st-hint">Setelah tim dibuat, kamu dapat tautan untuk dibagikan. Tujuan kirim diatur di halaman tim setelah semua pemain mengisi.</p>
-        </div>
-      )}
-      <p className="st-hint">
-        Makin banyak makin hemat: 12 jersey sekitar {fmtIdr(estimateUnitIdr({ product: state.product, sleeve: state.sleeve, qty: 12 }))} per jersey, 24 jersey sekitar {fmtIdr(estimateUnitIdr({ product: state.product, sleeve: state.sleeve, qty: 24 }))}.
-      </p>
-    </div>
-  )
-}
 
 export interface VendorOptions {
   loading: boolean
@@ -137,6 +59,7 @@ export function ShippingStep({ state, update, vendors, zone, qty, closed, joined
             : "Pemesanan segera dibuka. Simpan desain dan ukuranmu sekarang, nanti kami kabari begitu bisa dipesan. Belum ada yang perlu dibayar."}
         </div>
       )}
+      <RosterReview state={state} qty={qty} />
       <h2 className="m-h3">Dikirim ke mana?</h2>
       <div className="st-two">
         <div className="m-field">
@@ -186,3 +109,23 @@ export function ShippingStep({ state, update, vendors, zone, qty, closed, joined
     </div>
   )
 }
+
+/** Ringkasan terakhir sebelum bayar: jumlah per ukuran dan masalah yang masih tersisa. */
+function RosterReview({ state, qty }: { state: StudioState; qty: number }) {
+  const tally = new Map<string, number>()
+  for (const r of studioRoster(state)) tally.set(r.size, (tally.get(r.size) || 0) + r.qty)
+  const bad = state.mode === "names" ? checkPlayers(state.players).count : 0
+  return (
+    <div className="m-card rs-review">
+      <strong>{state.art.team || "Timmu"}: {qty} jersey{state.mode === "invite" ? " (perkiraan)" : ""}</strong>
+      {tally.size > 0 && (
+        <ul aria-label="Jumlah per ukuran">
+          {STANDARD_SIZE_ORDER.filter(z => tally.has(z)).map(z => <li key={z}>{z} <b>{tally.get(z)}</b></li>)}
+        </ul>
+      )}
+      {bad > 0 && <p className="rs-issue" role="alert">Masih ada {bad} isian yang perlu dibetulkan. Kembali ke Daftar tim sebelum bayar.</p>}
+      {state.mode === "names" && bad === 0 && <p className="st-hint">Tidak ada nomor ganda atau ukuran kosong. Jersey yang sudah dicetak salah tidak bisa dijual lagi, jadi lihat sekali lagi daftarnya.</p>}
+    </div>
+  )
+}
+const STANDARD_SIZE_ORDER = ["XS", "S", "M", "L", "XL", "2XL", "3XL"]
