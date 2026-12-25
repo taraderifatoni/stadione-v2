@@ -1,7 +1,7 @@
 import { safeMerchRedirect } from "./merch/login-redirect.ts"
 
 /** Halaman yang boleh jadi tujuan setelah masuk. Pilihan lapangan dan jam ikut di query (`/venue/x/booking?...`). */
-const ALLOWED = ["/", "/booking", "/venue", "/venues", "/my-bookings", "/fitness", "/academy", "/profile", "/notifications", "/mitra", "/news"]
+const ALLOWED = ["/", "/booking", "/venue", "/venues", "/my-bookings", "/fitness", "/academy", "/profile", "/notifications", "/mitra", "/news", "/bantuan"]
 
 /**
  * Tujuan setelah masuk. Hanya jalur internal: tanpa `//`, skema URL, garis miring terbalik, atau karakter kontrol.

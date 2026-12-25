@@ -1,0 +1,27 @@
+/* Layanan pelanggan: netral terhadap tema terang/gelap (dipakai halaman publik dan admin). */
+.cs-card { border: 1px solid rgba(128,128,128,.28); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+.cs-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.cs-h { font-weight: 700; font-size: 16px; margin: 0 0 4px; }
+.cs-sub { font-size: 13px; opacity: .72; margin: 0; }
+.cs-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.cs-chip { min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+.cs-chip[aria-pressed="true"] { background: #84102D; border-color: #84102D; color: #fff; }
+.cs-field { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; font: inherit; font-size: 15px; box-sizing: border-box; }
+.cs-label { display: block; font-size: 12px; font-weight: 600; opacity: .8; margin: 12px 0 6px; }
+.cs-btn { min-height: 44px; padding: 10px 18px; border-radius: 10px; border: none; background: #84102D; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.cs-btn[disabled] { opacity: .5; cursor: not-allowed; }
+.cs-btn-ghost { background: transparent; color: inherit; border: 1px solid rgba(128,128,128,.4); }
+.cs-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid rgba(128,128,128,.4); }
+.cs-badge-open { border-color: #C9962B; color: #C9962B; }
+.cs-badge-waiting_customer { border-color: #3E7BC4; color: #3E7BC4; }
+.cs-badge-resolved { border-color: #16794A; color: #16794A; }
+.cs-badge-late { border-color: #C8102E; color: #C8102E; }
+.cs-thread { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+.cs-msg { max-width: 86%; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(128,128,128,.28); white-space: pre-wrap; word-break: break-word; font-size: 15px; }
+.cs-msg-mine { align-self: flex-end; background: rgba(132,16,45,.16); border-color: rgba(132,16,45,.45); }
+.cs-msg-other { align-self: flex-start; }
+.cs-msg-time { display: block; font-size: 11px; opacity: .6; margin-top: 4px; }
+.cs-link { display: block; text-decoration: none; color: inherit; }
+.cs-qa summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.cs-qa p { margin: 0 0 12px; font-size: 14px; line-height: 1.55; opacity: .88; }
+.cs-err { color: #C8102E; font-size: 13px; margin: 8px 0 0; }

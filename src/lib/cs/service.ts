@@ -1,0 +1,143 @@
+import "server-only"
+import { createAdminClient } from "@/lib/supabase/admin"
+import { adminEmails } from "@/lib/merch/roles"
+import { sendNotification } from "@/lib/notification/notify"
+import { topicById, firstResponseDue, type CsRefType } from "./topics"
+
+export type { CsConversation, CsActor } from "./access"
+export { canAccess, isStaffActor } from "./access"
+import { canAccess, type CsActor, type CsConversation } from "./access"
+
+export async function csActor(userId: string, email: string | null | undefined): Promise<CsActor> {
+  const db = createAdminClient()
+  const [{ data: vr }, { data: mr }] = await Promise.all([
+    db.from("venue_roles").select("role, venue_id").eq("user_id", userId),
+    db.from("merch_roles").select("role, vendor_id").eq("user_id", userId),
+  ])
+  const venueRows = vr ?? []
+  const merchRows = mr ?? []
+  return {
+    userId,
+    platformAdmin: venueRows.some((r) => r.role === "platform_admin"),
+    merchAdmin: merchRows.some((r) => r.role === "admin") || (!!email && adminEmails().includes(email.toLowerCase())),
+    venueIds: venueRows.filter((r) => r.venue_id && ["owner", "manager", "staff"].includes(r.role)).map((r) => r.venue_id as string),
+    vendorIds: merchRows.filter((r) => r.vendor_id && ["vendor_owner", "vendor_operator"].includes(r.role)).map((r) => r.vendor_id as string),
+  }
+}
+
+/** Pelanggan boleh mengaitkan hanya pesanan miliknya sendiri. Mengembalikan tujuan (venue/vendor) dari pesanan itu. */
+export async function resolveRef(userId: string, type: CsRefType, id: string): Promise<{ venue_id: string | null; vendor_id: string | null; label: string } | null> {
+  const db = createAdminClient()
+  if (type === "booking") {
+    const { data } = await db.from("bookings").select("id, user_id, venue_id, booking_date, venues(name)").eq("id", id).maybeSingle()
+    if (!data || data.user_id !== userId) return null
+    const v = data.venues as unknown as { name?: string } | null
+    return { venue_id: data.venue_id, vendor_id: null, label: `Booking ${v?.name ?? ""} ${data.booking_date}`.trim() }
+  }
+  const { data: o } = await db.from("merch_orders").select("id, buyer_id, invoice, snapshot").eq("id", id).maybeSingle()
+  if (!o || o.buyer_id !== userId) return null
+  const snap = (o.snapshot ?? {}) as { vendor_id?: string; vendor?: { service_id?: string } | string }
+  let vendorId: string | null = (await db.from("merch_payouts").select("vendor_id").eq("order_id", o.id).maybeSingle()).data?.vendor_id ?? null
+  if (!vendorId && typeof snap.vendor_id === "string") vendorId = snap.vendor_id
+  if (!vendorId && typeof snap.vendor === "object" && snap.vendor?.service_id) {
+    vendorId = (await db.from("merch_vendor_services").select("vendor_id").eq("id", snap.vendor.service_id).maybeSingle()).data?.vendor_id ?? null
+  }
+  return { venue_id: null, vendor_id: vendorId, label: `Pesanan jersey ${(o.invoice ?? "").slice(-6)}`.trim() }
+}
+
+export async function createConversation(userId: string, input: { topic: string; refId?: string | null; message: string }) {
+  const topic = topicById(input.topic)
+  if (!topic) return { error: "Topik tidak dikenal" as const }
+  let venue_id: string | null = null, vendor_id: string | null = null, label = topic.label
+  if (topic.ref && input.refId) {
+    const r = await resolveRef(userId, topic.ref, input.refId)
+    if (!r) return { error: "Pesanan tidak ditemukan" as const }
+    venue_id = r.venue_id; vendor_id = r.vendor_id; label = `${topic.label} · ${r.label}`
+  } else if (topic.ref && topic.problem) {
+    return { error: "Pilih pesanan yang dimaksud supaya kami bisa langsung memeriksa" as const }
+  }
+  const db = createAdminClient()
+  const now = new Date()
+  const { data: conv, error } = await db.from("stadione_cs_conversations").insert({
+    requester_id: userId, scope: topic.scope, topic: topic.id,
+    ref_type: input.refId && topic.ref ? topic.ref : null, ref_id: input.refId && topic.ref ? input.refId : null,
+    venue_id, vendor_id, subject: label.slice(0, 140), is_problem: topic.problem,
+    first_response_due_at: firstResponseDue(topic, now).toISOString(),
+  }).select("*").single()
+  if (error || !conv) {
+    // Sudah ada percakapan terbuka untuk pesanan + topik ini: lanjutkan di sana.
+    if (error?.code === "23505" && input.refId && topic.ref) {
+      const { data: ex } = await db.from("stadione_cs_conversations").select("*").eq("requester_id", userId)
+        .eq("ref_id", input.refId).eq("topic", topic.id).neq("status", "resolved").maybeSingle()
+      if (ex) { await addMessage(ex as CsConversation, userId, "customer", input.message); return { conversation: ex as CsConversation, existing: true as const } }
+    }
+    return { error: "Gagal membuat percakapan" as const }
+  }
+  await db.from("stadione_cs_messages").insert({ conversation_id: conv.id, sender_id: userId, sender_role: "customer", body: input.message })
+  await notifyStaff(conv as CsConversation)
+  return { conversation: conv as CsConversation, existing: false as const }
+}
+
+export async function addMessage(conv: CsConversation, senderId: string, role: "customer" | "staff", body: string) {
+  const db = createAdminClient()
+  await db.from("stadione_cs_messages").insert({ conversation_id: conv.id, sender_id: senderId, sender_role: role, body })
+  const patch: Record<string, unknown> = { last_message_at: new Date().toISOString(), last_sender_role: role }
+  if (role === "staff") {
+    patch.status = "waiting_customer"
+    if (!conv.first_responded_at) patch.first_responded_at = new Date().toISOString()
+    if (!conv.assigned_to) patch.assigned_to = senderId
+  } else {
+    patch.status = "open"; patch.resolved_at = null
+  }
+  await db.from("stadione_cs_conversations").update(patch).eq("id", conv.id)
+  if (role === "staff") {
+    await sendNotification({ userId: conv.requester_id, type: "cs.reply", title: "Tim Stadione membalas", body: "Ada balasan untuk pertanyaan Anda.", link: `/bantuan/${conv.id}`, metadata: { conversation_id: conv.id } }).catch(() => {})
+  } else if (conv.status === "resolved") {
+    await notifyStaff(conv)
+  }
+}
+
+/** Beri tahu pihak yang berwenang (venue owner/manager, vendor, atau admin) lewat notifikasi dalam aplikasi. */
+async function notifyStaff(conv: CsConversation) {
+  const db = createAdminClient()
+  const ids = new Set<string>()
+  if (conv.scope === "venue" && conv.venue_id) {
+    const { data } = await db.from("venue_roles").select("user_id").eq("venue_id", conv.venue_id).in("role", ["owner", "manager"])
+    data?.forEach((r) => ids.add(r.user_id))
+  }
+  if (conv.scope === "merch" && conv.vendor_id) {
+    const { data } = await db.from("merch_roles").select("user_id").eq("vendor_id", conv.vendor_id).in("role", ["vendor_owner", "vendor_operator"])
+    data?.forEach((r) => ids.add(r.user_id))
+  }
+  if (!ids.size) {
+    const { data } = await db.from("venue_roles").select("user_id").eq("role", "platform_admin")
+    data?.forEach((r) => ids.add(r.user_id))
+  }
+  await Promise.all([...ids].map((userId) => sendNotification({
+    userId, type: "cs.new", title: conv.is_problem ? "Kendala pelanggan baru" : "Pertanyaan pelanggan baru",
+    body: conv.subject, link: `/admin/cs/${conv.id}`, metadata: { conversation_id: conv.id },
+  }).catch(() => {})))
+}
+
+/** Daftar percakapan yang boleh dilihat aktor ini (admin/mitra). Pelanggan memakai listMine. */
+export async function listForStaff(a: CsActor, f: { scope?: string; problem?: boolean; status?: string }) {
+  const db = createAdminClient()
+  let q = db.from("stadione_cs_conversations").select("*").order("last_message_at", { ascending: false }).limit(200)
+  if (f.scope) q = q.eq("scope", f.scope)
+  if (f.problem) q = q.eq("is_problem", true)
+  if (f.status === "aktif") q = q.neq("status", "resolved")
+  else if (f.status) q = q.eq("status", f.status)
+  const { data } = await q
+  return ((data ?? []) as CsConversation[]).filter((c) => c.requester_id !== a.userId && canAccess(a, c) === "staff")
+}
+
+export async function listMine(userId: string) {
+  const { data } = await createAdminClient().from("stadione_cs_conversations").select("*")
+    .eq("requester_id", userId).order("last_message_at", { ascending: false }).limit(50)
+  return (data ?? []) as CsConversation[]
+}
+
+export async function getConversation(id: string) {
+  const { data } = await createAdminClient().from("stadione_cs_conversations").select("*").eq("id", id).maybeSingle()
+  return (data as CsConversation | null) ?? null
+}
