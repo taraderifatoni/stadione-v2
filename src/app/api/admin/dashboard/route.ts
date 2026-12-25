@@ -20,13 +20,13 @@ export async function GET() {
     supabase.from("bookings").select("id", { count: "exact", head: true }),
     supabase.from("members").select("id", { count: "exact", head: true }),
     supabase.from("students").select("id", { count: "exact", head: true }),
-    supabase.from("bookings").select("id, status, final_price, start_time, end_time, courts(name), venues(name)").eq("booking_date", today).order("start_time", { ascending: true }).limit(300),
+    supabase.from("bookings").select("id, status, final_price, start_time, end_time, court_slots(courts(name)), venues(name)").eq("booking_date", today).order("start_time", { ascending: true }).limit(300),
     supabase.from("venue_applications").select("id, venue_name, city, created_at").eq("status", "pending").order("created_at", { ascending: false }).limit(50),
     // Tabel payment_issues belum ada di produksi pada saat ini. Jika belum ada, daftarnya kosong dan halaman tetap jalan.
     supabase.from("payment_issues").select("id, kind, detail, created_at, reference_type, reference_id, venues(name)").is("resolved_at", null).order("created_at", { ascending: false }).limit(50),
   ])
 
-  const todayRows = (todayBookings.data || []) as Array<{ status?: string | null; final_price?: number | string | null }>
+  const todayRows = ((todayBookings.data || []) as Array<{ status?: string | null; final_price?: number | string | null }>)
   const todayRevenue = todayRows
     .filter((r) => PAID_STATUSES.includes(String(r.status || "")))
     .reduce((sum, r) => sum + Number(r.final_price || 0), 0)
