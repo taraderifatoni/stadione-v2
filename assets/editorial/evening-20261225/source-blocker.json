@@ -1,0 +1,270 @@
+{
+  "checked_at": "2026-12-25T12:06:53.987Z",
+  "phase": "BLOCKED_FOOTAGE_VERIFICATION",
+  "failure": {
+    "stage": "FOOTAGE_SOURCE_ACCESS_AND_MEDIA_RIGHTS",
+    "reason": "Three public YouTube source pages from three creators redirected to Google unusual-traffic verification. Actual footage/audio/context could not be inspected. API metadata uses standard YouTube license; redistribution and sound permissions remain unverified. No challenge bypass or download; no carousel fallback produced.",
+    "attempts": [
+      {
+        "page_url": "https://www.youtube.com/watch?v=dgCuOu4gJh8",
+        "creator": "Corner Kick",
+        "checked_at": "2026-12-25T12:05:10.192Z",
+        "result": "NOT_ACCESSIBLE",
+        "metadata": {
+          "published_at": "2026-12-22T23:00:27Z",
+          "license": "youtube",
+          "embeddable": true,
+          "duration_seconds": 39
+        },
+        "rights_status": "PERMISSION_UNCONFIRMED",
+        "audio_status": "AUDIO_UNCLEARED",
+        "proof": {
+          "kind": "BROWSER_ANTI_BOT_PAGE",
+          "summary": "Actual Chromium DOM redirected to unusual-traffic verification; source-corner/browser-cdp-private.json retained privately."
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=orqurTJGa6Q",
+        "creator": "Bung Ropan",
+        "checked_at": "2026-12-25T12:05:23.224Z",
+        "result": "NOT_ACCESSIBLE",
+        "metadata": {
+          "published_at": "2026-12-23T05:03:23Z",
+          "license": "youtube",
+          "embeddable": true,
+          "duration_seconds": 467
+        },
+        "rights_status": "PERMISSION_UNCONFIRMED",
+        "audio_status": "AUDIO_UNCLEARED",
+        "proof": {
+          "kind": "BROWSER_ANTI_BOT_PAGE",
+          "summary": "Actual Chromium DOM redirected to unusual-traffic verification; source-bungropan/browser-cdp-private.json retained privately."
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=MXj3b6FZx50",
+        "creator": "Lacak Bola",
+        "checked_at": "2026-12-25T12:05:36.394Z",
+        "result": "NOT_ACCESSIBLE",
+        "metadata": {
+          "published_at": "2026-12-25T11:30:00Z",
+          "license": "youtube",
+          "embeddable": true,
+          "duration_seconds": 78
+        },
+        "rights_status": "PERMISSION_UNCONFIRMED",
+        "audio_status": "AUDIO_UNCLEARED",
+        "proof": {
+          "kind": "BROWSER_ANTI_BOT_PAGE",
+          "summary": "Actual Chromium DOM redirected to unusual-traffic verification; source-lacak/browser-cdp-private.json retained privately."
+        }
+      }
+    ]
+  },
+  "base_commit": "1b9dc80d9204deab8e0869fbc2707e76ff07cb9d",
+  "window_utc": {
+    "start": "2026-12-25T12:06:48.828Z",
+    "end": "2026-12-25T14:06:48.828Z"
+  },
+  "target": {
+    "id": "60fd10a2-c106-4ec5-8eb5-5e450e027751",
+    "status": "DRAFT",
+    "format": "REEL",
+    "plan_key": "2026-12-25:fri-pm",
+    "pillar": "Sepak Bola Indonesia",
+    "scheduled_at": "2026-12-25T13:00:00+00:00",
+    "time_wib": "25 Desember 2026 20.00 WIB",
+    "parent_id": null,
+    "archived_at": null,
+    "tombstone": null,
+    "attempts": 0
+  },
+  "calendar": {
+    "weekly_limit": 12,
+    "current_week_published_scheduled_routine": 0,
+    "allowed_friday_clocks_wib": [
+      "08:00",
+      "20:00"
+    ],
+    "serial_framework": "Apa yang Dipertaruhkan?",
+    "existing_pillar_preserved": "Sepak Bola Indonesia",
+    "illustration_required": false,
+    "note": "Existing Indonesian football pillar and REEL format retained. Serial is a framework; no fabricated community quote, permission or match fact."
+  },
+  "research": {
+    "pool_date": "2026-12-25",
+    "pool_fetched_at": "2026-12-25T12:03:24.854Z",
+    "pillar": "Sepak Bola Indonesia",
+    "source_groups": {
+      "google_trends_trending_now": {
+        "cached": true,
+        "discovered": 12,
+        "eligible": 0
+      },
+      "google_news": {
+        "cached": true,
+        "discovered": 15,
+        "eligible": 1
+      },
+      "bing_videos": {
+        "cached": true,
+        "discovered": 20,
+        "eligible": 0
+      }
+    },
+    "video_queries": [
+      "Persija|Persib|Persebaya|PSS Sleman|Timnas Indonesia|Maarten Paes|pemain Timnas Indonesia di luar negeri",
+      "Mitchell Baker Toulouse"
+    ],
+    "video_providers": [
+      "YOUTUBE_DATA_API",
+      "YOUTUBE_DATA_API"
+    ],
+    "candidate_counts": [
+      10,
+      13
+    ],
+    "actual_source_pages_attempted": 3,
+    "full_reporting_sources_read": 1,
+    "primary_reporting_read": false,
+    "source_full_review": {
+      "publisher": "AFU.id",
+      "url": "https://afu.id/olahraga/toulouse-kepincut-haaland-indonesia-mitchell-baker-berpeluang-tembus-ligue-1-bareng-calvin-verdonk",
+      "published_at": "2026-12-24T17:23:30+07:00",
+      "checked_at": "2026-12-25T12:03:56.847Z",
+      "characters": 10316,
+      "lines": 165,
+      "body_lines": [
+        15,
+        34
+      ],
+      "role": "SECONDARY_REPORT_ONLY",
+      "notes": "Article attributes interest to L Equipe without a direct source link; transfer, statistics and international status not independently confirmed."
+    },
+    "primary_discovery": {
+      "url": "https://www.toulousefc.com/",
+      "role": "CLUB_HOMEPAGE_ONLY_NOT_FULL_TOPIC_REPORT",
+      "notes": "Homepage opened; not proof of transfer confirmation or absence of an announcement."
+    },
+    "fact_verification": "NOT_COMPLETED; held at source/media access before canonical topic/article selection",
+    "rights_review": "Standard YouTube license is not evidence of Stadione redistribution permission; audio not auditioned or cleared",
+    "candidate_topic": "Mitchell Baker Toulouse transfer report remains unconfirmed; no move, club affiliation, performance statistic or quote independently verified",
+    "cms_candidate_title_matches": [],
+    "instagram_duplicates": {
+      "checked_at": "2026-12-25T12:06:51.888Z",
+      "http": 200,
+      "inspected_count": 100,
+      "scope": "At most100 recent Instagram media; only candidate topic terms, not completed event identity or semantic duplicate review",
+      "matching_recent_ids": [],
+      "error": null
+    },
+    "fallback_carousel": false,
+    "narration_or_illustration_input_prepared": false
+  },
+  "runtime": {
+    "active_root": "/opt/stadione-releases/a5fdfaa",
+    "missing_paths": [],
+    "publisher_timer": {
+      "LastTriggerUSec": "Fri 2026-12-25 12:06:20 UTC",
+      "ActiveState": "active",
+      "SubState": "waiting"
+    },
+    "publisher_service": {
+      "Result": "success",
+      "ExecMainExitTimestamp": "Fri 2026-12-25 12:06:20 UTC",
+      "ExecMainStatus": "0"
+    },
+    "note": "Runtime and source pool available. Service exit status does not establish target publication."
+  },
+  "references": {
+    "entries": 72,
+    "latest_read_at": "2026-12-25T00:22:10.000Z",
+    "age_hours": 11.744118888888888,
+    "fresh_at_check": true,
+    "fresh_at_slot": true,
+    "expires_at": "2026-12-26T12:22:10.000Z",
+    "sha256": "388fa5eb9c7f6bb3f531496586240f22b0244ea220ef95332ae697e23aae17d2",
+    "runtime_identical_committed": true,
+    "issues": [],
+    "active_consumer_verified": true,
+    "active_reader_journal_identical": true,
+    "writer_brief_news_ids": [
+      "goal-20261224-flick-postmatch-quote-led-news",
+      "goal-20261222-concussion-substitution-rule-explainer-news",
+      "goal-20261220-raphinha-barcelona-match-report-news"
+    ]
+  },
+  "instagram_readonly": {
+    "checked_at": "2026-12-25T12:06:48.925Z",
+    "account": "stadione.id",
+    "http": 200,
+    "media_count": 5,
+    "latest": [
+      {
+        "id": "18178709041510001",
+        "published_at": "2026-12-25T12:01:42+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 0,
+          "reach": 0,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18140089309579179",
+        "published_at": "2026-12-24T12:01:17+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 132,
+          "reach": 109,
+          "likes": 2,
+          "comments": 0,
+          "saved": 0,
+          "shares": 2,
+          "total_interactions": 4
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18208436953381167",
+        "published_at": "2026-12-23T12:01:36+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 120,
+          "reach": 98,
+          "likes": 3,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 3
+        },
+        "unavailable": null
+      }
+    ],
+    "error": null,
+    "count_scope": "At most five latest items; not total account media count"
+  },
+  "verification": {
+    "cms_rows": 383,
+    "all_cms_rows_identical": true,
+    "target_attempts_identical": true,
+    "cms_mutations": 0,
+    "render": "NOT_RUN",
+    "audio": "NOT_PRODUCED_OR_AUDITIONED",
+    "article_pair": "NOT_CREATED",
+    "publication": "NOT_ATTEMPTED",
+    "production_idempotence": "NOT_RUN; no production call and CMS/attempts unchanged",
+    "target_metrics": null,
+    "metric_limit": "Actual historical Instagram snapshots have differing ages; unavailable is not zero. No24h/7d, retention or nonfollower assumptions."
+  },
+  "protected": "No edits to13WIB/additional/SCHEDULED/PUBLISHED/archive/tombstone/other drafts; no slot creation or rescheduling, renderer/credential/code/symlink/service changes or restart.",
+  "remaining": "Obtain accessible, fact-checked sources and explicitly permitted footage/audio or licensed original narration before producing a still-eligible slot; do not resurrect elapsed slots."
+}
