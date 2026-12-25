@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { requirePlatformAdmin } from "@/lib/require-platform-admin"
+import { sendNotification } from "@/lib/notification/notify"
+import { REJECT_REASONS } from "@/lib/partner/checklist"
 
 export const runtime = "nodejs"
 
@@ -20,9 +22,12 @@ export async function POST(req: Request) {
   if ("response" in auth) return auth.response
   const origin = req.headers.get("origin")
   if (!origin || new URL(origin).host !== req.headers.get("host")) return NextResponse.json({ error: "Origin tidak diizinkan" }, { status: 403 })
-  const { id, decision } = await req.json().catch(() => ({}))
+  const { id, decision, reason } = await req.json().catch(() => ({}))
   if (typeof id !== "string" || !["approved", "rejected"].includes(decision)) return NextResponse.json({ error: "Permintaan tidak valid" }, { status: 400 })
 
+  if (decision === "rejected" && !(typeof reason === "string" && reason in REJECT_REASONS)) {
+    return NextResponse.json({ error: "Pilih alasan penolakan agar pendaftar tahu langkah berikutnya" }, { status: 400 })
+  }
   const db = createAdminClient()
   const { data: app } = await db.from("venue_applications").select("*").eq("id", id).maybeSingle()
   if (!app) return NextResponse.json({ error: "Pengajuan tidak ditemukan" }, { status: 404 })
@@ -50,8 +55,24 @@ export async function POST(req: Request) {
     venueId = venue.id
   }
   const { error } = await db.from("venue_applications").update({
-    status: decision, venue_id: venueId, decided_by: auth.userId, decided_at: new Date().toISOString(),
+    status: decision, venue_id: venueId, decision_note: decision === "rejected" ? reason : null, decided_by: auth.userId, decided_at: new Date().toISOString(),
   }).eq("id", id).eq("status", "pending")
   if (error) return NextResponse.json({ error: "Gagal menyimpan keputusan" }, { status: 500 })
+  // Kabar ke pendaftar. Gagal kirim tidak membatalkan keputusan; status tetap terlihat di halaman pengajuan.
+  try {
+    if (decision === "approved" && venueId) {
+      const { data: v } = await db.from("venues").select("slug").eq("id", venueId).maybeSingle()
+      await sendNotification({
+        userId: app.applicant_id, type: "venue.approved", title: "Venue kamu disetujui",
+        body: `${app.venue_name} sudah tayang di Stadione. Atur lapangan dan harga supaya bisa mulai menerima booking.`,
+        link: v ? `/admin/w/${v.slug}/courts` : "/mitra/venue", metadata: { venue_id: venueId },
+      })
+    } else if (decision === "rejected") {
+      await sendNotification({
+        userId: app.applicant_id, type: "venue.rejected", title: "Pendaftaran venue belum disetujui",
+        body: REJECT_REASONS[reason as string], link: "/mitra/venue",
+      })
+    }
+  } catch { /* abaikan */ }
   return NextResponse.json({ ok: true, status: decision, venue_id: venueId })
 }

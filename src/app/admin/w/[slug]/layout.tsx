@@ -195,6 +195,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const navItems = [
     { icon: LayoutDashboard, label: "Ringkasan", section: undefined, href: buildWorkspaceHref(slug) },
     { icon: Calendar, label: "Booking", section: "bookings", href: buildWorkspaceHref(slug, "bookings") },
+    { icon: Building2, label: "Lapangan", section: "courts", href: buildWorkspaceHref(slug, "courts") },
     { icon: Users, label: "Member", section: "members", href: buildWorkspaceHref(slug, "members") },
     { icon: UserCog, label: "Staf", section: "staff", href: buildWorkspaceHref(slug, "staff") },
     { icon: GraduationCap, label: "Akademi", section: "academy", href: buildWorkspaceHref(slug, "academy") },
