@@ -32,3 +32,21 @@ test("route admin tidak embed courts(...) langsung dari bookings", () => {
   walk(root)
   assert.deepEqual(offenders, [])
 })
+
+// Papan jadwal dashboard membaca row.courts?.name. Baris dari dashboard harus punya nama lapangan asli.
+test("jadwal dashboard memakai nama lapangan asli, bukan jatuh ke 'Lapangan'", () => {
+  const raw = { id: "b9", start_time: "09:00", status: "paid", court_slots: { courts: { name: "Lapangan C" } }, venues: { name: "GOR X" } }
+  const shaped = withCourtName(raw)
+  assert.equal(shaped.courts?.name ?? "Lapangan", "Lapangan C")
+})
+
+test("route dashboard membentuk jadwal lewat withCourtName", () => {
+  const text = readFileSync(path.join(process.cwd(), "src/app/api/admin/dashboard/route.ts"), "utf8")
+  assert.match(text, /schedule:\s*\(todayBookings\.data[^)]*\)\.map\(\(row\)\s*=>\s*withCourtName/)
+})
+
+test("laporan venue memakai nama lapangan dari baris yang sudah dibentuk", () => {
+  const text = readFileSync(path.join(process.cwd(), "src/app/admin/w/[slug]/reports/page.tsx"), "utf8")
+  assert.match(text, /withCourtName\(row\)/)
+  assert.match(text, /b\.courts\?\.name/)
+})
