@@ -7,7 +7,7 @@ import { topicById, firstResponseDue, REF_STATUS_LABEL, fmtDay, fmtClock, type C
 
 export type { CsConversation, CsActor } from "./access"
 export { canAccess, isStaffActor } from "./access"
-import { canAccess, type CsActor, type CsConversation } from "./access"
+import { canAccess, staffLink, type CsActor, type CsConversation } from "./access"
 
 export async function csActor(userId: string, email: string | null | undefined): Promise<CsActor> {
   const db = createAdminClient()
@@ -106,34 +106,36 @@ export async function addMessage(conv: CsConversation, senderId: string, role: "
   }
 }
 
-/** Beri tahu pihak yang berwenang (venue owner/manager, vendor, atau admin) lewat notifikasi dalam aplikasi. */
+/** Beri tahu pihak yang berwenang lewat notifikasi dalam aplikasi, dengan tautan ke tempat kerja masing-masing. */
 async function notifyStaff(conv: CsConversation) {
   const db = createAdminClient()
-  const ids = new Set<string>()
+  const targets = new Map<string, string>() // userId -> tautan
   if (conv.scope === "venue" && conv.venue_id) {
+    const slug = (await db.from("venues").select("slug").eq("id", conv.venue_id).maybeSingle()).data?.slug
     const { data } = await db.from("venue_roles").select("user_id").eq("venue_id", conv.venue_id).in("role", ["owner", "manager"])
-    data?.forEach((r) => ids.add(r.user_id))
+    data?.forEach((r) => targets.set(r.user_id, staffLink("venue", conv.id, slug)))
   }
   if (conv.scope === "merch" && conv.vendor_id) {
     const { data } = await db.from("merch_roles").select("user_id").eq("vendor_id", conv.vendor_id).in("role", ["vendor_owner", "vendor_operator"])
-    data?.forEach((r) => ids.add(r.user_id))
+    data?.forEach((r) => targets.set(r.user_id, staffLink("vendor", conv.id)))
   }
-  if (!ids.size) {
+  if (!targets.size) {
     const { data } = await db.from("venue_roles").select("user_id").eq("role", "platform_admin")
-    data?.forEach((r) => ids.add(r.user_id))
+    data?.forEach((r) => targets.set(r.user_id, staffLink("admin", conv.id)))
   }
-  await Promise.all([...ids].map((userId) => sendNotification({
+  await Promise.all([...targets].map(([userId, link]) => sendNotification({
     userId, type: "cs.new", title: conv.is_problem ? "Kendala pelanggan baru" : "Pertanyaan pelanggan baru",
-    body: conv.subject, link: `/admin/cs/${conv.id}`, metadata: { conversation_id: conv.id },
+    body: conv.subject, link, metadata: { conversation_id: conv.id },
   }).catch(() => {})))
 }
 
 /** Daftar percakapan yang boleh dilihat aktor ini (admin/mitra). Pelanggan memakai listMine. */
-export async function listForStaff(a: CsActor, f: { scope?: string; problem?: boolean; status?: string }) {
+export async function listForStaff(a: CsActor, f: { scope?: string; problem?: boolean; status?: string; venueId?: string }) {
   const db = await readerDb(a)
   let q = db.from("stadione_cs_conversations").select("*").order("last_message_at", { ascending: false }).limit(200)
   if (f.scope) q = q.eq("scope", f.scope)
   if (f.problem) q = q.eq("is_problem", true)
+  if (f.venueId) q = q.eq("venue_id", f.venueId)
   if (f.status === "aktif") q = q.neq("status", "resolved")
   else if (f.status) q = q.eq("status", f.status)
   const { data } = await q

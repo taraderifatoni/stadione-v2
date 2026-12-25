@@ -13,7 +13,7 @@ type Ctx = { title: string; rows: [string, string][] } | null
  * Kotak masuk CS untuk tim: admin melihat semua, mitra hanya percakapan tentang booking/pesanannya.
  * Layar lebar: daftar | percakapan | booking atau pesanan terkait. HP: satu kolom.
  */
-export function CsInbox({ initialScope = "", problemOnly = false, selectedId = null, title = "Kotak masuk pelanggan" }: { initialScope?: string; problemOnly?: boolean; selectedId?: string | null; title?: string }) {
+export function CsInbox({ initialScope = "", problemOnly = false, selectedId = null, title = "Kotak masuk pelanggan", venueId, hrefFor = (id: string) => `/admin/cs/${id}`, homeHref = "/admin/cs" }: { initialScope?: string; problemOnly?: boolean; selectedId?: string | null; title?: string; venueId?: string; hrefFor?: (id: string) => string; homeHref?: string }) {
   const [scope, setScope] = useState(initialScope)
   const [problem, setProblem] = useState(problemOnly)
   const [status, setStatus] = useState("aktif")
@@ -28,11 +28,12 @@ export function CsInbox({ initialScope = "", problemOnly = false, selectedId = n
     const q = new URLSearchParams({ view: "staff", status })
     if (scope) q.set("scope", scope)
     if (problem) q.set("problem", "1")
+    if (venueId) q.set("venueId", venueId)
     void fetch(`/api/cs/conversations?${q}`).then(async (r) => {
       if (r.status === 403) { setDenied(true); return }
       setRows((await r.json()).items ?? []); setNow(Date.now())
     })
-  }, [scope, problem, status])
+  }, [scope, problem, status, venueId])
 
   if (denied) return <p style={{ color: C.textSec }}>Anda belum punya akses ke kotak masuk CS.</p>
   const late = (r: Row) => !r.first_responded_at && r.status !== "resolved" && new Date(r.first_response_due_at).getTime() < now
@@ -55,7 +56,7 @@ export function CsInbox({ initialScope = "", problemOnly = false, selectedId = n
       <div className="cs-inbox" data-sel={sel ? "1" : "0"}>
         <section className="cs-inbox-list" aria-label="Daftar percakapan">
           {rows === null ? <p className="cs-sub">Memuat…</p> : rows.length === 0 ? <p className="cs-sub">Tidak ada percakapan. Semua beres.</p> : rows.map((r) => (
-            <button key={r.id} onClick={() => { setSel(r.id); setCtx(null); window.history.replaceState(null, "", `/admin/cs/${r.id}`) }}
+            <button key={r.id} onClick={() => { setSel(r.id); setCtx(null); window.history.replaceState(null, "", hrefFor(r.id)) }}
               className={`cs-card cs-link${sel === r.id ? " cs-sel" : ""}`} style={{ width: "100%", textAlign: "left", font: "inherit", background: "transparent", cursor: "pointer" }}>
               <div className="cs-row">
                 <span className="cs-h" style={{ fontSize: 15 }}>{r.is_problem ? "⚠ " : ""}{r.subject}</span>
@@ -72,7 +73,7 @@ export function CsInbox({ initialScope = "", problemOnly = false, selectedId = n
         <section className="cs-inbox-main" aria-label="Percakapan">
           {sel ? (
             <>
-              <button className="cs-btn cs-btn-ghost cs-back" onClick={() => { setSel(null); window.history.replaceState(null, "", "/admin/cs") }}>← Daftar</button>
+              <button className="cs-btn cs-btn-ghost cs-back" onClick={() => { setSel(null); window.history.replaceState(null, "", homeHref) }}>← Daftar</button>
               <CsThread key={sel} id={sel} staff onContext={onContext} />
             </>
           ) : <p className="cs-empty-main">Pilih percakapan di sebelah kiri.</p>}

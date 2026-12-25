@@ -28,3 +28,10 @@ export function canAccess(a: CsActor, c: CsConversation): "customer" | "staff" |
   return null
 }
 
+
+/** Tautan percakapan untuk tim: ruang kerja venue untuk mitra venue, halaman mitra untuk vendor, kotak masuk admin untuk admin. */
+export function staffLink(kind: "venue" | "vendor" | "admin", conversationId: string, venueSlug?: string | null): string {
+  if (kind === "venue" && venueSlug) return `/admin/w/${venueSlug}/bantuan?c=${conversationId}`
+  if (kind === "vendor") return `/merch/partner/bantuan?c=${conversationId}`
+  return `/admin/cs/${conversationId}`
+}

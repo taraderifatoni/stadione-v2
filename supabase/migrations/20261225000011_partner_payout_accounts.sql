@@ -1,4 +1,4 @@
--- Rekening pencairan mitra (venue dan vendor Merch). Nomor lengkap hanya bisa dibaca service role.
+-- Rekening pencairan mitra (venue dan vendor Merch). Nomor disimpan terenkripsi; hanya service role yang bisa membaca barisnya.
 -- RLS aktif TANPA policy: semua akses lewat /api/partner/payout yang memeriksa peran. Transfer tetap manual.
 CREATE TABLE IF NOT EXISTS public.partner_payout_accounts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS public.partner_payout_accounts (
   ref_id uuid NOT NULL,
   bank_code text NOT NULL,
   bank_name text NOT NULL,
-  account_number text NOT NULL CHECK (account_number ~ '^[0-9]{6,20}$'),
+  -- Terenkripsi di aplikasi (AES-256-GCM, kunci PAYOUT_ENCRYPTION_KEY); isinya bukan angka polos.
+  account_number text NOT NULL CHECK (char_length(account_number) BETWEEN 6 AND 400),
   account_holder text NOT NULL CHECK (char_length(account_holder) BETWEEN 2 AND 80),
   updated_by uuid REFERENCES auth.users(id),
   created_at timestamptz NOT NULL DEFAULT now(),

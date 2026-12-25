@@ -51,7 +51,7 @@
 .ak-shell { --cs-bg: #F8F7F4; }
 @media (min-width: 1100px) {
   /* Tiga kolom setinggi layar; kotak balasan menempel di dasar percakapan. */
-  .cs-inbox { height: calc(100vh - 250px); min-height: 480px; }
+  .cs-inbox { height: calc(100vh - var(--cs-offset, 250px)); min-height: 480px; }
   .cs-inbox-list, .cs-inbox-main, .cs-inbox-side { height: 100%; max-height: none; overflow: auto; }
   .cs-inbox-main { display: flex !important; flex-direction: column; }
   .cs-inbox-main .cs-wrap { flex: 1; min-height: 0; }

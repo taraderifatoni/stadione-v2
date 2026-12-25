@@ -18,6 +18,7 @@ export async function GET(req: Request) {
       scope: url.searchParams.get("scope") || undefined,
       problem: url.searchParams.get("problem") === "1",
       status: url.searchParams.get("status") || undefined,
+      venueId: /^[0-9a-f-]{36}$/i.test(url.searchParams.get("venueId") ?? "") ? url.searchParams.get("venueId")! : undefined,
     })
     return NextResponse.json({ items })
   }
