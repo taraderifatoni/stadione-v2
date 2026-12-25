@@ -1,6 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
+import { AdminShell } from "@/components/admin/AdminShell"
+import "../merch-admin-dark.css"
 import Link from "next/link"
 import {
   api, postJson, fmtIdr, fmtDate, Alert, NoticeView, useNotice, useMe, NeedLogin, StateMessage, StatePill, SectionHead,
@@ -18,7 +20,7 @@ type Tab = "ikhtisar" | "vendor" | "sponsor" | "lisensi" | "toko" | "refund" | "
 const ROLE_OPTIONS = ["buyer", "vendor_owner", "vendor_operator", "vendor_finance", "admin", "auditor", "creator", "sponsor", "store_owner"]
 const VENDOR_ROLES = ["vendor_owner", "vendor_operator", "vendor_finance"]
 
-export default function AdminPage() {
+function MerchAdminConsole() {
   const { me, loading: meLoading } = useMe()
   const { notice, show } = useNotice()
   const [data, setData] = useState<any>(null)
@@ -170,17 +172,27 @@ export default function AdminPage() {
       {error && <div style={{ marginBottom: 12 }}><Alert kind="error">{error}</Alert></div>}
       {!isAdmin && <Alert kind="info">Mode auditor: seluruh data dapat dilihat, aksi perubahan dinonaktifkan.</Alert>}
 
-      <div className="m-grid m-grid-metrics" style={{ marginBottom: 18 }}>
+      <div className="m-grid m-grid-metrics" style={{ marginBottom: 14 }}>
+        {[
+          ["Pembayaran belum cocok", metrics.reconcile_open], ["Refund diminta", metrics.refunds_requested],
+          ["Sengketa terbuka", metrics.disputes_open], ["Vendor pending", metrics.vendors_pending], ["Proposal pending", metrics.proposals_pending],
+        ].map(([label, val]) => (
+          <div key={String(label)} className="m-card" style={{ padding: 12, borderLeft: Number(val) > 0 ? "3px solid var(--m-accent)" : undefined }}>
+            <div className="m-kicker" style={{ fontSize: 10 }}>{label}</div>
+            <div style={{ fontSize: 22, fontWeight: 900, marginTop: 4 }}>{String(val ?? 0)}</div>
+          </div>
+        ))}
+      </div>
+      <div className="m-card" style={{ padding: 12, marginBottom: 18, display: "flex", flexWrap: "wrap", gap: 18 }}>
+        <span className="m-kicker" style={{ fontSize: 10, alignSelf: "center" }}>Ringkasan</span>
         {[
           ["Pesanan", metrics.orders], ["Lunas", metrics.paid_orders], ["Refund", metrics.refunded_orders],
-          ["Vendor pending", metrics.vendors_pending], ["Proposal pending", metrics.proposals_pending],
-          ["Refund diminta", metrics.refunds_requested], ["Sengketa terbuka", metrics.disputes_open], ["Pembayaran belum cocok", metrics.reconcile_open],
           ["Omzet lunas", fmtIdr(metrics.gross_paid_idr)], ["Sudah direfund", fmtIdr(metrics.refunded_idr)],
         ].map(([label, val]) => (
-          <div key={String(label)} className="m-card" style={{ padding: 12 }}>
-            <div className="m-kicker" style={{ fontSize: 10 }}>{label}</div>
-            <div style={{ fontSize: 18, fontWeight: 900, marginTop: 4 }}>{String(val ?? 0)}</div>
-          </div>
+          <span key={String(label)} style={{ fontSize: 13 }}>
+            <span style={{ color: "var(--m-muted)" }}>{label}: </span>
+            <strong>{String(val ?? 0)}</strong>
+          </span>
         ))}
       </div>
 
@@ -672,26 +684,26 @@ export default function AdminPage() {
               {PRODUCTION_STAGES.map((stage) => {
                 const items = orders.filter((o: any) => o.state === stage.state)
                 return (
-                  <div key={stage.state} style={{ background: "#F3F2EE", borderRadius: 12, padding: 10, display: "flex", flexDirection: "column", gap: 8, minHeight: 120 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "#5F5E66" }}>
+                  <div key={stage.state} style={{ background: "#1B1B1E", border: "1px solid #3A3A3E", borderRadius: 12, padding: 10, display: "flex", flexDirection: "column", gap: 8, minHeight: 120 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "#9A99A1" }}>
                       <span>{stage.label}</span>
                       <span>{items.length}</span>
                     </div>
-                    {items.length === 0 && <div className="m-small" style={{ color: "#5F5E66", padding: "6px 2px" }}>Kosong</div>}
+                    {items.length === 0 && <div className="m-small" style={{ color: "#9A99A1", padding: "6px 2px" }}>Kosong</div>}
                     {items.slice(0, 12).map((o: any) => (
-                      <Link key={o.id} href={`/merch/orders/${o.id}`} style={{ display: "block", textDecoration: "none", color: "inherit", background: "#FFFFFF", border: "1px solid #C9C8CE", borderRadius: 10, padding: "8px 10px" }}>
+                      <Link key={o.id} href={`/merch/orders/${o.id}`} style={{ display: "block", textDecoration: "none", color: "#F8F7F4", background: "#101010", border: "1px solid #3A3A3E", borderRadius: 10, padding: "8px 10px" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontWeight: 700, fontSize: 14 }}>
                           <span>{o.invoice || String(o.id).slice(0, 8)}</span>
                           <span>{fmtIdr(o.total_idr)}</span>
                         </div>
-                        <div className="m-small" style={{ color: "#5F5E66" }}>{o.kind || "Pesanan"}</div>
+                        <div className="m-small" style={{ color: "#9A99A1" }}>{o.kind || "Pesanan"}</div>
                       </Link>
                     ))}
                   </div>
                 )
               })}
             </div>
-            <div className="m-small" style={{ color: "#5F5E66" }}>
+            <div className="m-small" style={{ color: "#9A99A1" }}>
               Kartu hanya bisa dibuka. Status pembayaran tidak berubah dari sini.
             </div>
           </div>
@@ -817,5 +829,15 @@ export default function AdminPage() {
         </div>
       )}
     </div>
+  )
+}
+
+export default function AdminPage() {
+  return (
+    <AdminShell>
+      <div className="merch-admin-dark">
+        <MerchAdminConsole />
+      </div>
+    </AdminShell>
   )
 }

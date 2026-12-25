@@ -1,0 +1,36 @@
+/* Konsol admin Merch: variabel warna gelap, dibatasi pada wrapper .merch-admin-dark. */
+.merch-admin-dark {
+  --m-bg: #101010;
+  --m-bg-soft: #1B1B1E;
+  --m-panel: #1B1B1E;
+  --m-panel-2: #26262A;
+  --m-line: #3A3A3E;
+  --m-line-2: #3A3A3E;
+  --m-ink: #F8F7F4;
+  --m-ink-2: #C9C8CE;
+  --m-muted: #9A99A1;
+  --m-accent: #FF304F;
+  --m-accent-text: #FF304F;
+  --m-danger: #F97066;
+  --m-warn: #FFB300;
+  --m-ok: #4CAF50;
+  --ink: #F8F7F4;
+  --paper: #101010;
+  background: #101010;
+  color: #F8F7F4;
+  min-height: 100%;
+  padding: 20px 24px 40px;
+}
+.merch-admin-dark .m-card { box-shadow: none; border: 1px solid #3A3A3E; }
+.merch-admin-dark .m-table th { background: #26262A; color: #9A99A1; }
+.merch-admin-dark .m-table td, .merch-admin-dark .m-table tr { border-color: #3A3A3E; }
+.merch-admin-dark .m-table tbody tr:hover { background: #26262A; }
+.merch-admin-dark input, .merch-admin-dark select, .merch-admin-dark textarea {
+  background: #101010; color: #F8F7F4; border-color: #3A3A3E;
+}
+.merch-admin-dark .m-tab { color: #C9C8CE; }
+.merch-admin-dark .m-tab[data-active="true"] { background: #84102D; color: #FFFFFF; }
+.merch-admin-dark .m-btn { background: #26262A; color: #F8F7F4; border-color: #3A3A3E; }
+.merch-admin-dark .m-btn-primary, .merch-admin-dark .m-btn-ink { background: #84102D; color: #FFFFFF; border-color: #84102D; }
+.merch-admin-dark .m-link { color: #FF304F; }
+.merch-admin-dark .m-empty { color: #9A99A1; border-color: #3A3A3E; }
