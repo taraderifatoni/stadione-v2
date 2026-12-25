@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { createClient } from "@/lib/supabase/client"
 import { C } from "@/lib/design"
 import { buildWorkspaceHref } from "@/components/admin/admin-helpers"
-import { AdminColumn, AdminDataTable, AdminLoadingState, AdminPageHeader } from "@/components/admin/AdminUI"
+import { AdminColumn, AdminDataTable, AdminErrorBanner, AdminLoadingState, AdminPageHeader } from "@/components/admin/AdminUI"
 
 interface AcademyRow {
   id: string
@@ -18,14 +17,19 @@ export default function AdminAcademy() {
   const [academies, setAcademies] = useState<AcademyRow[]>([])
   const [loading, setLoading] = useState(true)
 
+  const [loadError, setLoadError] = useState("")
   useEffect(() => {
-    const supabase = createClient()
-    supabase
-      .from("academies")
-      .select("id, name, venues(name, slug), students:students(id)")
-      .limit(200)
-      .then(({ data }) => {
-        setAcademies(Array.isArray(data) ? (data as unknown as AcademyRow[]) : [])
+    fetch("/api/admin/academies")
+      .then(async (r) => {
+        if (!r.ok) throw new Error(String(r.status))
+        return (await r.json()) as { academies: unknown[] }
+      })
+      .then((body) => {
+        setAcademies(Array.isArray(body.academies) ? (body.academies as AcademyRow[]) : [])
+        setLoading(false)
+      })
+      .catch(() => {
+        setLoadError("Gagal memuat akademi. Muat ulang halaman.")
         setLoading(false)
       })
   }, [])
@@ -52,7 +56,8 @@ export default function AdminAcademy() {
 
   return (
     <div style={{ padding: "20px 24px 40px" }}>
-      <AdminPageHeader title="Akademi" subtitle={`${academies.length} akademi · ${totalStudents.toLocaleString("id-ID")} murid`} />
+      <AdminPageHeader title="Akademi" subtitle={loadError ? "Data akademi belum bisa dimuat" : `${academies.length} akademi · ${totalStudents.toLocaleString("id-ID")} murid`} />
+      {loadError && <AdminErrorBanner message={loadError} />}
       {loading ? (
         <AdminLoadingState label="Memuat daftar akademi…" count={3} />
       ) : (

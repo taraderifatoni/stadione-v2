@@ -202,7 +202,7 @@ function shadeFor(shape: ArtShape, back: boolean, S: number): Shade {
   return out
 }
 
-function coverImage(g: G, img: CanvasImageSource & { width: number; height: number }) {
+export function coverImage(g: G, img: CanvasImageSource & { width: number; height: number }) {
   const s = Math.max(400 / img.width, 410 / img.height)
   g.drawImage(img, 200 - (img.width * s) / 2, 205 - (img.height * s) / 2, img.width * s, img.height * s)
 }
@@ -222,7 +222,7 @@ function fitFont(g: G, text: string, font: number, size: number, max: number) {
 const darkestOf = (colors: string[]) => mix([...colors].sort((a, b) => lum(a) - lum(b))[0], "#000000", 0.35)
 
 /** Teks terang atau gelap dipilih dari warna di belakangnya, dengan garis luar supaya selalu terbaca. */
-function drawMark(g: G, input: RenderInput, S: number, y: number, plate: boolean) {
+export function drawMark(g: G, input: RenderInput, y: number, plate: boolean) {
   const text = String(input.team || "")
   if (!text) return
   const c = input.colors
@@ -236,9 +236,10 @@ function drawMark(g: G, input: RenderInput, S: number, y: number, plate: boolean
     g.fillStyle = ink(c[0])
     g.fillText(text, 200, y)
   } else {
+    const m = g.getTransform()
     const d = g.getImageData(
-      Math.round((200 - w / 2 - VIEW.x) * S), Math.round((y - fs * 0.8 - VIEW.y) * S),
-      Math.max(1, Math.round(w * S)), Math.max(1, Math.round(fs * 0.8 * S)),
+      Math.round((200 - w / 2) * m.a + m.e), Math.round((y - fs * 0.8) * m.d + m.f),
+      Math.max(1, Math.round(w * m.a)), Math.max(1, Math.round(fs * 0.8 * m.d)),
     ).data
     let sum = 0, n = 0
     for (let i = 0; i < d.length; i += 64) { sum += (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255; n++ }
@@ -254,7 +255,13 @@ function drawMark(g: G, input: RenderInput, S: number, y: number, plate: boolean
   g.restore()
 }
 
-function drawBack(g: G, input: RenderInput) {
+/** Logo pembeli, atau lambang huruf awal bila belum ada logo. */
+export function drawEmblem(g: G, input: RenderInput, x: number, y: number) {
+  if (input.logo) containImage(g, input.logo, x - 3, y - 1, 31, 38)
+  else if (input.crest !== "none" && input.team) drawCrest(g, x, y, 1.15, input.team[0].toUpperCase(), input.parts.collar)
+}
+
+export function drawBack(g: G, input: RenderInput) {
   const main = ink(input.baseImage ? "#333333" : input.colors[0])
   const edge = lum(main) > 0.5 ? "#101010" : "#ffffff"
   const font = input.font || 0
@@ -433,10 +440,9 @@ export function renderJersey(target: HTMLCanvasElement, input: RenderInput) {
     const cx = [236, 187, 139][pos] ?? 236
     const polo = input.collar === "Polo" && shape !== "tank"
     const cy = pos === 1 ? (polo ? 160 : 104) : 72 // di polo, lambang tengah turun ke bawah kancing
-    if (input.logo) containImage(g, input.logo, cx - 3, cy - 1, 31, 38)
-    else if (input.crest !== "none" && input.team) drawCrest(g, cx, cy, 1.15, input.team[0].toUpperCase(), input.parts.collar)
+    drawEmblem(g, input, cx, cy)
     const y = (painter?.py || (polo ? 172 : 130)) + 23
-    drawMark(g, input, S, pos === 1 ? Math.max(y, polo ? 222 : 166) : y, !!painter?.plate)
+    drawMark(g, input, pos === 1 ? Math.max(y, polo ? 222 : 166) : y, !!painter?.plate)
   }
   for (const l of input.layers || []) if ((l.side === "back") === back) drawLayer(g, l, input.images)
   g.restore()
