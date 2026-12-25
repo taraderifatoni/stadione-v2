@@ -16,7 +16,9 @@ import { assetUrl, JerseyCanvas, loadImage, type ArtImages, type JerseyLook } fr
 import { Jersey3d, useJersey3d } from "../../_jersey3d"
 import { layerHalf } from "@/lib/merch/art/fit3d"
 import { DesignStep } from "./_design-step"
-import { ShippingStep, SizeStep, useVendorOptions } from "./_order-step"
+import { ShippingStep, useVendorOptions } from "./_order-step"
+import { SizeStep } from "./_roster-step"
+import { checkPlayers } from "@/lib/merch/roster-import"
 
 export type Update = (fn: (s: StudioState) => StudioState) => void
 
@@ -207,6 +209,10 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
     if (step === "desain") { setStep("ukuran"); setSelected(null); setBack(state.mode === "names"); window.scrollTo({ top: 0 }); return }
     if (step === "ukuran") {
       if (qty < 1) { setError("Isi minimal satu jersey dulu."); return }
+      if (state.mode === "names") {
+        const c = checkPlayers(state.players).count
+        if (c) { setError(`Ada ${c} isian yang perlu dicek. Lihat baris yang ditandai merah.`); return }
+      }
       if (state.mode === "invite") {
         if (!me) return goLogin()
         setBusy("lanjut")
@@ -222,6 +228,7 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
       setStep("kirim"); window.scrollTo({ top: 0 }); return
     }
     if (ordersOpen === null) return
+    if (state.mode === "names" && checkPlayers(state.players).count) { setStep("ukuran"); setError("Daftar tim masih ada yang perlu dicek."); return }
     if (!ordersOpen) return askNotice()
     if (!zone) { setError("Pilih provinsi dan kota tujuan dulu."); return }
     if (vendors.loading) return
@@ -244,8 +251,8 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
 
   const total = vendors.selected && step === "kirim" ? Number(vendors.selected.total_idr) : unit * qty
   const needsLogin = !meLoading && !me
-  const cta = step === "desain" ? "Pilih ukuran"
-    : step === "ukuran" ? (state.mode === "invite" ? (needsLogin ? "Masuk & buat tim" : "Buat tim") : "Atur pengiriman")
+  const cta = step === "desain" ? "Pesan"
+    : step === "ukuran" ? (state.mode === "invite" ? (needsLogin ? "Masuk & buat tim" : "Buat tim") : "Cek pesanan")
     : !ordersOpen ? (joined ? "Lihat desainku" : needsLogin ? "Masuk & kabari saya" : "Kabari saya")
     : needsLogin ? "Masuk & pesan" : "Lanjut bayar"
 

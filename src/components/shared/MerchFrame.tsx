@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation"
 import { ACCENTS } from "@/lib/design"
 import { PublicHeader } from "@/components/shared/PublicHeader"
-import { MerchSubnav } from "@/components/shared/MerchSubnav"
+import Link from "next/link"
 import { GuideLauncher } from "@/components/cs/GuideLauncher"
 
 /** Konsol admin Merch memakai kerangka admin Stadione, jadi header dan menu toko tidak tampil di sana. */
@@ -22,12 +22,16 @@ export function MerchFrame({ children }: { children: React.ReactNode }) {
         ctaInk={ACCENTS.merch.ink}
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <MerchSubnav />
         <main id="isi" tabIndex={-1} className="flex-1">{children}</main>
         <footer className="m-footer">
           <div className="m-footer-inner">
             <span>© {new Date().getFullYear()} Stadione Merch. Saatnya ikut main.</span>
-            <span>Harga akhir muncul di penawaran sebelum kamu bayar.</span>
+            <nav aria-label="Tautan Merch" className="m-footer-links">
+              <Link href="/merch/templates">Koleksi desain</Link>
+              <Link href="/merch/store">Toko Resmi</Link>
+              <Link href="/merch/my">Tim &amp; Pesanan</Link>
+              <Link href="/merch/mitra">Untuk pembuat jersey</Link>
+            </nav>
           </div>
         </footer>
         <GuideLauncher />

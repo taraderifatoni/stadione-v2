@@ -972,3 +972,8 @@ nav.m-tabs { background: #fff; border-bottom: 1px solid var(--line); padding-bot
 @media (min-width: 768px) {
   .m-studio-sticky-bar { bottom: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 }
+
+/* Tautan kaki halaman: pengganti sub-header Merch. */
+.m-footer-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.m-footer-links a { min-height: 44px; display: inline-flex; align-items: center; color: var(--m-ink-2); font-weight: 600; font-size: 13.5px; text-decoration: none; }
+.m-footer-links a:hover { text-decoration: underline; }
