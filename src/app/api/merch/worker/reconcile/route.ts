@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   const { data: exp } = await db.rpc("merch_expire_stale", {})
   if (typeof exp === "number") expired = exp
 
-  const decisions = await sweepDecisions().catch(() => ({ expired: 0, moved: 0, stuck: 0 }))
+  const decisions = await sweepDecisions().catch(() => ({ expired: 0, suggested: 0, stuck: 0 }))
 
   const { data: claimed } = await db.rpc("merch_events_claim", { p_limit: 25 })
   const queue = Array.isArray(claimed) ? claimed : claimed ? [claimed] : []

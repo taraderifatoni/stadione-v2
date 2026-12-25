@@ -5,6 +5,7 @@ import { randomBytes, createHash } from "node:crypto"
 import { allowRate, audit, fail, isUuid, json, readJson, sameOrigin } from "./http"
 import { sessionContext, grantRole } from "./roles"
 import { validateDesignFields, buildQuote, smartMatch } from "./pricing"
+import { buyerCancel, buyerChoose, buyerDelayDecide } from "./partner-flow"
 import { generateProductionPacket, parseAdvanceError, QC_KEYS } from "./production"
 import { createOrderFromQuote } from "./orders"
 import { artOrderBlocked } from "./art-orders"
@@ -21,7 +22,7 @@ export async function handleQuote(req: Request) {
   const input = parsed.value as Record<string, unknown>
   const allowed = ["kind", "product", "template", "colors", "font", "collar", "sleeve", "name", "number", "position",
     "qty", "size", "zone", "slotId", "shippingRateId", "designId", "designRevision", "teamId", "storeSlug",
-    "storeProductId", "sponsorProposalId", "reorderOf", "design", "approvalHash", "roster", "destination", "rushDays", "negotiationId"]
+    "storeProductId", "sponsorProposalId", "reorderOf", "design", "approvalHash", "roster", "destination", "rushDays", "negotiationId", "neededBy", "followupOf"]
   if (Object.keys(input).some(k => !allowed.includes(k))) return fail(400, "Field tidak dikenal")
   const result = await buildQuote(user.id, input)
   if (!result.ok) {
@@ -43,7 +44,7 @@ export async function handleQuote(req: Request) {
       id: q.id, kind: q.kind, design_id: q.design_id, design_revision: q.design_revision,
       team_id: q.team_id, qty: q.qty, unit_idr: q.unit_idr, subtotal_idr: q.subtotal_idr,
       discount_idr: q.discount_idr, shipping_idr: q.shipping_idr, sponsor_idr: q.sponsor_idr,
-      rush_idr: q.rush_idr ?? 0, promised_days: q.promised_days ?? null,
+      rush_idr: q.rush_idr ?? 0, surcharge_idr: q.surcharge_idr ?? 0, promised_days: q.promised_days ?? null,
       total_idr: q.total_idr, parts: q.parts || spec.parts, spec, spec_hash: q.spec_hash,
       expires_at: q.expires_at, status: q.status, vendor: q.vendor,
       shipping_label: q.shipping_label, etc_min_days: q.etc_min_days, etc_max_days: q.etc_max_days,
@@ -95,7 +96,7 @@ export async function handleQuoteGet(id: string) {
       id: q.id, kind: q.kind, design_id: q.design_id, design_revision: q.design_revision,
       team_id: q.team_id, qty: q.qty, unit_idr: q.unit_idr, subtotal_idr: q.subtotal_idr,
       discount_idr: q.discount_idr, shipping_idr: q.shipping_idr, sponsor_idr: q.sponsor_idr,
-      rush_idr: q.rush_idr ?? 0, promised_days: q.promised_days ?? null,
+      rush_idr: q.rush_idr ?? 0, surcharge_idr: q.surcharge_idr ?? 0, promised_days: q.promised_days ?? null,
       total_idr: q.total_idr, parts: (q.parts || []).map((p: any) => ({
         part_key: p.part_key, payer_label: p.payer_label, amount_idr: p.amount_idr,
       })),
@@ -122,6 +123,9 @@ export async function handleOrderAction(req: Request, orderId: string) {
   if (!order) return fail(404, "Pesanan tidak ditemukan")
   if (order.buyer_id !== ctx.user.id) return fail(404, "Pesanan tidak ditemukan")
 
+  if (action === "choose") return buyerChoose(ctx.user.id, orderId, input.choice)
+  if (action === "delay_decide") return buyerDelayDecide(ctx.user.id, input)
+  if (action === "cancel_order") return buyerCancel(ctx.user.id, orderId)
   if (action === "proof_approve") {
     if (order.state !== "paid") return fail(409, "Pesanan belum lunas")
     const packet = await generateProductionPacket(orderId, ctx.user.id)

@@ -17,10 +17,11 @@ export async function GET(req: Request) {
   const qtyRaw = Number(u.searchParams.get("qty") || 1)
   const qty = Number.isInteger(qtyRaw) ? Math.min(Math.max(qtyRaw, 1), 10000) : 1
   const zone = u.searchParams.get("zone") || "DIY"
+  const neededBy = u.searchParams.get("neededBy") || undefined
   if (!product) return json({ ok: true, catalog: CATALOG })
   if (!(PRODUCTS as readonly string[]).includes(product)) return fail(400, "Produk tidak dikenal")
   if (!(ZONES as readonly string[]).includes(zone)) return fail(400, "Zona pengiriman tidak dikenal")
-  const match = await smartMatch({ product, qty, zone })
+  const match = await smartMatch({ product, qty, zone, neededBy })
   const options = match.options.map(o => ({
     ...o,
     estimate_unit_idr: estimateUnitIdr({ product, qty }),

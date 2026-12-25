@@ -24,6 +24,8 @@ export interface StudioState {
   inviteQty: number
   province: string
   city: string
+  /** Tanggal pertandingan atau turnamen (YYYY-MM-DD), opsional. */
+  neededBy?: string
 }
 export type StudioStep = "desain" | "ukuran" | "kirim"
 export const STUDIO_STEPS: ReadonlyArray<{ id: StudioStep; label: string }> = [

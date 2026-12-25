@@ -9,7 +9,8 @@ import { artAssetIds, type ArtSpec } from "./art/spec"
 import { ART_ORDERS_CLOSED, artOrderBlocked } from "./art-orders"
 import { validateOrderRoster, type OrderRosterRow } from "./order-roster"
 import { parseDestination } from "./shipping-zone"
-import { STANDARD_DAYS, canNegotiate, qtyError, readyAt, rushAllowed, rushFee } from "./partner-rules"
+import { STANDARD_DAYS, canNegotiate, qtyError, readyOn, rushAllowed, rushFee } from "./partner-rules"
+import { loadHolidays, loadSettings } from "./calendar"
 
 export interface DesignRow {
   id: string; owner_id: string; name: string; product: string; template: number; colors: string[]
@@ -79,11 +80,16 @@ export interface MatchedVendor {
   standard_days: number
   /** Paling cepat berapa hari bila pembeli minta kilat; null bila mitra tidak melayani kilat. */
   rush_min_days: number | null
-  /** Perkiraan siap diambil bila pesanan diterima mitra sekarang (ISO). Tanggal pasti muncul setelah mitra menerima. */
+  /** Perkiraan tanggal siap bila mitra menerima sekarang (YYYY-MM-DD). Tanggal pasti muncul setelah mitra menerima. */
   ready_estimate: string
+  /** Perkiraan siap bila pembeli memilih kilat paling cepat; null bila tidak ada kilat. */
+  rush_estimate: string | null
+  /** Hanya bila pembeli mengisi tanggal main: apakah tiba sebelum tanggal itu (standar, atau dengan kilat). */
+  meets_date: boolean | null
+  meets_date_with_rush: boolean | null
   negotiable: boolean
 }
-export interface MatchInput { product: string; qty: number; zone: string }
+export interface MatchInput { product: string; qty: number; zone: string; neededBy?: string | null }
 
 /** Smart Match: verified vendors with capacity, landed cost (incl. shipping), lead time and measured quality. */
 export async function smartMatch(input: MatchInput) {
@@ -103,6 +109,8 @@ export async function smartMatch(input: MatchInput) {
   const vmap = new Map(((vendors || []) as any[]).map(v => [v.id, v]))
   const { data: slots } = await db.from("merch_slots").select("*").in("vendor_id", vendorIds).eq("active", true)
   const now = Date.now()
+  const holidays = await loadHolidays()
+  const needed = /^\d{4}-\d{2}-\d{2}$/.test(String(input.neededBy || "")) ? String(input.neededBy) : null
   const options: MatchedVendor[] = []
   for (const s of list) {
     const v = vmap.get(s.vendor_id)
@@ -133,16 +141,27 @@ export async function smartMatch(input: MatchInput) {
       unavailable_reason: reason, recommended: false,
       standard_days: Number(v?.standard_days) || STANDARD_DAYS,
       rush_min_days: v?.rush_min_days == null ? null : Number(v.rush_min_days),
-      ready_estimate: readyAt(new Date(), Number(v?.standard_days) || STANDARD_DAYS).toISOString(),
+      ready_estimate: readyOn(new Date(), Number(v?.standard_days) || STANDARD_DAYS, holidays),
+      rush_estimate: v?.rush_min_days == null ? null : readyOn(new Date(), Number(v.rush_min_days), holidays),
+      meets_date: null, meets_date_with_rush: null,
       negotiable: canNegotiate(qty) && !reason,
     })
+    if (needed) {
+      // Tiba sebelum tanggal main = tanggal siap ditambah waktu kirim terlama.
+      const o = options[options.length - 1]
+      const etdMax = Number(rate?.etd_max_days) || 0
+      const arrive = (d: string) => new Date(new Date(d + "T00:00:00Z").getTime() + etdMax * 86_400_000).toISOString().slice(0, 10)
+      o.meets_date = arrive(o.ready_estimate) <= needed
+      o.meets_date_with_rush = o.rush_estimate ? arrive(o.rush_estimate) <= needed : false
+    }
   }
   options.sort((a, b) => {
     const au = a.unavailable_reason ? 1 : 0, bu = b.unavailable_reason ? 1 : 0
     if (au !== bu) return au - bu
     return b.score - a.score
   })
-  const top = options.find(o => !o.unavailable_reason)
+  // Mitra yang tidak sanggup sebelum tanggal main tidak direkomendasikan (tetap terlihat, dengan keterangan).
+  const top = options.find(o => !o.unavailable_reason && (o.meets_date !== false))
   if (top) top.recommended = true
   return { options, shipping: rate || null, rfq: qty >= RFQ_THRESHOLD_QTY }
 }
@@ -208,9 +227,33 @@ export async function buildQuote(
   if (!Number.isInteger(inputQty) || inputQty < 1 || inputQty > MAX_TEAM_QTY) {
     return { ok: false, status: 400, error: "Jumlah pesanan 1-10000 pcs" }
   }
-  if (kind !== "store") {
+  const isFollowup = input.followupOf != null && input.followupOf !== ""
+  const followupQty = inputQty
+  if (isFollowup) {
+    if (!isUuid(input.followupOf)) return { ok: false, status: 400, error: "Pesanan awal tidak valid" }
+    if (inputQty > 4) return { ok: false, status: 422, error: "Pesanan susulan 1 sampai 4 jersey. Mulai 5 jersey, pesan seperti biasa." }
+  } else if (kind !== "store") {
     const minErr = qtyError(inputQty)
     if (minErr) return { ok: false, status: 422, error: minErr }
+  }
+  const neededBy = /^\d{4}-\d{2}-\d{2}$/.test(String(input.neededBy || "")) ? String(input.neededBy) : null
+  let followupSurchargePct = 0
+  let followupSlot: string | null = null
+  if (isFollowup) {
+    const { data: base } = await db.from("merch_orders").select("id,buyer_id,state,kind,refunded_idr").eq("id", input.followupOf).eq("buyer_id", userId).maybeSingle()
+    if (!base || base.state !== "paid" || Number(base.refunded_idr) > 0) return { ok: false, status: 409, error: "Pesanan susulan hanya untuk pesanan yang sudah dibayar" }
+    if (base.kind !== "single") return { ok: false, status: 409, error: "Susulan untuk pesanan tim lewat CS dulu ya" }
+    const { data: bf } = await db.from("merch_fulfillments").select("decision,decided_at,production_state,cancelled_at").eq("order_id", base.id).maybeSingle()
+    if (!bf || bf.decision !== "accepted" || bf.cancelled_at || bf.production_state === "delivered") {
+      return { ok: false, status: 409, error: "Pesanan susulan bisa dibuat setelah mitra menerima pesanan awal dan sebelum barang diterima" }
+    }
+    const { data: hold } = await db.from("merch_holds").select("slot_id").eq("order_id", base.id).maybeSingle()
+    if (!hold) return { ok: false, status: 409, error: "Mitra pesanan awal tidak ditemukan" }
+    followupSlot = hold.slot_id
+    const rules = await loadSettings()
+    const freeUntil = new Date(bf.decided_at).getTime() + rules.followup_free_days * 86_400_000
+    followupSurchargePct = Date.now() <= freeUntil ? 0 : rules.followup_surcharge_pct
+    input = { ...input, reorderOf: input.followupOf, rushDays: undefined, negotiationId: undefined }
   }
 
   // Reorder: derive inputs from an owned previous order snapshot (fresh server pricing).
@@ -237,6 +280,7 @@ export async function buildQuote(
       storeProductId: oldSpec.store_product_id || undefined,
     }
     inputQty = Number(input.qty)
+    if (isFollowup) { input = { ...input, qty: followupQty, slotId: followupSlot }; inputQty = followupQty }
   }
 
   let product = String(input.product ?? "")
@@ -384,7 +428,7 @@ export async function buildQuote(
     if (!sv || !sv.active || sv.category !== product) return { ok: false, status: 409, error: "Layanan vendor tidak cocok untuk produk ini" }
     if (sl.vendor_id !== sv.vendor_id || sl.sku !== sv.sku) return { ok: false, status: 409, error: "Slot vendor tidak cocok" }
     if (sl.remaining < inputQty) return { ok: false, status: 409, error: `Kapasitas tersisa ${sl.remaining} pcs` }
-    if (inputQty < Math.max(sl.moq, sv.moq)) return { ok: false, status: 422, error: `Minimal pesanan ${Math.max(sl.moq, sv.moq)} pcs` }
+    if (!isFollowup && inputQty < Math.max(sl.moq, sv.moq)) return { ok: false, status: 422, error: `Minimal pesanan ${Math.max(sl.moq, sv.moq)} pcs` }
     if (new Date(sl.valid_until).getTime() <= Date.now()) return { ok: false, status: 409, error: "Tarif vendor kedaluwarsa" }
     service = sv; slot = sl
   }
@@ -412,6 +456,8 @@ export async function buildQuote(
   }
   const subtotalIdr = unitIdr * inputQty
   const discountIdr = 0
+  // Susulan lewat batas hari: tambahan biaya (persen dari pengaturan admin), seluruhnya untuk mitra.
+  const surchargeIdr = followupSurchargePct > 0 ? Math.round((subtotalIdr * followupSurchargePct) / 100) : 0
   // Kilat: 25% dari nilai pesanan, tidak ikut dinego. Hanya bila mitra melayani dan hari yang diminta masuk akal.
   let rushIdr = 0
   let promisedDays = Number(vendor.standard_days) || STANDARD_DAYS
@@ -464,12 +510,12 @@ export async function buildQuote(
     sponsorPayerId = sp.owner_id
     if (team && prop.team_id && prop.team_id !== team.id) return { ok: false, status: 409, error: "Proposal untuk tim lain" }
     if (prop.team_id && kind !== "team") return { ok: false, status: 409, error: "Proposal khusus tim" }
-    const gross = subtotalIdr - discountIdr + shippingIdr + rushIdr
+    const gross = subtotalIdr - discountIdr + shippingIdr + rushIdr + surchargeIdr
     if (prop.subsidy_idr >= gross) return { ok: false, status: 409, error: "Subsidi melebihi nilai pesanan" }
     sponsorIdr = Number(prop.subsidy_idr)
     sponsorPlacement = prop.placement
   }
-  const totalIdr = subtotalIdr - discountIdr + shippingIdr + rushIdr
+  const totalIdr = subtotalIdr - discountIdr + shippingIdr + rushIdr + surchargeIdr
 
   let parts: QuotePart[]
   try {
@@ -512,10 +558,10 @@ export async function buildQuote(
     },
     pricing: {
       unit_idr: unitIdr, subtotal_idr: subtotalIdr, discount_idr: discountIdr,
-      shipping_idr: shippingIdr, rush_idr: rushIdr, total_idr: totalIdr,
+      shipping_idr: shippingIdr, rush_idr: rushIdr, surcharge_idr: surchargeIdr, total_idr: totalIdr,
       cost_idr: tierUnitIdr(Number(service.unit_idr), service.tiers, inputQty),
     },
-    schedule: { promised_days: promisedDays, rush: rushIdr > 0, negotiation_id: negotiationId },
+    schedule: { promised_days: promisedDays, rush: rushIdr > 0, negotiation_id: negotiationId, needed_by: neededBy, followup_of: isFollowup ? String(input.followupOf) : null },
     sponsor: sponsorIdr > 0 ? { proposal_id: input.sponsorProposalId, amount_idr: sponsorIdr, placement: sponsorPlacement } : null,
     parts: parts.map(p => ({ part_key: p.part_key, payer_label: p.payer_label, amount_idr: p.amount_idr, payer_user_id: p.payer_user_id || null })),
   }
@@ -574,7 +620,8 @@ export async function buildQuote(
     buyer_id: userId, kind, design_id: design?.id ?? null, design_revision: design?.revision ?? 1,
     team_id: team?.id ?? null, service_id: service.id, slot_id: slot.id, shipping_rate_id: rate.id,
     qty: inputQty, unit_idr: unitIdr, subtotal_idr: subtotalIdr, shipping_idr: shippingIdr,
-    discount_idr: discountIdr, sponsor_idr: sponsorIdr, rush_idr: rushIdr, promised_days: promisedDays,
+    discount_idr: discountIdr, sponsor_idr: sponsorIdr, rush_idr: rushIdr, surcharge_idr: surchargeIdr, needed_by: neededBy,
+    followup_of: isFollowup ? String(input.followupOf) : null, promised_days: promisedDays,
     negotiation_id: negotiationId, total_idr: totalIdr, parts,
     spec: snapshotSpec, spec_hash: finalHash, status: "open", expires_at: expiresAt,
   }

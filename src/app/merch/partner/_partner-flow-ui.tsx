@@ -22,10 +22,10 @@ export function DecisionCard({ order, fulfillment, vendorId, act, busy }: {
       <p>{snap?.design?.product || "Jersey"} · {snap?.qty || 0} pcs · {fmtIdr(order.total_idr)} · target {days} hari{days < 10 ? " (kilat)" : ""}</p>
       {pending ? (
         <>
-          <p className="m-small m-muted">Jawab sebelum {when(fulfillment.decision_due_at)}. Hitungan {days} hari mulai saat kamu menerima (jam 16.00 WIB atau lebih dihitung besok), siap diambil jam 10.00 WIB.</p>
+          <p className="m-small m-muted">Jawab sebelum {when(fulfillment.decision_due_at)}. Hitungan {days} hari kerja mulai saat kamu menerima (jam 16.00 WIB atau lebih dihitung besok; Minggu dan tanggal merah tidak dihitung).</p>
           <div className="m-row" style={{ gap: 8 }}>
             <button type="button" className="m-btn m-btn-primary" disabled={!!busy}
-              onClick={() => act({ action: "decide", vendorId, orderId: order.id, accept: true }, "Pesanan diterima. Tanggal siap sudah dihitung.", `dec:${order.id}`)}>
+              onClick={() => act({ action: "decide", vendorId, orderId: order.id, accept: true }, "Pesanan diterima. Janji tanggal siap sudah dihitung.", `dec:${order.id}`)}>
               Terima pesanan
             </button>
             <div className="m-field">
@@ -39,13 +39,13 @@ export function DecisionCard({ order, fulfillment, vendorId, act, busy }: {
               </select>
             </div>
             <button type="button" className="m-btn" disabled={!!busy || !reason}
-              onClick={() => act({ action: "decide", vendorId, orderId: order.id, accept: false, reason }, "Pesanan ditolak dan dipindah ke mitra lain.", `dec:${order.id}`)}>
+              onClick={() => act({ action: "decide", vendorId, orderId: order.id, accept: false, reason }, "Pesanan ditolak. Pembeli akan ditawari mitra pengganti.", `dec:${order.id}`)}>
               Tolak
             </button>
           </div>
         </>
       ) : (
-        <p className="m-small m-muted">{fulfillment.decision === "declined" ? "Kamu menolak pesanan ini" : "Batas 24 jam lewat"}; pesanan dipindah ke mitra lain.</p>
+        <p className="m-small m-muted">{fulfillment.decision === "declined" ? "Kamu menolak pesanan ini" : "Batas 24 jam lewat"}; pembeli akan ditawari mitra pengganti atau uang kembali.</p>
       )}
     </div>
   )
@@ -109,7 +109,7 @@ export function ScheduleSettings({ vendor, services, vendorId, act, busy }: {
             onChange={e => act({ action: "vendor_update", vendorId, standard_days: Number(e.target.value) }, "Hari standar disimpan.", "set-std")}>
             {[7, 8, 9, 10, 12, 14, 21].map(d => <option key={d} value={d}>{d} hari</option>)}
           </select>
-          <span className="m-small m-muted">Aturan Stadione: 10 hari sejak kamu menerima pesanan.</span>
+          <span className="m-small m-muted">Aturan Stadione: 10 hari kerja sejak kamu menerima pesanan.</span>
         </div>
         <div className="m-field">
           <label htmlFor="set-rush">Pesanan kilat (+25%, 20 poin untukmu)</label>
@@ -143,6 +143,43 @@ export function ScheduleSettings({ vendor, services, vendorId, act, busy }: {
           </div>
         )
       })}
+    </div>
+  )
+}
+
+/** Kabari pembeli bila pesanan akan terlambat: pilih alasan dan tanggal baru. Pembeli menyetujui atau tidak. */
+export function DelayNotice({ order, fulfillment, vendorId, act, busy }: { order: any; fulfillment: any; vendorId: string; act: Act; busy: string }) {
+  const [reason, setReason] = useState("")
+  const [on, setOn] = useState("")
+  if (!fulfillment.ready_on || ["shipped", "delivered"].includes(fulfillment.production_state)) return null
+  const base = new Date(`${String(fulfillment.ready_on).slice(0, 10)}T12:00:00Z`)
+  const dates: string[] = []
+  for (let i = 1; dates.length < 10 && i < 30; i++) {
+    const d = new Date(base.getTime() + i * 86_400_000)
+    if (d.getUTCDay() !== 0) dates.push(d.toISOString().slice(0, 10))
+  }
+  return (
+    <div className="m-card m-stack">
+      <strong>Akan terlambat?</strong>
+      <p className="m-small m-muted">Kabari pembeli lebih awal. Bila pembeli setuju tanggal baru, tidak ada potongan. Bila tidak, potongan 5% per hari kerja terlambat (maksimal 25%) ditanggung mitra.</p>
+      <div className="m-form-grid">
+        <div className="m-field">
+          <label htmlFor={`dr-${order.id}`}>Alasan</label>
+          <select id={`dr-${order.id}`} className="m-select" value={reason} onChange={e => setReason(e.target.value)}>
+            <option value="">Pilih alasan</option><option>Bahan terlambat datang</option><option>Antrean produksi padat</option>
+            <option>Mesin atau alat bermasalah</option><option>Perlu perbaikan hasil cetak</option>
+          </select>
+        </div>
+        <div className="m-field">
+          <label htmlFor={`dd-${order.id}`}>Tanggal baru</label>
+          <select id={`dd-${order.id}`} className="m-select" value={on} onChange={e => setOn(e.target.value)}>
+            <option value="">Pilih tanggal</option>
+            {dates.map(d => <option key={d} value={d}>{new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`))}</option>)}
+          </select>
+        </div>
+      </div>
+      <button type="button" className="m-btn" disabled={!!busy || !reason || !on}
+        onClick={() => act({ action: "delay_notice", vendorId, orderId: order.id, newReadyOn: on, reason }, "Pemberitahuan terkirim ke pembeli.", `dl:${order.id}`)}>Kirim pemberitahuan</button>
     </div>
   )
 }

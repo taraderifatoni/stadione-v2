@@ -22,8 +22,8 @@ export interface VendorOptions {
 }
 
 /** Pembuat yang siap untuk produk, jumlah, dan tujuan ini. Pilihan terbaik dari server terpilih otomatis. */
-export function useVendorOptions({ product, qty, zone }: { product: string; qty: number; zone: string | null }): VendorOptions {
-  const key = zone && qty > 0 ? `product=${encodeURIComponent(product)}&qty=${qty}&zone=${encodeURIComponent(zone)}` : ""
+export function useVendorOptions({ product, qty, zone, neededBy }: { product: string; qty: number; zone: string | null; neededBy?: string }): VendorOptions {
+  const key = zone && qty > 0 ? `product=${encodeURIComponent(product)}&qty=${qty}&zone=${encodeURIComponent(zone)}${neededBy ? `&neededBy=${neededBy}` : ""}` : ""
   const [result, setResult] = useState<{ key: string; options: any[]; failed: boolean }>({ key: "", options: [], failed: false })
   const [slot, setSlot] = useState("")
   const [rushDays, setRushDays] = useState<number | null>(null)
@@ -86,6 +86,12 @@ export function ShippingStep({ state, update, vendors, zone, qty, closed, joined
             {(REGENCIES[state.province] || []).map(c => <option key={c}>{c}</option>)}
           </select>
         </div>
+      </div>
+      <div className="m-field">
+        <label htmlFor="st-needed">Perlu dipakai tanggal berapa? (boleh dikosongkan)</label>
+        <input id="st-needed" type="date" className="m-input" value={state.neededBy || ""} min={new Date().toISOString().slice(0, 10)}
+          onChange={e => update(s => ({ ...s, neededBy: e.target.value }))} />
+        <span className="st-hint">Isi tanggal pertandingan atau turnamen. Mitra yang tidak sanggup tepat waktu tidak kami rekomendasikan.</span>
       </div>
       {!zone && <p className="st-hint">Ongkir dan perkiraan tiba langsung muncul setelah kota dipilih. {closed ? "Boleh dilewati dulu." : "Alamat lengkap diisi saat membayar."}</p>}
       {vendors.loading && <p className="st-hint" role="status">Menghitung ongkir…</p>}

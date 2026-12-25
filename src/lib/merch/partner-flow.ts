@@ -14,44 +14,54 @@ const int = (v: unknown) => { const n = Number(v); return Number.isSafeInteger(n
 const iso = (ms: number) => new Date(ms).toISOString()
 
 // ---------------------------------------------------------------------------
-// Pindah mitra: pesanan yang ditolak atau lewat 24 jam dipindah ke mitra tersedia berikutnya.
+// Mitra pengganti: pesanan yang ditolak atau lewat 24 jam TIDAK dipindah otomatis. CS menindaklanjuti dulu. Sistem hanya
+// menyiapkan saran satu mitra yang harganya muat di uang yang sudah dibayar pembeli; admin yang memutuskan memakainya.
 // ---------------------------------------------------------------------------
-export async function reassignOrder(orderId: string, actorId: string | null): Promise<{ ok: boolean; vendorId?: string; reason?: string }> {
+export async function suggestReassign(orderId: string): Promise<{ ok: boolean; slotId?: string; reason?: string }> {
   const db = createAdminClient()
   const { data: f } = await db.from("merch_fulfillments").select("*").eq("order_id", orderId).maybeSingle()
-  if (!f || !["declined", "expired"].includes(f.decision)) return { ok: false, reason: "Pesanan tidak perlu dipindah" }
-  const { data: order } = await db.from("merch_orders").select("snapshot").eq("id", orderId).maybeSingle()
+  if (!f || !["declined", "expired"].includes(f.decision)) return { ok: false, reason: "Pesanan tidak perlu mitra baru" }
+  const { data: order } = await db.from("merch_orders").select("snapshot,rush_idr").eq("id", orderId).maybeSingle()
   const spec = (order?.snapshot as any)?.design || {}
   const product = String(spec.product || "")
   const qty = Number(spec.qty || (order?.snapshot as any)?.qty || 0)
   const zone = String(spec.shipping?.zone || "DIY")
-  if (!product || !qty) return { ok: false, reason: "Data pesanan tidak lengkap" }
+  const paidUnit = Number(spec.pricing?.unit_idr || 0)
+  const days = Number(f.promised_days) || 10
+  if (!product || !qty || !paidUnit) return { ok: false, reason: "Data pesanan tidak lengkap" }
   const match = await smartMatch({ product, qty, zone })
   const skip = new Set<string>(f.declined_vendors || [])
+  const rushOrder = Number(order?.rush_idr || 0) > 0
   for (const o of match.options) {
     if (o.unavailable_reason || !o.slot_id || skip.has(o.vendor_id)) continue
-    const { data, error } = await db.rpc("merch_reassign", { p_order: orderId, p_new_slot: o.slot_id, p_actor: actorId })
-    if (!error) {
-      await audit(actorId, "system", "order_reassigned", "merch_orders", orderId, { to: data })
-      return { ok: true, vendorId: String(data) }
-    }
+    if (o.unit_idr > paidUnit) continue // harga mitra baru harus muat di uang yang sudah dibayar
+    if (rushOrder ? (o.rush_min_days == null || o.rush_min_days > days) : o.standard_days > days) continue
+    await db.from("merch_fulfillments").update({ suggested_slot: o.slot_id, suggested_at: new Date().toISOString() })
+      .eq("order_id", orderId).in("decision", ["declined", "expired"])
+    await audit(null, "system", "order_reassign_suggested", "merch_orders", orderId, { vendor: o.vendor_id })
+    return { ok: true, slotId: o.slot_id }
   }
-  await audit(actorId, "system", "order_reassign_failed", "merch_orders", orderId, {})
-  return { ok: false, reason: "Belum ada mitra lain yang tersedia" }
+  await db.from("merch_fulfillments").update({ suggested_slot: null }).eq("order_id", orderId)
+  await audit(null, "system", "order_reassign_none", "merch_orders", orderId, {})
+  return { ok: false, reason: "Belum ada mitra lain yang tersedia dengan harga yang muat" }
 }
 
-/** Tandai yang lewat 24 jam, lalu pindahkan semua yang ditolak atau kedaluwarsa. Aman dipanggil berulang. */
-export async function sweepDecisions(): Promise<{ expired: number; moved: number; stuck: number }> {
+/** Tandai yang lewat 24 jam, lalu siapkan saran mitra pengganti. Aman dipanggil berulang. */
+export async function sweepDecisions(): Promise<{ expired: number; suggested: number; stuck: number }> {
   const db = createAdminClient()
   const { data: exp } = await db.rpc("merch_expire_decisions", {})
   const expired = Array.isArray(exp) ? exp.length : 0
-  const { data: open } = await db.from("merch_fulfillments").select("order_id").in("decision", ["declined", "expired"]).limit(50)
-  let moved = 0, stuck = 0
+  // Beri tanda untuk CS: mitra menolak atau tidak menjawab.
+  await db.from("merch_fulfillments").update({ cs_flagged_at: new Date().toISOString() })
+    .in("decision", ["declined", "expired"]).is("cs_flagged_at", null)
+  const { data: open } = await db.from("merch_fulfillments").select("order_id").in("decision", ["declined", "expired"])
+    .is("suggested_slot", null).limit(50)
+  let suggested = 0, stuck = 0
   for (const r of (open || []) as any[]) {
-    const res = await reassignOrder(r.order_id, null)
-    if (res.ok) moved++; else stuck++
+    const res = await suggestReassign(r.order_id)
+    if (res.ok) suggested++; else stuck++
   }
-  return { expired, moved, stuck }
+  return { expired, suggested, stuck }
 }
 
 // ---------------------------------------------------------------------------
@@ -72,8 +82,8 @@ export async function partnerDecide(ctx: SessionContext, vendorId: string, input
     if (/already decided/.test(error.message)) return fail(409, "Pesanan ini sudah dijawab")
     return fail(500, "Gagal menyimpan jawaban")
   }
-  if (data === "expired") { await reassignOrder(orderId, null); return fail(409, "Batas 24 jam sudah lewat. Pesanan dipindahkan ke mitra lain.") }
-  if (data === "declined") await reassignOrder(orderId, ctx.user.id)
+  if (data === "expired") { await suggestReassign(orderId); return fail(409, "Batas 24 jam sudah lewat. Tim CS akan menindaklanjuti pesanan ini.") }
+  if (data === "declined") await suggestReassign(orderId)
   return json({ ok: true, decision: data })
 }
 
@@ -131,9 +141,16 @@ export async function handleNegotiate(req: Request) {
     const list = tierUnitIdr(Number(svc.unit_idr), svc.tiers, qty)
     const bad = validateOffer(list, offer)
     if (bad) return fail(422, bad)
-    const { data: openOne } = await db.from("merch_negotiations").select("id").eq("buyer_id", ctx.user.id).eq("slot_id", slotId)
-      .in("status", ["offered", "countered"]).limit(1)
-    if (openOne?.length) return fail(409, "Tawaranmu ke mitra ini masih menunggu jawaban")
+    // Satu rangkaian nego (maksimal dua putaran) per pembeli per mitra dalam 7 hari, apa pun hasilnya,
+    // supaya harga terendah mitra tidak bisa ditemukan dengan mencoba-coba.
+    const since = iso(now - 7 * 24 * HOUR)
+    const { data: recent } = await db.from("merch_negotiations").select("id,status").eq("buyer_id", ctx.user.id).eq("vendor_id", svc.vendor_id)
+      .gte("created_at", since).limit(1)
+    if (recent?.length) {
+      return fail(409, ["offered", "countered"].includes(recent[0].status)
+        ? "Tawaranmu ke mitra ini masih menunggu jawaban"
+        : "Kamu sudah menawar ke mitra ini minggu ini. Coba lagi 7 hari lagi, atau pesan dengan harga biasa.")
+    }
     const floor = svc.floor_unit_idr == null ? null : Number(svc.floor_unit_idr)
     const accepted = autoAccepts(offer, floor)
     const { data, error } = await db.from("merch_negotiations").insert({
@@ -214,5 +231,54 @@ export async function partnerNegotiationAnswer(ctx: SessionContext, vendorId: st
   const { data, error } = await db.from("merch_negotiations").update(patch).eq("id", id).eq("status", "offered").select("id").maybeSingle()
   if (error || !data) return fail(409, "Tawaran sudah dijawab")
   await audit(ctx.user.id, "vendor", "nego_answer", "merch_negotiations", id, { answer })
+  return json({ ok: true })
+}
+
+// ---------------------------------------------------------------------------
+// Pemberitahuan telat (mitra) dan jawaban pembeli
+// ---------------------------------------------------------------------------
+export async function partnerDelayNotice(ctx: SessionContext, vendorId: string, input: Record<string, unknown>) {
+  const orderId = str(input.orderId, 40), newOn = str(input.newReadyOn, 10), reason = str(input.reason, 300)
+  if (!isUuid(orderId) || !/^\d{4}-\d{2}-\d{2}$/.test(newOn)) return fail(400, "Data pemberitahuan tidak valid")
+  if (!reason) return fail(400, "Pilih alasan keterlambatan")
+  const db = createAdminClient()
+  const { data: f } = await db.from("merch_fulfillments").select("vendor_id").eq("order_id", orderId).maybeSingle()
+  if (!f || f.vendor_id !== vendorId) return fail(404, "Pesanan mitra tidak ditemukan")
+  const { error } = await db.rpc("merch_delay_propose", { p_order: orderId, p_actor: ctx.user.id, p_new_on: newOn, p_reason: reason })
+  if (error) {
+    if (/forbidden/.test(error.message)) return fail(403, "Tidak berwenang")
+    if (/date not later/.test(error.message)) return fail(422, "Tanggal baru harus setelah tanggal janji")
+    if (/cannot delay/.test(error.message)) return fail(409, "Pesanan ini tidak bisa diberi pemberitahuan telat")
+    if (/duplicate|unique/.test(error.message)) return fail(409, "Pemberitahuan sebelumnya masih menunggu jawaban pembeli")
+    return fail(500, "Gagal mengirim pemberitahuan")
+  }
+  return json({ ok: true })
+}
+
+export async function buyerDelayDecide(buyerId: string, input: Record<string, unknown>) {
+  const id = str(input.delayId, 40)
+  if (!isUuid(id)) return fail(400, "Pemberitahuan tidak valid")
+  const db = createAdminClient()
+  const { data, error } = await db.rpc("merch_delay_decide", { p_delay: id, p_buyer: buyerId, p_agree: input.agree === true })
+  if (error) return fail(/already/.test(error.message) ? 409 : /owner/.test(error.message) ? 404 : 500, /already/.test(error.message) ? "Sudah dijawab" : "Gagal menyimpan jawaban")
+  return json({ ok: true, result: data })
+}
+
+/** Pembeli menjawab pesan CS: tunggu 24 jam lagi atau uang kembali. */
+export async function buyerChoose(buyerId: string, orderId: string, choice: unknown) {
+  if (choice !== "wait" && choice !== "refund") return fail(400, "Pilihan tidak valid")
+  const db = createAdminClient()
+  const { data, error } = await db.rpc("merch_buyer_choose", { p_order: orderId, p_buyer: buyerId, p_choice: choice })
+  if (error) return fail(409, "Pilihan ini sudah tidak tersedia untuk pesananmu")
+  return json({ ok: true, result: data })
+}
+
+export async function buyerCancel(buyerId: string, orderId: string) {
+  const db = createAdminClient()
+  const { error } = await db.rpc("merch_cancel_order", { p_order: orderId, p_buyer: buyerId })
+  if (error) {
+    if (/production started/.test(error.message)) return fail(409, "Produksi sudah dimulai, kain sudah dipotong, jadi pesanan tidak bisa dibatalkan.")
+    return fail(409, "Pesanan ini tidak bisa dibatalkan")
+  }
   return json({ ok: true })
 }

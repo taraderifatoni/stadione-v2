@@ -13,6 +13,7 @@ const STATE_LABEL_FOR_VIEW: Record<string, string> = {
   quoted: "Penawaran", creating: "Membuat invoice", pending: "Menunggu bayar", paid: "Lunas",
   in_production: "Diproduksi", shipped: "Dikirim", delivered: "Diterima", refunded: "Direfund", expired: "Kedaluwarsa",
 }
+import { AdminRules } from "./_admin-rules"
 const BUYER_PAID_STATES = ["paid", "in_production", "shipped", "delivered"]
 
 /** Pembeli dari pesanan: jumlah pesanan, total lunas, dan pesanan terakhir. Hanya ID pembeli, tanpa email. */
@@ -84,7 +85,7 @@ const PRODUCTION_STAGES: Array<{ state: string; label: string }> = [
   { state: "delivered", label: "Diterima" },
 ]
 
-export type Tab = "ikhtisar" | "vendor" | "sponsor" | "lisensi" | "toko" | "refund" | "peran" | "pesanan" | "pelanggan" | "audit"
+export type Tab = "ikhtisar" | "vendor" | "sponsor" | "lisensi" | "toko" | "refund" | "peran" | "pesanan" | "pelanggan" | "audit" | "aturan"
 
 const ROLE_OPTIONS = ["buyer", "vendor_owner", "vendor_operator", "vendor_finance", "admin", "auditor", "creator", "sponsor", "store_owner"]
 const VENDOR_ROLES = ["vendor_owner", "vendor_operator", "vendor_finance"]
@@ -283,7 +284,7 @@ function MerchAdminConsole({ initialTab = "ikhtisar" }: { initialTab?: Tab | "la
         {([
           ["sponsor", `Sponsor (${metrics.proposals_pending || 0})`],
           ["lisensi", `Lisensi (${licenses.filter((l: any) => l.status === "pending").length})`], ["toko", `Toko (${stores.filter((s: any) => s.moderation === "pending").length})`],
-          ["peran", "Peran"], ["audit", "Audit & Retensi"],
+          ["aturan", `Aturan & CS (${(data.csQueue || []).filter((r: any) => !r.buyer_choice_sent_at).length})`], ["peran", "Peran"], ["audit", "Audit & Retensi"],
         ] as const).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className="m-tab" data-active={tab === k} onClick={() => setTab(k as Tab)}>{label}</button>
         ))}
@@ -644,6 +645,7 @@ function MerchAdminConsole({ initialTab = "ikhtisar" }: { initialTab?: Tab | "la
         </div>
       )}
 
+      {tab === "aturan" && <AdminRules data={data} act={act} busy={busy} canEdit={!!data?.viewer?.isAdmin} />}
       {tab === "peran" && (
         <div className="m-card m-stack">
           <h2 className="m-h3" style={{ margin: 0 }}>Peran & akses</h2>

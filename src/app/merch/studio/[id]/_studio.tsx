@@ -133,7 +133,7 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
 
   const qty = studioQty(state)
   const zone = state.province && state.city ? zoneForDestination(state.province, state.city) : null
-  const vendors = useVendorOptions({ product: state.product, qty, zone: step === "kirim" ? zone : null })
+  const vendors = useVendorOptions({ product: state.product, qty, zone: step === "kirim" ? zone : null, neededBy: state.neededBy || undefined })
   const unit = vendors.selected ? Number(vendors.selected.unit_idr) : estimateUnitIdr({ product: state.product, sleeve: state.sleeve, qty: Math.max(1, qty) })
 
   const samplePlayer = state.mode === "names" ? state.players[0] : null
@@ -244,7 +244,7 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
       const roster = studioRoster(s.state)
       const r = await postJson("/api/merch/quote", {
         kind: "single", designId: s.id, designRevision: s.revision, qty, roster, zone,
-        slotId: vendors.selected.slot_id, rushDays: vendors.rushDays ?? undefined,
+        slotId: vendors.selected.slot_id, neededBy: state.neededBy || undefined, rushDays: vendors.rushDays ?? undefined,
         negotiationId: vendors.agreed?.id, destination: { province: state.province, city: state.city },
       })
       if (!r.ok) { setError(r.data?.error || "Harga belum bisa dikunci. Coba lagi."); return }

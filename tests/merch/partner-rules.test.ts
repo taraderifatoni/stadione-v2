@@ -1,26 +1,46 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {
-  readyAt, rushFee, rushAllowed, qtyError, canNegotiate, validateOffer, partnerAnswerError, autoAccepts,
+  readyOn, addWorkDays, workDaysBetween, lateDeduction, progressOf, canCancel, rushFee, rushAllowed, qtyError, canNegotiate, validateOffer, partnerAnswerError, autoAccepts,
 } from "../../src/lib/merch/partner-rules.ts"
 
 const wib = (s: string) => new Date(`${s}+07:00`)
-const show = (d: Date) => new Date(d.getTime() + 7 * 3600_000).toISOString().slice(0, 16)
+const H = new Set(["2027-03-08", "2027-03-09", "2027-03-10", "2027-03-11", "2027-03-12", "2027-03-15"])
 
-test("konfirmasi tgl 1 sebelum 16.00 WIB: siap tgl 11 jam 10.00 WIB", () => {
-  assert.equal(show(readyAt(wib("2027-01-01T15:59:00"))), "2027-01-11T10:00")
-  assert.equal(show(readyAt(wib("2027-01-01T00:00:00"))), "2027-01-11T10:00")
+test("Senin diterima sebelum 16.00: 10 hari yang dihitung, Minggu dilewati, Sabtu dihitung", () => {
+  assert.equal(readyOn(wib("2027-01-11T10:00:00"), 10), "2027-01-22")
+  assert.equal(readyOn(wib("2027-01-11T15:59:00"), 10), "2027-01-22")
 })
-test("konfirmasi jam 16.00 atau lebih dihitung besok: tgl 12", () => {
-  assert.equal(show(readyAt(wib("2027-01-01T16:00:00"))), "2027-01-12T10:00")
-  assert.equal(show(readyAt(wib("2027-01-01T23:59:00"))), "2027-01-12T10:00")
+test("jam 16.00 atau lebih mulai besok", () => {
+  assert.equal(readyOn(wib("2027-01-11T16:00:00"), 10), "2027-01-23")
 })
-test("pergantian bulan dan tahun", () => {
-  assert.equal(show(readyAt(wib("2026-12-25T17:00:00"))), "2027-01-05T10:00")
-  assert.equal(show(readyAt(wib("2027-02-20T09:00:00"))), "2027-03-02T10:00")
+test("diterima hari Minggu: hitungan mulai Senin", () => {
+  assert.equal(readyOn(wib("2027-01-10T09:00:00"), 10), "2027-01-22")
+})
+test("tanggal merah dan cuti bersama tidak dihitung", () => {
+  assert.equal(readyOn(wib("2027-03-01T10:00:00"), 10, H), "2027-03-19")
+  assert.equal(readyOn(wib("2027-03-01T10:00:00"), 10), "2027-03-12")
 })
 test("zona waktu: 23.30 UTC sudah hari berikutnya di WIB", () => {
-  assert.equal(show(readyAt(new Date("2026-12-25T23:30:00Z"))), "2027-01-05T10:00")
+  assert.equal(readyOn(new Date("2027-01-10T23:30:00Z"), 10), "2027-01-22")
+})
+test("jeda: hari kerja di antara dua tanggal", () => {
+  assert.equal(workDaysBetween("2027-01-11", "2027-01-18", new Set()), 6)
+  assert.equal(addWorkDays("2027-01-22", 3, new Set()), "2027-01-26")
+})
+test("potongan telat: 5 persen per hari kerja, maksimal 25 persen", () => {
+  assert.equal(lateDeduction(1_000_000, 2), 100_000)
+  assert.equal(lateDeduction(1_000_000, 9), 250_000)
+  assert.equal(lateDeduction(1_000_000, 0), 0)
+})
+test("progres dan pembatalan", () => {
+  assert.equal(progressOf(null, false).pct, 0)
+  assert.equal(progressOf({ decision: "pending" }, true).pct, 10)
+  assert.equal(progressOf({ decision: "accepted", production_state: "accepted" }, true).pct, 20)
+  assert.equal(progressOf({ decision: "accepted", production_state: "accepted", proof_approved_at: "x" }, true).pct, 35)
+  assert.equal(progressOf({ decision: "accepted", production_state: "delivered" }, true).pct, 100)
+  assert.equal(canCancel({ production_state: "accepted" }), true)
+  assert.equal(canCancel({ production_state: "in_production" }), false)
 })
 test("kilat: 25 persen, 20 mitra dan 5 Stadione, jumlahnya pas", () => {
   assert.deepEqual(rushFee(1_000_000), { total: 250_000, partner: 200_000, platform: 50_000 })

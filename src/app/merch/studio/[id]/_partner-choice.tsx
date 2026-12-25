@@ -37,7 +37,7 @@ export function PartnerList({ options, selectedSlot, onChoose }: {
           <button key={o.slot_id} type="button" aria-pressed={o.slot_id === selectedSlot} onClick={() => onChoose(o.slot_id)}>
             <strong>{o.vendor_name}{o.recommended ? " · Direkomendasikan" : ""}</strong>
             <span>
-              {o.city ? `${o.city}, ` : ""}{fmtIdr(o.unit_idr)}/jersey, kualitas {Number(o.qc_pass_rate) > 0 ? `${Math.round(Number(o.qc_pass_rate))}% lolos cek` : "baru bergabung"}
+              {o.meets_date === false ? (o.meets_date_with_rush ? "Tiba sebelum tanggal mainmu hanya dengan kilat. " : "Tidak sanggup sebelum tanggal mainmu. ") : ""}{o.city ? `${o.city}, ` : ""}{fmtIdr(o.unit_idr)}/jersey, kualitas {Number(o.qc_pass_rate) > 0 ? `${Math.round(Number(o.qc_pass_rate))}% lolos cek` : "baru bergabung"}
             </span>
           </button>
         ))}
@@ -59,8 +59,8 @@ export function SchedulePicker({ option, qty, rushDays, onRush, agreedUnit }: {
     <div className="st-field">
       <span className="st-label">Kapan jadi?</span>
       <p className="st-hint">
-        Standar {std} hari: perkiraan siap diambil {fmtDay(option.ready_estimate)} jam 10.00 WIB, bila mitra menerima hari ini sebelum jam 16.00 WIB.
-        Tanggal pasti muncul begitu mitra menerima pesananmu. Waktu kirim belum termasuk.
+        Standar {std} hari kerja (Minggu dan tanggal merah tidak dihitung): perkiraan pesanan sudah bisa diambil {fmtDay(option.ready_estimate)}, bila mitra menerima hari ini sebelum jam 16.00 WIB.
+        Tanggal pasti muncul begitu mitra menerima pesananmu, dan bisa lebih cepat. Waktu kirim belum termasuk.
       </p>
       {days.length > 0 && (
         <div className="m-field">

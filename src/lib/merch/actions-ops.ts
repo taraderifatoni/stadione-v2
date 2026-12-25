@@ -4,8 +4,9 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { allowRate, audit, fail, isUuid, json, readJson, sameOrigin } from "./http"
 import { sessionContext, grantRole, hasVendorRole, type SessionContext } from "./roles"
 import { PRODUCTS } from "./catalog"
-import { partnerDecide, partnerNegotiationAnswer, partnerNegotiations, sweepDecisions } from "./partner-flow"
+import { partnerDecide, partnerDelayNotice, partnerNegotiationAnswer, partnerNegotiations, sweepDecisions } from "./partner-flow"
 import { STANDARD_DAYS } from "./partner-rules"
+import { clearHolidayCache } from "./calendar"
 import { generateProductionPacket, parseAdvanceError, QC_KEYS } from "./production"
 
 const ROLE_VALUES = ["buyer", "vendor_owner", "vendor_operator", "vendor_finance", "admin", "auditor", "creator", "sponsor", "store_owner"]
@@ -342,6 +343,7 @@ export async function handlePartner(req: Request) {
     return partnerDecide(ctx, vendorId, input)
   }
   if (action === "nego_answer") return partnerNegotiationAnswer(ctx, vendorId, input)
+  if (action === "delay_notice") return partnerDelayNotice(ctx, vendorId, input)
   return fail(400, "Aksi partner tidak dikenal")
 }
 
@@ -382,6 +384,13 @@ export async function handleAdmin(req: Request) {
       ? await db.from("merch_order_parts").select("id,order_id,part_key,payer_label,amount_idr,status,paid_at,invoice").in("order_id", orderIds)
       : { data: [] as any[] }
     const artOrders = await waitlistSummary()
+    await sweepDecisions().catch(() => null)
+    const [{ data: csRows }, { data: holidays }, { data: ruleSettings }] = await Promise.all([
+      db.from("merch_fulfillments").select("order_id,vendor_id,decision,decline_reason,decision_due_at,cs_flagged_at,buyer_choice_sent_at,buyer_choice,suggested_slot,promised_days")
+        .in("decision", ["declined", "expired"]).order("cs_flagged_at", { ascending: true }).limit(100),
+      db.from("merch_holidays").select("*").order("day", { ascending: true }).limit(400),
+      db.from("merch_settings").select("*").order("key"),
+    ])
     const metrics = {
       orders: (orders.data || []).length,
       paid_orders: (orders.data || []).filter((o: any) => o.state === "paid").length,
@@ -396,6 +405,7 @@ export async function handleAdmin(req: Request) {
     }
     return json({
       ok: true, viewer: { isAdmin: ctx.isAdmin, isAuditor: ctx.isAuditor, email: ctx.user.email }, metrics, artOrders,
+      csQueue: csRows || [], holidays: holidays || [], ruleSettings: ruleSettings || [],
       vendors: vendors.data || [], services: services.data || [], sponsors: sponsors.data || [],
       proposals: proposals.data || [], licenses: licenses.data || [], designs: designs.data || [],
       stores: stores.data || [], storeProducts: storeProducts.data || [], refunds: refunds.data || [],
@@ -549,6 +559,50 @@ export async function handleAdmin(req: Request) {
     const packet = await generateProductionPacket(orderId, ctx.user.id)
     if (!packet.ok) return fail(packet.status, packet.error)
     return json({ ok: true, checksum: packet.checksum, blocked_reason: packet.blocked_reason })
+  }
+  if (action === "cs_send_choice") {
+    const id = str(input.orderId, 40)
+    if (!isUuid(id)) return fail(400, "Pesanan tidak valid")
+    const { error } = await db.rpc("merch_cs_send_choice", { p_order: id, p_admin: ctx.user.id })
+    if (error) return fail(409, "Pesanan ini tidak sedang menunggu tindak lanjut")
+    return json({ ok: true })
+  }
+  if (action === "reassign_apply") {
+    const id = str(input.orderId, 40)
+    if (!isUuid(id)) return fail(400, "Pesanan tidak valid")
+    const { data: f } = await db.from("merch_fulfillments").select("suggested_slot").eq("order_id", id).maybeSingle()
+    if (!f?.suggested_slot) return fail(409, "Belum ada saran mitra untuk pesanan ini")
+    const { error } = await db.rpc("merch_reassign", { p_order: id, p_new_slot: f.suggested_slot, p_actor: ctx.user.id })
+    if (error) return fail(409, "Mitra yang disarankan sudah tidak tersedia")
+    await auditAdmin("reassign_apply", "merch_orders", id)
+    return json({ ok: true })
+  }
+  if (action === "holiday_add") {
+    const day = str(input.day, 10), name = str(input.name, 80)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(day))) return fail(400, "Tanggal tidak valid")
+    const kind = ["libur_nasional", "cuti_bersama", "lainnya"].includes(str(input.kind, 20)) ? str(input.kind, 20) : "lainnya"
+    const { error } = await db.from("merch_holidays").upsert({ day, name, kind }, { onConflict: "day" })
+    if (error) return fail(500, "Gagal menyimpan tanggal libur")
+    clearHolidayCache()
+    await auditAdmin("holiday_add", "merch_holidays", day, { name })
+    return json({ ok: true })
+  }
+  if (action === "holiday_remove") {
+    const day = str(input.day, 10)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return fail(400, "Tanggal tidak valid")
+    await db.from("merch_holidays").delete().eq("day", day)
+    clearHolidayCache()
+    await auditAdmin("holiday_remove", "merch_holidays", day)
+    return json({ ok: true })
+  }
+  if (action === "setting_update") {
+    const key = str(input.key, 40), v = Number(input.value)
+    if (!["followup_free_days", "followup_surcharge_pct", "late_pct_per_day", "late_max_pct"].includes(key)) return fail(400, "Pengaturan tidak dikenal")
+    if (!Number.isFinite(v) || v < 0 || v > 100) return fail(400, "Nilai 0 sampai 100")
+    const { error } = await db.from("merch_settings").update({ value_num: v }).eq("key", key)
+    if (error) return fail(500, "Gagal menyimpan pengaturan")
+    await auditAdmin("setting_update", "merch_settings", key, { value: v })
+    return json({ ok: true })
   }
   if (action === "payout_pay") {
     const id = str(input.payoutId, 40)
