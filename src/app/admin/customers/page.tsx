@@ -3,7 +3,6 @@
 import { Suspense, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { SegmentTabs } from "@/components/admin/SegmentTabs"
-import { createClient } from "@/lib/supabase/client"
 import { formatDateId, formatRupiah } from "@/components/admin/admin-helpers"
 import { AdminDataTable, AdminErrorBanner, AdminLoadingState, AdminPageHeader, type AdminColumn } from "@/components/admin/AdminUI"
 
@@ -22,11 +21,14 @@ function CustomersView() {
   const [error, setError] = useState("")
 
   useEffect(() => {
-    const supabase = createClient()
-    Promise.all([
-      supabase.from("bookings").select("user_id, booking_date, final_price, status").not("user_id", "is", null).order("booking_date", { ascending: false }).limit(1000),
-      supabase.from("members").select("id, user_id, status, end_date, membership_plans(name), venues(name)").order("created_at", { ascending: false }).limit(300),
-    ]).then(([b, m]) => {
+    fetch("/api/admin/customers")
+      .then(async (r) => {
+        if (!r.ok) throw new Error(String(r.status))
+        return (await r.json()) as { bookings: unknown[]; members: unknown[] }
+      })
+      .then((body) => {
+      const b = { data: body.bookings, error: null as string | null }
+      const m = { data: body.members, error: null as string | null }
       if (b.error || m.error) setError("Gagal memuat pelanggan. Muat ulang halaman.")
       const map = new Map<string, BookerRow>()
       for (const row of (b.data || []) as Array<{ user_id: string; booking_date: string; final_price: number | string | null; status: string }>) {
@@ -54,7 +56,9 @@ function CustomersView() {
           .then((body: { names: Record<string, string> }) => setNames(body.names || {}))
           .catch(() => setNames({}))
       }
-    }).finally(() => setLoading(false))
+    })
+      .catch(() => setError("Gagal memuat pelanggan. Muat ulang halaman."))
+      .finally(() => setLoading(false))
   }, [])
 
   const bookerColumns: AdminColumn<BookerRow>[] = useMemo(() => [
