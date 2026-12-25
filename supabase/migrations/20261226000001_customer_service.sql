@@ -70,8 +70,10 @@ revoke all on public.stadione_cs_conversations, public.stadione_cs_messages from
 grant select on public.stadione_cs_conversations, public.stadione_cs_messages to authenticated;
 grant select, insert, update, delete on public.stadione_cs_conversations, public.stadione_cs_messages to service_role;
 
+drop policy if exists stadione_cs_conv_read on public.stadione_cs_conversations;
 create policy stadione_cs_conv_read on public.stadione_cs_conversations for select to authenticated
   using (requester_id = auth.uid() or public.stadione_cs_staff_can_read(scope, venue_id, vendor_id));
+drop policy if exists stadione_cs_msg_read on public.stadione_cs_messages;
 create policy stadione_cs_msg_read on public.stadione_cs_messages for select to authenticated
   using (exists (select 1 from public.stadione_cs_conversations c where c.id = conversation_id
     and (c.requester_id = auth.uid() or public.stadione_cs_staff_can_read(c.scope, c.venue_id, c.vendor_id))));
