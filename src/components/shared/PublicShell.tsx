@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { C, ACCENTS } from "@/lib/design"
 import { BottomNav } from "./BottomNav"
 import { PublicHeader } from "./PublicHeader"
+import { GuideLauncher } from "@/components/cs/GuideLauncher"
 
 /** Responsive shell for the public Stadione site: top header on desktop, bottom tabs on mobile. */
 export function PublicShell({ children }: { children: React.ReactNode }) {
@@ -48,6 +49,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
             <small>&copy; {new Date().getFullYear()} Stadione. Saatnya ikut main.</small>
           </div>
         </footer>
+        <GuideLauncher />
         <div className="fixed inset-x-0 bottom-0 z-50 md:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
           <BottomNav accent={ACCENTS.public.accent} />
         </div>

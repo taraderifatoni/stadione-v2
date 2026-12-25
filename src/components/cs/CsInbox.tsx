@@ -1,6 +1,7 @@
 "use client"
 
 import { Fragment, useCallback, useEffect, useState } from "react"
+import Link from "next/link"
 import { C } from "@/lib/design"
 import { CS_SCOPE_LABEL, CS_STATUS_LABEL, fmtWib } from "@/lib/cs/topics"
 import { CsThread } from "./CsThread"
@@ -41,7 +42,7 @@ export function CsInbox({ initialScope = "", problemOnly = false, selectedId = n
   return (
     <div style={{ color: C.text, padding: "20px 24px" }}>
       <h1 style={{ fontSize: 22, fontWeight: 700, margin: "0 0 4px" }}>{title}</h1>
-      <p className="cs-sub">Diurutkan dari yang paling mendesak. Setiap percakapan sudah terhubung ke booking atau pesanannya.</p>
+      <p className="cs-sub">Diurutkan dari yang paling mendesak. Setiap percakapan sudah terhubung ke booking atau pesanannya. <Link href="/admin/cs/pertanyaan" style={{ color: C.textSec, textDecoration: "underline" }}>Pertanyaan yang belum terjawab pemandu</Link></p>
       <div className="cs-chips" role="group" aria-label="Filter">
         {!initialScope && [["", "Semua"], ["venue", "Venue"], ["merch", "Merch"], ["umum", "Umum"]].map(([v, l]) => (
           <button key={v} className="cs-chip" aria-pressed={scope === v} onClick={() => setScope(v)}>{l}</button>
