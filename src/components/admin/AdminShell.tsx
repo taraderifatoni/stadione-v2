@@ -5,12 +5,12 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
   BarChart3,
-  Building2,
   Calendar,
   ClipboardCheck,
   GraduationCap,
   LayoutDashboard,
   LogOut,
+  MoreHorizontal,
   Megaphone,
   Menu,
   Newspaper,
@@ -47,14 +47,12 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
   {
     title: "Venue",
     items: [
-      { href: "/admin/venue-applications", label: "Pengajuan Venue", icon: ClipboardCheck },
-      { href: "/admin/venues", label: "Kelola Venue", icon: Building2 },
+      { href: "/admin/venue-applications", label: "Mitra", icon: ClipboardCheck },
       { href: "/admin/bookings", label: "Booking", icon: Calendar },
       { href: "/admin/kendala/venue", label: "Kendala & bantuan", icon: LifeBuoy },
       { href: "/admin/customers", label: "Pelanggan", icon: Users },
       { href: "/admin/venue-promos", label: "Promo mitra", icon: Ticket },
       { href: "/admin/academy", label: "Akademi", icon: GraduationCap },
-      { href: "/admin/members", label: "Member", icon: Users },
       { href: "/admin/fees", label: "Biaya Platform", icon: Percent },
     ],
   },
@@ -67,6 +65,7 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
       { href: "/merch/admin/pelanggan", label: "Pelanggan", icon: Users },
       { href: "/merch/admin/refund", label: "Refund & sengketa", icon: BarChart3 },
       { href: "/admin/kendala/merch", label: "Kendala & bantuan", icon: LifeBuoy },
+      { href: "/merch/admin/lainnya", label: "Lainnya", icon: MoreHorizontal },
     ],
   },
   {
@@ -85,53 +84,88 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
   },
 ]
 
+function groupOfPath(pathname: string | null): string | null {
+  const hit = ADMIN_NAV_GROUPS.find((g) => g.items.some((item) => isNavItemActive(pathname, item.href)))
+  return hit ? hit.title : null
+}
+
+function isNavItemActive(pathname: string | null, href: string): boolean {
+  if (isAdminNavActive(pathname, href)) return true
+  // Halaman Daftar venue termasuk di menu Mitra.
+  return href === "/admin/venue-applications" && pathname === "/admin/venues"
+}
+
 function NavList({ pathname, onNavigate, compact }: { pathname: string | null; onNavigate?: () => void; compact?: boolean }) {
+  // Hanya satu grup yang terbuka: grup tempat halaman aktif berada. Grup lain bisa dibuka lewat judulnya.
+  const activeGroup = groupOfPath(pathname)
+  const [openTitle, setOpenTitle] = useState<string | null>(activeGroup ?? ADMIN_NAV_GROUPS[0].title)
+  const [seenGroup, setSeenGroup] = useState<string | null>(activeGroup)
+  if (activeGroup !== seenGroup) {
+    // Pindah halaman ke grup lain: buka grup itu (diatur saat render, bukan di effect).
+    setSeenGroup(activeGroup)
+    if (activeGroup) setOpenTitle(activeGroup)
+  }
   return (
-    <nav aria-label="Menu admin" style={{ display: "flex", flexDirection: "column", gap: compact ? 12 : 16 }}>
-      {ADMIN_NAV_GROUPS.map((group) => (
-        <div key={group.title} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          <div
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              color: C.textMuted,
-              padding: "0 12px 4px",
-            }}
-          >
-            {group.title}
+    <nav aria-label="Menu admin" style={{ display: "flex", flexDirection: "column", gap: compact ? 8 : 10 }}>
+      {ADMIN_NAV_GROUPS.map((group) => {
+        const isOpen = openTitle === group.title
+        const hasActive = group.items.some((item) => isNavItemActive(pathname, item.href))
+        return (
+          <div key={group.title} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              onClick={() => setOpenTitle(isOpen ? null : group.title)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: hasActive ? C.primaryLight : C.textMuted,
+                padding: "4px 12px",
+                background: "transparent",
+                border: "none",
+                cursor: "pointer",
+                textAlign: "left",
+              }}
+            >
+              <span>{group.title}</span>
+              <span aria-hidden="true">{isOpen ? "−" : "+"}</span>
+            </button>
+            {isOpen && group.items.map((item) => {
+              const active = isNavItemActive(pathname, item.href)
+              const Icon = item.icon
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={onNavigate}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    minHeight: 34,
+                    padding: "5px 12px",
+                    borderRadius: 10,
+                    fontSize: 14,
+                    fontWeight: active ? 700 : 500,
+                    color: active ? "#FFFFFF" : C.textSec,
+                    background: active ? C.primary : "transparent",
+                    textDecoration: "none",
+                  }}
+                >
+                  <Icon size={17} />
+                  <span>{item.label}</span>
+                </Link>
+              )
+            })}
           </div>
-          {group.items.map((item) => {
-            const active = isAdminNavActive(pathname, item.href)
-            const Icon = item.icon
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                onClick={onNavigate}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 10,
-                  minHeight: 36,
-                  padding: "6px 12px",
-                  borderRadius: 10,
-                  fontSize: 14,
-                  fontWeight: active ? 700 : 500,
-                  color: active ? "#FFFFFF" : C.textSec,
-                  background: active ? C.primary : "transparent",
-                  textDecoration: "none",
-                }}
-              >
-                <Icon size={17} />
-                <span>{item.label}</span>
-              </Link>
-            )
-          })}
-        </div>
-      ))}
+        )
+      })}
     </nav>
   )
 }
