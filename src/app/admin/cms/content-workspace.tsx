@@ -13,7 +13,6 @@ import {
 import Link from "next/link";
 import {
   Archive,
-  ArrowLeft,
   BookmarkPlus,
   CalendarDays,
   CheckCircle2,
@@ -37,6 +36,7 @@ import {
   Trophy,
   Video,
   X,
+  LayoutGrid,
 } from "lucide-react";
 import { toast } from "sonner";
 import { PerformanceCell, InsightsPanel, type ContentInsight } from "./insights-panel";
@@ -126,7 +126,7 @@ type Usage = {
   configured: boolean;
 };
 type View =
-  "pipeline" | "matrix" | "references" | "calendar" | "history" | "settings";
+  "pipeline" | "board" | "matrix" | "references" | "calendar" | "history" | "settings";
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   DRAFT: { label: "Draft", cls: "border-white/10 bg-white/5 text-[#C9C8CE]" },
@@ -222,7 +222,7 @@ export function ContentWorkspace() {
   });
   const [attempts, setAttempts] = useState<PublishAttempt[]>([]);
   const [pool, setPool] = useState<TrendPool | null>(null);
-  const [view, setView] = useState<View>("pipeline");
+  const [view, setView] = useState<View>("board");
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("ALL");
   const [status, setStatus] = useState("ALL");
@@ -366,120 +366,115 @@ export function ContentWorkspace() {
     });
   }
 
+  const usageReady = Number(usage.limit) > 0 && Number.isFinite(Number(usage.used));
   return (
-    <div className="min-h-screen bg-[#101010] text-[#F8F7F4]">
-      <header className="sticky top-0 z-40 border-b border-[#3A3A3E] bg-[#101010]/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-3">
-            <Link
-              href="/admin/dashboard"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#3A3A3E] bg-[#1B1B1E] text-[#C9C8CE] hover:border-[#84102D]"
-            >
-              <ArrowLeft size={18} />
-            </Link>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-[#C9C8CE]">
-                <Trophy size={12} /> Stadione Sports Desk
-              </div>
-              <h1 className="truncate text-xl font-bold tracking-[-.03em] sm:text-2xl">
-                Content & CMS
-              </h1>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setManualOpen(true)}
-              className="hidden h-10 items-center gap-2 rounded-xl border border-[#3A3A3E] bg-[#1B1B1E] px-4 text-xs font-bold hover:border-[#C9C8CE]/50 sm:inline-flex"
-            >
-              <Plus size={16} /> Buat manual
-            </button>
-            <button
-              onClick={pool ? () => setTrendOpen(true) : scanTrends}
-              disabled={pending}
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#84102D] px-4 text-xs font-bold text-white shadow-[0_12px_28px_rgba(132,16,45,.24)] hover:bg-[#A51A3A] disabled:opacity-50"
-            >
-              {pending ? (
-                <LoaderCircle size={16} className="animate-spin" />
-              ) : (
-                <Sparkles size={16} />
-              )}{" "}
-              {pool ? "Buka tren" : "Ambil tren hari ini"}
-            </button>
-          </div>
+    <div className="min-h-[60vh] text-[#F8F7F4]">
+      <header className="flex flex-wrap items-center justify-between gap-4 px-4 pt-5 pb-3 sm:px-6 lg:px-8">
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-bold tracking-[-.02em]">Editorial</h1>
+          <p className="text-sm text-[#9A99A1]">Artikel, Reel, dan jadwal tayang Stadione</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setManualOpen(true)}
+            className="hidden h-10 items-center gap-2 rounded-xl border border-[#3A3A3E] bg-[#1B1B1E] px-4 text-xs font-bold hover:border-[#C9C8CE]/50 sm:inline-flex"
+          >
+            <Plus size={16} /> Buat manual
+          </button>
+          <button
+            onClick={pool ? () => setTrendOpen(true) : scanTrends}
+            disabled={pending}
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#84102D] px-4 text-xs font-bold text-white shadow-[0_12px_28px_rgba(132,16,45,.24)] hover:bg-[#A51A3A] disabled:opacity-50"
+          >
+            {pending ? <LoaderCircle size={16} className="animate-spin" /> : <Sparkles size={16} />}{" "}
+            {pool ? "Buka tren" : "Ambil tren hari ini"}
+          </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1500px] px-4 py-5 sm:px-6 lg:px-8">
-        <SocialMirrorsPanel />
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <Kpi
-            label="Semua konten"
-            value={counts.all}
-            icon={LayoutDashboard}
-            onClick={() => {
-              setStatus("ALL");
-              setView("pipeline");
-            }}
-          />
-          <Kpi
-            label="Perlu review"
-            value={counts.review}
-            icon={Pencil}
-            accent="#F59E0B"
-            onClick={() => {
-              setStatus("PENDING_REVIEW");
-              setView("pipeline");
-            }}
-          />
-          <Kpi
-            label="Terjadwal"
-            value={counts.scheduled}
-            icon={Clock3}
-            accent="#60A5FA"
-            onClick={() => {
-              setStatus("SCHEDULED");
-              setView("pipeline");
-            }}
-          />
-          <Kpi
-            label="Sudah tayang"
-            value={counts.published}
-            icon={CheckCircle2}
-            accent="#34D399"
-            onClick={() => {
-              setStatus("PUBLISHED");
-              setView("pipeline");
-            }}
-          />
-          <div className="rounded-2xl border border-[#3A3A3E] bg-[#1B1B1E] p-4">
-            <div className="flex items-center justify-between text-[11px] font-bold text-[#C9C8CE]">
-              <span>SerpApi bulan ini</span>
-              <span>
-                {usage.used}/{usage.limit}
-              </span>
+      <main className="px-4 py-5 sm:px-6 lg:px-8">
+        {view !== "board" && (
+          <>
+          <SocialMirrorsPanel />
+          <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            <Kpi
+              label="Semua konten"
+              value={counts.all}
+              icon={LayoutDashboard}
+              onClick={() => {
+                setStatus("ALL");
+                setView("pipeline");
+              }}
+            />
+            <Kpi
+              label="Perlu review"
+              value={counts.review}
+              icon={Pencil}
+              accent="#F59E0B"
+              onClick={() => {
+                setStatus("PENDING_REVIEW");
+                setView("pipeline");
+              }}
+            />
+            <Kpi
+              label="Terjadwal"
+              value={counts.scheduled}
+              icon={Clock3}
+              accent="#60A5FA"
+              onClick={() => {
+                setStatus("SCHEDULED");
+                setView("pipeline");
+              }}
+            />
+            <Kpi
+              label="Sudah tayang"
+              value={counts.published}
+              icon={CheckCircle2}
+              accent="#34D399"
+              onClick={() => {
+                setStatus("PUBLISHED");
+                setView("pipeline");
+              }}
+            />
+            <div className="rounded-2xl border border-[#3A3A3E] bg-[#1B1B1E] p-4">
+              <div className="flex items-center justify-between text-[11px] font-bold text-[#C9C8CE]">
+                <span>SerpApi bulan ini</span>
+                {usageReady ? (
+                  <span>
+                    {usage.used}/{usage.limit}
+                  </span>
+                ) : (
+                  <span className="text-[#9A99A1]">belum ada data</span>
+                )}
+              </div>
+              {usageReady && (
+                <>
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#26262A]">
+                    <div className="h-full rounded-full bg-[#84102D]" style={{ width: `${Math.min(100, (usage.used / usage.limit) * 100)}%` }} />
+                  </div>
+                  <div className="mt-2 text-[10px] text-[#9A99A1]">
+                    Batas otomatis {usage.automatedLimit}. Cadangan {usage.limit - usage.automatedLimit} request.
+                  </div>
+                </>
+              )}
             </div>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#26262A]">
-              <div
-                className="h-full rounded-full bg-[#84102D]"
-                style={{
-                  width: `${Math.min(100, (usage.used / usage.limit) * 100)}%`,
-                }}
-              />
-            </div>
-            <div className="mt-2 text-[10px] text-[#9A99A1]">
-              Batas otomatis {usage.automatedLimit}. Cadangan{" "}
-              {usage.limit - usage.automatedLimit} request.
-            </div>
-          </div>
-        </section>
+          </section>
+          </>
+        )}
 
-        <div className="mt-5 grid gap-5 xl:grid-cols-[250px_minmax(0,1fr)]">
-          <aside className="h-fit rounded-2xl border border-[#3A3A3E] bg-[#1B1B1E] p-2 xl:sticky xl:top-24">
+        <div className="mt-5 flex flex-col gap-5">
+          <nav aria-label="Bagian CMS" className="flex flex-wrap gap-2 rounded-2xl border border-[#3A3A3E] bg-[#1B1B1E] p-2">
             <NavButton
               active={view === "pipeline"}
               icon={Newspaper}
               label="Pipeline konten"
               onClick={() => setView("pipeline")}
+            />
+            <NavButton
+              active={view === "board"}
+              icon={LayoutGrid}
+              label="Papan kanban"
+              onClick={() => setView("board")}
             />
             <NavButton
               active={view === "matrix"}
@@ -511,12 +506,7 @@ export function ContentWorkspace() {
               label="Engine & koneksi"
               onClick={() => setView("settings")}
             />
-            <div className="mx-2 my-3 border-t border-[#3A3A3E]" />
-            <div className="px-3 pb-3 text-[10px] leading-5 text-[#9A99A1]">
-              Tone editorial: data-first, energik, dekat dengan komunitas, dan
-              anti-clickbait.
-            </div>
-          </aside>
+</nav>
 
           <section className="min-w-0 rounded-2xl border border-[#3A3A3E] bg-[#1B1B1E]">
             {view === "pipeline" && (
@@ -533,6 +523,14 @@ export function ContentWorkspace() {
                 onChanged={load}
                 insights={insights}
                 onInsight={setInsightItem}
+              />
+            )}
+            {view === "board" && (
+              <ContentBoard
+                items={filtered}
+                loading={loading}
+                onOpen={item => setSelected({ ...item, external_url: item.external_url || insights[item.id]?.permalink })}
+                onShowList={() => setView("pipeline")}
               />
             )}
             {view === "matrix" && (
@@ -662,10 +660,148 @@ function NavButton({
   return (
     <button
       onClick={onClick}
-      className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-bold transition ${active ? "bg-[#84102D] text-white" : "text-[#C9C8CE] hover:bg-[#26262A] hover:text-[#F8F7F4]"}`}
+      className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs font-bold transition ${active ? "bg-[#84102D] text-white" : "text-[#C9C8CE] hover:bg-[#26262A] hover:text-[#F8F7F4]"}`}
     >
       <Icon size={17} /> {label}
     </button>
+  );
+}
+
+// Papan kanban: empat kolom berurutan, Draf → Review → Terjadwal → Publish.
+// Kartu hanya dibuka, tidak diseret, supaya status tidak berubah tanpa konfirmasi.
+// Kolom Publish memuat artikel dan sosial; tiap kartu menampilkan status tayang masing-masing kanal.
+const BOARD_COLUMNS: Array<{ key: string; label: string; hint: string }> = [
+  { key: "DRAFT", label: "Draf", hint: "Sedang ditulis" },
+  { key: "PENDING_REVIEW", label: "Review", hint: "Menunggu keputusan editor" },
+  { key: "SCHEDULED", label: "Terjadwal", hint: "Akan tayang otomatis" },
+  { key: "PUBLISHED", label: "Publish", hint: "Artikel & sosial, 14 hari terakhir" },
+];
+const BOARD_RECENT_DAYS = 14;
+
+function ContentBoard({
+  items,
+  loading,
+  onOpen,
+  onShowList,
+}: {
+  items: ContentItem[];
+  loading: boolean;
+  onOpen: (item: ContentItem) => void;
+  onShowList: () => void;
+}) {
+  const [mountedAt] = useState(() => Date.now());
+  const cutoff = mountedAt - BOARD_RECENT_DAYS * 24 * 60 * 60 * 1000;
+  const dateOf = (item: ContentItem) =>
+    new Date(item.published_at || item.scheduled_at || item.updated_at || item.created_at).getTime();
+  const byId = new Map(items.map((item) => [item.id, item]));
+
+  // Pasangan artikel dan sosial: sosial menunjuk artikel lewat parent_id.
+  const pairOf = (item: ContentItem) => {
+    if (item.kind === "ARTICLE") {
+      const social = items.find((other) => other.kind === "SOCIAL" && other.parent_id === item.id);
+      return { article: item, social };
+    }
+    const article = item.parent_id ? byId.get(item.parent_id) : undefined;
+    return { article, social: item };
+  };
+
+  const columns = BOARD_COLUMNS.map((col) => {
+    let list = items.filter((item) => item.status === col.key);
+    if (col.key === "PUBLISHED") list = list.filter((item) => dateOf(item) >= cutoff);
+    list = [...list].sort((a, b) => dateOf(col.key === "SCHEDULED" ? a : b) - dateOf(col.key === "SCHEDULED" ? b : a));
+    const total = items.filter((item) => item.status === col.key).length;
+    return { ...col, list, total };
+  });
+  const hidden = items.filter((item) => item.status === "ARCHIVED" || item.status === "REJECTED").length;
+
+  if (loading) {
+    return <div className="p-6 text-sm text-[#9A99A1]">Memuat papan konten…</div>;
+  }
+
+  return (
+    <div className="p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div />
+        <button type="button" onClick={onShowList} className="text-xs font-bold text-[#FF304F] hover:underline">
+          Lihat sebagai daftar
+        </button>
+      </div>
+      <div className="grid min-w-[880px] grid-cols-4 items-stretch gap-3">
+        {columns.map((col) => (
+          <section key={col.key} aria-label={col.label} className="flex h-[calc(100vh-260px)] min-h-[360px] min-w-0 flex-col rounded-xl border border-[#3A3A3E] bg-[#101010]">
+            <header className="flex items-center justify-between border-b border-[#3A3A3E] px-3 py-2.5">
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-[#F8F7F4]">{col.label}</div>
+                <div className="truncate text-[11px] text-[#9A99A1]">{col.hint}</div>
+              </div>
+              <span className="text-xs font-bold text-[#C9C8CE]">{col.total}</span>
+            </header>
+            <ul className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-2">
+              {col.list.length === 0 && <li className="px-2 py-6 text-center text-xs text-[#9A99A1]">Kosong</li>}
+              {col.list.slice(0, 40).map((item) => {
+                const { article, social } = pairOf(item);
+                const hasVideo = Boolean(social && (social.format === "REEL" || (social.assets || []).some((a) => Boolean(a.video_url))));
+                const socialLive = Boolean(social && (social.status === "PUBLISHED" || social.external_url));
+                const socialScheduled = Boolean(social && social.status === "SCHEDULED" && social.scheduled_at);
+                const reelState = !social
+                  ? "belum dibuat"
+                  : socialLive
+                    ? "tayang"
+                    : socialScheduled
+                      ? `terjadwal ${formatDate(social.scheduled_at as string, false)}`
+                      : hasVideo
+                        ? "siap"
+                        : "belum";
+                const reelOk = Boolean(social) && (socialLive || socialScheduled || hasVideo);
+                const chip = (label: string, state: string, ok: boolean) => (
+                  <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${ok ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-white/10 bg-white/5 text-[#9A99A1]"}`}>
+                    {label}: {state}
+                  </span>
+                );
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => onOpen(item)}
+                      className="flex w-full flex-col gap-1 rounded-lg border border-[#3A3A3E] bg-[#1B1B1E] px-3 py-2 text-left hover:border-[#FF304F]/60"
+                    >
+                      <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[.08em] text-[#9A99A1]">
+                        <span>{item.kind === "ARTICLE" ? "Artikel" : "Sosial"}</span>
+                        {item.category && <span>· {item.category}</span>}
+                      </div>
+                      <div className="line-clamp-2 text-sm font-semibold leading-snug text-[#F8F7F4]">{item.title}</div>
+                      <div className="flex flex-wrap gap-1">
+                        {col.key === "PUBLISHED" && article && chip("Artikel", article.status === "PUBLISHED" ? "tayang" : "belum", article.status === "PUBLISHED")}
+                        {chip(col.key === "PUBLISHED" ? "Reel/IG" : "Reel", reelState, reelOk)}
+                      </div>
+                      <div className="text-[11px] text-[#9A99A1]">
+                        {col.key === "SCHEDULED" && item.scheduled_at
+                          ? `Tayang ${formatDate(item.scheduled_at)}`
+                          : col.key === "PUBLISHED" && item.published_at
+                            ? `Tayang ${formatDate(item.published_at, false)}`
+                            : `Diubah ${formatDate(item.updated_at, false)}`}
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
+              {col.total > col.list.length && (
+                <li>
+                  <button type="button" onClick={onShowList} className="px-2 py-2 text-left text-xs font-bold text-[#FF304F] hover:underline">
+                    {col.total - col.list.length} lainnya di daftar
+                  </button>
+                </li>
+              )}
+            </ul>
+          </section>
+        ))}
+      </div>
+      {hidden > 0 && (
+        <div className="mt-3 text-xs text-[#9A99A1]">
+          {hidden} konten diarsipkan atau ditolak. Lihat di daftar pipeline.
+        </div>
+      )}
+    </div>
   );
 }
 

@@ -1,30 +1,29 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Users } from "lucide-react"
 import { C } from "@/lib/design"
 import { formatRoleLabel } from "@/components/admin/admin-helpers"
-import {
-  AdminEmptyState,
-  AdminErrorBanner,
-  AdminLoadingState,
-} from "@/components/admin/AdminUI"
+import { AdminColumn, AdminDataTable, AdminErrorBanner, AdminLoadingState, AdminPageHeader } from "@/components/admin/AdminUI"
 
 interface VenueRoleItem {
   user_id: string
   role?: string | null
+  display_name?: string | null
   venues?: { name?: string | null } | null
 }
 
 interface GroupedUserRole {
   id: string
+  name: string
   roles: VenueRoleItem[]
 }
 
+// Halaman ini juga memuat Staf: daftar peran venue dibaca dari sumber yang sama.
 export default function AdminUsers() {
-  const [roles, setRoles] = useState<GroupedUserRole[]>([])
+  const [users, setUsers] = useState<GroupedUserRole[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
+  const [query, setQuery] = useState("")
 
   useEffect(() => {
     fetch("/api/admin/platform-data?kind=roles")
@@ -36,75 +35,52 @@ export default function AdminUsers() {
         }
         const map: Record<string, GroupedUserRole> = {}
         ;(data as VenueRoleItem[]).forEach((r) => {
-          if (!map[r.user_id]) map[r.user_id] = { id: r.user_id, roles: [] }
+          if (!map[r.user_id]) map[r.user_id] = { id: r.user_id, name: r.display_name || `Pengguna ${r.user_id.slice(0, 8)}`, roles: [] }
           map[r.user_id].roles.push(r)
         })
-        setRoles(Object.values(map))
+        setUsers(Object.values(map))
       })
       .catch(() => setError("Gagal terhubung ke server."))
       .finally(() => setLoading(false))
   }, [])
 
-  return (
-    <div style={{ padding: 16 }}>
-      {error && <AdminErrorBanner message={error} />}
+  const filtered = users.filter((u) => {
+    const needle = query.trim().toLowerCase()
+    if (!needle) return true
+    return u.name.toLowerCase().includes(needle) || u.roles.some((r) => (r.venues?.name || "").toLowerCase().includes(needle))
+  })
 
-      {loading ? (
-        <AdminLoadingState label="Memuat daftar pengguna…" count={4} />
-      ) : (
-        <>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
-            <Users size={18} color={C.accent} />
-            <span style={{ fontSize: 13, fontWeight: 600, color: C.textSec }}>
-              {roles.length.toLocaleString("id-ID")} pengguna dengan peran venue
+  const columns: AdminColumn<GroupedUserRole>[] = [
+    { key: "name", label: "Pengguna", width: 260, render: (u) => <span style={{ fontWeight: 600 }}>{u.name}</span> },
+    {
+      key: "roles",
+      label: "Peran di venue",
+      render: (u) => (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {u.roles.map((r, i) => (
+            <span key={i} style={{ fontSize: 12, fontWeight: 600, padding: "3px 8px", borderRadius: 6, background: `${C.primary}22`, color: C.primaryLight, whiteSpace: "nowrap" }}>
+              {formatRoleLabel(r.role)}
+              {r.venues?.name ? ` · ${r.venues.name}` : ""}
             </span>
-          </div>
+          ))}
+        </div>
+      ),
+    },
+  ]
 
-          {roles.length === 0 ? (
-            <AdminEmptyState
-              icon={Users}
-              title="Belum ada pengguna dengan peran"
-              description="Pengguna yang diberi akses pemilik, manajer, atau staf venue akan tampil di sini."
-              actionLabel="Kelola venue"
-              actionHref="/admin/venues"
-            />
-          ) : (
-            roles.map((u) => (
-              <div
-                key={u.id}
-                style={{
-                  background: C.surface,
-                  borderRadius: 14,
-                  padding: 14,
-                  border: `1px solid ${C.border}`,
-                  marginBottom: 8,
-                }}
-              >
-                <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 8 }}>
-                  ID Pengguna: {u.id?.slice(0, 8)}…
-                </div>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  {u.roles.map((r, i) => (
-                    <span
-                      key={i}
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 600,
-                        padding: "4px 8px",
-                        borderRadius: 6,
-                        background: `${C.primary}22`,
-                        color: C.primaryLight,
-                      }}
-                    >
-                      {formatRoleLabel(r.role)} {r.venues?.name ? `· ${r.venues.name}` : ""}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))
-          )}
-        </>
-      )}
+  return (
+    <div style={{ padding: "20px 24px 40px" }}>
+      <AdminPageHeader title="Pengguna" subtitle={`${users.length.toLocaleString("id-ID")} pengguna dengan peran venue, termasuk staf`} />
+      {error && <AdminErrorBanner message={error} />}
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Cari nama pengguna atau venue…"
+        aria-label="Cari pengguna"
+        style={{ width: "100%", maxWidth: 420, minHeight: 40, padding: "8px 12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.text, fontSize: 14, marginBottom: 12 }}
+      />
+      {loading ? <AdminLoadingState label="Memuat daftar pengguna…" count={4} /> : <AdminDataTable columns={columns} rows={filtered} emptyText="Belum ada pengguna dengan peran venue." />}
     </div>
   )
 }

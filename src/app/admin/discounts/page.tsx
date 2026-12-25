@@ -9,9 +9,11 @@ import {
   ADMIN_LABEL_STYLE,
   ADMIN_PRIMARY_BTN_STYLE,
   ADMIN_SECONDARY_BTN_STYLE,
-  AdminEmptyState,
+  AdminColumn,
+  AdminDataTable,
   AdminErrorBanner,
   AdminLoadingState,
+  AdminPageHeader,
 } from "@/components/admin/AdminUI"
 
 interface DiscountRow {
@@ -21,6 +23,14 @@ interface DiscountRow {
   valid_until?: string | null
   current_usage?: number | null
   max_total_usage?: number | null
+  platform_share_pct?: number | null
+}
+
+/** Siapa yang menanggung potongan: data platform_discounts.platform_share_pct (100 = platform, 0 = mitra). */
+function bearerLabel(share: number | null | undefined) {
+  if (share === null || share === undefined || Number(share) >= 100) return "Platform"
+  if (Number(share) <= 0) return "Mitra"
+  return `Patungan (platform ${Number(share)}%)`
 }
 
 async function fetchDiscounts(): Promise<{ items: DiscountRow[]; error: string }> {
@@ -111,120 +121,70 @@ export default function AdminDiscounts() {
     }
   }
 
+  const columns: AdminColumn<DiscountRow>[] = [
+    { key: "code", label: "Kode", render: (d) => <span style={{ fontWeight: 700, letterSpacing: "0.04em" }}>{d.code}</span> },
+    { key: "value", label: "Diskon", align: "right", width: 110, render: (d) => <span style={{ fontFamily: `"Barlow Condensed", "Barlow", sans-serif`, fontWeight: 800, fontSize: 20, color: C.accent }}>{d.discount_value}%</span> },
+    { key: "bearer", label: "Ditanggung", width: 190, render: (d) => bearerLabel(d.platform_share_pct) },
+    { key: "until", label: "Berlaku s/d", width: 170, render: (d) => formatDateId(d.valid_until) },
+    { key: "usage", label: "Terpakai", align: "right", width: 170, render: (d) => `${d.current_usage || 0} / ${d.max_total_usage || "tanpa batas"}` },
+  ]
+
   return (
-    <div style={{ padding: 16 }}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-          marginBottom: 14,
-          flexWrap: "wrap",
-        }}
-      >
-        <span style={{ fontSize: 14, fontWeight: 700, color: C.text }}>Daftar Kode Promo</span>
-        {!showForm && (
-          <button
-            type="button"
-            onClick={() => {
-              setError("")
-              setShowForm(true)
-            }}
-            style={ADMIN_PRIMARY_BTN_STYLE}
-          >
-            <Plus size={16} />
-            Tambah diskon
-          </button>
-        )}
-      </div>
+    <div style={{ padding: "20px 24px 40px" }}>
+      <AdminPageHeader
+        title="Promo platform"
+        subtitle={`${discounts.length} kode promo`}
+        actions={
+          !showForm ? (
+            <button
+              type="button"
+              onClick={() => {
+                setError("")
+                setShowForm(true)
+              }}
+              style={ADMIN_PRIMARY_BTN_STYLE}
+            >
+              <Plus size={16} />
+              Tambah diskon
+            </button>
+          ) : undefined
+        }
+      />
 
       {msg && (
-        <div
-          role="status"
-          style={{
-            background: C.successBg,
-            color: "#4CAF50",
-            padding: "10px 14px",
-            borderRadius: 10,
-            fontSize: 13,
-            marginBottom: 12,
-          }}
-        >
+        <div role="status" style={{ background: C.successBg, color: "#4CAF50", padding: "10px 14px", borderRadius: 10, fontSize: 13, marginBottom: 12 }}>
           {msg}
         </div>
       )}
       {error && <AdminErrorBanner message={error} />}
 
       {showForm && (
-        <div
-          style={{
-            background: C.surface,
-            borderRadius: 14,
-            padding: 16,
-            border: `1px solid ${C.border}`,
-            marginBottom: 16,
-          }}
-        >
-          <div style={{ marginBottom: 12 }}>
-            <label htmlFor="discount-code" style={ADMIN_LABEL_STYLE}>
-              Kode promo
-            </label>
-            <input
-              id="discount-code"
-              type="text"
-              placeholder="Contoh: MAINBARENG20"
-              value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-              style={ADMIN_INPUT_STYLE}
-            />
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, marginBottom: 14 }}>
+        <div style={{ background: C.surface, borderRadius: 14, padding: 18, border: `1px solid ${C.border}`, marginBottom: 16, maxWidth: 720 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 160px 200px", gap: 12, marginBottom: 14, alignItems: "end" }}>
+            <div>
+              <label htmlFor="discount-code" style={ADMIN_LABEL_STYLE}>
+                Kode promo
+              </label>
+              <input id="discount-code" type="text" placeholder="Contoh: MAINBARENG20" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} style={ADMIN_INPUT_STYLE} />
+            </div>
             <div>
               <label htmlFor="discount-value" style={ADMIN_LABEL_STYLE}>
                 Diskon (%)
               </label>
-              <input
-                id="discount-value"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={100}
-                placeholder="10"
-                value={discValue}
-                onChange={(e) => setDiscValue(e.target.value)}
-                style={ADMIN_INPUT_STYLE}
-              />
+              <input id="discount-value" type="number" inputMode="numeric" min={1} max={100} placeholder="10" value={discValue} onChange={(e) => setDiscValue(e.target.value)} style={ADMIN_INPUT_STYLE} />
             </div>
             <div>
               <label htmlFor="discount-days" style={ADMIN_LABEL_STYLE}>
                 Masa berlaku (hari)
               </label>
-              <input
-                id="discount-days"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                value={days}
-                onChange={(e) => setDays(e.target.value)}
-                style={ADMIN_INPUT_STYLE}
-              />
+              <input id="discount-days" type="number" inputMode="numeric" min={1} value={days} onChange={(e) => setDays(e.target.value)} style={ADMIN_INPUT_STYLE} />
             </div>
           </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              style={{ ...ADMIN_SECONDARY_BTN_STYLE, flex: 1 }}
-            >
+          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+            <button type="button" onClick={() => setShowForm(false)} style={ADMIN_SECONDARY_BTN_STYLE}>
               Batal
             </button>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={create}
-              style={{ ...ADMIN_PRIMARY_BTN_STYLE, flex: 1, opacity: saving ? 0.65 : 1 }}
-            >
+            <button type="button" disabled={saving} onClick={create} style={{ ...ADMIN_PRIMARY_BTN_STYLE, opacity: saving ? 0.65 : 1 }}>
               {saving ? "Menyimpan…" : "Simpan"}
             </button>
           </div>
@@ -233,40 +193,15 @@ export default function AdminDiscounts() {
 
       {loading ? (
         <AdminLoadingState label="Memuat daftar diskon…" count={3} />
-      ) : discounts.length === 0 ? (
-        <AdminEmptyState
-          icon={Ticket}
-          title="Belum ada kode promo"
-          description="Buat kode promo untuk menarik lebih banyak pemain melakukan booking."
-          actionLabel="Tambah diskon"
-          onAction={() => setShowForm(true)}
-        />
       ) : (
-        discounts.map((d) => (
-          <div
-            key={d.id}
-            style={{
-              background: C.surface,
-              borderRadius: 14,
-              padding: 16,
-              border: `1px solid ${C.border}`,
-              marginBottom: 10,
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 4 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                <Ticket size={16} color={C.primaryLight} style={{ flexShrink: 0 }} />
-                <span style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{d.code}</span>
-              </div>
-              <span style={{ fontSize: 14, fontWeight: 700, color: C.accent, flexShrink: 0 }}>
-                {d.discount_value}%
-              </span>
-            </div>
-            <div style={{ fontSize: 12, color: C.textMuted }}>
-              Berlaku sampai {formatDateId(d.valid_until)} · {d.current_usage || 0}/{d.max_total_usage || "tanpa batas"} terpakai
-            </div>
-          </div>
-        ))
+        <AdminDataTable columns={columns} rows={discounts} emptyText="Belum ada kode promo." />
+      )}
+      {!loading && discounts.length === 0 && !showForm && (
+        <div style={{ marginTop: 12 }}>
+          <button type="button" onClick={() => setShowForm(true)} style={{ ...ADMIN_SECONDARY_BTN_STYLE, display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <Ticket size={15} aria-hidden /> Buat kode pertama
+          </button>
+        </div>
       )}
     </div>
   )

@@ -22,8 +22,13 @@ export async function GET() {
   const user = await getSessionUser()
   if (!user) return NextResponse.json({ error: "Masuk terlebih dahulu" }, { status: 401 })
   const { data } = await createAdminClient().from("venue_applications")
-    .select("id,venue_name,city,status,created_at").eq("applicant_id", user.id).order("created_at", { ascending: false }).limit(10)
-  return NextResponse.json({ applications: data || [] })
+    .select("id,venue_name,city,status,created_at,decision_note,venues(slug)").eq("applicant_id", user.id).order("created_at", { ascending: false }).limit(10)
+  const rows = (data || []) as unknown as Array<Record<string, unknown> & { venues: { slug: string } | { slug: string }[] | null }>
+  const applications = rows.map(({ venues, ...r }) => {
+    const v = Array.isArray(venues) ? venues[0] : venues
+    return { ...r, venue_slug: v?.slug ?? null }
+  })
+  return NextResponse.json({ applications })
 }
 
 export async function POST(req: Request) {

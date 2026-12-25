@@ -245,6 +245,9 @@ export default function MyBookingsPage() {
             <span className="ak-price-label">Total bayar</span>
             <span className="ak-price">{formatPrice(b.final_price)}</span>
           </div>
+          <Link href={`/bantuan?topik=booking_bayar&ref=${b.id}`} className="ak-btn-ghost">
+            <span>Butuh bantuan</span>
+          </Link>
           {canCancel && (
             <button
               type="button"

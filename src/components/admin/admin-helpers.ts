@@ -41,8 +41,8 @@ export function isCmsPath(pathname: string | null | undefined): boolean {
 export function isAdminNavActive(pathname: string | null | undefined, href: string): boolean {
   const current = normalizeAdminPath(pathname)
   const target = normalizeAdminPath(href)
-  if (target === "/admin/dashboard") {
-    return current === "/admin/dashboard"
+  if (target === "/admin/dashboard" || target === "/admin/merch/admin") {
+    return current === target
   }
   return current === target || current.startsWith(`${target}/`)
 }
@@ -73,14 +73,17 @@ const ADMIN_PAGE_META: Record<string, AdminPageMeta> = {
   "/admin/venue-applications": { title: "Pengajuan Venue", subtitle: "Persetujuan pengelola baru" },
   "/admin/bookings": { title: "Semua Booking", subtitle: "Admin Platform" },
   "/admin/members": { title: "Semua Member", subtitle: "Admin Platform" },
-  "/admin/staff": { title: "Semua Staf", subtitle: "Admin Platform" },
   "/admin/academy": { title: "Semua Akademi", subtitle: "Admin Platform" },
   "/admin/reports": { title: "Laporan & Analitik", subtitle: "Ringkasan platform" },
-  "/admin/discounts": { title: "Diskon Platform", subtitle: "Kode promo aktif" },
+  "/admin/discounts": { title: "Promo platform", subtitle: "Ditanggung Stadione atau dibagi dengan mitra" },
+  "/admin/venue-promos": { title: "Promo mitra", subtitle: "Promo yang ditanggung venue" },
+  "/admin/customers": { title: "Pelanggan", subtitle: "Pemesan lapangan dan member" },
   "/admin/fees": { title: "Biaya Platform", subtitle: "Komisi per transaksi" },
   "/admin/users": { title: "Kelola Pengguna", subtitle: "Hak akses venue" },
-  "/admin/settings": { title: "Pengaturan", subtitle: "Pengumuman platform" },
-  "/admin/platform": { title: "Ringkasan Platform", subtitle: "Admin Platform" },
+  "/admin/cs": { title: "Kotak masuk bantuan", subtitle: "Pertanyaan dan kendala pelanggan" },
+  "/admin/kendala/venue": { title: "Kendala Venue", subtitle: "Masalah booking dan venue" },
+  "/admin/kendala/merch": { title: "Kendala Merch", subtitle: "Masalah pesanan jersey" },
+  "/admin/settings": { title: "Pengumuman", subtitle: "Kabar untuk pengelola venue" },
 }
 
 export function getAdminPageMeta(pathname: string | null | undefined): AdminPageMeta {
@@ -198,7 +201,7 @@ export function formatShortTime(timeStr?: string | null): string {
 export function formatDateId(dateStr?: string | null): string {
   if (!dateStr) return "-"
   const parsed = new Date(dateStr)
-  if (Number.isNaN(parsed.getTime())) return dateStr
+  if (Number.isNaN(parsed.getTime())) return "-"
   return parsed.toLocaleDateString("id-ID", {
     day: "numeric",
     month: "short",
@@ -213,6 +216,8 @@ export interface VenueListItem {
   slug?: string | null
   status?: string | null
   active_domains?: unknown
+  courts_count?: number
+  bookings_today?: number
 }
 
 export function filterVenues<T extends VenueListItem>(venues: T[], query: string): T[] {
@@ -290,3 +295,28 @@ export const MEMBERSHIP_TIER_OPTIONS = [
   { value: 4, label: "Tingkat 4 — Platinum" },
   { value: 5, label: "Tingkat 5 — VIP" },
 ] as const
+
+const WIB = "Asia/Jakarta"
+
+/** "Jum, 25 Des" dari "2026-12-25". Tanggal diambil sebagai tanggal kalender WIB, bukan UTC. */
+export function formatDayShort(dateStr?: string | null): string {
+  if (!dateStr) return "-"
+  const d = new Date(`${dateStr.slice(0, 10)}T12:00:00+07:00`)
+  if (Number.isNaN(d.getTime())) return dateStr
+  const parts = new Intl.DateTimeFormat("id-ID", { timeZone: WIB, weekday: "short", day: "numeric", month: "short" }).format(d)
+  return parts.replace(/\./g, "")
+}
+
+/** "09.00" dari "09:00:00". */
+export function formatClock(timeStr?: string | null): string {
+  if (!timeStr) return "-"
+  const m = timeStr.trim().match(/^(\d{1,2}):(\d{2})/)
+  return m ? `${m[1].padStart(2, "0")}.${m[2]}` : timeStr
+}
+
+/** "Jum, 25 Des 09.00" */
+export function formatDayTime(dateStr?: string | null, timeStr?: string | null): string {
+  const day = formatDayShort(dateStr)
+  const clock = formatClock(timeStr)
+  return timeStr ? `${day} ${clock}` : day
+}
