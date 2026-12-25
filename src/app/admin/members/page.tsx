@@ -41,7 +41,7 @@ export default function AdminMembers() {
   }, [])
 
   const columns: AdminColumn<AdminMemberRow>[] = [
-    { key: "name", label: "Nama", render: (m) => <span style={{ fontWeight: 600 }}>{m.user_id ? names[m.user_id] || "Memuat…" : "-"}</span> },
+    { key: "name", label: "Nama", render: (m) => <span style={{ fontWeight: 600 }}>{m.user_id ? names[m.user_id] || "Memuat…" : "Tanpa nama"}</span> },
     { key: "plan", label: "Paket", render: (m) => <span style={{ fontWeight: 600 }}>{m.membership_plans?.name || "Member"}</span> },
     { key: "venue", label: "Venue", render: (m) => m.venues?.name || "-" },
     { key: "end", label: "Berlaku s/d", width: 170, render: (m) => formatDateId(m.end_date) },

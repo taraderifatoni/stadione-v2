@@ -33,12 +33,14 @@ export default function AdminBookings() {
 
   useEffect(() => {
     const supabase = createClient()
+    const todayWib = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())
     supabase
       .from("bookings")
       .select("id, user_id, booking_date, start_time, end_time, final_price, status, courts(name), venues(name, slug)")
+      .gte("booking_date", todayWib)
       .order("booking_date", { ascending: true })
       .order("start_time", { ascending: true })
-      .limit(200)
+      .limit(300)
       .then(({ data, error: err }) => {
         if (err) setError("Gagal memuat booking. Muat ulang halaman.")
         const rows = Array.isArray(data) ? (data as AdminBookingRow[]) : []
@@ -68,7 +70,7 @@ export default function AdminBookings() {
   const revenue = bookings.filter((b) => PAID.includes(String(b.status))).reduce((s, b) => s + Number(b.final_price || 0), 0)
 
   const columns: AdminColumn<AdminBookingRow>[] = [
-    { key: "customer", label: "Pelanggan", width: 180, render: (b) => <span style={{ fontWeight: 600 }}>{b.user_id ? names[b.user_id] || "Memuat…" : "-"}</span> },
+    { key: "customer", label: "Pelanggan", width: 180, render: (b) => <span style={{ fontWeight: 600 }}>{b.user_id ? names[b.user_id] || "Memuat…" : "Tanpa nama"}</span> },
     { key: "date", label: "Tanggal", width: 150, render: (b) => formatDayShort(b.booking_date) },
     { key: "time", label: "Jam", width: 130, render: (b) => `${formatClock(b.start_time)} – ${formatClock(b.end_time)}` },
     { key: "venue", label: "Venue", render: (b) => <span style={{ fontWeight: 600 }}>{b.venues?.name || "-"}</span> },

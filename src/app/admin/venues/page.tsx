@@ -8,8 +8,6 @@ import {
   type VenueListItem,
   buildWorkspaceHref,
   filterVenues,
-  formatDomainLabel,
-  parseActiveDomains,
 } from "@/components/admin/admin-helpers"
 import {
   ADMIN_INPUT_STYLE,
@@ -98,7 +96,6 @@ export default function AdminVenues() {
         />
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">{filtered.map((v) => {
-          const domains = parseActiveDomains(v.active_domains)
           return (
             <Link
               key={v.id}
@@ -147,7 +144,6 @@ export default function AdminVenues() {
                 <span>
                   <strong style={{ color: C.text }}>{v.bookings_today ?? 0}</strong> booking hari ini
                 </span>
-                {domains.length > 0 && <span style={{ color: C.textMuted }}>{domains.map((d) => formatDomainLabel(d)).join(" · ")}</span>}
               </div>
             </Link>
           )

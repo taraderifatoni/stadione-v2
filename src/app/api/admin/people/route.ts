@@ -4,7 +4,7 @@ import { requirePlatformAdmin } from "@/lib/require-platform-admin"
 
 export const runtime = "nodejs"
 
-/** Nama pelanggan untuk daftar admin. Hanya platform admin. Membaca metadata akun, tanpa tabel baru. */
+/** Nama pelanggan untuk daftar admin. Hanya platform admin, hanya server. Mengembalikan nama saja, tanpa email. */
 export async function GET(request: NextRequest) {
   const auth = await requirePlatformAdmin()
   if ("response" in auth) return auth.response
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
       const { data } = await admin.auth.admin.getUserById(id)
       const meta = (data?.user?.user_metadata || {}) as Record<string, unknown>
       const name = String(meta.full_name || meta.name || "").trim()
-      names[id] = name || (data?.user?.email ? data.user.email.split("@")[0] : "Pelanggan")
+      names[id] = name || "Tanpa nama"
     })
   )
   return NextResponse.json({ names })

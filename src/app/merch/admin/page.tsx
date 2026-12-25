@@ -166,7 +166,7 @@ function MerchAdminConsole() {
         }
       />
       <div className="m-row" style={{ gap: 8, marginTop: -8, marginBottom: 14 }}>
-        <span className="m-pill">{data.viewer?.email}</span>
+        {data.viewer?.email && <span className="m-pill">{data.viewer.email}</span>}
         {data.viewer?.isAdmin ? <span className="m-pill m-pill-ok">admin</span> : <span className="m-pill">auditor (baca saja)</span>}
       </div>
       <NoticeView notice={notice} />
