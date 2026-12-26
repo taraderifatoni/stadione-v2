@@ -1,0 +1,75 @@
+-- Bersihkan mitra dummy; sisakan mitra nyata (Wondher Gym, Jogja Football Management).
+-- JANGAN dijalankan di produksi tanpa persetujuan Owner (diketik). Tidak ada DELETE: mitra dummy
+-- hanya disembunyikan (status 'inactive'), datanya dicadangkan dulu di tabel partner_cleanup_backup.
+
+CREATE TABLE IF NOT EXISTS public.partner_cleanup_backup (
+  id bigserial PRIMARY KEY,
+  batch text NOT NULL,
+  source_table text NOT NULL,
+  row_data jsonb NOT NULL,
+  backed_up_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.partner_cleanup_backup ENABLE ROW LEVEL SECURITY; -- tanpa policy: hanya service_role
+
+-- Mode "minat saja" untuk akademi yang belum membuka pembayaran online.
+ALTER TABLE public.academies ADD COLUMN IF NOT EXISTS interest_only boolean NOT NULL DEFAULT false;
+
+CREATE TABLE IF NOT EXISTS public.academy_interests (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  program_id uuid NOT NULL REFERENCES public.programs(id) ON DELETE CASCADE,
+  parent_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  child_name text NOT NULL,
+  birth_date date NOT NULL,
+  gender text CHECK (gender IN ('male', 'female')),
+  relationship text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_academy_interests_once
+  ON public.academy_interests(program_id, parent_user_id, lower(child_name), birth_date);
+ALTER TABLE public.academy_interests ENABLE ROW LEVEL SECURITY; -- tulis/baca lewat API server (service_role)
+
+DO $$
+DECLARE v_ids uuid[];
+BEGIN
+  SELECT array_agg(id) INTO v_ids FROM public.venues
+    WHERE slug NOT IN ('wondher-gym', 'jogja-football-management');
+
+  INSERT INTO public.partner_cleanup_backup (batch, source_table, row_data)
+    SELECT '20261226', 'venues', to_jsonb(v) FROM public.venues v WHERE v.id = ANY(v_ids);
+  INSERT INTO public.partner_cleanup_backup (batch, source_table, row_data)
+    SELECT '20261226', 'academies', to_jsonb(a) FROM public.academies a WHERE a.venue_id = ANY(v_ids);
+  INSERT INTO public.partner_cleanup_backup (batch, source_table, row_data)
+    SELECT '20261226', 'programs', to_jsonb(p) FROM public.programs p JOIN public.academies a ON a.id = p.academy_id WHERE a.venue_id = ANY(v_ids);
+
+  UPDATE public.programs SET is_active = false
+    WHERE academy_id IN (SELECT id FROM public.academies WHERE venue_id = ANY(v_ids));
+  UPDATE public.venues SET status = 'inactive', updated_at = now() WHERE id = ANY(v_ids);
+END $$;
+
+-- Wondher Gym: hanya fakta yang pasti (nama + layanan gym). Alamat, jam, harga menyusul dari Owner.
+-- Belum ada lapangan/paket, jadi tidak ada booking atau pembayaran yang bisa dibuat.
+INSERT INTO public.venues (name, slug, active_domains, status)
+VALUES ('Wondher Gym', 'wondher-gym', '["membership"]', 'active')
+ON CONFLICT (slug) DO NOTHING;
+
+-- Jogja Football Management: akademi sepak bola Yogyakarta, usia 11 tahun ke atas.
+-- Untuk sementara hanya pendaftaran minat (interest_only), tanpa pembayaran online.
+INSERT INTO public.venues (name, slug, city, active_domains, status)
+VALUES ('Jogja Football Management', 'jogja-football-management', 'Yogyakarta', '["academy"]', 'active')
+ON CONFLICT (slug) DO NOTHING;
+
+INSERT INTO public.academies (venue_id, name, sport_type, description, age_groups, interest_only)
+SELECT v.id, 'Jogja Football Management', 'football',
+  'Pembinaan sepak bola berjenjang di Yogyakarta untuk pemain usia 11 tahun ke atas, dengan fokus pada mental dan karakter.',
+  ARRAY['U-12','U-13','U-14','U-15','U-16','U-17','U-18'], true
+FROM public.venues v
+WHERE v.slug = 'jogja-football-management'
+  AND NOT EXISTS (SELECT 1 FROM public.academies a WHERE a.venue_id = v.id);
+
+INSERT INTO public.programs (academy_id, name, age_group, description, price, billing_cycle, max_students)
+SELECT a.id, 'Pembinaan Berjenjang JFM', '11-17+',
+  'Lima program pembinaan berjenjang, dari usia 11 tahun. Daftar minat dulu; tim JFM akan menghubungi untuk detail program dan biaya.',
+  2000000, 'monthly', 40
+FROM public.academies a JOIN public.venues v ON v.id = a.venue_id
+WHERE v.slug = 'jogja-football-management'
+  AND NOT EXISTS (SELECT 1 FROM public.programs p WHERE p.academy_id = a.id);

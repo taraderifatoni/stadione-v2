@@ -22,11 +22,22 @@ export async function POST(request: NextRequest) {
   const admin = createAdminClient()
 
   const { data: program } = await admin.from("programs")
-    .select("id, name, price, max_students, is_active, academy_id, academies(venue_id)")
+    .select("id, name, price, max_students, is_active, academy_id, academies(venue_id, interest_only, venues(status))")
     .eq("id", input.programId).maybeSingle()
   if (!program || !program.is_active) return NextResponse.json({ error: "Program tidak tersedia" }, { status: 404 })
   const venueId = (program as any).academies?.venue_id as string | undefined
   if (!venueId) return NextResponse.json({ error: "Akademi tidak valid" }, { status: 404 })
+  if ((program as any).academies?.venues?.status !== "active") return NextResponse.json({ error: "Program tidak tersedia" }, { status: 404 })
+
+  // Akademi yang belum membuka pembayaran online: simpan minat saja, tanpa kursi dan tanpa tagihan.
+  if ((program as any).academies?.interest_only) {
+    const { error: ie } = await admin.from("academy_interests").insert({
+      program_id: program.id, parent_user_id: user.id, child_name: input.childName,
+      birth_date: input.birthDate, gender: input.gender, relationship: input.relationship,
+    })
+    if (ie && ie.code !== "23505") return NextResponse.json({ error: "Gagal menyimpan pendaftaran minat" }, { status: 500 })
+    return NextResponse.json({ success: true, interest: true })
+  }
 
   // Anak yang sama (nama + tanggal lahir) milik orang tua ini dipakai ulang, bukan diduplikasi.
   const { data: links } = await admin.from("student_parents").select("student_id").eq("parent_user_id", user.id)
