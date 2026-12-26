@@ -1,7 +1,10 @@
 "use client"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { Suspense, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { safeNextPath } from "@/lib/auth-redirect"
+import { safeMerchRedirect } from "@/lib/merch/login-redirect"
+import { VERIFY_NEXT_KEY } from "@/components/shared/VerifyPrompt"
 import { useAuth } from "@/hooks/useAuth"
 import { AUTH_LIGHT as C } from "@/lib/design"
 import { Mail, Lock, User, Phone, ChevronLeft } from "lucide-react"
@@ -21,7 +24,7 @@ const Btn = ({ children, primary, full, onClick, style }: any) => (
   <button onClick={onClick} style={{ padding: "12px 20px", borderRadius: 10, border: primary ? "none" : `1px solid ${C.border}`, background: primary ? C.primary : "transparent", color: primary ? "#fff" : C.text, fontSize: 14, fontWeight: 600, cursor: "pointer", width: full ? "100%" : "auto", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, ...style }}>{children}</button>
 )
 
-export default function RegisterPage() {
+function RegisterForm() {
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [phone, setPhone] = useState("")
@@ -33,9 +36,18 @@ export default function RegisterPage() {
   // Daftar email baru dibuka bila pengiriman email sudah terbukti jalan (NEXT_PUBLIC_EMAIL_SIGNUP=on).
   const emailSignup = process.env.NEXT_PUBLIC_EMAIL_SIGNUP === "on"
   const router = useRouter()
+  const wanted = useSearchParams().get("redirect")
+  const isMerch = !!wanted && (wanted === "/merch" || wanted.startsWith("/merch/") || wanted.startsWith("/merch?"))
+  // Tujuan hanya jalur internal yang lolos pemeriksaan; selain itu beranda.
+  const next = wanted ? (isMerch ? safeMerchRedirect(wanted) : safeNextPath(wanted)) : "/"
+  const loginHref = next === "/" ? "/login" : `/login?redirect=${encodeURIComponent(next)}`
 
   async function handleGoogle() {
     setError("")
+    try {
+      window.sessionStorage.removeItem("stadione_oauth_merch"); window.sessionStorage.removeItem("stadione_oauth_next")
+      if (next !== "/") window.sessionStorage.setItem(isMerch ? "stadione_oauth_merch" : "stadione_oauth_next", next)
+    } catch { /* penyimpanan tidak tersedia */ }
     const { error: err } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/auth/callback` } })
     if (err) setError("Gagal masuk dengan Google. Coba lagi.")
   }
@@ -45,16 +57,19 @@ export default function RegisterPage() {
     setError("")
     setMsg("")
     setLoading(true)
-    const { error: err } = await signUp(email, password, name)
+    // Tautan verifikasi membuka /auth/callback, yang mengembalikan ke halaman asal (dicatat di peramban, bukan di URL).
+    try { if (next !== "/") window.localStorage.setItem(VERIFY_NEXT_KEY, next) } catch { /* abaikan */ }
+    const { data, error: err } = await signUp(email, password, name, `${window.location.origin}/auth/callback`)
     if (err) setError(err.message.includes("already") ? "Email sudah terdaftar" : /send|smtp|mail/i.test(err.message) ? "Email verifikasi belum bisa dikirim sekarang. Daftar dengan Google, atau coba lagi nanti." : "Terjadi kesalahan")
-    else setMsg("Cek email Anda untuk verifikasi akun.")
+    else if (data?.session) { router.push(next); router.refresh(); return }
+    else setMsg("Cek email kamu untuk verifikasi akun. Setelah klik tautannya, kamu kembali ke halaman tadi.")
     setLoading(false)
   }
 
   return (
     <div>
       <div style={{ padding: "24px" }}>
-        <Link href="/login" style={{ cursor: "pointer", marginBottom: 16, display: "block" }}>
+        <Link href={loginHref} style={{ cursor: "pointer", marginBottom: 16, display: "block" }}>
           <ChevronLeft size={20} color={C.text} />
         </Link>
         <div style={{ fontSize: 22, fontWeight: 800, color: C.text, marginBottom: 4 }}>Buat akun</div>
@@ -76,9 +91,13 @@ export default function RegisterPage() {
           <Btn primary full onClick={handleSubmit} style={{ marginTop: 8 }}>{loading ? "Mendaftar..." : "Daftar"}</Btn>
         </form>}
         <div style={{ textAlign: "center", marginTop: 16, fontSize: 13, color: C.textMuted }}>
-          Sudah punya akun? <Link href="/login" style={{ color: C.primaryLight, textDecoration: "none" }}>Masuk</Link>
+          Sudah punya akun? <Link href={loginHref} style={{ color: C.primaryLight, textDecoration: "none" }}>Masuk</Link>
         </div>
       </div>
     </div>
   )
+}
+
+export default function RegisterPage() {
+  return <Suspense fallback={null}><RegisterForm /></Suspense>
 }

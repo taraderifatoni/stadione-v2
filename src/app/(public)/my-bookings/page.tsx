@@ -1,5 +1,6 @@
 "use client"
 
+import { loginUrl } from "@/lib/auth-redirect"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -151,14 +152,14 @@ export default function MyBookingsPage() {
       .then(({ data }) => {
         if (!active) return
         if (!data.user) {
-          router.replace("/login")
+          router.replace(loginUrl("/my-bookings"))
           return
         }
         setUser(data.user)
         void loadBookings(data.user.id)
       })
       .catch(() => {
-        if (active) router.replace("/login")
+        if (active) router.replace(loginUrl("/my-bookings"))
       })
     return () => {
       active = false

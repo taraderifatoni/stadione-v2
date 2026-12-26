@@ -1,5 +1,6 @@
 "use client"
 
+import { loginUrl } from "@/lib/auth-redirect"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
@@ -68,7 +69,7 @@ export default function ProfilePage() {
           <UserRound size={48} color={C.textMuted} style={{ marginBottom: 12 }} />
           <div style={{ fontSize: 18, fontWeight: 700, color: C.text, marginBottom: 8 }}>Belum login</div>
           <div style={{ fontSize: 13, color: C.textMuted, marginBottom: 20 }}>Login untuk melihat profil dan riwayat booking Anda.</div>
-          <button onClick={() => router.push("/login")} style={{ padding: "12px 28px", borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>Login</button>
+          <button onClick={() => router.push(loginUrl("/profile"))} style={{ padding: "12px 28px", borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>Login</button>
         </div>
       </div>
     )
