@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { allowRate, audit, fail, isUuid, json, readJson, sameOrigin } from "./http"
 import { sessionContext, hasVendorRole } from "./roles"
 import { maskContacts, MASK_NOTICE } from "./chat-mask"
+import { notifyMerch, orderParties, vendorUserIds } from "./notify"
 
 type Side = "buyer" | "partner" | "admin"
 
@@ -50,6 +51,13 @@ export async function handleChat(req: Request, orderId: string) {
     masked: m.masked, mask_kinds: m.kinds,
   }).select("id,sender_role,body,masked,created_at").single()
   if (error) return fail(500, "Pesan gagal terkirim")
+  {
+    const pt = await orderParties(orderId)
+    const vend = pt.vendor ? await vendorUserIds(pt.vendor) : []
+    const to = who.side === "buyer" ? vend : who.side === "partner" ? (pt.buyer ? [pt.buyer] : []) : [...(pt.buyer ? [pt.buyer] : []), ...vend]
+    const bucket = Math.floor(Date.now() / 600_000)
+    await notifyMerch(to.filter(u => u !== ctx.user.id), "merch.chat", "Pesan baru di pesananmu", "Buka chat pesanan untuk membalas.", who.side === "buyer" ? "/merch/partner" : `/merch/orders/${orderId}`, `chat:${orderId}:${who.side}:${bucket}`)
+  }
   if (m.masked) await audit(ctx.user.id, who.side, "chat_masked", "order", orderId, { kinds: m.kinds })
   return json({ ok: true, message: data, notice: m.masked ? MASK_NOTICE : null })
 }

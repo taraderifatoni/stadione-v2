@@ -9,7 +9,8 @@ import { STANDARD_DAYS } from "./partner-rules"
 import { clearHolidayCache, loadSettings } from "./calendar"
 import { loadPriceRows, loadPriceTable, clearPriceCache } from "./price-table"
 import { DEFAULT_PRICES, RULE_LABELS, sellFromPartner, maxPartnerForList } from "./price-list"
-import { mediationQueue, mediationSchedule } from "./mediation"
+import { mediationQueue, mediationSchedule, mediationDecide, reprintAdvance } from "./mediation"
+import { notifyMerch, orderParties } from "./notify"
 import { generateProductionPacket, parseAdvanceError, QC_KEYS } from "./production"
 
 const ROLE_VALUES = ["buyer", "vendor_owner", "vendor_operator", "vendor_finance", "admin", "auditor", "creator", "sponsor", "store_owner"]
@@ -64,10 +65,11 @@ export async function handlePartner(req: Request) {
     const svcIds = ((services || []) as any[]).map(x => x.id)
     const { data: partnerPrices } = svcIds.length ? await db.from("merch_partner_prices").select("service_id,item,package,price_idr").in("service_id", svcIds) : { data: [] as any[] }
     const { data: myPayouts } = orderIds.length ? await db.from("merch_payouts").select("order_id,amount_idr,status,eligible_at").eq("vendor_id", selected.id).in("order_id", orderIds) : { data: [] as any[] }
+    const { data: reprints } = await db.from("merch_reprints").select("id,order_id,status,note,created_at").eq("vendor_id", selected.id).neq("status", "delivered")
     const { markup_pct } = await loadSettings()
     const refPrices = await loadPriceTable()
     return json({
-      ok: true, partnerPrices: partnerPrices || [], payouts: myPayouts || [], markupPct: markup_pct, refPrices,
+      ok: true, reprints: reprints || [], partnerPrices: partnerPrices || [], payouts: myPayouts || [], markupPct: markup_pct, refPrices,
       vendors: vendors || [], vendor: selected, services: services || [], slots: slots || [],
       offers: offers || [], orders: ((orders || []) as any[]).map(stripPartnerPricing), fulfillments: fulfillments || [], qc: qc || [],
       packets: packets || [], negotiations, myRoles: ctx.grants.filter(g => g.vendor_id === selected.id).map(g => g.role),
@@ -368,6 +370,11 @@ export async function handlePartner(req: Request) {
     await audit(ctx.user.id, "vendor", "price_set", "merch_vendor_services", serviceId, { item, package: pkg, price })
     return json({ ok: true })
   }
+  if (action === "reprint_advance") {
+    const r = await reprintAdvance({ userId: ctx.user.id, vendorIds: [vendorId] }, str(input.id, 40), str(input.to, 20))
+    if (!r.ok) return fail(r.status, r.error)
+    return json({ ok: true })
+  }
   if (action === "nego_answer") return partnerNegotiationAnswer(ctx, vendorId, input)
   if (action === "delay_notice") return partnerDelayNotice(ctx, vendorId, input)
   return fail(400, "Aksi partner tidak dikenal")
@@ -591,6 +598,8 @@ export async function handleAdmin(req: Request) {
     if (!isUuid(id)) return fail(400, "Pesanan tidak valid")
     const { error } = await db.rpc("merch_cs_send_choice", { p_order: id, p_admin: ctx.user.id })
     if (error) return fail(409, "Pesanan ini tidak sedang menunggu tindak lanjut")
+    const { buyer } = await orderParties(id)
+    if (buyer) await notifyMerch([buyer], "merch.cs_choice", "Mohon maaf, ada kabar soal pesananmu", "Pilih menunggu 1x24 jam atau uang kembali penuh.", `/merch/orders/${id}`, `csc:${id}`)
     return json({ ok: true })
   }
   if (action === "mediation_schedule") {
@@ -608,6 +617,11 @@ export async function handleAdmin(req: Request) {
     if (error) return fail(500, "Gagal menyimpan harga")
     clearPriceCache()
     await auditAdmin("price_update", "merch_price_rules", code, { amount })
+    return json({ ok: true })
+  }
+  if (action === "mediation_decide") {
+    const r = await mediationDecide(ctx.user.id, str(input.id, 40), str(input.outcome, 20), str(input.note, 500))
+    if (!r.ok) return fail(r.status, r.error)
     return json({ ok: true })
   }
   if (action === "reassign_apply") {

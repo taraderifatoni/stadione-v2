@@ -1,5 +1,6 @@
 import "server-only"
 import { loadSettings } from "./calendar"
+import { adminUserIds, notifyMerch, orderParties, vendorUserIds } from "./notify"
 import { priceOrder, sellFromPartner, partnerFromSell } from "./price-list"
 import { loadPriceTable } from "./price-table"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -56,8 +57,12 @@ export async function sweepDecisions(): Promise<{ expired: number; suggested: nu
   const { data: exp } = await db.rpc("merch_expire_decisions", {})
   const expired = Array.isArray(exp) ? exp.length : 0
   // Beri tanda untuk CS: mitra menolak atau tidak menjawab.
-  await db.from("merch_fulfillments").update({ cs_flagged_at: new Date().toISOString() })
-    .in("decision", ["declined", "expired"]).is("cs_flagged_at", null)
+  const { data: newly } = await db.from("merch_fulfillments").update({ cs_flagged_at: new Date().toISOString() })
+    .in("decision", ["declined", "expired"]).is("cs_flagged_at", null).select("order_id")
+  if (newly?.length) {
+    const admins = await adminUserIds()
+    for (const r of newly as any[]) await notifyMerch(admins, "merch.cs_needed", "Mitra tidak menjawab pesanan", "Perlu tindak lanjut CS.", "/merch/admin", `cs:${r.order_id}`)
+  }
   const { data: open } = await db.from("merch_fulfillments").select("order_id").in("decision", ["declined", "expired"])
     .is("suggested_slot", null).limit(50)
   let suggested = 0, stuck = 0
@@ -86,8 +91,10 @@ export async function partnerDecide(ctx: SessionContext, vendorId: string, input
     if (/already decided/.test(error.message)) return fail(409, "Pesanan ini sudah dijawab")
     return fail(500, "Gagal menyimpan jawaban")
   }
-  if (data === "expired") { await suggestReassign(orderId); return fail(409, "Batas 24 jam sudah lewat. Tim CS akan menindaklanjuti pesanan ini.") }
-  if (data === "declined") await suggestReassign(orderId)
+  const parties = await orderParties(orderId)
+  if (data === "expired") { await suggestReassign(orderId); await notifyMerch(await adminUserIds(), "merch.cs_needed", "Mitra tidak menjawab pesanan", "Perlu tindak lanjut CS.", "/merch/admin", `cs:${orderId}`); return fail(409, "Batas 24 jam sudah lewat. Tim CS akan menindaklanjuti pesanan ini.") }
+  if (data === "declined") { await suggestReassign(orderId); await notifyMerch(await adminUserIds(), "merch.cs_needed", "Mitra menolak pesanan", "Perlu tindak lanjut CS.", "/merch/admin", `cs:${orderId}`) }
+  if (data === "accepted" && parties.buyer) await notifyMerch([parties.buyer], "merch.order_decided", "Mitra menerima pesananmu", "Hitungan hari kerja sudah dimulai. Lihat perkiraan tanggal siap di halaman pesanan.", `/merch/orders/${orderId}`, `dec:${orderId}`)
   return json({ ok: true, decision: data })
 }
 
@@ -171,6 +178,7 @@ export async function handleNegotiate(req: Request) {
       answer_due_at: iso(now + NEGOTIATION_ANSWER_HOURS * HOUR),
     }).select("*").maybeSingle()
     if (error || !data) return fail(500, "Gagal mengirim tawaran")
+    if (!accepted) await notifyMerch(await vendorUserIds(svc.vendor_id), "merch.nego_offer", "Ada tawaran harga baru", `${qty} jersey ditawar. Jawab dalam 24 jam.`, "/merch/partner", `ng:${data.id}`)
     return json({ ok: true, negotiation: buyerView(data) }, 201)
   }
 
@@ -246,6 +254,7 @@ export async function partnerNegotiationAnswer(ctx: SessionContext, vendorId: st
   const { data, error } = await db.from("merch_negotiations").update(patch).eq("id", id).eq("status", "offered").select("id").maybeSingle()
   if (error || !data) return fail(409, "Tawaran sudah dijawab")
   await audit(ctx.user.id, "vendor", "nego_answer", "merch_negotiations", id, { answer })
+  await notifyMerch([n.buyer_id], "merch.nego_answer", answer === "accept" ? "Tawaranmu diterima" : answer === "counter" ? "Mitra membalas tawaranmu" : "Tawaranmu ditolak", answer === "accept" ? "Harga nego berlaku 48 jam. Lanjut pesan sekarang." : "Buka studio untuk melihat jawabannya.", "/merch/my", `na:${id}:${answer}`)
   return json({ ok: true })
 }
 
@@ -267,6 +276,8 @@ export async function partnerDelayNotice(ctx: SessionContext, vendorId: string, 
     if (/duplicate|unique/.test(error.message)) return fail(409, "Pemberitahuan sebelumnya masih menunggu jawaban pembeli")
     return fail(500, "Gagal mengirim pemberitahuan")
   }
+  const { buyer } = await orderParties(orderId)
+  if (buyer) await notifyMerch([buyer], "merch.delay_notice", "Mitra memberi kabar jadwal mundur", "Setujui atau tidak setujui jadwal baru di halaman pesanan.", `/merch/orders/${orderId}`, `dl:${orderId}:${newOn}`)
   return json({ ok: true })
 }
 

@@ -13,6 +13,7 @@ http.createServer((req,res)=>{
  const send=(c,o)=>{res.writeHead(c,{'content-type':'application/json'});res.end(JSON.stringify(o))};
  const tok=(req.headers.authorization||'').replace('Bearer ','');
  if(req.url.startsWith('/auth/v1/user')){const u=U[tok];return u?send(200,full(u)):send(401,{msg:'bad'})}
+ if(/^\/auth\/v1\/admin\/users(\?|$)/.test(req.url))return send(200,{users:Object.values(U).map(full),aud:'authenticated'});
  const m=req.url.match(/\/auth\/v1\/admin\/users\/([\w-]+)/);
  if(m){const u=Object.values(U).find(x=>x.id===m[1]);return u?send(200,full(u)):send(404,{msg:'no'})}
  send(404,{})
