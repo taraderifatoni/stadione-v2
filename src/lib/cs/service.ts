@@ -54,7 +54,7 @@ export async function resolveRef(userId: string, type: CsRefType, id: string): P
   return { venue_id: null, vendor_id: vendorId, label: `Pesanan jersey ${(o.invoice ?? "").slice(-6)}`.trim() }
 }
 
-export async function createConversation(userId: string, input: { topic: string; refId?: string | null; message: string }) {
+export async function createConversation(userId: string, input: { topic: string; refId?: string | null; message: string; venueId?: string; subject?: string }) {
   const topic = topicById(input.topic)
   if (!topic) return { error: "Topik tidak dikenal" as const }
   let venue_id: string | null = null, vendor_id: string | null = null, label = topic.label
@@ -65,6 +65,9 @@ export async function createConversation(userId: string, input: { topic: string;
   } else if (topic.ref && topic.problem) {
     return { error: "Pilih pesanan yang dimaksud supaya kami bisa langsung memeriksa" as const }
   }
+  // venueId/subject hanya diisi server (bukan dari klien): untuk permintaan yang terkait satu tempat tanpa pesanan.
+  if (input.venueId && !venue_id) venue_id = input.venueId
+  if (input.subject) label = input.subject
   const db = createAdminClient()
   const now = new Date()
   const { data: conv, error } = await db.from("stadione_cs_conversations").insert({
@@ -119,7 +122,8 @@ async function notifyStaff(conv: CsConversation) {
     const { data } = await db.from("merch_roles").select("user_id").eq("vendor_id", conv.vendor_id).in("role", ["vendor_owner", "vendor_operator"])
     data?.forEach((r) => targets.set(r.user_id, staffLink("vendor", conv.id)))
   }
-  if (!targets.size) {
+  // Permintaan kunjungan pertama: admin platform tetap dikabari sebagai cadangan bila tempatnya belum menanggapi.
+  if (!targets.size || conv.subject.startsWith("Kunjungan pertama")) {
     const { data } = await db.from("venue_roles").select("user_id").eq("role", "platform_admin")
     data?.forEach((r) => targets.set(r.user_id, staffLink("admin", conv.id)))
   }

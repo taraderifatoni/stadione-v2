@@ -34,12 +34,13 @@
 .cs-back { display: inline-flex; margin-bottom: 8px; }
 .cs-sel { outline: 2px solid #84102D; }
 @media (min-width: 1100px) {
-  .cs-inbox { grid-template-columns: 340px minmax(0, 1fr) 280px; }
+  .cs-inbox { grid-template-columns: 280px minmax(0, 1fr) 220px; }
   .cs-inbox[data-sel] .cs-inbox-list, .cs-inbox[data-sel] .cs-inbox-main, .cs-inbox[data-sel] .cs-inbox-side { display: block; }
   .cs-inbox-list { max-height: calc(100vh - 220px); overflow: auto; }
   .cs-back { display: none; }
   .cs-empty-main { display: block !important; }
 }
+@media (min-width: 1700px) { .cs-inbox { grid-template-columns: 340px minmax(0, 1fr) 280px; } }
 .cs-empty-main { display: none; opacity: .65; padding: 40px 0; text-align: center; }
 .cs-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 8px 0 0; font-size: 14px; }
 .cs-dl dt { opacity: .65; } .cs-dl dd { margin: 0; text-align: right; }
@@ -56,7 +57,7 @@
   .cs-inbox-main { display: flex !important; flex-direction: column; }
   .cs-inbox-main .cs-wrap { flex: 1; min-height: 0; }
   .cs-inbox-main .cs-thread { flex-shrink: 1; }
-  .cs-inbox-main .cs-thread { flex: 1; overflow: auto; margin: 10px 0; }
+  .cs-inbox-main .cs-thread { flex: 1; overflow: auto; margin: 10px 0; min-height: 340px; }
   .cs-inbox-main .cs-composer { position: static; border-top: 1px solid rgba(128,128,128,.28); }
 }
 .cs-topics { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 10px 0 18px; }

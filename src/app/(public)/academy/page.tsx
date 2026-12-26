@@ -65,7 +65,7 @@ export default function AcademyPage() {
       const j = await res.json().catch(() => ({}))
       if (!res.ok) { setError(j.error || "Pendaftaran gagal, coba lagi"); return }
       if (j.payment_url) { window.location.href = j.payment_url; return }
-      setProgram(null); setMsg(j.interest ? "Minat Anda tercatat. Tim Stadione akan mengabari begitu pendaftaran dibuka." : "Pendaftaran berhasil!")
+      setProgram(null); setMsg(j.interest ? "Minat kamu tercatat. Tim Stadione akan mengabari begitu pendaftaran dibuka." : "Pendaftaran berhasil!")
       setTimeout(() => setMsg(""), j.interest ? 8000 : 4000)
     } catch { setError("Koneksi bermasalah, coba lagi") } finally { setBusy(false) }
   }
@@ -91,7 +91,7 @@ export default function AcademyPage() {
               <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>{p.age_group ? `Usia ${p.age_group}` : "Semua usia"}{p.duration_text ? ` · ${p.duration_text}` : selectedAcademy?.interest_only ? "" : ` · ${p.billing_cycle === "quarterly" ? "per 3 bulan" : p.billing_cycle === "semester" ? "per semester" : "per bulan"}`}</div>
               {p.description && <div style={{ fontSize: 12, color: C.textMuted, marginTop: 4 }}>{p.description}</div>}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 4 }}><GraduationCap size={13} color={C.textMuted} /><span style={{ fontSize: 12, color: C.textMuted }}>{p.max_students ? `Maks. ${p.max_students} siswa` : "Kuota terbuka"}</span></div>
+                <div style={{ display: "flex", alignItems: "center", gap: 4 }}><GraduationCap size={13} color={C.textMuted} /><span style={{ fontSize: 12, color: C.textMuted }}>{p.max_students ? `Maks. ${p.max_students} siswa` : selectedAcademy?.interest_only ? "Kuota menyusul" : "Kuota terbuka"}</span></div>
                 <span style={{ fontSize: 14, fontWeight: 600, color: C.accent }}>{p.price > 0 ? `Rp ${Number(p.price).toLocaleString("id-ID")}` : "Gratis"}</span>
               </div>
               <button onClick={() => openRegister(p)} style={{ marginTop: 12, width: "100%", padding: "11px 0", borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{selectedAcademy?.interest_only ? "Daftar minat" : "Daftarkan anak"}</button>

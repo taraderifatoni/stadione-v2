@@ -195,6 +195,24 @@ export function BookingFlow({ venues }: { venues: BookableVenue[] }) {
 
   if (!ready) return <div className="bf" aria-busy="true" />
 
+  /* ---------- Belum ada lapangan mitra: tidak ada yang bisa dipilih atau dicari ---------- */
+  if (!venue && venues.length === 0) {
+    return (
+      <div className="bf">
+        <div className="bf-body">
+          <h1 className="bf-h1">Lapangan pertama segera hadir</h1>
+          <p className="bf-empty" role="status" style={{ marginTop: 0 }}>
+            Kami sedang menyiapkan lapangan mitra di Stadione. Sambil menunggu, kamu bisa mencoba gym dan akademi yang sudah bergabung. Punya lapangan? Daftarkan gratis dan terima booking online dari pemain di sekitarmu.
+          </p>
+          <div style={{ display: "grid", gap: 10, maxWidth: 420 }}>
+            <Link className="bf-cta bf-cta-wide" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none", color: "#fff" }} href="/venues">Lihat gym dan akademi</Link>
+            <Link className="bf-cta bf-cta-wide" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none", color: "#fff", background: "#2A2A30" }} href="/mitra/venue">Daftarkan lapangan</Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   /* ---------- Layar 1: pilih lapangan ---------- */
   if (!venue) {
     return (
