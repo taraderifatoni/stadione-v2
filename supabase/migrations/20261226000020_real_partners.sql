@@ -13,6 +13,7 @@ ALTER TABLE public.partner_cleanup_backup ENABLE ROW LEVEL SECURITY; -- tanpa po
 
 -- Mode "minat saja" untuk akademi yang belum membuka pembayaran online.
 ALTER TABLE public.academies ADD COLUMN IF NOT EXISTS interest_only boolean NOT NULL DEFAULT false;
+ALTER TABLE public.programs ADD COLUMN IF NOT EXISTS duration_text text; -- mis. '2 bulan, sekali bayar'
 
 CREATE TABLE IF NOT EXISTS public.academy_interests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -48,10 +49,13 @@ BEGIN
   UPDATE public.venues SET status = 'inactive', updated_at = now() WHERE id = ANY(v_ids);
 END $$;
 
--- Wondher Gym: hanya fakta yang pasti (nama + layanan gym). Alamat, jam, harga menyusul dari Owner.
--- Belum ada lapangan/paket, jadi tidak ada booking atau pembayaran yang bisa dibuat.
-INSERT INTO public.venues (name, slug, active_domains, status)
-VALUES ('Wondher Gym', 'wondher-gym', '["membership"]', 'active')
+-- Wondher Gym & Pilates (gym dan studio Pilates khusus perempuan). Sumber: situs resmi wondher.fit
+-- (dibuka 26 Des 2026) + aplikasi Play Store resmi; nama sama dengan akun Instagram @wondhergym.
+-- Alamat, jam buka, telepon dari situs resmi. Belum ada paket/harga di Stadione, jadi tidak ada booking
+-- atau pembayaran yang bisa dibuat (member mereka memakai aplikasi sendiri).
+INSERT INTO public.venues (name, slug, address, city, phone, operating_hours, active_domains, status)
+VALUES ('Wondher Gym & Pilates', 'wondher-gym', 'Jl. Rajawali Raya No. 86', 'Yogyakarta', '+62 813-2761-288',
+  '{"open":"06:00","close":"21:00"}', '["membership"]', 'active')
 ON CONFLICT (slug) DO NOTHING;
 
 -- Jogja Football Management: akademi sepak bola Yogyakarta, usia 11 tahun ke atas.
@@ -68,10 +72,12 @@ FROM public.venues v
 WHERE v.slug = 'jogja-football-management'
   AND NOT EXISTS (SELECT 1 FROM public.academies a WHERE a.venue_id = v.id);
 
-INSERT INTO public.programs (academy_id, name, age_group, description, price, billing_cycle, max_students)
-SELECT a.id, 'Pembinaan Berjenjang JFM', '11-17+',
-  'Lima program pembinaan berjenjang, dari usia 11 tahun. Daftar minat dulu; tim Stadione akan mengabari begitu pendaftaran dibuka.',
-  2000000, 'monthly', 40
+-- Rp2.000.000 sekali bayar untuk program latihan 2 bulan bergaya summer camp (konfirmasi Tara, 26 Des 2026).
+-- Jadwal mulai, tempat dan kuota belum ada: kuota dikosongkan, pembayaran online tetap mati (interest_only).
+INSERT INTO public.programs (academy_id, name, age_group, description, price, billing_cycle, duration_text, max_students)
+SELECT a.id, 'Program Latihan 2 Bulan JFM', '11-17+',
+  'Program latihan 2 bulan bergaya summer camp, dari usia 11 tahun. Pemain terbaik berpeluang disalurkan ke klub Liga 1 sampai Liga 4 (peluang bagi pemain terpilih, bukan jaminan). Daftar minat dulu; tim Stadione akan mengabari begitu pendaftaran dibuka.',
+  2000000, 'monthly', '2 bulan, sekali bayar', NULL
 FROM public.academies a JOIN public.venues v ON v.id = a.venue_id
 WHERE v.slug = 'jogja-football-management'
   AND NOT EXISTS (SELECT 1 FROM public.programs p WHERE p.academy_id = a.id);
