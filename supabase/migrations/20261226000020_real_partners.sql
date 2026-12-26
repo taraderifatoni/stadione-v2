@@ -31,6 +31,8 @@ ALTER TABLE public.academy_interests ENABLE ROW LEVEL SECURITY; -- tulis/baca le
 DO $$
 DECLARE v_ids uuid[];
 BEGIN
+  -- Hanya sekali: bila batch ini sudah pernah dicadangkan, jangan menyembunyikan mitra yang ditambahkan sesudahnya.
+  IF EXISTS (SELECT 1 FROM public.partner_cleanup_backup WHERE batch = '20261226') THEN RETURN; END IF;
   SELECT array_agg(id) INTO v_ids FROM public.venues
     WHERE slug NOT IN ('wondher-gym', 'jogja-football-management');
 
@@ -68,7 +70,7 @@ WHERE v.slug = 'jogja-football-management'
 
 INSERT INTO public.programs (academy_id, name, age_group, description, price, billing_cycle, max_students)
 SELECT a.id, 'Pembinaan Berjenjang JFM', '11-17+',
-  'Lima program pembinaan berjenjang, dari usia 11 tahun. Daftar minat dulu; tim JFM akan menghubungi untuk detail program dan biaya.',
+  'Lima program pembinaan berjenjang, dari usia 11 tahun. Daftar minat dulu; tim Stadione akan mengabari begitu pendaftaran dibuka.',
   2000000, 'monthly', 40
 FROM public.academies a JOIN public.venues v ON v.id = a.venue_id
 WHERE v.slug = 'jogja-football-management'
