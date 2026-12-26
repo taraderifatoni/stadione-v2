@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client"
 import { TopBar } from "@/components/shared/TopBar"
 import { C } from "@/lib/design"
 import { SPORTS, VenueArt, classifyVenue, formatRupiah } from "@/lib/sport-art"
+import { firstVisitConfig } from "@/lib/first-visit"
 import { ChevronLeft, MapPin, Clock, Phone, Calendar, Dumbbell, GraduationCap, ChevronRight } from "lucide-react"
 
 const COURT_LABEL: Record<string, string> = { futsal: "Futsal", basketball: "Basket", badminton: "Badminton", soccer: "Mini Soccer", tennis: "Tenis", volleyball: "Voli" }
@@ -116,7 +117,7 @@ export default function VenuePublicPage() {
           <span className="pub-art-tag">{sport.label}</span>
           <div className="pub-vd-title">
             <h1>{venue.name}</h1>
-            <p><MapPin size={14} aria-hidden="true" />{venue.city || "Indonesia"}</p>
+            <p><MapPin size={14} aria-hidden="true" />{venue.city || "Indonesia"}{firstVisitConfig(venueSlug)?.womenOnly ? " · Khusus perempuan" : ""}</p>
           </div>
         </div>
 
@@ -128,7 +129,7 @@ export default function VenuePublicPage() {
                 <strong>{formatRupiah(minPrice)} <em>/jam</em></strong>
               </>
             ) : bookable === false ? (
-              <span className="pub-price-label">Venue ini belum menerima booking online</span>
+              <span className="pub-price-label">{firstVisitConfig(venueSlug) ? "Kunjungan pertama bisa diajukan di sini, konfirmasi dan pembayaran di tempatnya" : "Venue ini belum menerima booking online"}</span>
             ) : (
               <span className="pub-price-label">Cek jadwal dan harga di halaman booking</span>
             )}
@@ -141,7 +142,12 @@ export default function VenuePublicPage() {
               <Calendar size={16} aria-hidden="true" />Booking lapangan
             </button>
           )}
-          {bookable === false && (
+          {firstVisitConfig(venueSlug) && (
+            <Link className="pub-btn pub-btn-primary" href={`/venue/${encodeURIComponent(venueSlug)}/kunjungan`}>
+              <Calendar size={16} aria-hidden="true" />Booking kunjungan pertama
+            </Link>
+          )}
+          {bookable === false && !firstVisitConfig(venueSlug) && (
             <Link className="pub-btn pub-btn-primary" href="/mitra/venue">Klaim venue ini</Link>
           )}
           {hasMembership && (

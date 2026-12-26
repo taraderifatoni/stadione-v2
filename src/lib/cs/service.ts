@@ -54,7 +54,7 @@ export async function resolveRef(userId: string, type: CsRefType, id: string): P
   return { venue_id: null, vendor_id: vendorId, label: `Pesanan jersey ${(o.invoice ?? "").slice(-6)}`.trim() }
 }
 
-export async function createConversation(userId: string, input: { topic: string; refId?: string | null; message: string }) {
+export async function createConversation(userId: string, input: { topic: string; refId?: string | null; message: string; venueId?: string; subject?: string }) {
   const topic = topicById(input.topic)
   if (!topic) return { error: "Topik tidak dikenal" as const }
   let venue_id: string | null = null, vendor_id: string | null = null, label = topic.label
@@ -65,6 +65,9 @@ export async function createConversation(userId: string, input: { topic: string;
   } else if (topic.ref && topic.problem) {
     return { error: "Pilih pesanan yang dimaksud supaya kami bisa langsung memeriksa" as const }
   }
+  // venueId/subject hanya diisi server (bukan dari klien): untuk permintaan yang terkait satu tempat tanpa pesanan.
+  if (input.venueId && !venue_id) venue_id = input.venueId
+  if (input.subject) label = input.subject
   const db = createAdminClient()
   const now = new Date()
   const { data: conv, error } = await db.from("stadione_cs_conversations").insert({
