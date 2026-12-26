@@ -22,7 +22,7 @@ export async function handleQuote(req: Request) {
   const input = parsed.value as Record<string, unknown>
   const allowed = ["kind", "product", "template", "colors", "font", "collar", "sleeve", "name", "number", "position",
     "qty", "size", "zone", "slotId", "shippingRateId", "designId", "designRevision", "teamId", "storeSlug",
-    "storeProductId", "sponsorProposalId", "reorderOf", "design", "approvalHash", "roster", "destination", "rushDays", "negotiationId", "neededBy", "followupOf"]
+    "storeProductId", "sponsorProposalId", "reorderOf", "design", "approvalHash", "roster", "destination", "rushDays", "negotiationId", "neededBy", "followupOf", "item", "package", "extras"]
   if (Object.keys(input).some(k => !allowed.includes(k))) return fail(400, "Field tidak dikenal")
   const result = await buildQuote(user.id, input)
   if (!result.ok) {

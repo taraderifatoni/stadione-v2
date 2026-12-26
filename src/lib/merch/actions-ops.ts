@@ -7,6 +7,8 @@ import { PRODUCTS } from "./catalog"
 import { partnerDecide, partnerDelayNotice, partnerNegotiationAnswer, partnerNegotiations, sweepDecisions } from "./partner-flow"
 import { STANDARD_DAYS } from "./partner-rules"
 import { clearHolidayCache } from "./calendar"
+import { loadPriceRows, clearPriceCache } from "./price-table"
+import { DEFAULT_PRICES, RULE_LABELS } from "./price-list"
 import { mediationQueue, mediationSchedule } from "./mediation"
 import { generateProductionPacket, parseAdvanceError, QC_KEYS } from "./production"
 
@@ -406,7 +408,7 @@ export async function handleAdmin(req: Request) {
     }
     return json({
       ok: true, viewer: { isAdmin: ctx.isAdmin, isAuditor: ctx.isAuditor, email: ctx.user.email }, metrics, artOrders,
-      csQueue: csRows || [], mediations: await mediationQueue(), holidays: holidays || [], ruleSettings: ruleSettings || [],
+      csQueue: csRows || [], mediations: await mediationQueue(), priceRules: (await loadPriceRows()).rows, holidays: holidays || [], ruleSettings: ruleSettings || [],
       vendors: vendors.data || [], services: services.data || [], sponsors: sponsors.data || [],
       proposals: proposals.data || [], licenses: licenses.data || [], designs: designs.data || [],
       stores: stores.data || [], storeProducts: storeProducts.data || [], refunds: refunds.data || [],
@@ -572,6 +574,18 @@ export async function handleAdmin(req: Request) {
     const r = await mediationSchedule(ctx.user.id, str(input.id, 40), str(input.url, 300))
     if (!r.ok) return fail(r.status, r.error)
     return json({ ok: true, emailed: r.emailed, total: r.total })
+  }
+  if (action === "price_update") {
+    const code = str(input.code, 60), amount = Number(input.amount)
+    if (!(code in DEFAULT_PRICES)) return fail(400, "Kode harga tidak dikenal")
+    if (!Number.isInteger(amount) || amount < 0 || amount > 100_000_000) return fail(400, "Angka tidak valid")
+    const { error } = await db.from("merch_price_rules").upsert({
+      code, label: RULE_LABELS[code] || code, amount_idr: amount, effective_from: new Date().toISOString().slice(0, 10), updated_by: ctx.user.id, updated_at: new Date().toISOString(),
+    })
+    if (error) return fail(500, "Gagal menyimpan harga")
+    clearPriceCache()
+    await auditAdmin("price_update", "merch_price_rules", code, { amount })
+    return json({ ok: true })
   }
   if (action === "reassign_apply") {
     const id = str(input.orderId, 40)

@@ -1,4 +1,6 @@
 import "server-only"
+import { priceOrder } from "./price-list"
+import { loadPriceTable } from "./price-table"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { allowRate, audit, fail, isUuid, json, readJson, sameOrigin } from "./http"
 import { sessionContext, hasVendorRole, type SessionContext } from "./roles"
@@ -29,7 +31,8 @@ export async function suggestReassign(orderId: string): Promise<{ ok: boolean; s
   const paidUnit = Number(spec.pricing?.unit_idr || 0)
   const days = Number(f.promised_days) || 10
   if (!product || !qty || !paidUnit) return { ok: false, reason: "Data pesanan tidak lengkap" }
-  const match = await smartMatch({ product, qty, zone })
+  const pm = (order?.snapshot as any)?.price
+  const match = await smartMatch({ product, qty, zone, item: pm?.item, pkg: pm?.package })
   const skip = new Set<string>(f.declined_vendors || [])
   const rushOrder = Number(order?.rush_idr || 0) > 0
   for (const o of match.options) {
@@ -138,7 +141,9 @@ export async function handleNegotiate(req: Request) {
     const { data: svc } = await db.from("merch_vendor_services").select("*").eq("id", slot.service_id).maybeSingle()
     const { data: vendor } = svc ? await db.from("merch_vendors").select("id,status").eq("id", svc.vendor_id).maybeSingle() : { data: null }
     if (!svc || !svc.active || !vendor || vendor.status !== "verified") return fail(409, "Mitra ini belum tersedia")
-    const list = tierUnitIdr(Number(svc.unit_idr), svc.tiers, qty)
+    const lp = priceOrder({ item: str(input.item || "atasan", 20), pkg: str(input.package, 20), qty, sizes: [] }, await loadPriceTable())
+    if (lp.error) return fail(400, lp.error)
+    const list = lp.unit_idr
     const bad = validateOffer(list, offer)
     if (bad) return fail(422, bad)
     // Satu rangkaian nego (maksimal dua putaran) per pembeli per mitra dalam 7 hari, apa pun hasilnya,

@@ -302,7 +302,7 @@ begin
     oid := public.merch_reserve(p_buyer, q.id, q.slot_id, q.qty, q.shipping_idr::int,
       slot.unit_idr::bigint * q.qty + q.shipping_idr, q.spec);
   else
-    if q.unit_idr > slot.unit_idr then raise exception 'invalid unit'; end if;
+    -- Harga resmi Stadione dihitung server dari daftar harga, bukan dari tarif slot mitra; penawaran hanya terbit dari server.
     update public.merch_slots set remaining = remaining - q.qty where id = q.slot_id;
     insert into public.merch_orders(buyer_id, quote_id, total_idr, quote_expires_at, snapshot)
     values (p_buyer, q.id, q.total_idr, least(q.expires_at, clock_timestamp() + interval '15 minutes'),

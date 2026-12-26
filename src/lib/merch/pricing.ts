@@ -11,6 +11,8 @@ import { validateOrderRoster, type OrderRosterRow } from "./order-roster"
 import { parseDestination } from "./shipping-zone"
 import { STANDARD_DAYS, canNegotiate, qtyError, readyOn, rushAllowed, rushFee } from "./partner-rules"
 import { loadHolidays, loadSettings } from "./calendar"
+import { priceOrder, type PriceLine } from "./price-list"
+import { loadPriceTable } from "./price-table"
 
 export interface DesignRow {
   id: string; owner_id: string; name: string; product: string; template: number; colors: string[]
@@ -89,7 +91,7 @@ export interface MatchedVendor {
   meets_date_with_rush: boolean | null
   negotiable: boolean
 }
-export interface MatchInput { product: string; qty: number; zone: string; neededBy?: string | null }
+export interface MatchInput { product: string; qty: number; zone: string; neededBy?: string | null; item?: string; pkg?: string }
 
 /** Smart Match: verified vendors with capacity, landed cost (incl. shipping), lead time and measured quality. */
 export async function smartMatch(input: MatchInput) {
@@ -112,9 +114,12 @@ export async function smartMatch(input: MatchInput) {
   const holidays = await loadHolidays()
   const needed = /^\d{4}-\d{2}-\d{2}$/.test(String(input.neededBy || "")) ? String(input.neededBy) : null
   const options: MatchedVendor[] = []
+  // Harga resmi Stadione sama untuk semua mitra; bila paket dipilih, daftar mitra memakainya.
+  const pu = input.pkg ? priceOrder({ item: input.item || "atasan", pkg: input.pkg, qty: Math.max(qty, 5), sizes: [] }, await loadPriceTable()) : null
+  const platformUnit = pu && !pu.error ? pu.unit_idr : null
   for (const s of list) {
     const v = vmap.get(s.vendor_id)
-    const unit = tierUnitIdr(Number(s.unit_idr), s.tiers, qty)
+    const unit = platformUnit ?? tierUnitIdr(Number(s.unit_idr), s.tiers, qty)
     const vSlots = ((slots || []) as any[]).filter(sl => sl.vendor_id === s.vendor_id && sl.sku === s.sku)
       .sort((a, b) => b.remaining - a.remaining)
     const slot = vSlots.find(sl => new Date(sl.valid_until).getTime() > now && sl.remaining >= qty && qty >= sl.moq)
@@ -238,9 +243,10 @@ export async function buildQuote(
   }
   const neededBy = /^\d{4}-\d{2}-\d{2}$/.test(String(input.neededBy || "")) ? String(input.neededBy) : null
   let followupSurchargePct = 0
+  let inheritedPrice: any = null
   let followupSlot: string | null = null
   if (isFollowup) {
-    const { data: base } = await db.from("merch_orders").select("id,buyer_id,state,kind,refunded_idr").eq("id", input.followupOf).eq("buyer_id", userId).maybeSingle()
+    const { data: base } = await db.from("merch_orders").select("id,buyer_id,state,kind,refunded_idr,snapshot").eq("id", input.followupOf).eq("buyer_id", userId).maybeSingle()
     if (!base || base.state !== "paid" || Number(base.refunded_idr) > 0) return { ok: false, status: 409, error: "Pesanan susulan hanya untuk pesanan yang sudah dibayar" }
     if (base.kind !== "single") return { ok: false, status: 409, error: "Susulan untuk pesanan tim lewat CS dulu ya" }
     const { data: bf } = await db.from("merch_fulfillments").select("decision,decided_at,production_state,cancelled_at").eq("order_id", base.id).maybeSingle()
@@ -250,6 +256,7 @@ export async function buildQuote(
     const { data: hold } = await db.from("merch_holds").select("slot_id").eq("order_id", base.id).maybeSingle()
     if (!hold) return { ok: false, status: 409, error: "Mitra pesanan awal tidak ditemukan" }
     followupSlot = hold.slot_id
+    inheritedPrice = (base as any).snapshot?.price || null
     const rules = await loadSettings()
     const freeUntil = new Date(bf.decided_at).getTime() + rules.followup_free_days * 86_400_000
     followupSurchargePct = Date.now() <= freeUntil ? 0 : rules.followup_surcharge_pct
@@ -262,6 +269,7 @@ export async function buildQuote(
     const { data: old } = await db.from("merch_orders").select("*").eq("id", input.reorderOf).eq("buyer_id", userId).maybeSingle()
     if (!old) return { ok: false, status: 404, error: "Pesanan tidak ditemukan" }
     const oldSpec = old.snapshot?.design || {}
+    if (!inheritedPrice) inheritedPrice = old.snapshot?.price || null
     if (artOrderBlocked(oldSpec)) return { ok: false, status: 409, error: ART_ORDERS_CLOSED }
     input = {
       ...input,
@@ -437,6 +445,22 @@ export async function buildQuote(
   if (!vendor || vendor.status !== "verified") return { ok: false, status: 409, error: "Vendor belum terverifikasi" }
 
   let unitIdr = kind === "store" ? Number(storeProduct.price_idr) : tierUnitIdr(Number(service.unit_idr), service.tiers, inputQty)
+  // Harga resmi Stadione: satu daftar untuk semua mitra, dihitung di server dari produk dan paket bahan.
+  let priceLines: PriceLine[] = []
+  let addonsIdr = 0
+  let priceMeta: Record<string, unknown> | null = null
+  if (kind !== "store") {
+    const item = String(input.item ?? inheritedPrice?.item ?? "atasan")
+    const pkg = String(input.package ?? inheritedPrice?.package ?? "")
+    const sizes: string[] = kind === "team" ? members.flatMap(m => Array(m.qty).fill(m.size))
+      : orderRoster.length ? orderRoster.flatMap(r => Array(r.qty).fill(r.size)) : Array(inputQty).fill(size)
+    const extras = Array.isArray(input.extras) ? (input.extras as any[]).slice(0, 8).map(e => ({ type: String(e?.type), spots: Number(e?.spots) })) : (inheritedPrice?.extras || [])
+    const pr = priceOrder({ item, pkg, qty: inputQty, sizes, sleeve: String(designSpec.sleeve || ""), collar: String(designSpec.collar || ""), extras, followup: isFollowup }, await loadPriceTable())
+    if (pr.error) return { ok: false, status: 400, error: pr.error }
+    unitIdr = pr.unit_idr
+    priceLines = pr.lines; addonsIdr = pr.addons_idr
+    priceMeta = { item, package: pkg, extras, lines: pr.lines, addons_idr: pr.addons_idr, list_unit_idr: pr.unit_idr }
+  }
   // Harga hasil nego: hanya bila sudah disepakati mitra, milik pembeli ini, belum kedaluwarsa, dan cocok dengan pesanan.
   let negotiationId: string | null = null
   if (input.negotiationId != null && input.negotiationId !== "") {
@@ -457,7 +481,7 @@ export async function buildQuote(
   const subtotalIdr = unitIdr * inputQty
   const discountIdr = 0
   // Susulan lewat batas hari: tambahan biaya (persen dari pengaturan admin), seluruhnya untuk mitra.
-  const surchargeIdr = followupSurchargePct > 0 ? Math.round((subtotalIdr * followupSurchargePct) / 100) : 0
+  const surchargeIdr = (followupSurchargePct > 0 ? Math.round((subtotalIdr * followupSurchargePct) / 100) : 0) + addonsIdr
   // Kilat: 25% dari nilai pesanan, tidak ikut dinego. Hanya bila mitra melayani dan hari yang diminta masuk akal.
   let rushIdr = 0
   let promisedDays = Number(vendor.standard_days) || STANDARD_DAYS
@@ -467,7 +491,7 @@ export async function buildQuote(
     if (!rushAllowed(rd, vendor.rush_min_days, Number(vendor.standard_days) || STANDARD_DAYS)) {
       return { ok: false, status: 409, error: "Mitra ini belum bisa mengerjakan secepat itu. Pilih jadwal standar atau mitra lain." }
     }
-    rushIdr = rushFee(subtotalIdr - discountIdr).total
+    rushIdr = rushFee(subtotalIdr - discountIdr + addonsIdr).total
     promisedDays = rd
   }
 
@@ -561,6 +585,7 @@ export async function buildQuote(
       shipping_idr: shippingIdr, rush_idr: rushIdr, surcharge_idr: surchargeIdr, total_idr: totalIdr,
       cost_idr: tierUnitIdr(Number(service.unit_idr), service.tiers, inputQty),
     },
+    price: priceMeta,
     schedule: { promised_days: promisedDays, rush: rushIdr > 0, negotiation_id: negotiationId, needed_by: neededBy, followup_of: isFollowup ? String(input.followupOf) : null },
     sponsor: sponsorIdr > 0 ? { proposal_id: input.sponsorProposalId, amount_idr: sponsorIdr, placement: sponsorPlacement } : null,
     parts: parts.map(p => ({ part_key: p.part_key, payer_label: p.payer_label, amount_idr: p.amount_idr, payer_user_id: p.payer_user_id || null })),
