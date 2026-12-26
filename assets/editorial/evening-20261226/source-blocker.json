@@ -1,0 +1,294 @@
+{
+  "checked_at": "2026-12-26T12:03:56.774Z",
+  "phase": "BLOCKED_FOOTAGE_VERIFICATION",
+  "failure": {
+    "stage": "FOOTAGE_SOURCE_ACCESS_AND_MEDIA_RIGHTS",
+    "reason": "Three public YouTube source pages from three creators redirected to Google unusual-traffic verification. Actual footage/audio/context could not be inspected. API metadata uses standard YouTube license; redistribution and sound permissions remain unverified. No challenge bypass or download; no carousel fallback produced.",
+    "attempts": [
+      {
+        "page_url": "https://www.youtube.com/watch?v=nwIiRA82y1U",
+        "creator": "Persija Jakarta",
+        "checked_at": "2026-12-26T12:02:46.000Z",
+        "result": "NOT_ACCESSIBLE",
+        "metadata": {
+          "published_at": "2026-12-26T04:00:24Z",
+          "license": "youtube",
+          "embeddable": true,
+          "duration_seconds": 214,
+          "title": "Persija Bidik 3 Poin di Laga Penutup Putaran Pertama! | Pre-Match Press Conference"
+        },
+        "rights_status": "PERMISSION_UNCONFIRMED",
+        "audio_status": "AUDIO_UNCLEARED",
+        "proof": {
+          "kind": "BROWSER_ANTI_BOT_PAGE",
+          "summary": "Chromium redirected to unusual-traffic verification; source-persija-video/browser-cdp-private.json retained privately."
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=iCU5tQ_0VdY",
+        "creator": "PSS TV",
+        "checked_at": "2026-12-26T12:02:57.670Z",
+        "result": "NOT_ACCESSIBLE",
+        "metadata": {
+          "published_at": "2026-12-25T06:44:41Z",
+          "license": "youtube",
+          "embeddable": true,
+          "duration_seconds": 329,
+          "title": "Pre Match Press Conference: Ambisi Riko Tutup Putaran Pertama dengan Kemenangan"
+        },
+        "rights_status": "PERMISSION_UNCONFIRMED",
+        "audio_status": "AUDIO_UNCLEARED",
+        "proof": {
+          "kind": "BROWSER_ANTI_BOT_PAGE",
+          "summary": "Chromium redirected to unusual-traffic verification; source-pss-video/browser-cdp-private.json retained privately."
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=yCvbXp96jkQ",
+        "creator": "SPB Official",
+        "checked_at": "2026-12-26T12:02:34.600Z",
+        "result": "NOT_ACCESSIBLE",
+        "metadata": {
+          "published_at": "2026-12-26T10:21:44Z",
+          "license": "youtube",
+          "embeddable": true,
+          "duration_seconds": 38,
+          "title": "PSS SLEMAN VS PERSIJA ! Persija OTW Juara tapi Juara Paruh Musim Super League"
+        },
+        "rights_status": "PERMISSION_UNCONFIRMED",
+        "audio_status": "AUDIO_UNCLEARED",
+        "proof": {
+          "kind": "BROWSER_ANTI_BOT_PAGE",
+          "summary": "Chromium redirected to unusual-traffic verification; source-spb-video/browser-cdp-private.json retained privately."
+        }
+      }
+    ]
+  },
+  "base_commit": "e60ccb905f9970eecb618307853b277eb8d5bedc",
+  "window_utc": {
+    "start": "2026-12-26T12:03:51.915Z",
+    "end": "2026-12-26T14:03:51.915Z"
+  },
+  "target": {
+    "id": "69c0adec-8142-40c5-baff-b078db23dc0e",
+    "status": "DRAFT",
+    "format": "REEL",
+    "plan_key": "2026-12-26:match-pm",
+    "pillar": "Sepak Bola Indonesia",
+    "scheduled_at": "2026-12-26T13:00:00+00:00",
+    "time_wib": "26 Desember 2026 20.00 WIB",
+    "parent_id": null,
+    "archived_at": null,
+    "tombstone": null,
+    "attempts": 0
+  },
+  "calendar": {
+    "weekly_limit": 12,
+    "current_week_published_scheduled_routine": 0,
+    "allowed_saturday_clocks_wib": [
+      "08:00",
+      "20:00"
+    ],
+    "serial_framework": "Tribun Pilih Siapa?",
+    "existing_pillar_preserved": "Sepak Bola Indonesia",
+    "illustration_required": false,
+    "note": "Existing Indonesian football pillar and REEL format retained. Serial is a framework; no fabricated community quote, permission or match fact."
+  },
+  "research": {
+    "pool_date": "2026-12-26",
+    "pool_fetched_at": "2026-12-26T12:00:49.167Z",
+    "pillar": "Sepak Bola Indonesia",
+    "source_groups": {
+      "google_trends_trending_now": {
+        "cached": true,
+        "discovered": 12,
+        "eligible": 1
+      },
+      "google_news": {
+        "cached": true,
+        "discovered": 15,
+        "eligible": 2
+      },
+      "bing_videos": {
+        "cached": true,
+        "discovered": 20,
+        "eligible": 0
+      }
+    },
+    "video_queries": [
+      "Persija|Persib|Persebaya|PSS Sleman|Timnas Indonesia|Maarten Paes|pemain Timnas Indonesia di luar negeri",
+      "PSS Persija"
+    ],
+    "video_providers": [
+      "YOUTUBE_DATA_API",
+      "YOUTUBE_DATA_API"
+    ],
+    "candidate_counts": [
+      12,
+      20
+    ],
+    "actual_source_pages_attempted": 3,
+    "full_reporting_sources_read": 2,
+    "primary_reporting_read": true,
+    "full_source_pages": [
+      {
+        "url": "https://www.jpnn.com/news/persija-bisa-ukir-sejarah-di-kandang-pss-sty-punya-misi-khusus",
+        "role": "JPNN page1",
+        "body_lines": [
+          27,
+          47
+        ],
+        "checked_at": "2026-12-26T12:01:31.856Z",
+        "characters": 3837,
+        "lines": 97,
+        "body_sha256": "23726f52e9a16e7060b29161183bd87f5ad12759d36d9f21206b918b4ea6277b"
+      },
+      {
+        "url": "https://www.jpnn.com/news/persija-bisa-ukir-sejarah-di-kandang-pss-sty-punya-misi-khusus?page=2",
+        "role": "JPNN page2 last",
+        "body_lines": [
+          27,
+          47
+        ],
+        "checked_at": "2026-12-26T12:02:05.910Z",
+        "characters": 3363,
+        "lines": 96,
+        "body_sha256": "ff70e2f58d98243c39baaf8d7d08ec6b6355e59b74c7b5f592600856fb3d05d3"
+      },
+      {
+        "url": "https://www.persija.id/media/news/preview-pss-vs-persija-tutup-tahun-dengan-kemenangan",
+        "role": "Persija primary preview",
+        "body_lines": [
+          13,
+          37
+        ],
+        "checked_at": "2026-12-26T12:02:17.561Z",
+        "characters": 3174,
+        "lines": 121,
+        "body_sha256": "402463eb0892618acba599b124d933eebf4328a1bb398abe15fa1277734bd7ec"
+      }
+    ],
+    "source_independence_limit": "JPNN and club are separate publishers; shared press quotes do not independently establish the ten-year historical claim.",
+    "timing_limit": "Both reports schedule19WIB;20WIB slot requires updated context. Actual kickoff/live state/result not verified.",
+    "fact_verification": "LIMITED_TO_PREMATCH_REPORTING; live context, historical record, current table and final result not independently verified; held before canonical article",
+    "rights_review": "Standard YouTube license is not evidence of Stadione redistribution permission; audio not auditioned or cleared",
+    "candidate_topic": "PSS Persija prematch context only; both reports schedule19WIB,20WIB slot requires updated context; no live state, score or final result verified",
+    "cms_candidate_title_matches": [],
+    "instagram_duplicates": {
+      "checked_at": "2026-12-26T12:03:54.745Z",
+      "http": 200,
+      "inspected_count": 100,
+      "scope": "At most100 recent Instagram media; only candidate topic terms, not completed event identity or semantic duplicate review",
+      "matching_recent_ids": [],
+      "error": null
+    },
+    "fallback_carousel": false,
+    "narration_or_illustration_input_prepared": false
+  },
+  "runtime": {
+    "active_root": "/opt/stadione-releases/6f31711",
+    "missing_paths": [],
+    "publisher_timer": {
+      "LastTriggerUSec": "Sat 2026-12-26 12:03:33 UTC",
+      "ActiveState": "active",
+      "SubState": "waiting"
+    },
+    "publisher_service": {
+      "Result": "success",
+      "ExecMainExitTimestamp": "Sat 2026-12-26 12:03:33 UTC",
+      "ExecMainStatus": "0"
+    },
+    "note": "Runtime and source pool available. Service exit status does not establish target publication."
+  },
+  "references": {
+    "entries": 73,
+    "latest_read_at": "2026-12-26T00:08:20.000Z",
+    "age_hours": 11.925531944444444,
+    "fresh_at_check": true,
+    "fresh_at_slot": true,
+    "expires_at": "2026-12-27T12:08:20.000Z",
+    "sha256": "aeb1c4a2c3790b397cee59cdc32d5fe6e560242e7a2b1650b655b54b3078db6e",
+    "runtime_identical_committed": true,
+    "issues": [],
+    "active_consumer_verified": true,
+    "active_reader_journal_identical": true,
+    "writer_brief_news_ids": [
+      "goal-20261226-spalletti-postmatch-interview-news",
+      "goal-20261224-flick-postmatch-quote-led-news",
+      "goal-20261222-concussion-substitution-rule-explainer-news"
+    ]
+  },
+  "instagram_readonly": {
+    "checked_at": "2026-12-26T12:03:51.986Z",
+    "account": "stadione.id",
+    "http": 200,
+    "media_count": 5,
+    "latest": [
+      {
+        "id": "18105772469460211",
+        "published_at": "2026-12-26T12:01:30+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 0,
+          "reach": 0,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18178709041510001",
+        "published_at": "2026-12-25T12:01:42+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 124,
+          "reach": 105,
+          "likes": 2,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 3
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18140089309579179",
+        "published_at": "2026-12-24T12:01:17+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 132,
+          "reach": 109,
+          "likes": 2,
+          "comments": 0,
+          "saved": 0,
+          "shares": 2,
+          "total_interactions": 4
+        },
+        "unavailable": null
+      }
+    ],
+    "error": null,
+    "count_scope": "At most five latest items; not total account media count"
+  },
+  "verification": {
+    "cms_rows": 386,
+    "all_cms_rows_identical": true,
+    "target_attempts_identical": true,
+    "cms_mutations": 0,
+    "render": "NOT_RUN",
+    "audio": "NOT_PRODUCED_OR_AUDITIONED",
+    "article_pair": "NOT_CREATED",
+    "publication": "NOT_ATTEMPTED",
+    "production_idempotence": "NOT_RUN; no production call and CMS/attempts unchanged",
+    "target_metrics": null,
+    "metric_limit": "Actual historical Instagram snapshots have differing ages; unavailable is not zero. No24h/7d, retention or nonfollower assumptions."
+  },
+  "protected": "No edits to13WIB/additional/SCHEDULED/PUBLISHED/archive/tombstone/other drafts; no slot creation or rescheduling, renderer/credential/code/symlink/service changes or restart.",
+  "remaining": "Obtain accessible, fact-checked sources and explicitly permitted footage/audio or licensed original narration before producing a still-eligible slot; do not resurrect elapsed slots."
+}
