@@ -9,17 +9,19 @@ const when = (iso: string) =>
   new Intl.DateTimeFormat("id-ID", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date(iso))
 
 /** Pesanan baru yang sudah dibayar: mitra menerima atau menolak dalam 24 jam. */
-export function DecisionCard({ order, fulfillment, vendorId, act, busy }: {
-  order: any; fulfillment: any; vendorId: string; act: Act; busy: string
+export function DecisionCard({ order, fulfillment, vendorId, act, busy, payoutAmount }: {
+  order: any; fulfillment: any; vendorId: string; act: Act; busy: string; payoutAmount?: number | null
 }) {
   const [reason, setReason] = useState("")
   const snap = order.snapshot || {}
   const pending = fulfillment.decision === "pending"
+  const receive = payoutAmount ?? null
   const days = fulfillment.promised_days
   return (
     <div className="m-card m-stack">
       <h2 className="m-h3" style={{ margin: 0 }}>Pesanan baru #{order.id.slice(0, 8)}</h2>
-      <p>{snap?.design?.product || "Jersey"} · {snap?.qty || 0} pcs · {fmtIdr(order.total_idr)} · target {days} hari{days < 10 ? " (kilat)" : ""}</p>
+      <p>{snap?.design?.product || "Jersey"} · {snap?.qty || 0} pcs · harga jual {fmtIdr(order.total_idr)} · target {days} hari{days < 10 ? " (kilat)" : ""}</p>
+      {receive != null && <p><strong>Kamu terima {fmtIdr(receive)}</strong> setelah pesanan selesai dan lewat masa pencairan.</p>}
       {pending ? (
         <>
           <p className="m-small m-muted">Jawab sebelum {when(fulfillment.decision_due_at)}. Hitungan {days} hari kerja mulai saat kamu menerima (jam 16.00 WIB atau lebih dihitung besok; Minggu dan tanggal merah tidak dihitung).</p>
@@ -65,14 +67,15 @@ export function NegotiationInbox({ items, vendorId, act, busy }: { items: any[];
         const sel = pick[n.id] || String(mids[Math.floor(mids.length / 2)] ?? "")
         return (
           <div key={n.id} className="m-stack" style={{ borderTop: "1px solid var(--m-line, #ddd)", paddingTop: 8 }}>
-            <p><strong>{n.qty} jersey</strong> · harga daftar {fmtIdr(n.list_unit_idr)} · ditawar {fmtIdr(n.offer_unit_idr)} (putaran {n.round} dari 2)</p>
+            <p><strong>{n.qty} jersey</strong> · harga jual {fmtIdr(n.list_unit_idr)} · ditawar {fmtIdr(n.offer_unit_idr)} (putaran {n.round} dari 2)</p>
+            {n.offer_receive_idr != null && <p><strong>Kamu terima {fmtIdr(n.offer_receive_idr)}/jersey</strong> bila tawaran ini diterima (harga biasa: {fmtIdr(n.list_receive_idr)}).</p>}
             {n.status === "countered"
               ? <p className="m-small m-muted">Kamu membalas {fmtIdr(n.counter_unit_idr)}; menunggu pembeli sampai {when(n.answer_due_at)}.</p>
               : <p className="m-small m-muted">Jawab sebelum {when(n.answer_due_at)}. Biaya kilat tidak ikut ditawar.</p>}
             {n.status === "offered" && (
               <div className="m-row" style={{ gap: 8, flexWrap: "wrap" }}>
                 <button type="button" className="m-btn m-btn-primary" disabled={!!busy}
-                  onClick={() => act({ action: "nego_answer", vendorId, id: n.id, answer: "accept" }, "Tawaran diterima.", `ng:${n.id}`)}>Terima {fmtIdr(n.offer_unit_idr)}</button>
+                  onClick={() => act({ action: "nego_answer", vendorId, id: n.id, answer: "accept" }, "Tawaran diterima.", `ng:${n.id}`)}>Terima (kamu terima {fmtIdr(n.offer_receive_idr ?? n.offer_unit_idr)})</button>
                 {counterOk && (
                   <>
                     <select aria-label="Harga balasan" className="m-select" value={sel} onChange={e => setPick(p => ({ ...p, [n.id]: e.target.value }))}>
@@ -180,6 +183,61 @@ export function DelayNotice({ order, fulfillment, vendorId, act, busy }: { order
       </div>
       <button type="button" className="m-btn" disabled={!!busy || !reason || !on}
         onClick={() => act({ action: "delay_notice", vendorId, orderId: order.id, newReadyOn: on, reason }, "Pemberitahuan terkirim ke pembeli.", `dl:${order.id}`)}>Kirim pemberitahuan</button>
+    </div>
+  )
+}
+
+const ITEM_ROWS = [["atasan", "Atasan saja"], ["setelan", "Atasan + celana pendek"], ["jaket", "Jaket"], ["jogger", "Jogger"], ["hoodie", "Hoodie"]] as const
+const PKG_COLS = [["ekonomis", "Ekonomis"], ["standar", "Standar tim"], ["premium", "Premium"]] as const
+
+/** Harga kesepakatan mitra per layanan, produk, dan paket. Mitra menerima harga ini penuh; harga jual ke pembeli ditampilkan di bawahnya. */
+export function PartnerPrices({ services, prices, markupPct, refPrices, vendorId, act, busy }: {
+  services: any[]; prices: any[]; markupPct: number; refPrices: Record<string, number>; vendorId: string
+  act: (body: Record<string, unknown>, okText: string, key?: string) => Promise<any>; busy: string
+}) {
+  const sell = (p: number) => Math.ceil(Math.round(p * (100 + markupPct)) / 100 / 1000) * 1000
+  const maxFor = (list: number) => { let p = Math.floor((list * 100) / (100 + markupPct)) + 1; while (p > 0 && sell(p) > list) p--; return p }
+  const find = (sid: string, item: string, pkg: string) => prices.find(p => p.service_id === sid && p.item === item && p.package === pkg)?.price_idr as number | undefined
+  return (
+    <div className="m-card m-stack">
+      <h2 className="m-h3" style={{ margin: 0 }}>Harga kesepakatan</h2>
+      <p className="m-small m-muted">Isi harga yang kamu terima per jersey. Kamu menerima harga ini penuh. Pembeli melihat harga jualnya. Kosongkan bila belum melayani; sementara itu pembeli melihat daftar harga Stadione.</p>
+      {services.length === 0 && <div className="m-empty">Tambahkan layanan dulu.</div>}
+      {services.map(s => (
+        <div key={s.id} className="m-stack" style={{ gap: 8 }}>
+          <strong>{s.category} · {s.sku}</strong>
+          <div style={{ overflowX: "auto" }}>
+            <table className="m-table">
+              <thead><tr><th>Produk</th>{PKG_COLS.map(([, l]) => <th key={l}>{l}</th>)}</tr></thead>
+              <tbody>
+                {ITEM_ROWS.map(([item, label]) => (
+                  <tr key={item}>
+                    <td>{label}</td>
+                    {PKG_COLS.map(([pkg]) => {
+                      const v = find(s.id, item, pkg)
+                      const list = refPrices[`base.${item}.${pkg}`]
+                      const over = v ? sell(v) > list : false
+                      return (
+                        <td key={pkg}>
+                          <input type="number" inputMode="numeric" min={1000} step={1000} className="m-input" style={{ minWidth: 110 }}
+                            defaultValue={v ?? ""} placeholder="Belum diisi" aria-label={`${label} ${pkg}`} disabled={!!busy}
+                            onBlur={e => {
+                              const raw = e.target.value.trim()
+                              if ((raw === "" && v == null) || Number(raw) === v) return
+                              void act({ action: "price_set", vendorId, serviceId: s.id, item, package: pkg, priceIdr: raw === "" ? null : Number(raw) }, "Harga disimpan.", `pp:${s.id}:${item}:${pkg}`)
+                            }} />
+                          <div className="m-small m-muted">{v ? `Dijual Rp${sell(v).toLocaleString("id-ID")}` : `Daftar Rp${list?.toLocaleString("id-ID")}`}</div>
+                          {over && <div className="m-small" role="alert" style={{ color: "#8a1538" }}>Di atas daftar Stadione. Agar sesuai daftar, maksimal Rp{maxFor(list).toLocaleString("id-ID")}.</div>}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
     </div>
   )
 }

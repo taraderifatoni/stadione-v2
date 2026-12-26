@@ -6,7 +6,7 @@ import { MOTIF_NAMES, PRODUCTS } from "@/lib/merch/catalog"
 import { PROVINCES, REGENCIES } from "@/lib/indonesia-regions"
 import PayoutForm from "@/components/partner/PayoutForm"
 import { OrderChat } from "../_order-chat"
-import { DecisionCard, DelayNotice, NegotiationInbox, ScheduleSettings } from "./_partner-flow-ui"
+import { DecisionCard, DelayNotice, NegotiationInbox, PartnerPrices, ScheduleSettings } from "./_partner-flow-ui"
 import { buildVendorChecklist } from "@/lib/partner/checklist"
 import { roundToStep, sanitizeSlug, slugify, suggestSku } from "@/lib/merch/form-helpers"
 import {
@@ -452,7 +452,10 @@ export default function PartnerPage() {
           </div>
 
           {tab === "layanan" && vendor && (isOwner || canOps) && (
-            <ScheduleSettings vendor={vendor} services={services} vendorId={vendorId} act={act} busy={busy} />
+            <>
+              <PartnerPrices services={services} prices={data?.partnerPrices || []} markupPct={Number(data?.markupPct ?? 15)} refPrices={data?.refPrices || {}} vendorId={vendorId} act={act} busy={busy} />
+              <ScheduleSettings vendor={vendor} services={services} vendorId={vendorId} act={act} busy={busy} />
+            </>
           )}
           {tab === "layanan" && (
             <div className="m-stack">
@@ -840,7 +843,7 @@ export default function PartnerPage() {
               {orders.map((o: any) => {
                 const f = fulfByOrder.get(o.id) || {}
                 if (f.decision && f.decision !== "accepted") {
-                  return <DecisionCard key={o.id} order={o} fulfillment={f} vendorId={vendorId} act={act} busy={busy} />
+                  return <DecisionCard key={o.id} order={o} fulfillment={f} vendorId={vendorId} act={act} busy={busy} payoutAmount={(data?.payouts || []).find((p: any) => p.order_id === o.id)?.amount_idr ?? null} />
                 }
                 const state = f.production_state || "-"
                 const steps = NEXT_STEPS[state] || []
@@ -856,7 +859,7 @@ export default function PartnerPage() {
                         <h2 className="m-h3" style={{ margin: 0 }}>Pesanan #{o.id.slice(0, 8)}</h2>
                         {f.ready_on && <span className="m-pill m-pill-ok" style={{ marginRight: 6 }}>Janji siap {fmtDate(f.ready_on)}</span>}
                         {f.cancelled_at && <span className="m-pill m-pill-danger" style={{ marginRight: 6 }}>Dibatalkan pembeli</span>}
-                        <span className="m-small m-muted">{o.kind} · {fmtIdr(o.total_idr)} · dibuat {fmtDate(o.created_at)} · bayar {o.paid_at ? fmtDate(o.paid_at) : "belum"}</span>
+                        <span className="m-small m-muted">{o.kind} · harga jual {fmtIdr(o.total_idr)} · dibuat {fmtDate(o.created_at)} · bayar {o.paid_at ? fmtDate(o.paid_at) : "belum"}</span>
                       </div>
                       <div className="m-row" style={{ gap: 6 }}>
                         <StatePill state={o.state} />

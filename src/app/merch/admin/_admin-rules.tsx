@@ -58,6 +58,27 @@ export function AdminRules({ data, act, busy, canEdit }: { data: any; act: Act; 
         ))}
       </div>
 
+      {(data?.priceWarnings || []).length > 0 && (
+        <div className="m-alert m-alert-info" role="alert">
+          <strong>Harga mitra di atas daftar Stadione ({data.priceWarnings.length})</strong>
+          {data.priceWarnings.map((w: any) => (
+            <p key={`${w.service_id}${w.item}${w.package}`} className="m-small">
+              {vendorName(w.vendor_id)} · {w.item} {w.package}: harga mitra Rp{Number(w.partner_idr).toLocaleString("id-ID")} dijual Rp{Number(w.sell_idr).toLocaleString("id-ID")}, daftar Rp{Number(w.list_idr).toLocaleString("id-ID")}. Agar muat, maksimal Rp{Number(w.max_partner_idr).toLocaleString("id-ID")}.
+            </p>
+          ))}
+        </div>
+      )}
+      <div className="m-card m-stack">
+        <h2 className="m-h3" style={{ margin: 0 }}>Daftar harga Stadione</h2>
+        <p className="m-small m-muted">Harga acuan yang tampil sampai mitra mengisi harga kesepakatannya, sekaligus batas peringatan. Pesanan yang sudah dibuat tidak berubah.</p>
+        {(data?.priceRules || []).map((r: any) => (
+          <div key={r.code} className="m-field">
+            <label htmlFor={`pr-${r.code}`}>{r.label || r.code}</label>
+            <input id={`pr-${r.code}`} type="number" inputMode="numeric" min={0} step={1000} className="m-input" defaultValue={r.amount_idr} disabled={!canEdit || !!busy}
+              onBlur={e => { const v = Number(e.target.value); if (Number.isInteger(v) && v !== Number(r.amount_idr)) void act({ action: "price_update", code: r.code, amount: v }, "Harga disimpan.", `pr:${r.code}`) }} />
+          </div>
+        ))}
+      </div>
       <div className="m-card m-stack">
         <h2 className="m-h3" style={{ margin: 0 }}>Angka aturan</h2>
         {rules.map(r => (
