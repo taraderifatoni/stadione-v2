@@ -133,7 +133,7 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
   }, [addFile, show, clear])
 
   const qty = studioQty(state)
-  const zone = state.province && state.city ? zoneForDestination(state.province, state.city) : null
+  const zone = state.pickup ? "DIY" : state.province && state.city ? zoneForDestination(state.province, state.city) : null
   const vendors = useVendorOptions({ product: state.product, qty, zone: step === "kirim" ? zone : null, neededBy: state.neededBy || undefined, item: state.item, pkg: state.pkg })
   const unit = vendors.selected ? Number(vendors.selected.unit_idr) : estimateUnitIdr({ product: state.product, sleeve: state.sleeve, qty: Math.max(1, qty) })
 
@@ -247,7 +247,7 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
       const r = await postJson("/api/merch/quote", {
         kind: "single", designId: s.id, designRevision: s.revision, qty, roster, zone,
         slotId: vendors.selected.slot_id, item: state.item || "atasan", package: state.pkg, extras: Object.entries(state.extras || {}).filter(([, n]) => n > 0).map(([type, spots]) => ({ type, spots })), neededBy: state.neededBy || undefined, rushDays: vendors.rushDays ?? undefined,
-        negotiationId: vendors.agreed?.id, destination: { province: state.province, city: state.city },
+        negotiationId: vendors.agreed?.id, ...(state.pickup ? { pickup: true } : { destination: { province: state.province, city: state.city } }),
       })
       if (!r.ok) { setError(r.data?.error || "Harga belum bisa dikunci. Coba lagi."); return }
       await clearDraft()
@@ -256,7 +256,7 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
   }
 
   const total = vendors.selected && step === "kirim"
-    ? priceOf(vendors.selected, qty, vendors.rushDays, vendors.agreed?.agreed_unit_idr ?? null, localPrice(state, qty, vendors.prices)?.addons_idr ?? 0).total : unit * qty
+    ? priceOf(vendors.selected, qty, vendors.rushDays, vendors.agreed?.agreed_unit_idr ?? null, localPrice(state, qty, vendors.prices)?.addons_idr ?? 0, state.pickup).total : unit * qty
   const needsLogin = !meLoading && !me
   const cta = step === "desain" ? "Pesan"
     : step === "ukuran" ? (state.mode === "invite" ? (needsLogin ? "Masuk & buat tim" : "Buat tim") : "Cek pesanan")

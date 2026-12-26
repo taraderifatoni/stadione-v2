@@ -18,7 +18,7 @@ export async function loadHolidays(): Promise<Set<string>> {
 export function clearHolidayCache() { cache = null }
 
 export interface MerchRuleSettings {
-  followup_free_days: number; followup_surcharge_pct: number; late_pct_per_day: number; late_max_pct: number
+  followup_free_days: number; followup_surcharge_pct: number; late_pct_per_day: number; late_max_pct: number; markup_pct: number
 }
 export async function loadSettings(): Promise<MerchRuleSettings> {
   const db = createAdminClient()
@@ -29,5 +29,6 @@ export async function loadSettings(): Promise<MerchRuleSettings> {
     followup_surcharge_pct: m.get("followup_surcharge_pct") ?? DEFAULT_FOLLOWUP_SURCHARGE_PCT,
     late_pct_per_day: m.get("late_pct_per_day") ?? DEFAULT_LATE_PCT_PER_DAY,
     late_max_pct: m.get("late_max_pct") ?? DEFAULT_LATE_MAX_PCT,
+    markup_pct: m.get("markup_pct") ?? 15,
   }
 }

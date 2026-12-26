@@ -23,3 +23,20 @@ on conflict (code) do nothing;
 alter table public.merch_price_rules enable row level security;
 revoke all on public.merch_price_rules from public, anon, authenticated, service_role;
 grant select, insert, update on public.merch_price_rules to service_role;
+
+-- Harga yang disepakati tiap mitra per layanan, produk, dan paket (bagian mitra per jersey).
+-- Harga jual pembeli = harga mitra + markup (pengaturan admin), dibulatkan ke atas Rp1.000.
+create table if not exists public.merch_partner_prices (
+  service_id uuid not null references public.merch_vendor_services(id) on delete cascade,
+  item text not null check (item in ('atasan','setelan','jaket','jogger','hoodie')),
+  package text not null check (package in ('ekonomis','standar','premium')),
+  price_idr integer not null check (price_idr >= 1000 and price_idr <= 100000000),
+  updated_by uuid,
+  updated_at timestamptz not null default now(),
+  primary key (service_id, item, package)
+);
+alter table public.merch_partner_prices enable row level security;
+revoke all on public.merch_partner_prices from public, anon, authenticated, service_role;
+grant select, insert, update, delete on public.merch_partner_prices to service_role;
+insert into public.merch_settings(key, value_num, label) values ('markup_pct', 15, 'Markup Stadione di atas harga mitra (persen)')
+  on conflict (key) do nothing;

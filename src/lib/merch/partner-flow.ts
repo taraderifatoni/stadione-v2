@@ -1,5 +1,6 @@
 import "server-only"
-import { priceOrder } from "./price-list"
+import { loadSettings } from "./calendar"
+import { priceOrder, sellFromPartner, partnerFromSell } from "./price-list"
 import { loadPriceTable } from "./price-table"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { allowRate, audit, fail, isUuid, json, readJson, sameOrigin } from "./http"
@@ -31,7 +32,7 @@ export async function suggestReassign(orderId: string): Promise<{ ok: boolean; s
   const paidUnit = Number(spec.pricing?.unit_idr || 0)
   const days = Number(f.promised_days) || 10
   if (!product || !qty || !paidUnit) return { ok: false, reason: "Data pesanan tidak lengkap" }
-  const pm = (order?.snapshot as any)?.price
+  const pm = (order?.snapshot as any)?.design?.price
   const match = await smartMatch({ product, qty, zone, item: pm?.item, pkg: pm?.package })
   const skip = new Set<string>(f.declined_vendors || [])
   const rushOrder = Number(order?.rush_idr || 0) > 0
@@ -141,7 +142,10 @@ export async function handleNegotiate(req: Request) {
     const { data: svc } = await db.from("merch_vendor_services").select("*").eq("id", slot.service_id).maybeSingle()
     const { data: vendor } = svc ? await db.from("merch_vendors").select("id,status").eq("id", svc.vendor_id).maybeSingle() : { data: null }
     if (!svc || !svc.active || !vendor || vendor.status !== "verified") return fail(409, "Mitra ini belum tersedia")
-    const lp = priceOrder({ item: str(input.item || "atasan", 20), pkg: str(input.package, 20), qty, sizes: [] }, await loadPriceTable())
+    const markup = (await loadSettings()).markup_pct
+    const item = str(input.item || "atasan", 20), pkg = str(input.package, 20)
+    const { data: pp } = await db.from("merch_partner_prices").select("price_idr").eq("service_id", svc.id).eq("item", item).eq("package", pkg).maybeSingle()
+    const lp = priceOrder({ item, pkg, qty, sizes: [], partnerUnit: pp ? Number(pp.price_idr) : null, markupPct: markup }, await loadPriceTable())
     if (lp.error) return fail(400, lp.error)
     const list = lp.unit_idr
     const bad = validateOffer(list, offer)
@@ -156,7 +160,8 @@ export async function handleNegotiate(req: Request) {
         ? "Tawaranmu ke mitra ini masih menunggu jawaban"
         : "Kamu sudah menawar ke mitra ini minggu ini. Coba lagi 7 hari lagi, atau pesan dengan harga biasa.")
     }
-    const floor = svc.floor_unit_idr == null ? null : Number(svc.floor_unit_idr)
+    // Harga terendah mitra dinyatakan dalam bagian mitra; dibandingkan sebagai harga jual setelah markup.
+    const floor = svc.floor_unit_idr == null ? null : sellFromPartner(Number(svc.floor_unit_idr), markup)
     const accepted = autoAccepts(offer, floor)
     const { data, error } = await db.from("merch_negotiations").insert({
       buyer_id: ctx.user.id, vendor_id: svc.vendor_id, service_id: svc.id, slot_id: slotId, qty,
@@ -187,7 +192,7 @@ export async function handleNegotiate(req: Request) {
     if (n.status !== "countered" || n.round >= NEGOTIATION_MAX_ROUNDS) return fail(409, "Tidak bisa menawar lagi")
     if (!(offer > n.offer_unit_idr && offer < n.counter_unit_idr)) return fail(422, "Tawaran akhir harus di antara tawaranmu dan balasan mitra")
     const { data: svc } = await db.from("merch_vendor_services").select("floor_unit_idr").eq("id", n.service_id).maybeSingle()
-    const accepted = autoAccepts(offer, svc?.floor_unit_idr == null ? null : Number(svc.floor_unit_idr))
+    const accepted = autoAccepts(offer, svc?.floor_unit_idr == null ? null : sellFromPartner(Number(svc.floor_unit_idr), (await loadSettings()).markup_pct))
     const { data, error } = await db.from("merch_negotiations").update({
       round: 2, offer_unit_idr: offer, counter_unit_idr: null,
       status: accepted ? "accepted" : "offered", agreed_unit_idr: accepted ? offer : null,
@@ -212,7 +217,12 @@ export async function partnerNegotiations(vendorId: string) {
   await expireNegotiations()
   const { data } = await db.from("merch_negotiations").select("*").eq("vendor_id", vendorId)
     .in("status", ["offered", "countered"]).order("created_at", { ascending: true }).limit(50)
-  return (data || []) as any[]
+  const m = (await loadSettings()).markup_pct
+  return ((data || []) as any[]).map(n => ({
+    ...n,
+    list_receive_idr: partnerFromSell(n.list_unit_idr, m), offer_receive_idr: partnerFromSell(n.offer_unit_idr, m),
+    counter_receive_idr: n.counter_unit_idr ? partnerFromSell(n.counter_unit_idr, m) : null,
+  }))
 }
 
 export async function partnerNegotiationAnswer(ctx: SessionContext, vendorId: string, input: Record<string, unknown>) {
@@ -224,7 +234,7 @@ export async function partnerNegotiationAnswer(ctx: SessionContext, vendorId: st
   const { data: n } = await db.from("merch_negotiations").select("*").eq("id", id).eq("vendor_id", vendorId).maybeSingle()
   if (!n) return fail(404, "Tawaran tidak ditemukan atau sudah kedaluwarsa")
   const { data: svc } = await db.from("merch_vendor_services").select("floor_unit_idr").eq("id", n.service_id).maybeSingle()
-  const floor = svc?.floor_unit_idr == null ? null : Number(svc.floor_unit_idr)
+  const floor = svc?.floor_unit_idr == null ? null : sellFromPartner(Number(svc.floor_unit_idr), (await loadSettings()).markup_pct)
   const counter = answer === "counter" ? int(input.counterUnitIdr) : null
   const bad = partnerAnswerError(n, answer as any, counter, floor)
   if (bad) return fail(422, bad)

@@ -17,11 +17,12 @@ export interface Negotiation {
 }
 
 /** Harga satu jersey, total, dan tanggal untuk pilihan mitra, dengan nego dan kilat yang berlaku. */
-export function priceOf(o: any, qty: number, rushDays: number | null, agreedUnit: number | null, addons = 0) {
+export function priceOf(o: any, qty: number, rushDays: number | null, agreedUnit: number | null, addons = 0, pickup = false) {
   const unit = agreedUnit ?? Number(o.unit_idr)
   const subtotal = unit * qty
   const rush = rushDays ? rushFee(subtotal + addons).total : 0
-  return { unit, subtotal, addons, rush, total: subtotal + addons + Number(o.shipping_idr) + rush }
+  const shipping = pickup ? 0 : Number(o.shipping_idr)
+  return { unit, subtotal, addons, rush, shipping, total: subtotal + addons + shipping + rush }
 }
 
 /** Mitra rekomendasi di atas, mitra lain di bawahnya. Pembeli tinggal memilih. */
@@ -54,6 +55,7 @@ export function PartnerList({ options, selectedSlot, onChoose }: {
           )
         })}
       </div>
+      <p className="st-hint">Harga per jersey belum termasuk ongkir.</p>
     </div>
   )
 }

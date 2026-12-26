@@ -73,8 +73,15 @@ export function ShippingStep({ state, update, vendors, zone, qty, closed, joined
       )}
       <RosterReview state={state} qty={qty} />
       <PriceChoice state={state} update={update} prices={vendors.prices} />
-      <h2 className="m-h3">Dikirim ke mana?</h2>
-      <div className="st-two">
+      <h2 className="m-h3">Dikirim atau diambil?</h2>
+      <div className="m-field">
+        <label htmlFor="st-pickup">Cara terima</label>
+        <select id="st-pickup" className="m-select" value={state.pickup ? "ambil" : "kirim"} onChange={e => update(s => ({ ...s, pickup: e.target.value === "ambil" }))}>
+          <option value="kirim">Kirim ke alamatku (ongkir ditambahkan)</option>
+          <option value="ambil">Ambil sendiri di tempat mitra (tanpa ongkir)</option>
+        </select>
+      </div>
+      {!state.pickup && <div className="st-two">
         <div className="m-field">
           <label htmlFor="st-prov">Provinsi</label>
           <select id="st-prov" className="m-select" value={state.province} onChange={e => update(s => ({ ...s, province: e.target.value, city: "" }))}>
@@ -89,7 +96,7 @@ export function ShippingStep({ state, update, vendors, zone, qty, closed, joined
             {(REGENCIES[state.province] || []).map(c => <option key={c}>{c}</option>)}
           </select>
         </div>
-      </div>
+      </div>}
       <div className="m-field">
         <label htmlFor="st-needed">Perlu dipakai tanggal berapa? (boleh dikosongkan)</label>
         <input id="st-needed" type="date" className="m-input" value={state.neededBy || ""} min={new Date().toISOString().slice(0, 10)}
@@ -111,14 +118,14 @@ export function ShippingStep({ state, update, vendors, zone, qty, closed, joined
       {v && !closed && <NegotiationBox option={v} qty={qty} onAgreed={vendors.setAgreed} pkg={state.pkg} item={state.item} />}
       {v && (() => {
         const lp = localPrice(state, qty, vendors.prices)
-        const p = priceOf(v, qty, vendors.rushDays, vendors.agreed?.agreed_unit_idr ?? null, lp?.addons_idr ?? 0)
+        const p = priceOf(v, qty, vendors.rushDays, vendors.agreed?.agreed_unit_idr ?? null, lp?.addons_idr ?? 0, state.pickup)
         return (
           <div className="m-card m-summary">
             <div className="m-summary-row"><span>{qty} jersey {state.product}</span><span>{fmtIdr(p.unit)}/jersey</span></div>
             {(lp?.lines || []).map(l => <div key={l.key} className="m-summary-row"><span>{l.label}</span><span>{fmtIdr(l.amount_idr)}</span></div>)}
             {p.rush > 0 && <div className="m-summary-row"><span>Biaya kilat 25%</span><span>{fmtIdr(p.rush)}</span></div>}
-            <div className="m-summary-row"><span>Ongkir ke {state.city}</span><span>{fmtIdr(v.shipping_idr)}</span></div>
-            <div className="m-summary-row"><span>Perkiraan tiba</span><span>{v.etc_min_days} sampai {v.etc_max_days} hari</span></div>
+            <div className="m-summary-row"><span>{state.pickup ? "Ongkir" : `Ongkir ke ${state.city}`}</span><span>{state.pickup ? "Ambil sendiri, Rp0" : fmtIdr(v.shipping_idr)}</span></div>
+            {!state.pickup && <div className="m-summary-row"><span>Perkiraan tiba</span><span>{v.etc_min_days} sampai {v.etc_max_days} hari</span></div>}
             <div className="m-summary-row m-total"><span>{closed ? "Perkiraan total" : "Total"}</span><span>{fmtIdr(p.total)}</span></div>
           </div>
         )

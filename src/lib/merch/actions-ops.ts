@@ -6,9 +6,9 @@ import { sessionContext, grantRole, hasVendorRole, type SessionContext } from ".
 import { PRODUCTS } from "./catalog"
 import { partnerDecide, partnerDelayNotice, partnerNegotiationAnswer, partnerNegotiations, sweepDecisions } from "./partner-flow"
 import { STANDARD_DAYS } from "./partner-rules"
-import { clearHolidayCache } from "./calendar"
-import { loadPriceRows, clearPriceCache } from "./price-table"
-import { DEFAULT_PRICES, RULE_LABELS } from "./price-list"
+import { clearHolidayCache, loadSettings } from "./calendar"
+import { loadPriceRows, loadPriceTable, clearPriceCache } from "./price-table"
+import { DEFAULT_PRICES, RULE_LABELS, sellFromPartner, maxPartnerForList } from "./price-list"
 import { mediationQueue, mediationSchedule } from "./mediation"
 import { generateProductionPacket, parseAdvanceError, QC_KEYS } from "./production"
 
@@ -61,9 +61,15 @@ export async function handlePartner(req: Request) {
     const { data: packets } = qcOrderIds.length
       ? await db.from("merch_production_packets").select("order_id,checksum,blocked_reason,generated_at").in("order_id", qcOrderIds)
       : { data: [] as any[] }
+    const svcIds = ((services || []) as any[]).map(x => x.id)
+    const { data: partnerPrices } = svcIds.length ? await db.from("merch_partner_prices").select("service_id,item,package,price_idr").in("service_id", svcIds) : { data: [] as any[] }
+    const { data: myPayouts } = orderIds.length ? await db.from("merch_payouts").select("order_id,amount_idr,status,eligible_at").eq("vendor_id", selected.id).in("order_id", orderIds) : { data: [] as any[] }
+    const { markup_pct } = await loadSettings()
+    const refPrices = await loadPriceTable()
     return json({
-      ok: true, vendors: vendors || [], vendor: selected, services: services || [], slots: slots || [],
-      offers: offers || [], orders: orders || [], fulfillments: fulfillments || [], qc: qc || [],
+      ok: true, partnerPrices: partnerPrices || [], payouts: myPayouts || [], markupPct: markup_pct, refPrices,
+      vendors: vendors || [], vendor: selected, services: services || [], slots: slots || [],
+      offers: offers || [], orders: ((orders || []) as any[]).map(stripPartnerPricing), fulfillments: fulfillments || [], qc: qc || [],
       packets: packets || [], negotiations, myRoles: ctx.grants.filter(g => g.vendor_id === selected.id).map(g => g.role),
     })
   }
@@ -345,6 +351,23 @@ export async function handlePartner(req: Request) {
     if (!["vendor_owner", "vendor_operator"].includes(vendorRole)) return fail(403, "Hanya pemilik atau operator yang dapat menjawab pesanan")
     return partnerDecide(ctx, vendorId, input)
   }
+  if (action === "price_set") {
+    if (!["vendor_owner", "vendor_operator"].includes(vendorRole)) return fail(403, "Hanya pemilik atau operator yang dapat mengubah harga")
+    const serviceId = str(input.serviceId, 40), item = str(input.item, 20), pkg = str(input.package, 20)
+    if (!isUuid(serviceId) || !["atasan", "setelan", "jaket", "jogger", "hoodie"].includes(item) || !["ekonomis", "standar", "premium"].includes(pkg)) return fail(400, "Data harga tidak valid")
+    const { data: sv } = await db.from("merch_vendor_services").select("id").eq("id", serviceId).eq("vendor_id", vendorId).maybeSingle()
+    if (!sv) return fail(404, "Layanan tidak ditemukan")
+    if (input.priceIdr == null || input.priceIdr === "") {
+      await db.from("merch_partner_prices").delete().eq("service_id", serviceId).eq("item", item).eq("package", pkg)
+      return json({ ok: true })
+    }
+    const price = Number(input.priceIdr)
+    if (!Number.isInteger(price) || price < 1000 || price > 100_000_000) return fail(400, "Harga tidak valid")
+    const { error } = await db.from("merch_partner_prices").upsert({ service_id: serviceId, item, package: pkg, price_idr: price, updated_by: ctx.user.id, updated_at: new Date().toISOString() })
+    if (error) return fail(500, "Gagal menyimpan harga")
+    await audit(ctx.user.id, "vendor", "price_set", "merch_vendor_services", serviceId, { item, package: pkg, price })
+    return json({ ok: true })
+  }
   if (action === "nego_answer") return partnerNegotiationAnswer(ctx, vendorId, input)
   if (action === "delay_notice") return partnerDelayNotice(ctx, vendorId, input)
   return fail(400, "Aksi partner tidak dikenal")
@@ -408,7 +431,7 @@ export async function handleAdmin(req: Request) {
     }
     return json({
       ok: true, viewer: { isAdmin: ctx.isAdmin, isAuditor: ctx.isAuditor, email: ctx.user.email }, metrics, artOrders,
-      csQueue: csRows || [], mediations: await mediationQueue(), priceRules: (await loadPriceRows()).rows, holidays: holidays || [], ruleSettings: ruleSettings || [],
+      csQueue: csRows || [], mediations: await mediationQueue(), priceWarnings: await priceWarnings(), priceRules: (await loadPriceRows()).rows, holidays: holidays || [], ruleSettings: ruleSettings || [],
       vendors: vendors.data || [], services: services.data || [], sponsors: sponsors.data || [],
       proposals: proposals.data || [], licenses: licenses.data || [], designs: designs.data || [],
       stores: stores.data || [], storeProducts: storeProducts.data || [], refunds: refunds.data || [],
@@ -617,7 +640,7 @@ export async function handleAdmin(req: Request) {
   }
   if (action === "setting_update") {
     const key = str(input.key, 40), v = Number(input.value)
-    if (!["followup_free_days", "followup_surcharge_pct", "late_pct_per_day", "late_max_pct"].includes(key)) return fail(400, "Pengaturan tidak dikenal")
+    if (!["followup_free_days", "followup_surcharge_pct", "late_pct_per_day", "late_max_pct", "markup_pct"].includes(key)) return fail(400, "Pengaturan tidak dikenal")
     if (!Number.isFinite(v) || v < 0 || v > 100) return fail(400, "Nilai 0 sampai 100")
     const { error } = await db.from("merch_settings").update({ value_num: v }).eq("key", key)
     if (error) return fail(500, "Gagal menyimpan pengaturan")
@@ -969,4 +992,27 @@ export async function handleMy(req: Request) {
     })),
     orders: orders || [], assets: assets || [], stores: stores || [], licenses: licenses || [], sponsor: sponsor || null,
   })
+}
+
+/** Harga mitra yang setelah markup melewati daftar harga Stadione: peringatan untuk admin. */
+async function priceWarnings() {
+  const db = createAdminClient()
+  const { data } = await db.from("merch_partner_prices").select("service_id,item,package,price_idr,merch_vendor_services(vendor_id)")
+  const { markup_pct } = await loadSettings()
+  const table = await loadPriceTable()
+  const out: any[] = []
+  for (const r of (data || []) as any[]) {
+    const list = table[`base.${r.item}.${r.package}`]
+    const sell = sellFromPartner(Number(r.price_idr), markup_pct)
+    if (list && sell > list) out.push({ vendor_id: r.merch_vendor_services?.vendor_id, service_id: r.service_id, item: r.item, package: r.package, partner_idr: r.price_idr, sell_idr: sell, list_idr: list, max_partner_idr: maxPartnerForList(list, markup_pct) })
+  }
+  return out
+}
+
+/** Mitra melihat harga jual dan bagiannya sendiri; bagian Stadione dan angka markup tidak ikut. */
+function stripPartnerPricing(o: any) {
+  const pricing = o?.snapshot?.design?.pricing
+  if (!pricing) return o
+  const { platform_idr: _p, markup_pct: _m, price_source: _s, ...rest } = pricing
+  return { ...o, snapshot: { ...o.snapshot, design: { ...o.snapshot.design, pricing: rest } } }
 }

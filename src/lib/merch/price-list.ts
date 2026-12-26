@@ -25,6 +25,20 @@ export const EXTRA_TYPES = [
 ] as const
 export type ExtraId = (typeof EXTRA_TYPES)[number]["id"]
 
+/** Markup Stadione di atas harga mitra (persen). Angka bawaan; admin bisa mengubahnya di pengaturan. */
+export const DEFAULT_MARKUP_PCT = 15
+/** Harga jual dari harga mitra: ditambah markup lalu dibulatkan ke atas ke Rp1.000. */
+export const sellFromPartner = (partner: number, markupPct = DEFAULT_MARKUP_PCT) =>
+  Math.ceil(Math.round(partner * (100 + markupPct)) / 100 / 1000) * 1000
+/** Bagian mitra dari harga jual (dibulatkan ke bawah), dipakai untuk biaya tambahan dan harga hasil nego. */
+export const partnerFromSell = (sell: number, markupPct = DEFAULT_MARKUP_PCT) => Math.floor((sell * 100) / (100 + markupPct))
+/** Harga mitra tertinggi yang masih muat di bawah harga daftar setelah ditambah markup. */
+export function maxPartnerForList(list: number, markupPct = DEFAULT_MARKUP_PCT) {
+  let p = partnerFromSell(list, markupPct) + 1
+  while (p > 0 && sellFromPartner(p, markupPct) > list) p--
+  return p
+}
+
 /** Batas minimal dan batas harga normal. Di bawah 12 pcs ada biaya kecil per jersey. */
 export const FULL_PRICE_QTY = 12
 
@@ -61,17 +75,32 @@ export interface PriceInput {
   extras?: { type: string; spots: number }[]
   /** Pesanan susulan tidak kena biaya pesanan kecil. */
   followup?: boolean
+  /** Harga yang disepakati mitra untuk produk dan paket ini (bagian mitra per jersey); kosong = pakai daftar harga. */
+  partnerUnit?: number | null
+  /** Harga jual per jersey hasil nego yang sudah disepakati; menggantikan harga biasa. */
+  agreedSellUnit?: number | null
+  markupPct?: number
 }
 export interface PriceLine { key: string; label: string; amount_idr: number }
-export interface PriceResult { unit_idr: number; base_idr: number; lines: PriceLine[]; addons_idr: number; error?: string }
+export interface PriceResult {
+  /** Harga jual per jersey (yang dilihat pembeli). */
+  unit_idr: number; base_idr: number; lines: PriceLine[]; addons_idr: number
+  /** Bagian mitra per jersey, total bagian mitra untuk barang dan tambahan, dan bagian Stadione; jumlahnya sama dengan harga jual. */
+  partner_unit_idr: number; partner_goods_idr: number; platform_idr: number; source: "mitra" | "daftar" | "nego"
+  error?: string
+}
 
 export function priceOrder(i: PriceInput, table: PriceTable = DEFAULT_PRICES): PriceResult {
   const t = (k: string) => (Number.isFinite(table[k]) ? table[k] : DEFAULT_PRICES[k]) as number
-  const bad = (error: string): PriceResult => ({ unit_idr: 0, base_idr: 0, lines: [], addons_idr: 0, error })
+  const bad = (error: string): PriceResult => ({ unit_idr: 0, base_idr: 0, lines: [], addons_idr: 0, partner_unit_idr: 0, partner_goods_idr: 0, platform_idr: 0, source: "daftar", error })
   if (!ITEMS.some(x => x.id === i.item)) return bad("Jenis produk tidak dikenal")
   if (!PACKAGES.some(x => x.id === i.pkg)) return bad("Pilih paket bahan")
   if (!Number.isInteger(i.qty) || i.qty < 1) return bad("Jumlah tidak valid")
-  const unit = t(`base.${i.item}.${i.pkg}`)
+  const m = i.markupPct ?? DEFAULT_MARKUP_PCT
+  const list = t(`base.${i.item}.${i.pkg}`)
+  let unit = list, pUnit = partnerFromSell(list, m), source: PriceResult["source"] = "daftar"
+  if (i.agreedSellUnit) { unit = i.agreedSellUnit; pUnit = partnerFromSell(unit, m); source = "nego" }
+  else if (i.partnerUnit && i.partnerUnit > 0) { unit = sellFromPartner(i.partnerUnit, m); pUnit = i.partnerUnit; source = "mitra" }
   const lines: PriceLine[] = []
   const add = (key: string, label: string, amount: number) => { if (amount > 0) lines.push({ key, label, amount_idr: Math.round(amount) }) }
   if (!i.followup && i.qty < FULL_PRICE_QTY) {
@@ -89,7 +118,9 @@ export function priceOrder(i: PriceInput, table: PriceTable = DEFAULT_PRICES): P
     const spots = def.id === "zip_waterproof" ? 1 : Math.min(Math.max(Math.floor(e.spots) || 0, 0), 5)
     add(`extra_${def.id}`, `${def.label}, ${spots} titik x ${i.qty} pcs`, spots * i.qty * t(def.rule))
   }
-  return { unit_idr: unit, base_idr: unit * i.qty, lines, addons_idr: lines.reduce((s, l) => s + l.amount_idr, 0) }
+  const addons = lines.reduce((s, l) => s + l.amount_idr, 0)
+  const partnerGoods = pUnit * i.qty + partnerFromSell(addons, m)
+  return { unit_idr: unit, base_idr: unit * i.qty, lines, addons_idr: addons, partner_unit_idr: pUnit, partner_goods_idr: partnerGoods, platform_idr: unit * i.qty + addons - partnerGoods, source }
 }
 
 /** Syarat singkat untuk ditampilkan di samping harga. */

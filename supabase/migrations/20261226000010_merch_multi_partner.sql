@@ -294,7 +294,7 @@ begin
     raise exception 'quote conflict';
   end if;
   select * into strict slot from public.merch_slots where id = q.slot_id for update;
-  if not slot.active or slot.valid_until <= clock_timestamp() or q.qty < slot.moq or q.qty > slot.remaining then
+  if not slot.active or slot.valid_until <= clock_timestamp() or (q.qty < slot.moq and q.followup_of is null) or q.qty > slot.remaining then
     raise exception 'unavailable';
   end if;
   adjusted := (q.unit_idr <> slot.unit_idr) or q.discount_idr > 0 or q.sponsor_idr > 0 or q.rush_idr > 0 or q.surcharge_idr > 0;
@@ -336,7 +336,7 @@ begin
   select * into strict o from public.merch_orders where id = p_order;
   if o.state <> 'paid' then raise exception 'order not paid'; end if;
   select s.vendor_id into vend from public.merch_holds h join public.merch_slots s on s.id = h.slot_id where h.order_id = p_order;
-  if o.kind in ('team','store') then
+  if o.kind = 'store' then
     base := coalesce(o.subtotal_idr, o.total_idr) - coalesce(o.discount_idr, 0);
     comm := round(base * 0.05);
     insert into public.merch_commissions(order_id, kind, base_idr, rate_pct, amount_idr, beneficiary_id)
@@ -347,13 +347,27 @@ begin
         values (p_order, 'commission', 'out', comm, 'platform:'||p_order::text)
         on conflict (order_id, entry_kind, provider_ref) do nothing;
     end if;
-    if o.design_id is not null then
-      insert into public.merch_commissions(order_id, kind, base_idr, rate_pct, amount_idr, beneficiary_id)
-      select p_order, 'creator_royalty', base, l.royalty_pct, round(base * l.royalty_pct / 100), l.creator_id
-        from public.merch_design_licenses l
-       where l.design_id = o.design_id and l.status = 'approved'
+  elsif o.kind in ('single','team') then
+    -- Pesanan mitra jersey: tanpa komisi dasar 5%. Stadione memegang selisih harga jual dan harga mitra
+    -- (markup, dihitung server saat penawaran dan disimpan di snapshot). Mitra menerima harga sepakatnya penuh.
+    base := coalesce(o.subtotal_idr, o.total_idr) - coalesce(o.discount_idr, 0);
+    comm := coalesce((o.snapshot->'design'->'pricing'->>'platform_idr')::bigint, 0);
+    insert into public.merch_commissions(order_id, kind, base_idr, rate_pct, amount_idr, beneficiary_id)
+      values (p_order, 'platform_commission', base, coalesce((o.snapshot->'design'->'pricing'->>'markup_pct')::numeric, 15), comm, null)
       on conflict (order_id, kind) do nothing;
+    if comm > 0 then
+      insert into public.merch_ledger(order_id, entry_kind, direction, amount_idr, provider_ref)
+        values (p_order, 'commission', 'out', comm, 'platform:'||p_order::text)
+        on conflict (order_id, entry_kind, provider_ref) do nothing;
     end if;
+  end if;
+  if o.kind in ('team','store') and o.design_id is not null then
+    base := coalesce(o.subtotal_idr, o.total_idr) - coalesce(o.discount_idr, 0);
+    insert into public.merch_commissions(order_id, kind, base_idr, rate_pct, amount_idr, beneficiary_id)
+    select p_order, 'creator_royalty', base, l.royalty_pct, round(base * l.royalty_pct / 100), l.creator_id
+      from public.merch_design_licenses l
+     where l.design_id = o.design_id and l.status = 'approved'
+    on conflict (order_id, kind) do nothing;
   end if;
   if coalesce(o.rush_idr, 0) > 0 then
     -- Biaya kilat 25%: 20 poin mitra, 5 poin Stadione, jadi Stadione memegang 20% dari biayanya.
@@ -528,7 +542,7 @@ begin
   -- Potongan keterlambatan: hanya bila pembeli tidak menyetujui jadwal baru; ditanggung mitra.
   if not agreed and d > new.ready_on then
     late := public.merch_work_days_between(new.ready_on, d);
-    ded := round((o.subtotal_idr - o.discount_idr) * least(public.merch_setting('late_max_pct', 25), late * public.merch_setting('late_pct_per_day', 5)) / 100);
+    ded := round(coalesce((o.snapshot->'design'->'pricing'->>'partner_goods_idr')::bigint, o.subtotal_idr - o.discount_idr) * least(public.merch_setting('late_max_pct', 25), late * public.merch_setting('late_pct_per_day', 5)) / 100);
     if ded > 0 then
       insert into public.merch_refunds(order_id, amount_idr, reason, status, requested_by, idempotency_key, kind, decision_note)
         values (o.id, ded, 'Potongan keterlambatan '||late||' hari kerja', 'requested', o.buyer_id, 'late:'||o.id::text, 'late_deduction', 'Otomatis dari sistem; ditanggung mitra')

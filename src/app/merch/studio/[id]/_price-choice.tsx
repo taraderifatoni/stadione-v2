@@ -38,6 +38,7 @@ export function PriceChoice({ state, update, prices }: { state: StudioState; upd
           </button>
         ))}
       </div>
+      <p className="st-hint">Harga belum termasuk ongkir.</p>
       <details>
         <summary className="st-hint" style={{ cursor: "pointer" }}>Tambahan (opsional)</summary>
         <div className="st-two" style={{ marginTop: 8 }}>

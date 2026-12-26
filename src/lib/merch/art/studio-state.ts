@@ -28,6 +28,8 @@ export interface StudioState {
   neededBy?: string
   /** Paket bahan (ekonomis, standar, premium), jenis produk, dan tambahan per titik. */
   pkg?: string
+  /** Ambil sendiri di tempat mitra: tanpa ongkir. */
+  pickup?: boolean
   item?: string
   extras?: Record<string, number>
 }
