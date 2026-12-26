@@ -24,8 +24,16 @@ export function ProgressCard({ order }: { order: any }) {
       <div role="progressbar" aria-valuenow={p.pct} aria-valuemin={0} aria-valuemax={100} style={{ height: 10, borderRadius: 6, background: "#e8e8e4", overflow: "hidden" }}>
         <div style={{ width: `${p.pct}%`, height: "100%", background: "var(--m-lime, #c6f432)" }} />
       </div>
-      <ol className="m-small" style={{ margin: 0, paddingLeft: 18 }}>
-        {PROGRESS_STAGES.map(s => <li key={s.key} style={{ opacity: p.pct >= s.pct ? 1 : 0.45 }}>{s.label}</li>)}
+      <ol className="m-small" style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
+        {PROGRESS_STAGES.map(s => {
+          const done = p.pct >= s.pct
+          return (
+            <li key={s.key} style={{ display: "flex", alignItems: "center", gap: 10, opacity: done ? 1 : 0.5 }}>
+              <span aria-hidden style={{ width: 20, height: 20, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, background: done ? "#161616" : "transparent", color: "#fff", border: done ? "none" : "1.5px solid #bbb" }}>{done ? "✓" : ""}</span>
+              {s.label}<span className="m-sr" style={{ position: "absolute", left: -9999 }}>{done ? " (selesai)" : ""}</span>
+            </li>
+          )
+        })}
       </ol>
       {f?.ready_on && !ready && <p className="m-small m-muted">Perkiraan sudah bisa diambil {day(f.ready_on)}. Bisa lebih cepat. Minggu dan tanggal merah tidak dihitung.</p>}
       {f && f.decision === "accepted" && f.proof_requested_at && <p className="m-small m-muted">Hitungan hari berhenti sampai kamu menyetujui contoh desain.</p>}

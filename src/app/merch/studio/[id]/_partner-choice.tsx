@@ -32,15 +32,27 @@ export function PartnerList({ options, selectedSlot, onChoose }: {
   return (
     <div className="st-field">
       <span className="st-label">Mitra pembuat jersey</span>
-      <div className="st-modes" role="group" aria-label="Mitra pembuat jersey">
-        {options.slice(0, 10).map(o => (
-          <button key={o.slot_id} type="button" aria-pressed={o.slot_id === selectedSlot} onClick={() => onChoose(o.slot_id)}>
-            <strong>{o.vendor_name}{o.recommended ? " · Direkomendasikan" : ""}</strong>
-            <span>
-              {o.meets_date === false ? (o.meets_date_with_rush ? "Tiba sebelum tanggal mainmu hanya dengan kilat. " : "Tidak sanggup sebelum tanggal mainmu. ") : ""}{o.city ? `${o.city}, ` : ""}{fmtIdr(o.unit_idr)}/jersey, kualitas {Number(o.qc_pass_rate) > 0 ? `${Math.round(Number(o.qc_pass_rate))}% lolos cek` : "baru bergabung"}
-            </span>
-          </button>
-        ))}
+      <div className="pc-list" role="group" aria-label="Mitra pembuat jersey">
+        {[...options.slice(0, 10)].sort((x, y) => Number(y.meets_date !== false) - Number(x.meets_date !== false)).map(o => {
+          const late = o.meets_date === false
+          const note = late ? (o.meets_date_with_rush ? "Tiba sebelum tanggal mainmu hanya dengan kilat" : "Tidak sanggup sebelum tanggal mainmu") : o.recommended ? "Paling cocok untuk pesananmu" : ""
+          return (
+            <button key={o.slot_id} type="button" className={`pc-card${late && !o.meets_date_with_rush ? " pc-dim" : ""}`} aria-pressed={o.slot_id === selectedSlot} onClick={() => onChoose(o.slot_id)}>
+              <span className="pc-top">
+                <strong>{o.vendor_name}</strong>
+                {o.recommended && <em className="pc-badge">Direkomendasikan</em>}
+              </span>
+              <span className="pc-meta">
+                {o.city ? `${o.city} · ` : ""}{Number(o.qc_pass_rate) > 0 ? `${Math.round(Number(o.qc_pass_rate))}% lolos cek` : "Mitra baru"}
+              </span>
+              <span className="pc-row">
+                <span>{fmtIdr(o.unit_idr)}<small>/jersey</small></span>
+                {o.ready_estimate && <span>Siap {fmtDay(o.ready_estimate)}</span>}
+              </span>
+              {note && <span className="pc-note">{note}</span>}
+            </button>
+          )
+        })}
       </div>
     </div>
   )
@@ -58,10 +70,13 @@ export function SchedulePicker({ option, qty, rushDays, onRush, agreedUnit }: {
   return (
     <div className="st-field">
       <span className="st-label">Kapan jadi?</span>
-      <p className="st-hint">
-        Standar {std} hari kerja (Minggu dan tanggal merah tidak dihitung): perkiraan pesanan sudah bisa diambil {fmtDay(option.ready_estimate)}, bila mitra menerima hari ini sebelum jam 16.00 WIB.
-        Tanggal pasti muncul begitu mitra menerima pesananmu, dan bisa lebih cepat. Waktu kirim belum termasuk.
-      </p>
+      <div className="st-hint">
+        Perkiraan siap diambil <strong>{fmtDay(option.ready_estimate)}</strong>.{" "}
+        <details style={{ display: "inline" }}>
+          <summary style={{ display: "inline", cursor: "pointer", textDecoration: "underline" }}>Cara hitungnya</summary>
+          Standar {std} hari kerja sejak mitra menerima pesanan, Minggu dan tanggal merah tidak dihitung (diterima sebelum 16.00 WIB dihitung hari itu juga). Tanggal pasti muncul begitu mitra menerima, dan bisa lebih cepat. Waktu kirim belum termasuk.
+        </details>
+      </div>
       {days.length > 0 && (
         <div className="m-field">
           <label htmlFor="st-rush">Perlu lebih cepat?</label>
@@ -131,7 +146,7 @@ export function NegotiationBox({ option, qty, onAgreed }: { option: any; qty: nu
           <select id="nego-pct" className="m-select" value={pct} onChange={e => setPct(e.target.value)}>
             {[5, 10, 15, 20, 25].map(p => <option key={p} value={p}>{fmtIdr(priceAt(p))} (lebih murah {p}%)</option>)}
           </select>
-          <button type="button" className="m-btn" disabled={busy} onClick={() => send({ action: "offer", slotId: slot, qty, offerUnitIdr: priceAt(Number(pct)) })}>
+          <button type="button" className="m-btn m-btn-primary" disabled={busy} onClick={() => send({ action: "offer", slotId: slot, qty, offerUnitIdr: priceAt(Number(pct)) })}>
             {busy ? "Mengirim…" : "Kirim tawaran"}
           </button>
         </div>
