@@ -24,6 +24,14 @@ export interface StudioState {
   inviteQty: number
   province: string
   city: string
+  /** Tanggal pertandingan atau turnamen (YYYY-MM-DD), opsional. */
+  neededBy?: string
+  /** Paket bahan (ekonomis, standar, premium), jenis produk, dan tambahan per titik. */
+  pkg?: string
+  /** Ambil sendiri di tempat mitra: tanpa ongkir. */
+  pickup?: boolean
+  item?: string
+  extras?: Record<string, number>
 }
 export type StudioStep = "desain" | "ukuran" | "kirim"
 export const STUDIO_STEPS: ReadonlyArray<{ id: StudioStep; label: string }> = [

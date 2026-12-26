@@ -31,7 +31,7 @@ test("pilihan celana dan setelan lengkap dan tidak memiliki harga angka apa pun"
 
   for (const opt of COMING_SOON_LOOK_OPTIONS) {
     assert.equal(opt.priceLabel, COMING_SOON_PRICE_LABEL)
-    assert.equal(opt.priceLabel, "Segera hadir")
+    assert.equal(opt.priceLabel, "Lihat harga paket")
     assert.equal(hasNumericPrice(opt.priceLabel), false, `priceLabel ${opt.id} tidak boleh berisi angka`)
     assert.equal(hasNumericPrice(opt.label), false, `label ${opt.id} tidak boleh berisi angka`)
     assert.equal(hasNumericPrice(opt.detail), false, `detail ${opt.id} tidak boleh berisi angka`)
@@ -48,9 +48,9 @@ test("pilihan celana dan setelan lengkap dan tidak memiliki harga angka apa pun"
 })
 
 test("teks daftar tunggu dan bahasa jualan sesuai aturan tanpa kalimat negatif lama", () => {
-  assert.equal(WAITLIST_NOTICE, "Celana dan setelan segera bisa dipesan. Daftar tunggu: hubungi kami.")
-  assert.equal(PREVIEW_SALES_CAPTION, "Lihat tampilan lengkap, celana segera hadir.")
-  assert.equal(HERO_PREVIEW_CAPTION, "Geser untuk memutar. Lihat tampilan lengkap, celana segera hadir.")
+  assert.equal(WAITLIST_NOTICE, "Celana, setelan, jaket, dan hoodie dipilih di langkah Cek & kirim, lengkap dengan harga paketnya.")
+  assert.equal(PREVIEW_SALES_CAPTION, "Lihat tampilan lengkap. Harga paket dipilih di langkah Cek & kirim.")
+  assert.equal(HERO_PREVIEW_CAPTION, "Geser untuk memutar. Lihat tampilan lengkap, harga paket ada di langkah pesan.")
   assert.equal(PREVIEW_SALES_CAPTION.toLowerCase().includes("hanya untuk dilihat"), false)
   assert.equal(HERO_PREVIEW_CAPTION.toLowerCase().includes("hanya untuk dilihat"), false)
   assert.equal(hasNumericPrice(WAITLIST_NOTICE), false)

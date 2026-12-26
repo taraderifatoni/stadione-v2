@@ -17,6 +17,9 @@ import { Jersey3d, useJersey3d } from "../../_jersey3d"
 import { layerHalf } from "@/lib/merch/art/fit3d"
 import { DesignStep } from "./_design-step"
 import { ShippingStep, useVendorOptions } from "./_order-step"
+import { priceOf } from "./_partner-choice"
+import { localPrice } from "./_price-choice"
+import { MIN_ORDER_QTY } from "@/lib/merch/partner-rules"
 import { SizeStep } from "./_roster-step"
 import { checkPlayers } from "@/lib/merch/roster-import"
 
@@ -130,8 +133,8 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
   }, [addFile, show, clear])
 
   const qty = studioQty(state)
-  const zone = state.province && state.city ? zoneForDestination(state.province, state.city) : null
-  const vendors = useVendorOptions({ product: state.product, qty, zone: step === "kirim" ? zone : null })
+  const zone = state.pickup ? "DIY" : state.province && state.city ? zoneForDestination(state.province, state.city) : null
+  const vendors = useVendorOptions({ product: state.product, qty, zone: step === "kirim" ? zone : null, neededBy: state.neededBy || undefined, item: state.item, pkg: state.pkg })
   const unit = vendors.selected ? Number(vendors.selected.unit_idr) : estimateUnitIdr({ product: state.product, sleeve: state.sleeve, qty: Math.max(1, qty) })
 
   const samplePlayer = state.mode === "names" ? state.players[0] : null
@@ -208,6 +211,7 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
     setError("")
     if (step === "desain") { setStep("ukuran"); setSelected(null); setBack(state.mode === "names"); window.scrollTo({ top: 0 }); return }
     if (step === "ukuran") {
+      if (qty < MIN_ORDER_QTY && state.mode !== "invite") { setError(`Pesanan jersey minimal ${MIN_ORDER_QTY} pcs.`); return }
       if (qty < 1) { setError("Isi minimal satu jersey dulu."); return }
       if (state.mode === "names") {
         const c = checkPlayers(state.players).count
@@ -232,6 +236,7 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
     if (!ordersOpen) return askNotice()
     if (!zone) { setError("Pilih provinsi dan kota tujuan dulu."); return }
     if (vendors.loading) return
+    if (!state.pkg) { setError("Pilih paket bahan dulu."); return }
     if (!vendors.selected) { setError("Belum ada pembuat yang siap untuk jumlah ini. Coba ubah jumlahnya."); return }
     if (!me) return goLogin()
     setBusy("lanjut")
@@ -241,7 +246,8 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
       const roster = studioRoster(s.state)
       const r = await postJson("/api/merch/quote", {
         kind: "single", designId: s.id, designRevision: s.revision, qty, roster, zone,
-        slotId: vendors.selected.slot_id, destination: { province: state.province, city: state.city },
+        slotId: vendors.selected.slot_id, item: state.item || "atasan", package: state.pkg, extras: Object.entries(state.extras || {}).filter(([, n]) => n > 0).map(([type, spots]) => ({ type, spots })), neededBy: state.neededBy || undefined, rushDays: vendors.rushDays ?? undefined,
+        negotiationId: vendors.agreed?.id, ...(state.pickup ? { pickup: true } : { destination: { province: state.province, city: state.city } }),
       })
       if (!r.ok) { setError(r.data?.error || "Harga belum bisa dikunci. Coba lagi."); return }
       await clearDraft()
@@ -249,7 +255,8 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
     } finally { setBusy("") }
   }
 
-  const total = vendors.selected && step === "kirim" ? Number(vendors.selected.total_idr) : unit * qty
+  const total = vendors.selected && step === "kirim"
+    ? priceOf(vendors.selected, qty, vendors.rushDays, vendors.agreed?.agreed_unit_idr ?? null, localPrice(state, qty, vendors.prices)?.addons_idr ?? 0, state.pickup).total : unit * qty
   const needsLogin = !meLoading && !me
   const cta = step === "desain" ? "Pesan"
     : step === "ukuran" ? (state.mode === "invite" ? (needsLogin ? "Masuk & buat tim" : "Buat tim") : "Cek pesanan")

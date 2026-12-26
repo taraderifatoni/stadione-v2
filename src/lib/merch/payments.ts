@@ -1,4 +1,5 @@
 import "server-only"
+import { notifyMerch, orderParties, vendorUserIds } from "./notify"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { ART_ORDERS_CLOSED, artOrderBlocked } from "./art-orders"
 import { createDokuPayment, checkDokuStatus } from "@/lib/doku/client"
@@ -307,6 +308,10 @@ export async function reconcile(invoice: string, expected?: { amount?: number; s
       return fail(/mismatch|transition|not payable/i.test(msg) ? 409 : 503, "Rekonsiliasi pesanan gagal")
     }
     if (state === "expired") await db.rpc("merch_release", { p_order: order.id })
+    if (state === "paid") {
+      const { vendor } = await orderParties(order.id)
+      if (vendor) await notifyMerch(await vendorUserIds(vendor), "merch.order_new", "Pesanan baru menunggu jawabanmu", "Terima atau tolak dalam 24 jam.", "/merch/partner", order.id)
+    }
     await markReconciled(invoice)
     return json({ ok: true, settled: true, state: st ?? state }, 200)
   } catch (e: any) {

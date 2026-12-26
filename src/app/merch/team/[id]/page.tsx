@@ -404,7 +404,7 @@ export default function TeamDetailPage() {
               </div>
             </div>
             <div>
-              <div className="m-label" style={{ marginBottom: 6 }}>Vendor &amp; slot kapasitas</div>
+              <div className="m-label" style={{ marginBottom: 6 }}>Mitra pembuat jersey</div>
               {(opts.options || []).length === 0 ? (
                 <div className="m-empty">Belum ada layanan vendor yang cocok untuk {team.product} sejumlah {totalQty} pcs di zona {zone}.</div>
               ) : (
@@ -414,7 +414,7 @@ export default function TeamDetailPage() {
                       data-active={slotId === o.slot_id && !o.unavailable_reason} onClick={() => setSlotId(o.slot_id)}>
                       <span className="m-row-between">
                         <strong>{o.vendor_name}</strong>
-                        {o.unavailable_reason ? <span className="m-pill m-pill-danger">Tersedia?</span> : <span className="m-pill m-pill-ok">{fmtIdr(o.unit_idr)}/pcs</span>}
+                        {o.unavailable_reason ? <span className="m-pill m-pill-danger">Tersedia?</span> : <span className="m-pill m-pill-ok">{o.recommended ? "Direkomendasikan · " : ""}{fmtIdr(o.unit_idr)}/pcs</span>}
                       </span>
                       <small>sisa {o.remaining} pcs · lead {o.lead_days} hari · tiba {o.etc_min_days}–{o.etc_max_days} hari</small>
                       {o.unavailable_reason && <small style={{ color: "var(--m-warn)" }}>{o.unavailable_reason}</small>}

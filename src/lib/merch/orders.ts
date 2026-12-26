@@ -1,3 +1,5 @@
+import { canCancel, progressOf } from "./partner-rules"
+import { loadSettings } from "./calendar"
 import "server-only"
 import { randomBytes } from "node:crypto"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -96,7 +98,7 @@ export async function getOrderView(orderId: string, userId: string) {
   const [{ data: parts }, { data: fulfillment }, { data: events }, { data: disputes }, { data: refunds }, { data: packet }, { data: qc }] =
     await Promise.all([
       db.from("merch_order_parts").select("id,part_key,payer_label,amount_idr,status,checkout_url,paid_at,payer_user_id,created_at").eq("order_id", orderId).order("created_at"),
-      db.from("merch_fulfillments").select("production_state,proof_approved_at,carrier,tracking_no,shipped_at,delivered_at,updated_at").eq("order_id", orderId).maybeSingle(),
+      db.from("merch_fulfillments").select("production_state,proof_approved_at,carrier,tracking_no,shipped_at,delivered_at,updated_at,decision,decision_due_at,ready_on,promised_on,promised_days,buyer_choice_sent_at,buyer_choice,cancelled_at").eq("order_id", orderId).maybeSingle(),
       db.from("merch_fulfillment_events").select("from_state,to_state,actor_role,note,created_at").eq("order_id", orderId).order("created_at"),
       db.from("merch_disputes").select("id,reason,detail,status,resolution,created_at,resolved_at").eq("order_id", orderId).order("created_at", { ascending: false }),
       db.from("merch_refunds").select("id,amount_idr,reason,status,created_at,decided_at,processed_at").eq("order_id", orderId).order("created_at", { ascending: false }),
@@ -112,6 +114,20 @@ export async function getOrderView(orderId: string, userId: string) {
     art: spec.art || null,
   }
   const canSeeAll = isBuyer
+  const sf: any = fulfillment
+  const { data: delays } = isBuyer
+    ? await db.from("merch_delays").select("id,reason,new_ready_on,status,created_at").eq("order_id", orderId).order("created_at", { ascending: false }).limit(5)
+    : { data: [] as any[] }
+  // Pesanan susulan satuan: boleh selama mitra sudah menerima; tambahan biaya bila lewat batas hari (angka dari pengaturan admin).
+  const rules = await loadSettings()
+  let followup: Record<string, unknown> | null = null
+  if (isBuyer && order.state === "paid" && sf?.decision === "accepted" && !sf.cancelled_at && sf.production_state !== "delivered" && !order.followup_of) {
+    const { data: decidedRow } = await db.from("merch_fulfillments").select("decided_at").eq("order_id", orderId).maybeSingle()
+    const decidedAt = decidedRow?.decided_at ? new Date(decidedRow.decided_at).getTime() : Date.now()
+    const freeUntil = new Date(decidedAt + rules.followup_free_days * 86_400_000)
+    followup = { free_until: freeUntil.toISOString(), surcharge_pct: Date.now() <= freeUntil.getTime() ? 0 : rules.followup_surcharge_pct }
+  }
+  const progress = progressOf(sf, order.state === "paid")
   return {
     id: order.id, kind: order.kind, state: order.state, total_idr: Number(order.total_idr),
     viewer: { is_buyer: isBuyer, is_payer: isPayer },
@@ -136,6 +152,9 @@ export async function getOrderView(orderId: string, userId: string) {
       paid_at: p.paid_at, mine: p.payer_user_id === userId, payable: p.payer_user_id === userId || (isBuyer && p.payer_user_id == null),
     })),
     fulfillment: fulfillment || null,
+    progress, delays: delays || [], followup,
+    can_cancel: isBuyer && order.state === "paid" && Number(order.refunded_idr || 0) === 0 && !sf?.cancelled_at && canCancel(sf),
+    needed_by: order.needed_by || null, rush_idr: Number(order.rush_idr || 0), surcharge_idr: Number(order.surcharge_idr || 0),
     events: canSeeAll ? events || [] : [],
     disputes: canSeeAll ? disputes || [] : [],
     refunds: canSeeAll ? refunds || [] : [],

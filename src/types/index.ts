@@ -63,6 +63,8 @@ export type NotificationType =
   | "promo.available"
   // Merch
   | "merch.orders_open"
+  | "merch.order_new" | "merch.order_decided" | "merch.nego_offer" | "merch.nego_answer" | "merch.delay_notice"
+  | "merch.cs_needed" | "merch.cs_choice" | "merch.chat" | "merch.mediation_open" | "merch.mediation_ready" | "merch.reprint"
   // Layanan pelanggan
   | "cs.reply"
   | "cs.new"

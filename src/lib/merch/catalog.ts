@@ -53,12 +53,9 @@ export const QTY_DISCOUNT_PCT: Array<[number, number]> = [[50, 12], [24, 8], [12
 export const discountPctFor = (qty: number) => QTY_DISCOUNT_PCT.find(([min]) => qty >= min)?.[1] ?? 0
 
 /** Unit estimate shown before a vendor rate is attached (server recomputes authoritative price). */
-export function estimateUnitIdr(input: { product: string; tier?: number; sleeve?: string; qty?: number }) {
-  const base = PRODUCT_BASE_IDR[input.product as Product] ?? 95_000
-  const tierAdd = [0, 22_000, 49_000][input.tier ?? 0] ?? 0
-  const sleeveAdd = input.sleeve === "Panjang" && !NAME_NUMBER_EXCLUDED.includes(input.product as Product) ? 12_000 : 0
-  const pct = discountPctFor(Math.max(1, input.qty ?? 1))
-  return Math.round((base + tierAdd + sleeveAdd) * (1 - pct / 100))
+/** Perkiraan harga per jersey untuk tampilan awal: harga resmi paket Standar tim (atasan). Harga pasti dihitung server. */
+export function estimateUnitIdr(input: { product?: string; tier?: number; sleeve?: string; qty?: number }) {
+  return 115_000 + (input.sleeve === "Panjang" ? 15_000 : 0)
 }
 
 export const ZONES = [

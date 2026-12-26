@@ -201,3 +201,15 @@
   .st-bar { bottom: var(--app-nav-h, calc(60px + env(safe-area-inset-bottom))); padding-bottom: 10px; }
   .st-page { padding-bottom: 180px; }
 }
+
+/* Kartu pilihan mitra */
+.pc-list { display: flex; flex-direction: column; gap: 10px; }
+.pc-card { display: flex; flex-direction: column; gap: 6px; text-align: left; width: 100%; padding: 14px 16px; border-radius: 16px; border: 1.5px solid #d9d6cf; background: #fff; font: inherit; color: inherit; cursor: pointer; }
+.pc-card[aria-pressed="true"] { border-color: #111; box-shadow: 0 0 0 2px #111 inset; }
+.pc-dim { opacity: .55; }
+.pc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pc-badge { font-style: normal; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #e6ff3d; color: #111; }
+.pc-meta { font-size: 13px; opacity: .7; }
+.pc-row { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+.pc-row small { font-weight: 400; opacity: .7; }
+.pc-note { font-size: 13px; color: #8a1538; }

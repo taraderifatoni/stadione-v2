@@ -1,0 +1,28 @@
+const {call,sql,ok,res}=require('./lib.js');
+const SA='00000000-0000-0000-0000-0000000000c1';
+const d={product:'Bola',template:1,colors:['#111111','#ffffff','#e6ff3d'],font:0,collar:'Bulat',sleeve:'Pendek',name:'',number:'',position:0};
+const q=(qty,x={})=>call('buyer','POST','/api/merch/quote',{kind:'single',...d,qty,size:'L',zone:'DIY',slotId:SA,...x});
+(async()=>{
+ const noPkg=await q(12); ok(!noPkg.ok&&noPkg.status===400,'tanpa paket bahan ditolak');
+ let r=await q(12,{package:'standar'}); ok(r.ok&&r.quote.unit_idr===115000&&r.quote.subtotal_idr===1380000&&r.quote.surcharge_idr===0&&r.quote.total_idr===1400000,'12 pcs standar: 115.000 x 12, tanpa tambahan');
+ r=await q(5,{package:'ekonomis'}); ok(r.ok&&r.quote.subtotal_idr===475000&&r.quote.surcharge_idr===125000,'5 pcs ekonomis: 475.000 + pesanan kecil 125.000');
+ r=await q(8,{package:'premium',sleeve:'Panjang'}); ok(r.ok,'8 pcs premium diterima');
+ r=await q(12,{package:'standar',rushDays:5}); ok(r.ok&&r.quote.rush_idr===345000,'kilat 25% dari 1.380.000 = 345.000');
+ r=await q(8,{package:'standar',rushDays:5}); ok(r.ok&&r.quote.rush_idr===Math.round((920000+120000)*0.25),'kilat memasukkan biaya pesanan kecil (25% dari 1.040.000)');
+ r=await q(12,{package:'premium',item:'hoodie',extras:[{type:'bordir',spots:2},{type:'zip_waterproof',spots:1}]}); ok(r.ok&&r.quote.subtotal_idr===12*230000&&r.quote.surcharge_idr===12*30000+12*30000,'hoodie premium + bordir 2 titik + zip waterproof');
+ const lines=r.quote.spec.price.lines.map(l=>l.label); ok(lines.length===2,'rincian biaya tambahan tersimpan di penawaran: '+lines.join(' | '));
+ r=await q(12,{package:'standar',item:'atasan',extras:[{type:'zip_waterproof',spots:1}]}); ok(!r.ok,'resleting waterproof untuk atasan ditolak');
+ r=await q(12,{package:'standar',price:1000,unit_idr:1}); ok(!r.ok,'angka harga dari browser tidak diterima');
+ const op=await call('buyer','GET','/api/merch/options?product=Bola&qty=12&zone=DIY&package=premium');
+ ok(op.ok&&op.options.every(o=>o.unit_idr===135000),'daftar mitra memakai harga resmi paket (135.000)');
+ const ad=await call('admin','GET','/api/merch/admin'); ok(ad.ok&&ad.priceRules.length>=24,'admin melihat daftar harga');
+ ok((await call('buyer','POST','/api/merch/admin',{action:'price_update',code:'base.atasan.standar',amount:1})).status>=400,'pembeli tidak bisa mengubah harga');
+ ok((await call('pa','POST','/api/merch/admin',{action:'price_update',code:'base.atasan.standar',amount:1})).status>=400,'mitra tidak bisa mengubah harga');
+ ok((await call('admin','POST','/api/merch/admin',{action:'price_update',code:'x.y',amount:1})).status===400,'kode harga asing ditolak');
+ const old=await q(12,{package:'standar'});
+ ok((await call('admin','POST','/api/merch/admin',{action:'price_update',code:'base.atasan.standar',amount:120000})).ok,'admin mengubah harga standar jadi 120.000');
+ const nw=await q(12,{package:'standar'}); await new Promise(r=>setTimeout(r,100));
+ console.log('   penawaran lama tetap:',old.quote.unit_idr,'baru:',nw.quote.unit_idr);
+ ok(old.quote.unit_idr===115000,'penawaran lama tidak berubah');
+ const r2=res();console.log(`\nLULUS ${r2.pass}  GAGAL ${r2.fail}`);
+})();

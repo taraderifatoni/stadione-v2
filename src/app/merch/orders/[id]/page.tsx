@@ -1,6 +1,9 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
+import { OrderExtras } from "./_order-extras"
+import { OrderChat } from "../../_order-chat"
+import { MediationCard } from "./_mediation-card"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { halfAmount, roundToStep } from "@/lib/merch/form-helpers"
@@ -105,6 +108,8 @@ export default function OrderDetailPage() {
     } finally { setBusy("") }
   }
 
+  const [confirmReorder, setConfirmReorder] = useState(false)
+
   async function reorder() {
     if (!order) return
     setBusy("reorder"); setError("")
@@ -192,6 +197,9 @@ export default function OrderDetailPage() {
       </div>
 
       <NoticeView notice={notice} />
+      <OrderExtras order={order} act={orderAction} busy={busy} />
+      {order.state === "paid" && (order.viewer?.is_buyer || order.viewer?.is_admin) && <OrderChat orderId={order.id} />}
+      {order.state === "paid" && order.viewer?.is_buyer && <MediationCard orderId={order.id} />}
       {error && <div style={{ marginBottom: 12 }}><Alert kind="error">{error}</Alert></div>}
 
       <div className="m-grid m-grid-2" style={{ alignItems: "start" }}>
@@ -227,8 +235,18 @@ export default function OrderDetailPage() {
                 {order.shipping_contact.address}
               </div>
             )}
+            {confirmReorder && (
+              <div className="m-alert m-alert-info" role="status">
+                <p><strong>Pesan ulang dengan desain, ukuran, dan alamat yang sama?</strong> Ada tambahan pemain atau perubahan? Kalau ada, ubah dulu di studio supaya tidak salah cetak.</p>
+                <div className="m-btn-row">
+                  <button type="button" className="m-btn m-btn-primary" disabled={busy === "reorder"} onClick={() => { setConfirmReorder(false); void reorder() }}>Sama persis, lanjut</button>
+                  {order.design_id && <Link className="m-btn" href={`/merch/studio/${order.design_id}`}>Ada perubahan, buka studio</Link>}
+                  <button type="button" className="m-btn" onClick={() => setConfirmReorder(false)}>Batal</button>
+                </div>
+              </div>
+            )}
             <div className="m-btn-row">
-              <button type="button" className="m-btn" disabled={busy === "reorder"} onClick={reorder}>
+              <button type="button" className="m-btn" disabled={busy === "reorder"} onClick={() => setConfirmReorder(true)}>
                 {busy === "reorder" ? "Menghitung…" : "Pesan ulang (harga baru)"}
               </button>
               {paid && (
@@ -276,6 +294,8 @@ export default function OrderDetailPage() {
             {!order.fulfillment && <div className="m-empty">Produksi dimulai setelah semua pembayaran lunas.</div>}
             {fulf && (
               <div className="m-summary">
+                <div className="m-summary-row"><span>Mitra pembuat</span><span>{fulf.decision === "accepted" ? "Sudah menerima pesananmu" : "Menunggu mitra menerima. Bila belum ada jawaban dalam 24 jam, tim kami menindaklanjuti."}</span></div>
+                <div className="m-summary-row"><span>Siap diambil</span><span>{fulf.ready_on ? fmtDate(fulf.ready_on) : `Dihitung setelah mitra menerima (${fulf.promised_days || 10} hari kerja)`}</span></div>
                 <div className="m-summary-row"><span>Status produksi</span><span>{fulf.production_state || "-"}</span></div>
                 <div className="m-summary-row"><span>Contoh desain disetujui</span><span>{fulf.proof_approved_at ? fmtDate(fulf.proof_approved_at) : "belum"}</span></div>
                 <div className="m-summary-row"><span>Kurir / resi</span><span>{fulf.carrier || "-"} {fulf.tracking_no ? `· ${fulf.tracking_no}` : ""}</span></div>

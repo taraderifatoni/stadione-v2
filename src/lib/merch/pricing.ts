@@ -1,3 +1,4 @@
+import { rankOptions, recommendReason } from "./ranking"
 import "server-only"
 import { createAdminClient } from "@/lib/supabase/admin"
 import {
@@ -9,6 +10,10 @@ import { artAssetIds, type ArtSpec } from "./art/spec"
 import { ART_ORDERS_CLOSED, artOrderBlocked } from "./art-orders"
 import { validateOrderRoster, type OrderRosterRow } from "./order-roster"
 import { parseDestination } from "./shipping-zone"
+import { STANDARD_DAYS, canNegotiate, qtyError, readyOn, rushAllowed, rushFee } from "./partner-rules"
+import { loadHolidays, loadSettings } from "./calendar"
+import { priceOrder, sellFromPartner, type PriceLine } from "./price-list"
+import { loadPriceTable } from "./price-table"
 
 export interface DesignRow {
   id: string; owner_id: string; name: string; product: string; template: number; colors: string[]
@@ -73,8 +78,21 @@ export interface MatchedVendor {
   service_id: string; slot_id: string; sku: string; unit_idr: number; qty: number; moq: number; remaining: number
   compat_score: number; shipping_idr: number; total_idr: number; etc_min_days: number; etc_max_days: number
   carrier: string; score: number; unavailable_reason?: string
+  /** Mitra teratas yang tersedia; pembeli boleh memilih mitra lain di bawahnya. */
+  recommended: boolean; recommend_reason?: string
+  standard_days: number
+  /** Paling cepat berapa hari bila pembeli minta kilat; null bila mitra tidak melayani kilat. */
+  rush_min_days: number | null
+  /** Perkiraan tanggal siap bila mitra menerima sekarang (YYYY-MM-DD). Tanggal pasti muncul setelah mitra menerima. */
+  ready_estimate: string
+  /** Perkiraan siap bila pembeli memilih kilat paling cepat; null bila tidak ada kilat. */
+  rush_estimate: string | null
+  /** Hanya bila pembeli mengisi tanggal main: apakah tiba sebelum tanggal itu (standar, atau dengan kilat). */
+  meets_date: boolean | null
+  meets_date_with_rush: boolean | null
+  negotiable: boolean
 }
-export interface MatchInput { product: string; qty: number; zone: string }
+export interface MatchInput { product: string; qty: number; zone: string; neededBy?: string | null; item?: string; pkg?: string }
 
 /** Smart Match: verified vendors with capacity, landed cost (incl. shipping), lead time and measured quality. */
 export async function smartMatch(input: MatchInput) {
@@ -94,17 +112,29 @@ export async function smartMatch(input: MatchInput) {
   const vmap = new Map(((vendors || []) as any[]).map(v => [v.id, v]))
   const { data: slots } = await db.from("merch_slots").select("*").in("vendor_id", vendorIds).eq("active", true)
   const now = Date.now()
+  const holidays = await loadHolidays()
+  const needed = /^\d{4}-\d{2}-\d{2}$/.test(String(input.neededBy || "")) ? String(input.neededBy) : null
   const options: MatchedVendor[] = []
+  // Harga resmi Stadione sama untuk semua mitra; bila paket dipilih, daftar mitra memakainya.
+  const pu = input.pkg ? priceOrder({ item: input.item || "atasan", pkg: input.pkg, qty: Math.max(qty, 5), sizes: [] }, await loadPriceTable()) : null
+  const platformUnit = pu && !pu.error ? pu.unit_idr : null
+  const markup = (await loadSettings()).markup_pct
+  const ppMap = new Map<string, number>()
+  if (input.pkg) {
+    const { data: pps } = await db.from("merch_partner_prices").select("service_id,price_idr").in("service_id", list.map(x => x.id)).eq("item", input.item || "atasan").eq("package", input.pkg)
+    for (const r of (pps || []) as any[]) ppMap.set(r.service_id, Number(r.price_idr))
+  }
   for (const s of list) {
     const v = vmap.get(s.vendor_id)
-    const unit = tierUnitIdr(Number(s.unit_idr), s.tiers, qty)
+    const unit = ppMap.has(s.id) ? sellFromPartner(ppMap.get(s.id) as number, markup) : platformUnit ?? tierUnitIdr(Number(s.unit_idr), s.tiers, qty)
     const vSlots = ((slots || []) as any[]).filter(sl => sl.vendor_id === s.vendor_id && sl.sku === s.sku)
       .sort((a, b) => b.remaining - a.remaining)
     const slot = vSlots.find(sl => new Date(sl.valid_until).getTime() > now && sl.remaining >= qty && qty >= sl.moq)
     let reason: string | undefined
     if (!v) reason = "Data vendor tidak ditemukan"
     else if (v.status !== "verified") reason = "Vendor belum terverifikasi"
-    else if (qty < Number(s.moq)) reason = `MOQ vendor ${s.moq} pcs`
+    else if (qtyError(qty)) reason = qtyError(qty) as string
+    else if (qty < Number(s.moq)) reason = `Minimal pesanan di mitra ini ${s.moq} pcs`
     else if (!slot) reason = "Kapasitas atau nomor slot belum tersedia"
     else if (!rate) reason = "Tarif ongkir zona belum tersedia"
     const compat = [v?.status === "verified" ? 1 : 0, slot ? 1 : 0, rate ? 1 : 0].reduce((a, b) => a + b, 0)
@@ -120,14 +150,27 @@ export async function smartMatch(input: MatchInput) {
       etc_min_days: (Number(rate?.etd_min_days) || 0) + Number(s.lead_days),
       etc_max_days: (Number(rate?.etd_max_days) || 0) + Number(s.lead_days),
       carrier: rate ? `${rate.carrier} ${rate.service}` : "", score: Math.round(score * 10) / 10,
-      unavailable_reason: reason,
+      unavailable_reason: reason, recommended: false, recommend_reason: "",
+      standard_days: Number(v?.standard_days) || STANDARD_DAYS,
+      rush_min_days: v?.rush_min_days == null ? null : Number(v.rush_min_days),
+      ready_estimate: readyOn(new Date(), Number(v?.standard_days) || STANDARD_DAYS, holidays),
+      rush_estimate: v?.rush_min_days == null ? null : readyOn(new Date(), Number(v.rush_min_days), holidays),
+      meets_date: null, meets_date_with_rush: null,
+      negotiable: canNegotiate(qty) && !reason,
     })
+    if (needed) {
+      // Tiba sebelum tanggal main = tanggal siap ditambah waktu kirim terlama.
+      const o = options[options.length - 1]
+      const etdMax = Number(rate?.etd_max_days) || 0
+      const arrive = (d: string) => new Date(new Date(d + "T00:00:00Z").getTime() + etdMax * 86_400_000).toISOString().slice(0, 10)
+      o.meets_date = arrive(o.ready_estimate) <= needed
+      o.meets_date_with_rush = o.rush_estimate ? arrive(o.rush_estimate) <= needed : false
+    }
   }
-  options.sort((a, b) => {
-    const au = a.unavailable_reason ? 1 : 0, bu = b.unavailable_reason ? 1 : 0
-    if (au !== bu) return au - bu
-    return b.score - a.score
-  })
+  rankOptions(options)
+  // Mitra yang tidak sanggup sebelum tanggal main tidak direkomendasikan (tetap terlihat, dengan keterangan).
+  const top = options.find(o => !o.unavailable_reason && (o.meets_date !== false))
+  if (top) { top.recommended = true; top.recommend_reason = recommendReason(top, options) }
   return { options, shipping: rate || null, rfq: qty >= RFQ_THRESHOLD_QTY }
 }
 
@@ -192,6 +235,36 @@ export async function buildQuote(
   if (!Number.isInteger(inputQty) || inputQty < 1 || inputQty > MAX_TEAM_QTY) {
     return { ok: false, status: 400, error: "Jumlah pesanan 1-10000 pcs" }
   }
+  const isFollowup = input.followupOf != null && input.followupOf !== ""
+  const followupQty = inputQty
+  if (isFollowup) {
+    if (!isUuid(input.followupOf)) return { ok: false, status: 400, error: "Pesanan awal tidak valid" }
+    if (inputQty > 4) return { ok: false, status: 422, error: "Pesanan susulan 1 sampai 4 jersey. Mulai 5 jersey, pesan seperti biasa." }
+  } else if (kind !== "store") {
+    const minErr = qtyError(inputQty)
+    if (minErr) return { ok: false, status: 422, error: minErr }
+  }
+  const neededBy = /^\d{4}-\d{2}-\d{2}$/.test(String(input.neededBy || "")) ? String(input.neededBy) : null
+  let followupSurchargePct = 0
+  let inheritedPrice: any = null
+  let followupSlot: string | null = null
+  if (isFollowup) {
+    const { data: base } = await db.from("merch_orders").select("id,buyer_id,state,kind,refunded_idr,snapshot").eq("id", input.followupOf).eq("buyer_id", userId).maybeSingle()
+    if (!base || base.state !== "paid" || Number(base.refunded_idr) > 0) return { ok: false, status: 409, error: "Pesanan susulan hanya untuk pesanan yang sudah dibayar" }
+    if (base.kind !== "single") return { ok: false, status: 409, error: "Susulan untuk pesanan tim lewat CS dulu ya" }
+    const { data: bf } = await db.from("merch_fulfillments").select("decision,decided_at,production_state,cancelled_at").eq("order_id", base.id).maybeSingle()
+    if (!bf || bf.decision !== "accepted" || bf.cancelled_at || bf.production_state === "delivered") {
+      return { ok: false, status: 409, error: "Pesanan susulan bisa dibuat setelah mitra menerima pesanan awal dan sebelum barang diterima" }
+    }
+    const { data: hold } = await db.from("merch_holds").select("slot_id").eq("order_id", base.id).maybeSingle()
+    if (!hold) return { ok: false, status: 409, error: "Mitra pesanan awal tidak ditemukan" }
+    followupSlot = hold.slot_id
+    inheritedPrice = (base as any).snapshot?.design?.price || null
+    const rules = await loadSettings()
+    const freeUntil = new Date(bf.decided_at).getTime() + rules.followup_free_days * 86_400_000
+    followupSurchargePct = Date.now() <= freeUntil ? 0 : rules.followup_surcharge_pct
+    input = { ...input, reorderOf: input.followupOf, rushDays: undefined, negotiationId: undefined }
+  }
 
   // Reorder: derive inputs from an owned previous order snapshot (fresh server pricing).
   if (input.reorderOf) {
@@ -199,6 +272,7 @@ export async function buildQuote(
     const { data: old } = await db.from("merch_orders").select("*").eq("id", input.reorderOf).eq("buyer_id", userId).maybeSingle()
     if (!old) return { ok: false, status: 404, error: "Pesanan tidak ditemukan" }
     const oldSpec = old.snapshot?.design || {}
+    if (!inheritedPrice) inheritedPrice = old.snapshot?.design?.price || null
     if (artOrderBlocked(oldSpec)) return { ok: false, status: 409, error: ART_ORDERS_CLOSED }
     input = {
       ...input,
@@ -217,6 +291,7 @@ export async function buildQuote(
       storeProductId: oldSpec.store_product_id || undefined,
     }
     inputQty = Number(input.qty)
+    if (isFollowup) { input = { ...input, qty: followupQty, slotId: followupSlot }; inputQty = followupQty }
   }
 
   let product = String(input.product ?? "")
@@ -364,17 +439,73 @@ export async function buildQuote(
     if (!sv || !sv.active || sv.category !== product) return { ok: false, status: 409, error: "Layanan vendor tidak cocok untuk produk ini" }
     if (sl.vendor_id !== sv.vendor_id || sl.sku !== sv.sku) return { ok: false, status: 409, error: "Slot vendor tidak cocok" }
     if (sl.remaining < inputQty) return { ok: false, status: 409, error: `Kapasitas tersisa ${sl.remaining} pcs` }
-    if (inputQty < Math.max(sl.moq, sv.moq)) return { ok: false, status: 422, error: `Minimal pesanan ${Math.max(sl.moq, sv.moq)} pcs` }
+    if (!isFollowup && inputQty < Math.max(sl.moq, sv.moq)) return { ok: false, status: 422, error: `Minimal pesanan ${Math.max(sl.moq, sv.moq)} pcs` }
     if (new Date(sl.valid_until).getTime() <= Date.now()) return { ok: false, status: 409, error: "Tarif vendor kedaluwarsa" }
     service = sv; slot = sl
   }
   const { data: vendor } = await db.from("merch_vendors")
-    .select("id,name,status,lead_days,rating,qc_pass_rate").eq("id", service.vendor_id).maybeSingle()
+    .select("id,name,status,lead_days,rating,qc_pass_rate,standard_days,rush_min_days").eq("id", service.vendor_id).maybeSingle()
   if (!vendor || vendor.status !== "verified") return { ok: false, status: 409, error: "Vendor belum terverifikasi" }
 
-  const unitIdr = kind === "store" ? Number(storeProduct.price_idr) : tierUnitIdr(Number(service.unit_idr), service.tiers, inputQty)
+  let unitIdr = kind === "store" ? Number(storeProduct.price_idr) : tierUnitIdr(Number(service.unit_idr), service.tiers, inputQty)
+  // Harga resmi Stadione: satu daftar untuk semua mitra, dihitung di server dari produk dan paket bahan.
+  let priceLines: PriceLine[] = []
+  let addonsIdr = 0
+  let priceMeta: Record<string, unknown> | null = null
+  let priceArgs: any = null, priceTable: any = null, markupPct = 15
+  let priceRes: ReturnType<typeof priceOrder> | null = null
+  if (kind !== "store") {
+    const item = String(input.item ?? inheritedPrice?.item ?? "atasan")
+    const pkg = String(input.package ?? inheritedPrice?.package ?? (kind === "team" ? "standar" : ""))
+    const sizes: string[] = kind === "team" ? members.flatMap(m => Array(m.qty).fill(m.size))
+      : orderRoster.length ? orderRoster.flatMap(r => Array(r.qty).fill(r.size)) : Array(inputQty).fill(size)
+    const extras = Array.isArray(input.extras) ? (input.extras as any[]).slice(0, 8).map(e => ({ type: String(e?.type), spots: Number(e?.spots) })) : (inheritedPrice?.extras || [])
+    const rules = await loadSettings()
+    markupPct = rules.markup_pct
+    const { data: pp } = await db.from("merch_partner_prices").select("price_idr").eq("service_id", service.id).eq("item", item).eq("package", pkg).maybeSingle()
+    priceArgs = { item, pkg, qty: inputQty, sizes, sleeve: String(designSpec.sleeve || ""), collar: String(designSpec.collar || ""), extras, followup: isFollowup, partnerUnit: pp ? Number(pp.price_idr) : null, markupPct }
+    priceTable = await loadPriceTable()
+    const pr = priceOrder(priceArgs, priceTable)
+    if (pr.error) return { ok: false, status: 400, error: pr.error }
+    unitIdr = pr.unit_idr
+    priceLines = pr.lines; addonsIdr = pr.addons_idr; priceRes = pr
+    priceMeta = { item, package: pkg, extras, lines: pr.lines, addons_idr: pr.addons_idr, list_unit_idr: pr.unit_idr }
+  }
+  // Harga hasil nego: hanya bila sudah disepakati mitra, milik pembeli ini, belum kedaluwarsa, dan cocok dengan pesanan.
+  let negotiationId: string | null = null
+  if (input.negotiationId != null && input.negotiationId !== "") {
+    if (kind === "store" || !isUuid(input.negotiationId)) return { ok: false, status: 400, error: "Nego tidak valid" }
+    const { data: n } = await db.from("merch_negotiations").select("*").eq("id", input.negotiationId).maybeSingle()
+    if (!n || n.buyer_id !== userId || n.status !== "accepted" || !n.locked_until || new Date(n.locked_until).getTime() <= Date.now()) {
+      return { ok: false, status: 409, error: "Harga hasil nego sudah tidak berlaku. Ajukan lagi atau pesan dengan harga biasa." }
+    }
+    if (n.service_id !== service.id || n.slot_id !== slot.id || n.qty !== inputQty || !canNegotiate(inputQty)) {
+      return { ok: false, status: 409, error: "Harga hasil nego tidak cocok dengan pesanan ini" }
+    }
+    if (!Number.isInteger(n.agreed_unit_idr) || n.agreed_unit_idr >= unitIdr) {
+      return { ok: false, status: 409, error: "Harga hasil nego tidak valid" }
+    }
+    unitIdr = n.agreed_unit_idr
+    negotiationId = n.id
+    if (priceArgs) priceRes = priceOrder({ ...priceArgs, agreedSellUnit: unitIdr }, priceTable)
+  }
   const subtotalIdr = unitIdr * inputQty
   const discountIdr = 0
+  // Susulan lewat batas hari: tambahan biaya (persen dari pengaturan admin), seluruhnya untuk mitra.
+  const followupPartIdr = followupSurchargePct > 0 ? Math.round((subtotalIdr * followupSurchargePct) / 100) : 0
+  const surchargeIdr = (followupSurchargePct > 0 ? Math.round((subtotalIdr * followupSurchargePct) / 100) : 0) + addonsIdr
+  // Kilat: 25% dari nilai pesanan, tidak ikut dinego. Hanya bila mitra melayani dan hari yang diminta masuk akal.
+  let rushIdr = 0
+  let promisedDays = Number(vendor.standard_days) || STANDARD_DAYS
+  if (input.rushDays != null && input.rushDays !== "") {
+    const rd = Number(input.rushDays)
+    if (kind === "store") return { ok: false, status: 400, error: "Produk toko tidak bisa kilat" }
+    if (!rushAllowed(rd, vendor.rush_min_days, Number(vendor.standard_days) || STANDARD_DAYS)) {
+      return { ok: false, status: 409, error: "Mitra ini belum bisa mengerjakan secepat itu. Pilih jadwal standar atau mitra lain." }
+    }
+    rushIdr = rushFee(subtotalIdr - discountIdr + addonsIdr).total
+    promisedDays = rd
+  }
 
   // Shipping
   let destination: { province_code: string; province: string; city: string } | null = null
@@ -385,14 +516,16 @@ export async function buildQuote(
     zone = d.zone
     destination = d.destination
   }
-  if (!(ZONES as readonly string[]).includes(zone)) return { ok: false, status: 400, error: "Pilih zona pengiriman" }
-  let rate: any = null
-  if (isUuid(input.shippingRateId)) {
+  // Ambil sendiri di tempat mitra: tanpa ongkir. Ongkir selalu di luar harga pesanan dan tidak kena markup, kilat, atau nego.
+  const pickup = input.pickup === true && kind !== "store"
+  if (!pickup && !(ZONES as readonly string[]).includes(zone)) return { ok: false, status: 400, error: "Pilih zona pengiriman" }
+  let rate: any = pickup ? { id: null, carrier: "Ambil sendiri", service: "", base_idr: 0, per_unit_idr: 0, etd_min_days: 0, etd_max_days: 0, zone: zone || "DIY" } : null
+  if (!pickup && isUuid(input.shippingRateId)) {
     const { data: r } = await db.from("merch_shipping_rates").select("*")
       .eq("id", input.shippingRateId).eq("zone", zone).eq("active", true).maybeSingle()
     rate = r
   }
-  if (!rate) {
+  if (!rate && !pickup) {
     const { data: rs } = await db.from("merch_shipping_rates").select("*").eq("zone", zone).eq("active", true)
       .order("base_idr", { ascending: true }).limit(1)
     rate = (rs || [])[0] || null
@@ -415,12 +548,12 @@ export async function buildQuote(
     sponsorPayerId = sp.owner_id
     if (team && prop.team_id && prop.team_id !== team.id) return { ok: false, status: 409, error: "Proposal untuk tim lain" }
     if (prop.team_id && kind !== "team") return { ok: false, status: 409, error: "Proposal khusus tim" }
-    const gross = subtotalIdr - discountIdr + shippingIdr
+    const gross = subtotalIdr - discountIdr + shippingIdr + rushIdr + surchargeIdr
     if (prop.subsidy_idr >= gross) return { ok: false, status: 409, error: "Subsidi melebihi nilai pesanan" }
     sponsorIdr = Number(prop.subsidy_idr)
     sponsorPlacement = prop.placement
   }
-  const totalIdr = subtotalIdr - discountIdr + shippingIdr
+  const totalIdr = subtotalIdr - discountIdr + shippingIdr + rushIdr + surchargeIdr
 
   let parts: QuotePart[]
   try {
@@ -457,15 +590,18 @@ export async function buildQuote(
       service_id: service.id,
     },
     shipping: {
-      zone, carrier: rate.carrier, service: rate.service,
+      zone: zone || "DIY", pickup, carrier: rate.carrier, service: rate.service,
       base_idr: rate.base_idr, per_unit_idr: rate.per_unit_idr, id: rate.id,
       ...(destination ? { destination } : {}),
     },
     pricing: {
       unit_idr: unitIdr, subtotal_idr: subtotalIdr, discount_idr: discountIdr,
-      shipping_idr: shippingIdr, total_idr: totalIdr,
+      ...(priceRes ? { partner_unit_idr: priceRes.partner_unit_idr, partner_goods_idr: priceRes.partner_goods_idr + followupPartIdr, platform_idr: priceRes.platform_idr, markup_pct: markupPct, price_source: priceRes.source } : {}),
+      shipping_idr: shippingIdr, rush_idr: rushIdr, surcharge_idr: surchargeIdr, total_idr: totalIdr,
       cost_idr: tierUnitIdr(Number(service.unit_idr), service.tiers, inputQty),
     },
+    price: priceMeta,
+    schedule: { promised_days: promisedDays, rush: rushIdr > 0, negotiation_id: negotiationId, needed_by: neededBy, followup_of: isFollowup ? String(input.followupOf) : null },
     sponsor: sponsorIdr > 0 ? { proposal_id: input.sponsorProposalId, amount_idr: sponsorIdr, placement: sponsorPlacement } : null,
     parts: parts.map(p => ({ part_key: p.part_key, payer_label: p.payer_label, amount_idr: p.amount_idr, payer_user_id: p.payer_user_id || null })),
   }
@@ -522,9 +658,11 @@ export async function buildQuote(
   const expiresAt = new Date(Math.min(Date.now() + 15 * 60_000, new Date(slot.valid_until).getTime())).toISOString()
   const row = {
     buyer_id: userId, kind, design_id: design?.id ?? null, design_revision: design?.revision ?? 1,
-    team_id: team?.id ?? null, service_id: service.id, slot_id: slot.id, shipping_rate_id: rate.id,
+    team_id: team?.id ?? null, service_id: service.id, slot_id: slot.id, shipping_rate_id: rate.id ?? null,
     qty: inputQty, unit_idr: unitIdr, subtotal_idr: subtotalIdr, shipping_idr: shippingIdr,
-    discount_idr: discountIdr, sponsor_idr: sponsorIdr, total_idr: totalIdr, parts,
+    discount_idr: discountIdr, sponsor_idr: sponsorIdr, rush_idr: rushIdr, surcharge_idr: surchargeIdr, needed_by: neededBy,
+    followup_of: isFollowup ? String(input.followupOf) : null, promised_days: promisedDays,
+    negotiation_id: negotiationId, total_idr: totalIdr, parts,
     spec: snapshotSpec, spec_hash: finalHash, status: "open", expires_at: expiresAt,
   }
   const { data: quote, error } = await db.from("merch_quotes").insert(row).select("*").single()

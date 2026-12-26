@@ -5,9 +5,13 @@ import { randomBytes, createHash } from "node:crypto"
 import { allowRate, audit, fail, isUuid, json, readJson, sameOrigin } from "./http"
 import { sessionContext, grantRole } from "./roles"
 import { validateDesignFields, buildQuote, smartMatch } from "./pricing"
+import { buyerCancel, buyerChoose, buyerDelayDecide } from "./partner-flow"
 import { generateProductionPacket, parseAdvanceError, QC_KEYS } from "./production"
 import { createOrderFromQuote } from "./orders"
 import { artOrderBlocked } from "./art-orders"
+
+/** Angka internal yang tidak pernah dikirim ke pembeli: biaya mitra, bagian mitra, markup, dan bagian Stadione. */
+export const INTERNAL_PRICING = ["cost_idr", "partner_unit_idr", "partner_goods_idr", "platform_idr", "markup_pct", "price_source"] as const
 
 export async function handleQuote(req: Request) {
   if (!sameOrigin(req)) return fail(403, "Origin tidak diizinkan")
@@ -21,7 +25,7 @@ export async function handleQuote(req: Request) {
   const input = parsed.value as Record<string, unknown>
   const allowed = ["kind", "product", "template", "colors", "font", "collar", "sleeve", "name", "number", "position",
     "qty", "size", "zone", "slotId", "shippingRateId", "designId", "designRevision", "teamId", "storeSlug",
-    "storeProductId", "sponsorProposalId", "reorderOf", "design", "approvalHash", "roster", "destination"]
+    "storeProductId", "sponsorProposalId", "reorderOf", "design", "approvalHash", "roster", "destination", "rushDays", "negotiationId", "neededBy", "followupOf", "item", "package", "extras", "pickup"]
   if (Object.keys(input).some(k => !allowed.includes(k))) return fail(400, "Field tidak dikenal")
   const result = await buildQuote(user.id, input)
   if (!result.ok) {
@@ -32,7 +36,7 @@ export async function handleQuote(req: Request) {
   }
   const q = result.quote
   const spec = q.spec ? JSON.parse(JSON.stringify(q.spec)) : q.spec
-  if (spec?.pricing) delete spec.pricing.cost_idr
+  if (spec?.pricing) for (const k of INTERNAL_PRICING) delete spec.pricing[k]
   if (spec?.parts) spec.parts = spec.parts.map((p: any) => ({
     part_key: p.part_key, payer_label: p.payer_label, amount_idr: p.amount_idr,
   }))
@@ -43,6 +47,7 @@ export async function handleQuote(req: Request) {
       id: q.id, kind: q.kind, design_id: q.design_id, design_revision: q.design_revision,
       team_id: q.team_id, qty: q.qty, unit_idr: q.unit_idr, subtotal_idr: q.subtotal_idr,
       discount_idr: q.discount_idr, shipping_idr: q.shipping_idr, sponsor_idr: q.sponsor_idr,
+      rush_idr: q.rush_idr ?? 0, surcharge_idr: q.surcharge_idr ?? 0, promised_days: q.promised_days ?? null,
       total_idr: q.total_idr, parts: q.parts || spec.parts, spec, spec_hash: q.spec_hash,
       expires_at: q.expires_at, status: q.status, vendor: q.vendor,
       shipping_label: q.shipping_label, etc_min_days: q.etc_min_days, etc_max_days: q.etc_max_days,
@@ -87,13 +92,14 @@ export async function handleQuoteGet(id: string) {
   const { data: q } = await db.from("merch_quotes").select("*").eq("id", id).maybeSingle()
   if (!q || q.buyer_id !== ctx.user.id) return fail(404, "Penawaran tidak ditemukan")
   const spec = q.spec || {}
-  if (spec?.pricing) delete spec.pricing.cost_idr
+  if (spec?.pricing) for (const k of INTERNAL_PRICING) delete spec.pricing[k]
   return json({
     ok: true,
     quote: {
       id: q.id, kind: q.kind, design_id: q.design_id, design_revision: q.design_revision,
       team_id: q.team_id, qty: q.qty, unit_idr: q.unit_idr, subtotal_idr: q.subtotal_idr,
       discount_idr: q.discount_idr, shipping_idr: q.shipping_idr, sponsor_idr: q.sponsor_idr,
+      rush_idr: q.rush_idr ?? 0, surcharge_idr: q.surcharge_idr ?? 0, promised_days: q.promised_days ?? null,
       total_idr: q.total_idr, parts: (q.parts || []).map((p: any) => ({
         part_key: p.part_key, payer_label: p.payer_label, amount_idr: p.amount_idr,
       })),
@@ -120,6 +126,9 @@ export async function handleOrderAction(req: Request, orderId: string) {
   if (!order) return fail(404, "Pesanan tidak ditemukan")
   if (order.buyer_id !== ctx.user.id) return fail(404, "Pesanan tidak ditemukan")
 
+  if (action === "choose") return buyerChoose(ctx.user.id, orderId, input.choice)
+  if (action === "delay_decide") return buyerDelayDecide(ctx.user.id, input)
+  if (action === "cancel_order") return buyerCancel(ctx.user.id, orderId)
   if (action === "proof_approve") {
     if (order.state !== "paid") return fail(409, "Pesanan belum lunas")
     const packet = await generateProductionPacket(orderId, ctx.user.id)
@@ -382,7 +391,7 @@ export async function handleTeamPatch(req: Request, teamId: string) {
     const probe = await buildQuote(ctx.user.id, {
       kind: "team", teamId, qty: sum, zone: String(input.zone || "DIY"),
       slotId: input.slotId, shippingRateId: input.shippingRateId,
-      sponsorProposalId: input.sponsorProposalId,
+      sponsorProposalId: input.sponsorProposalId, rushDays: input.rushDays, negotiationId: input.negotiationId,
     }, { internalProbe: true })
     if (!probe.ok) return fail(probe.status, probe.error)
     const hash = probe.approval_hash || ""
