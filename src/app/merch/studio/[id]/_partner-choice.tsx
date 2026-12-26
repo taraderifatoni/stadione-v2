@@ -36,7 +36,7 @@ export function PartnerList({ options, selectedSlot, onChoose }: {
       <div className="pc-list" role="group" aria-label="Mitra pembuat jersey">
         {[...options.slice(0, 10)].sort((x, y) => Number(y.meets_date !== false) - Number(x.meets_date !== false)).map(o => {
           const late = o.meets_date === false
-          const note = late ? (o.meets_date_with_rush ? "Tiba sebelum tanggal mainmu hanya dengan kilat" : "Tidak sanggup sebelum tanggal mainmu") : o.recommended ? "Paling cocok untuk pesananmu" : ""
+          const note = late ? (o.meets_date_with_rush ? "Tiba sebelum tanggal mainmu hanya dengan kilat" : "Tidak sanggup sebelum tanggal mainmu") : o.recommended ? (o.recommend_reason || "Paling cocok untuk pesananmu") : ""
           return (
             <button key={o.slot_id} type="button" className={`pc-card${late && !o.meets_date_with_rush ? " pc-dim" : ""}`} aria-pressed={o.slot_id === selectedSlot} onClick={() => onChoose(o.slot_id)}>
               <span className="pc-top">

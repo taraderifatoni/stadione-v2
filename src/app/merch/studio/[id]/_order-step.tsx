@@ -72,7 +72,7 @@ export function ShippingStep({ state, update, vendors, zone, qty, closed, joined
         </div>
       )}
       <RosterReview state={state} qty={qty} />
-      <PriceChoice state={state} update={update} prices={vendors.prices} />
+      <PriceChoice state={state} update={update} prices={vendors.prices} chosen={vendors.selected ? { name: vendors.selected.vendor_name, unit: vendors.selected.unit_idr } : null} />
       <h2 className="m-h3">Dikirim atau diambil?</h2>
       <div className="m-field">
         <label htmlFor="st-pickup">Cara terima</label>

@@ -16,7 +16,7 @@ export function localPrice(state: StudioState, qty: number, prices?: PriceTable)
   return r.error ? null : r
 }
 
-export function PriceChoice({ state, update, prices }: { state: StudioState; update: Update; prices?: PriceTable }) {
+export function PriceChoice({ state, update, prices, chosen }: { state: StudioState; update: Update; prices?: PriceTable; chosen?: { name: string; unit: number } | null }) {
   const t = prices || DEFAULT_PRICES
   const item = state.item || "atasan"
   const canZip = item === "jaket" || item === "hoodie"
@@ -33,12 +33,14 @@ export function PriceChoice({ state, update, prices }: { state: StudioState; upd
         {PACKAGES.map(p => (
           <button key={p.id} type="button" className="pc-card" aria-pressed={state.pkg === p.id} onClick={() => update(s => ({ ...s, pkg: p.id }))}>
             <span className="pc-top"><strong>{p.label}</strong></span>
-            <span className="pc-row"><span>{fmtIdr(t[`base.${item}.${p.id}`] ?? 0)}<small>/jersey</small></span></span>
+            <span className="pc-row">{chosen && state.pkg === p.id
+              ? <span>{fmtIdr(chosen.unit)}<small>/jersey di {chosen.name}</small></span>
+              : <span><small>mulai </small>{fmtIdr(t[`base.${item}.${p.id}`] ?? 0)}<small>/jersey</small></span>}</span>
             <span className="pc-meta">Bahan: {p.fabrics}</span>
           </button>
         ))}
       </div>
-      <p className="st-hint">Harga belum termasuk ongkir.</p>
+      <p className="st-hint">Harga akhir mengikuti mitra yang kamu pilih, belum termasuk ongkir.</p>
       <details>
         <summary className="st-hint" style={{ cursor: "pointer" }}>Tambahan (opsional)</summary>
         <div className="st-two" style={{ marginTop: 8 }}>

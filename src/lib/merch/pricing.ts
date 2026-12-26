@@ -1,3 +1,4 @@
+import { rankOptions, recommendReason } from "./ranking"
 import "server-only"
 import { createAdminClient } from "@/lib/supabase/admin"
 import {
@@ -78,7 +79,7 @@ export interface MatchedVendor {
   compat_score: number; shipping_idr: number; total_idr: number; etc_min_days: number; etc_max_days: number
   carrier: string; score: number; unavailable_reason?: string
   /** Mitra teratas yang tersedia; pembeli boleh memilih mitra lain di bawahnya. */
-  recommended: boolean
+  recommended: boolean; recommend_reason?: string
   standard_days: number
   /** Paling cepat berapa hari bila pembeli minta kilat; null bila mitra tidak melayani kilat. */
   rush_min_days: number | null
@@ -149,7 +150,7 @@ export async function smartMatch(input: MatchInput) {
       etc_min_days: (Number(rate?.etd_min_days) || 0) + Number(s.lead_days),
       etc_max_days: (Number(rate?.etd_max_days) || 0) + Number(s.lead_days),
       carrier: rate ? `${rate.carrier} ${rate.service}` : "", score: Math.round(score * 10) / 10,
-      unavailable_reason: reason, recommended: false,
+      unavailable_reason: reason, recommended: false, recommend_reason: "",
       standard_days: Number(v?.standard_days) || STANDARD_DAYS,
       rush_min_days: v?.rush_min_days == null ? null : Number(v.rush_min_days),
       ready_estimate: readyOn(new Date(), Number(v?.standard_days) || STANDARD_DAYS, holidays),
@@ -166,14 +167,10 @@ export async function smartMatch(input: MatchInput) {
       o.meets_date_with_rush = o.rush_estimate ? arrive(o.rush_estimate) <= needed : false
     }
   }
-  options.sort((a, b) => {
-    const au = a.unavailable_reason ? 1 : 0, bu = b.unavailable_reason ? 1 : 0
-    if (au !== bu) return au - bu
-    return b.score - a.score
-  })
+  rankOptions(options)
   // Mitra yang tidak sanggup sebelum tanggal main tidak direkomendasikan (tetap terlihat, dengan keterangan).
   const top = options.find(o => !o.unavailable_reason && (o.meets_date !== false))
-  if (top) top.recommended = true
+  if (top) { top.recommended = true; top.recommend_reason = recommendReason(top, options) }
   return { options, shipping: rate || null, rfq: qty >= RFQ_THRESHOLD_QTY }
 }
 
