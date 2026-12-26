@@ -44,6 +44,7 @@ export default function VenuePublicPage() {
   const [bookable, setBookable] = useState<boolean | null>(null)
   const [hasMembership, setHasMembership] = useState(false)
   const [hasAcademy, setHasAcademy] = useState(false)
+  const [programs, setPrograms] = useState<any[]>([])
   const router = useRouter()
   const supabase = createClient()
 
@@ -58,6 +59,13 @@ export default function VenuePublicPage() {
       const domains = typeof data.active_domains === "string" ? JSON.parse(data.active_domains) : (data.active_domains || [])
       setHasMembership(domains.includes("membership") || domains.includes("fitness"))
       setHasAcademy(domains.includes("academy"))
+      if (domains.includes("academy")) {
+        supabase.from("academies").select("id, interest_only").eq("venue_id", data.id).then(({ data: a }) => {
+          const ids = (a || []).map((x: any) => x.id)
+          if (!ids.length) return
+          supabase.from("programs").select("id, name, price, duration_text, description").in("academy_id", ids).eq("is_active", true).then(({ data: p }) => setPrograms(p || []))
+        })
+      }
       supabase.from("courts").select("*").eq("venue_id", data.id).eq("is_active", true).then(({ data: c }) => {
         const list = c || []
         setCourts(list)
@@ -143,25 +151,39 @@ export default function VenuePublicPage() {
             </button>
           )}
           {firstVisitConfig(venueSlug) && (
-            <Link className="pub-btn pub-btn-primary" href={`/venue/${encodeURIComponent(venueSlug)}/kunjungan`}>
+            <Link className="pub-btn pub-btn-primary" style={{ width: "100%", justifyContent: "center", flex: "1 1 100%" }} href={`/venue/${encodeURIComponent(venueSlug)}/kunjungan`}>
               <Calendar size={16} aria-hidden="true" />Booking kunjungan pertama
             </Link>
           )}
           {bookable === false && !firstVisitConfig(venueSlug) && !hasAcademy && !hasMembership && (
             <Link className="pub-btn pub-btn-primary" href="/mitra/venue">Klaim venue ini</Link>
           )}
-          {hasMembership && (
+          {hasMembership && !firstVisitConfig(venueSlug) && (
             <button type="button" className="pub-btn" onClick={() => router.push("/fitness")}>
               <Dumbbell size={16} aria-hidden="true" />Membership
             </button>
           )}
           {hasAcademy && (
             <button type="button" className={hasAcademy && bookable === false ? "pub-btn pub-btn-primary" : "pub-btn"} onClick={() => router.push("/academy")}>
-              <GraduationCap size={16} aria-hidden="true" />Akademi
+              <GraduationCap size={16} aria-hidden="true" />{programs.length ? "Lihat program" : "Akademi"}
             </button>
           )}
         </div>
 
+        {programs.length > 0 && (
+          <section className="pub-vd-card" aria-label="Program akademi">
+            <h2>Program</h2>
+            {programs.map((pr: any) => (
+              <div key={pr.id} style={{ marginBottom: 8 }}>
+                <strong>{pr.name}</strong>
+                <p style={{ margin: "4px 0 0" }}>{pr.duration_text ? `${pr.duration_text} · ` : ""}{Number(pr.price) > 0 ? formatRupiah(Number(pr.price)) : "Gratis"}</p>
+                {pr.description && <p style={{ margin: "6px 0 0", opacity: 0.8, fontSize: 14 }}>{pr.description}</p>}
+              </div>
+            ))}
+          </section>
+        )}
+
+        {(venue.address || hours || venue.phone) && (
         <section className="pub-vd-card" aria-label="Informasi venue">
           <h2>Info venue</h2>
           <ul>
@@ -170,6 +192,7 @@ export default function VenuePublicPage() {
             {venue.phone && <li><Phone size={16} aria-hidden="true" /><a href={`tel:${String(venue.phone).replace(/[^\d+]/g, "")}`}>{venue.phone}</a></li>}
           </ul>
         </section>
+        )}
 
         {courts.length > 0 && (
           <section className="pub-vd-courts" aria-label="Pilihan lapangan">

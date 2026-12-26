@@ -65,7 +65,7 @@ export default function AcademyPage() {
       const j = await res.json().catch(() => ({}))
       if (!res.ok) { setError(j.error || "Pendaftaran gagal, coba lagi"); return }
       if (j.payment_url) { window.location.href = j.payment_url; return }
-      setProgram(null); setMsg(j.interest ? "Minat Anda tercatat. Tim Stadione akan mengabari begitu pendaftaran dibuka." : "Pendaftaran berhasil!")
+      setProgram(null); setMsg(j.interest ? "Minat kamu tercatat. Tim Stadione akan mengabari begitu pendaftaran dibuka." : "Pendaftaran berhasil!")
       setTimeout(() => setMsg(""), j.interest ? 8000 : 4000)
     } catch { setError("Koneksi bermasalah, coba lagi") } finally { setBusy(false) }
   }

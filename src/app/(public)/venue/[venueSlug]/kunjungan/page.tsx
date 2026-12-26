@@ -67,7 +67,7 @@ export default function FirstVisitPage() {
           <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: 20, marginTop: 12 }}>
             <div style={{ fontSize: 17, fontWeight: 700, color: C.text }}>Permintaan terkirim</div>
             <p style={{ fontSize: 14, color: C.textSec, marginTop: 8, lineHeight: 1.5 }}>
-              {venue?.name || "Tempatnya"} akan menanggapi permintaan Anda, dan hasilnya muncul di Stadione serta lewat notifikasi. Ini masih permintaan yang menunggu konfirmasi, belum jadwal pasti. Pembayaran dilakukan langsung di {venue?.name || "tempatnya"}.
+              {venue?.name || "Tempatnya"} akan menanggapi permintaanmu, dan hasilnya muncul di Stadione serta lewat notifikasi. Ini masih permintaan yang menunggu konfirmasi, belum jadwal pasti. Pembayaran dilakukan langsung di {venue?.name || "tempatnya"}.
             </p>
             {doneId !== "ok" && <Link href={`/bantuan/${doneId}`} style={{ display: "inline-block", marginTop: 12, color: C.accent, fontSize: 14, fontWeight: 600 }}>Lihat status permintaan</Link>}
           </div>
@@ -105,7 +105,7 @@ export default function FirstVisitPage() {
             <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 14 }}>Dipakai untuk konfirmasi kunjungan.</div>
 
             <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, padding: 10, marginBottom: 12, fontSize: 12, color: C.textSec, lineHeight: 1.5 }}>
-              Dengan mengirim, nama dan nomor WhatsApp Anda dibagikan ke {venue?.name || "tempatnya"} untuk keperluan kunjungan ini. Hasilnya (dikonfirmasi, usul waktu lain, atau ditolak) Anda lihat di Stadione dan lewat notifikasi.
+              Dengan mengirim, nama dan nomor WhatsApp kamu dibagikan ke {venue?.name || "tempatnya"} untuk keperluan kunjungan ini. Hasilnya (dikonfirmasi, usul waktu lain, atau ditolak) kamu lihat di Stadione dan lewat notifikasi.
             </div>
             {error && <div style={{ color: C.danger, fontSize: 13, marginBottom: 8 }}>{error}</div>}
             <button type="button" disabled={!canSubmit} onClick={submit} style={{ width: "100%", padding: "13px 0", borderRadius: 12, border: "none", background: canSubmit ? C.primary : C.border, color: "#fff", fontSize: 15, fontWeight: 700, cursor: canSubmit ? "pointer" : "not-allowed" }}>

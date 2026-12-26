@@ -108,18 +108,18 @@ export function visitOutcomeMessage(
 ): { ok: true; text: string; resolve: boolean } | { ok: false; error: string } {
   if (b?.outcome === "confirm") {
     const when = requested.date && requested.time ? ` pada ${visitDates(now).find((d) => d.value === requested.date)?.label ?? requested.date} pukul ${requested.time} WIB` : " sesuai waktu yang disepakati"
-    return { ok: true, resolve: true, text: `Kunjungan pertama Anda dikonfirmasi oleh ${venueName}${when}. Pembayaran dilakukan langsung di tempat. Sampai jumpa!` }
+    return { ok: true, resolve: true, text: `Kunjungan pertamamu dikonfirmasi oleh ${venueName}${when}. Pembayaran dilakukan langsung di tempat. Sampai jumpa!` }
   }
   if (b?.outcome === "suggest") {
     const d = visitDates(now).find((x) => x.value === b?.date)
     if (!d) return { ok: false, error: "Pilih tanggal yang tersedia" }
     if (!visitSlots(hours.open, hours.close).includes(b?.time)) return { ok: false, error: "Pilih jam dalam jam buka" }
-    return { ok: true, resolve: false, text: `${venueName} mengusulkan waktu lain: ${d.label} pukul ${b.time} WIB. Balas pesan ini bila setuju, atau usulkan waktu yang cocok untuk Anda.` }
+    return { ok: true, resolve: false, text: `${venueName} mengusulkan waktu lain: ${d.label} pukul ${b.time} WIB. Balas pesan ini bila setuju, atau usulkan waktu yang cocok untukmu.` }
   }
   if (b?.outcome === "decline") {
     const r = VISIT_DECLINE_REASONS.find((x) => x.value === b?.reason)
     if (!r) return { ok: false, error: "Pilih alasan" }
-    return { ok: true, resolve: true, text: `Maaf, ${venueName} belum bisa menerima kunjungan pertama pada waktu yang diminta (${r.label.toLowerCase()}). Anda bisa mengajukan lagi dengan waktu lain.` }
+    return { ok: true, resolve: true, text: `Maaf, ${venueName} belum bisa menerima kunjungan pertama pada waktu yang diminta (${r.label.toLowerCase()}). kamu bisa mengajukan lagi dengan waktu lain.` }
   }
   return { ok: false, error: "Tanggapan tidak dikenal" }
 }
