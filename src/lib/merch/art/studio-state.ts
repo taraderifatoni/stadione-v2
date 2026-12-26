@@ -26,6 +26,10 @@ export interface StudioState {
   city: string
   /** Tanggal pertandingan atau turnamen (YYYY-MM-DD), opsional. */
   neededBy?: string
+  /** Paket bahan (ekonomis, standar, premium), jenis produk, dan tambahan per titik. */
+  pkg?: string
+  item?: string
+  extras?: Record<string, number>
 }
 export type StudioStep = "desain" | "ukuran" | "kirim"
 export const STUDIO_STEPS: ReadonlyArray<{ id: StudioStep; label: string }> = [

@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { connection } from "next/server"
-import { estimateUnitIdr } from "@/lib/merch/catalog"
+import { PACKAGES } from "@/lib/merch/price-list"
+import { loadPriceTable } from "@/lib/merch/price-table"
 import { BRANCHES, COLLECTION, designByCode, type CollectionDesign } from "@/lib/merch/art/catalog"
 import { artOrdersOpen } from "@/lib/merch/art-orders"
 import { DesignThumb } from "./_koleksi"
@@ -23,6 +24,7 @@ const STEPS = [
 ] as const
 
 export default async function MerchHomePage() {
+  const prices = await loadPriceTable()
   // Dibaca tiap kunjungan supaya mengikuti pengaturan server tanpa membangun ulang.
   await connection()
   const open = artOrdersOpen()
@@ -60,16 +62,16 @@ export default async function MerchHomePage() {
       ))}
 
       <section className="kl-price" aria-labelledby="harga-title">
-        <h2 id="harga-title" className="m-h2">Makin banyak, makin hemat</h2>
+        <h2 id="harga-title" className="m-h2">Pilih paket bahan, harga sudah jelas</h2>
         <dl>
-          {[1, 12, 24, 50].map(q => (
-            <div key={q}>
-              <dt>{q} jersey</dt>
-              <dd>{fmtIdr(estimateUnitIdr({ product: "Bola", qty: q }))}<small>per jersey</small></dd>
+          {PACKAGES.map(p => (
+            <div key={p.id}>
+              <dt>{p.label}<small style={{ display: "block", fontWeight: 400 }}>{p.fabrics}</small></dt>
+              <dd>{fmtIdr(prices["base.atasan." + p.id])}<small>per jersey</small></dd>
             </div>
           ))}
         </dl>
-        <p className="st-hint">Perkiraan untuk jersey bola lengan pendek, belum termasuk ongkir.{open ? " Harga pasti muncul sebelum kamu membayar." : ""}</p>
+        <p className="st-hint">Harga atasan, cetak sublimasi full print. Mulai 12 pcs harga normal; di bawahnya ada biaya kecil per jersey. Belum termasuk ongkir. Jaket, hoodie, celana, dan tambahan dihitung otomatis di studio.{open ? " Harga pasti muncul sebelum kamu membayar." : ""}</p>
       </section>
 
       <section aria-labelledby="cara-title">

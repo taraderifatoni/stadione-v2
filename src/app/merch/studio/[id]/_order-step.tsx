@@ -7,6 +7,7 @@ import { PROVINCES, REGENCIES } from "@/lib/indonesia-regions"
 import { api, fmtIdr } from "../../_ui"
 import type { Update } from "./_studio"
 import { MIN_ORDER_QTY } from "@/lib/merch/partner-rules"
+import { PriceChoice, localPrice } from "./_price-choice"
 import { NegotiationBox, PartnerList, SchedulePicker, priceOf, type Negotiation } from "./_partner-choice"
 
 export interface VendorOptions {
@@ -19,12 +20,13 @@ export interface VendorOptions {
   setRushDays: (d: number | null) => void
   agreed: Negotiation | null
   setAgreed: (n: Negotiation | null) => void
+  prices?: Record<string, number>
 }
 
 /** Pembuat yang siap untuk produk, jumlah, dan tujuan ini. Pilihan terbaik dari server terpilih otomatis. */
-export function useVendorOptions({ product, qty, zone, neededBy }: { product: string; qty: number; zone: string | null; neededBy?: string }): VendorOptions {
-  const key = zone && qty > 0 ? `product=${encodeURIComponent(product)}&qty=${qty}&zone=${encodeURIComponent(zone)}${neededBy ? `&neededBy=${neededBy}` : ""}` : ""
-  const [result, setResult] = useState<{ key: string; options: any[]; failed: boolean }>({ key: "", options: [], failed: false })
+export function useVendorOptions({ product, qty, zone, neededBy, item, pkg }: { product: string; qty: number; zone: string | null; neededBy?: string; item?: string; pkg?: string }): VendorOptions {
+  const key = zone && qty > 0 && pkg ? `product=${encodeURIComponent(product)}&qty=${qty}&zone=${encodeURIComponent(zone)}&package=${encodeURIComponent(pkg)}&item=${encodeURIComponent(item || "atasan")}${neededBy ? `&neededBy=${neededBy}` : ""}` : ""
+  const [result, setResult] = useState<{ key: string; options: any[]; failed: boolean; prices?: Record<string, number> }>({ key: "", options: [], failed: false })
   const [slot, setSlot] = useState("")
   const [rushDays, setRushDays] = useState<number | null>(null)
   const [agreed, setAgreed] = useState<Negotiation | null>(null)
@@ -33,7 +35,7 @@ export function useVendorOptions({ product, qty, zone, neededBy }: { product: st
     let cancelled = false
     const t = window.setTimeout(async () => {
       const r = await api(`/api/merch/options?${key}`)
-      if (!cancelled) setResult({ key, options: r.ok ? (r.data.options || []) : [], failed: !r.ok })
+      if (!cancelled) setResult({ key, options: r.ok ? (r.data.options || []) : [], failed: !r.ok, prices: r.ok ? r.data.catalog?.prices : undefined })
     }, 200)
     return () => { cancelled = true; window.clearTimeout(t) }
   }, [key])
@@ -44,7 +46,7 @@ export function useVendorOptions({ product, qty, zone, neededBy }: { product: st
     loading: !!key && !fresh, failed: fresh && result.failed, options: open,
     selected: open.find(o => o.slot_id === slot) || open[0] || null,
     choose: (id: string) => { setSlot(id); setRushDays(null); setAgreed(null) },
-    rushDays, setRushDays, agreed, setAgreed,
+    rushDays, setRushDays, agreed, setAgreed, prices: fresh ? result.prices : undefined,
   }
 }
 
@@ -70,6 +72,7 @@ export function ShippingStep({ state, update, vendors, zone, qty, closed, joined
         </div>
       )}
       <RosterReview state={state} qty={qty} />
+      <PriceChoice state={state} update={update} prices={vendors.prices} />
       <h2 className="m-h3">Dikirim ke mana?</h2>
       <div className="st-two">
         <div className="m-field">
@@ -93,6 +96,7 @@ export function ShippingStep({ state, update, vendors, zone, qty, closed, joined
           onChange={e => update(s => ({ ...s, neededBy: e.target.value }))} />
         <span className="st-hint">Isi tanggal pertandingan atau turnamen. Mitra yang tidak sanggup tepat waktu tidak kami rekomendasikan.</span>
       </div>
+      {!state.pkg && <p className="st-hint">Pilih paket bahan dulu supaya harga dan mitra muncul.</p>}
       {!zone && <p className="st-hint">Ongkir dan perkiraan tiba langsung muncul setelah kota dipilih. {closed ? "Boleh dilewati dulu." : "Alamat lengkap diisi saat membayar."}</p>}
       {vendors.loading && <p className="st-hint" role="status">Menghitung ongkir…</p>}
       {zone && !vendors.loading && !v && !closed && (
@@ -104,12 +108,14 @@ export function ShippingStep({ state, update, vendors, zone, qty, closed, joined
       )}
       {vendors.options.length > 0 && <PartnerList options={vendors.options} selectedSlot={v?.slot_id} onChoose={vendors.choose} />}
       {v && <SchedulePicker option={v} qty={qty} rushDays={vendors.rushDays} onRush={vendors.setRushDays} agreedUnit={vendors.agreed?.agreed_unit_idr ?? null} />}
-      {v && !closed && <NegotiationBox option={v} qty={qty} onAgreed={vendors.setAgreed} />}
+      {v && !closed && <NegotiationBox option={v} qty={qty} onAgreed={vendors.setAgreed} pkg={state.pkg} item={state.item} />}
       {v && (() => {
-        const p = priceOf(v, qty, vendors.rushDays, vendors.agreed?.agreed_unit_idr ?? null)
+        const lp = localPrice(state, qty, vendors.prices)
+        const p = priceOf(v, qty, vendors.rushDays, vendors.agreed?.agreed_unit_idr ?? null, lp?.addons_idr ?? 0)
         return (
           <div className="m-card m-summary">
             <div className="m-summary-row"><span>{qty} jersey {state.product}</span><span>{fmtIdr(p.unit)}/jersey</span></div>
+            {(lp?.lines || []).map(l => <div key={l.key} className="m-summary-row"><span>{l.label}</span><span>{fmtIdr(l.amount_idr)}</span></div>)}
             {p.rush > 0 && <div className="m-summary-row"><span>Biaya kilat 25%</span><span>{fmtIdr(p.rush)}</span></div>}
             <div className="m-summary-row"><span>Ongkir ke {state.city}</span><span>{fmtIdr(v.shipping_idr)}</span></div>
             <div className="m-summary-row"><span>Perkiraan tiba</span><span>{v.etc_min_days} sampai {v.etc_max_days} hari</span></div>

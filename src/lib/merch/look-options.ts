@@ -1,5 +1,5 @@
 // Pure look-preview options for Stadione Merch Studio and Home.
-// Pants and full sets are display-only on the 3D mannequin ("Segera hadir")
+// Pants and full sets are display-only on the 3D mannequin ("Lihat harga paket")
 // and must never carry numeric prices or enter quote/order payloads.
 
 export type LookBottom = "shorts" | "jogger" | "none"
@@ -15,15 +15,15 @@ export interface LookOption {
   readonly bottom: LookBottom
   readonly outer: LookOuter
   /** Display label for availability; null for the active top-only view, never numeric. */
-  readonly priceLabel: "Segera hadir" | null
+  readonly priceLabel: "Lihat harga paket" | null
   readonly previewOnly: boolean
   readonly includedInQuote: false
 }
 
-export const COMING_SOON_PRICE_LABEL = "Segera hadir" as const
-export const WAITLIST_NOTICE = "Celana dan setelan segera bisa dipesan. Daftar tunggu: hubungi kami." as const
-export const PREVIEW_SALES_CAPTION = "Lihat tampilan lengkap, celana segera hadir." as const
-export const HERO_PREVIEW_CAPTION = "Geser untuk memutar. Lihat tampilan lengkap, celana segera hadir." as const
+export const COMING_SOON_PRICE_LABEL = "Lihat harga paket" as const
+export const WAITLIST_NOTICE = "Celana, setelan, jaket, dan hoodie dipilih di langkah Cek & kirim, lengkap dengan harga paketnya." as const
+export const PREVIEW_SALES_CAPTION = "Lihat tampilan lengkap. Harga paket dipilih di langkah Cek & kirim." as const
+export const HERO_PREVIEW_CAPTION = "Geser untuk memutar. Lihat tampilan lengkap, harga paket ada di langkah pesan." as const
 
 export const LOOK_OPTIONS: readonly LookOption[] = [
   {

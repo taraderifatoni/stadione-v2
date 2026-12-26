@@ -321,7 +321,7 @@ export default function LegacyStudio() {
         slotId,
         lookId,
       })
-      const r = await postJson("/api/merch/quote", body)
+      const r = await postJson("/api/merch/quote", { ...body, package: "standar" })
       if (!r.ok) {
         if (r.status === 401) onApiError(r)
         else {

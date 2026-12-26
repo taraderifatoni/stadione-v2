@@ -451,7 +451,7 @@ export async function buildQuote(
   let priceMeta: Record<string, unknown> | null = null
   if (kind !== "store") {
     const item = String(input.item ?? inheritedPrice?.item ?? "atasan")
-    const pkg = String(input.package ?? inheritedPrice?.package ?? "")
+    const pkg = String(input.package ?? inheritedPrice?.package ?? (kind === "team" ? "standar" : ""))
     const sizes: string[] = kind === "team" ? members.flatMap(m => Array(m.qty).fill(m.size))
       : orderRoster.length ? orderRoster.flatMap(r => Array(r.qty).fill(r.size)) : Array(inputQty).fill(size)
     const extras = Array.isArray(input.extras) ? (input.extras as any[]).slice(0, 8).map(e => ({ type: String(e?.type), spots: Number(e?.spots) })) : (inheritedPrice?.extras || [])
