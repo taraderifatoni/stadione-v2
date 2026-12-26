@@ -107,7 +107,7 @@ export function visitOutcomeMessage(
   venueName: string, hours: { open: unknown; close: unknown }, b: any, requested: { date?: string; time?: string } = {}, now = new Date(),
 ): { ok: true; text: string; resolve: boolean } | { ok: false; error: string } {
   if (b?.outcome === "confirm") {
-    const when = requested.date && requested.time ? ` pada ${visitDates(now).find((d) => d.value === requested.date)?.label ?? requested.date} pukul ${requested.time} WIB` : " sesuai waktu yang Anda minta"
+    const when = requested.date && requested.time ? ` pada ${visitDates(now).find((d) => d.value === requested.date)?.label ?? requested.date} pukul ${requested.time} WIB` : " sesuai waktu yang disepakati"
     return { ok: true, resolve: true, text: `Kunjungan pertama Anda dikonfirmasi oleh ${venueName}${when}. Pembayaran dilakukan langsung di tempat. Sampai jumpa!` }
   }
   if (b?.outcome === "suggest") {

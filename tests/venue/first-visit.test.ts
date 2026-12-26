@@ -56,3 +56,8 @@ test("permintaan kunjungan pertama hanya terbaca tim venue itu sendiri", () => {
   assert.equal(canAccess({ ...none, userId: "cust" }, conv), "customer")
   assert.equal(canAccess({ ...none, userId: "other" }, conv), null)
 })
+
+test("konfirmasi sesudah usul waktu memakai kata 'disepakati', bukan waktu awal", () => {
+  const c = visitOutcomeMessage("Wondher", hrs, { outcome: "confirm" }, {}, now)
+  assert.ok(c.ok && c.text.includes("disepakati") && !c.text.includes("10:00"))
+})

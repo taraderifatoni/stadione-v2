@@ -96,6 +96,9 @@ function domainList(value: unknown): string[] {
 /** Derive the primary sport of a venue from its name, then its active domains. */
 export function classifyVenue(venue: VenueLike): SportKey {
   const name = (venue.name || "").toLowerCase()
+  // Akademi murni (tanpa lapangan yang bisa dibooking) tampil sebagai akademi, walau namanya memuat "football".
+  const doms = domainList(venue.active_domains)
+  if (doms.includes("academy") && !doms.includes("booking")) return "academy"
   if (/futsal/.test(name)) return "futsal"
   if (/basket/.test(name)) return "basket"
   if (/soccer|sepak ?bola|football|mini ?soccer/.test(name)) return "soccer"

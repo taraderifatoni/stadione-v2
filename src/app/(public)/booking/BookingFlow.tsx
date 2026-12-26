@@ -215,7 +215,16 @@ export function BookingFlow({ venues }: { venues: BookableVenue[] }) {
               ))}
             </div>
           )}
-          {filtered.length === 0 ? (
+          {venues.length === 0 ? (
+            <div className="bf-empty" role="status">
+              <strong style={{ display: "block", fontSize: 17, marginBottom: 6 }}>Lapangan pertama segera hadir di Stadione</strong>
+              <p style={{ margin: "0 0 14px" }}>Kami sedang menyiapkan lapangan mitra. Sambil menunggu, kamu bisa mencoba gym dan akademi yang sudah bergabung. Punya lapangan? Daftarkan gratis dan terima booking online dari pemain di sekitarmu.</p>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <Link className="bf-cta" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none", color: "#fff" }} href="/venues">Lihat gym dan akademi</Link>
+                <Link className="bf-cta" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none", color: "#fff", background: "#2A2A30" }} href="/mitra/venue">Daftarkan lapangan</Link>
+              </div>
+            </div>
+          ) : filtered.length === 0 ? (
             <p className="bf-empty">Belum ada venue yang cocok. Coba kata lain, atau lihat <Link href="/venues">semua venue</Link>.</p>
           ) : (
             <div className="bf-venues">

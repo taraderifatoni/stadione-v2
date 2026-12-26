@@ -27,7 +27,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const { data: first } = await db.from("stadione_cs_messages").select("body").eq("conversation_id", id)
     .eq("sender_role", "customer").order("created_at").limit(1).maybeSingle()
-  const requested = {
+  // Bila tempat pernah mengusulkan waktu lain, waktu akhir adalah hasil kesepakatan di percakapan, bukan permintaan awal.
+  const { count: suggested } = await db.from("stadione_cs_messages").select("id", { count: "exact", head: true })
+    .eq("conversation_id", id).eq("sender_role", "staff").ilike("body", "%mengusulkan waktu lain%")
+  const requested = (suggested ?? 0) > 0 ? {} : {
     date: /Tanggal: .*\((\d{4}-\d{2}-\d{2})\)/.exec(first?.body ?? "")?.[1],
     time: /Jam: (\d{2}:\d{2})/.exec(first?.body ?? "")?.[1],
   }

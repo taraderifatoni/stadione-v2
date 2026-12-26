@@ -116,7 +116,7 @@ function VisitResponse({ busy, onSend }: { busy: boolean; onSend: (b: Record<str
   return (
     <div className="cs-card">
       <p className="cs-h">Tanggapi permintaan kunjungan</p>
-      <p style={{ margin: "8px 0" }}><button className="cs-btn" disabled={busy} onClick={() => onSend({ outcome: "confirm" })}>Konfirmasi waktu yang diminta</button></p>
+      <p style={{ margin: "8px 0" }}><button className="cs-btn" disabled={busy} onClick={() => onSend({ outcome: "confirm" })}>Konfirmasi kunjungan</button></p>
       <div className="cs-chips">
         <select className="cs-field" aria-label="Tanggal usulan" value={date} onChange={(e) => setDate(e.target.value)}><option value="">Tanggal usulan</option>{dates.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}</select>
         <select className="cs-field" aria-label="Jam usulan" value={time} onChange={(e) => setTime(e.target.value)}><option value="">Jam usulan</option>{slots.map((s) => <option key={s} value={s}>{s}</option>)}</select>

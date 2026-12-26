@@ -79,7 +79,7 @@ export default async function VenuesPage({
         {availabilityNote && <p className="pub-count" role="status" style={{ color: "#FFB3BE" }}>{availabilityNote}</p>}
         <p className="pub-count" role="status">
           <strong>{results.length} venue</strong>
-          {filters.date && filters.time && !availabilityNote ? <> kosong pada {filters.date} pukul {filters.time}</> : hasFilter ? <> sesuai filter</> : <> siap dibooking</>}
+          {filters.date && filters.time && !availabilityNote ? <> kosong pada {filters.date} pukul {filters.time}</> : hasFilter ? <> sesuai filter</> : <> mitra Stadione</>}
           {hasFilter && (
             <>
               {" · "}

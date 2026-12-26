@@ -30,6 +30,7 @@ import {
   formatVisitPackageMeta,
   selectFitnessVenues,
 } from "@/lib/fitness/format-plan"
+import { firstVisitConfig } from "@/lib/first-visit"
 import "../home.css"
 import "../account.css"
 import "./fitness.css"
@@ -487,13 +488,27 @@ export default function FitnessPage() {
                         <div className="ak-empty-icon" aria-hidden="true">
                           <Dumbbell size={28} />
                         </div>
-                        <h2 className="ak-empty-title">Paket membership segera hadir</h2>
-                        <p className="ak-empty-copy">
-                          Paket membership segera hadir. Pengelola sedang menyiapkannya.
-                        </p>
-                        <Link href="/venues" className="bk-btn bk-btn-primary">
-                          Lihat venue lain
-                        </Link>
+                        {selectedVenue?.slug && firstVisitConfig(selectedVenue.slug) ? (
+                          <>
+                            <h2 className="ak-empty-title">Mulai dengan kunjungan pertama</h2>
+                            <p className="ak-empty-copy">
+                              Ajukan jadwal kunjungan pertamamu, lalu {selectedVenue.name} yang mengonfirmasi. Paket dan pembayaran dilakukan langsung di sana.
+                            </p>
+                            <Link href={`/venue/${selectedVenue.slug}/kunjungan`} className="bk-btn bk-btn-primary">
+                              Booking kunjungan pertama
+                            </Link>
+                          </>
+                        ) : (
+                          <>
+                            <h2 className="ak-empty-title">Paket membership segera hadir</h2>
+                            <p className="ak-empty-copy">
+                              Paket membership segera hadir. Pengelola sedang menyiapkannya.
+                            </p>
+                            <Link href="/venues" className="bk-btn bk-btn-primary">
+                              Lihat venue lain
+                            </Link>
+                          </>
+                        )}
                       </div>
                     ) : (
                       <div className="fit-plan-grid">

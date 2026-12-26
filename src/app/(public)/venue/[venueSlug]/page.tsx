@@ -129,7 +129,7 @@ export default function VenuePublicPage() {
                 <strong>{formatRupiah(minPrice)} <em>/jam</em></strong>
               </>
             ) : bookable === false ? (
-              <span className="pub-price-label">{firstVisitConfig(venueSlug) ? "Kunjungan pertama bisa diajukan di sini, konfirmasi dan pembayaran di tempatnya" : "Venue ini belum menerima booking online"}</span>
+              <span className="pub-price-label">{firstVisitConfig(venueSlug) ? "Kunjungan pertama bisa diajukan di sini, konfirmasi dan pembayaran di tempatnya" : hasAcademy ? "Lihat program dan daftar minat di halaman Akademi" : "Venue ini belum menerima booking online"}</span>
             ) : (
               <span className="pub-price-label">Cek jadwal dan harga di halaman booking</span>
             )}
@@ -147,7 +147,7 @@ export default function VenuePublicPage() {
               <Calendar size={16} aria-hidden="true" />Booking kunjungan pertama
             </Link>
           )}
-          {bookable === false && !firstVisitConfig(venueSlug) && (
+          {bookable === false && !firstVisitConfig(venueSlug) && !hasAcademy && !hasMembership && (
             <Link className="pub-btn pub-btn-primary" href="/mitra/venue">Klaim venue ini</Link>
           )}
           {hasMembership && (
@@ -156,7 +156,7 @@ export default function VenuePublicPage() {
             </button>
           )}
           {hasAcademy && (
-            <button type="button" className="pub-btn" onClick={() => router.push("/academy")}>
+            <button type="button" className={hasAcademy && bookable === false ? "pub-btn pub-btn-primary" : "pub-btn"} onClick={() => router.push("/academy")}>
               <GraduationCap size={16} aria-hidden="true" />Akademi
             </button>
           )}
