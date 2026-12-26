@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { CANNED_REPLIES, CS_STATUS_LABEL, REPLY_NOTE, fmtWib } from "@/lib/cs/topics"
+import { VISIT_DECLINE_REASONS, isFirstVisitConversation, visitDates, visitSlots } from "@/lib/first-visit"
 import "./cs.css"
 
 interface Msg { id: string; sender_role: "customer" | "staff" | "bot"; body: string; created_at: string }
@@ -82,6 +83,10 @@ export function CsThread({ id, staff = false, onContext }: { id: string; staff?:
         </div>
       )}
 
+      {staff && conv.status !== "resolved" && isFirstVisitConversation(conv) && (
+        <VisitResponse busy={busy} onSend={(b) => call(`/api/cs/conversations/${id}/visit`, "POST", b)} />
+      )}
+
       {conv.status !== "resolved" && (
         <form className={`cs-composer${staff ? "" : " cs-composer-cust"}`} onSubmit={async (e) => { e.preventDefault(); if (text.trim() && (await call(`/api/cs/conversations/${id}/messages`, "POST", { body: text }))) setText("") }}>
           {staff && (
@@ -97,6 +102,30 @@ export function CsThread({ id, staff = false, onContext }: { id: string; staff?:
         </form>
       )}
       {conv.status === "resolved" && error && <p className="cs-err" role="alert">{error}</p>}
+    </div>
+  )
+}
+
+/** Tanggapan cepat untuk permintaan kunjungan pertama: konfirmasi, usul waktu lain, atau tolak. */
+function VisitResponse({ busy, onSend }: { busy: boolean; onSend: (b: Record<string, string>) => Promise<boolean> }) {
+  const [date, setDate] = useState("")
+  const [time, setTime] = useState("")
+  const [reason, setReason] = useState("")
+  const dates = visitDates()
+  const slots = visitSlots("06:00", "21:00") // server memeriksa ulang terhadap jam buka tempat
+  return (
+    <div className="cs-card">
+      <p className="cs-h">Tanggapi permintaan kunjungan</p>
+      <p style={{ margin: "8px 0" }}><button className="cs-btn" disabled={busy} onClick={() => onSend({ outcome: "confirm" })}>Konfirmasi waktu yang diminta</button></p>
+      <div className="cs-chips">
+        <select className="cs-field" aria-label="Tanggal usulan" value={date} onChange={(e) => setDate(e.target.value)}><option value="">Tanggal usulan</option>{dates.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}</select>
+        <select className="cs-field" aria-label="Jam usulan" value={time} onChange={(e) => setTime(e.target.value)}><option value="">Jam usulan</option>{slots.map((s) => <option key={s} value={s}>{s}</option>)}</select>
+        <button className="cs-btn cs-btn-ghost" disabled={busy || !date || !time} onClick={() => onSend({ outcome: "suggest", date, time })}>Usulkan waktu lain</button>
+      </div>
+      <div className="cs-chips" style={{ marginTop: 8 }}>
+        <select className="cs-field" aria-label="Alasan menolak" value={reason} onChange={(e) => setReason(e.target.value)}><option value="">Alasan menolak</option>{VISIT_DECLINE_REASONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}</select>
+        <button className="cs-btn cs-btn-ghost" disabled={busy || !reason} onClick={() => onSend({ outcome: "decline", reason })}>Tolak</button>
+      </div>
     </div>
   )
 }

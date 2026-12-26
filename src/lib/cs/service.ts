@@ -122,7 +122,8 @@ async function notifyStaff(conv: CsConversation) {
     const { data } = await db.from("merch_roles").select("user_id").eq("vendor_id", conv.vendor_id).in("role", ["vendor_owner", "vendor_operator"])
     data?.forEach((r) => targets.set(r.user_id, staffLink("vendor", conv.id)))
   }
-  if (!targets.size) {
+  // Permintaan kunjungan pertama: admin platform tetap dikabari sebagai cadangan bila tempatnya belum menanggapi.
+  if (!targets.size || conv.subject.startsWith("Kunjungan pertama")) {
     const { data } = await db.from("venue_roles").select("user_id").eq("role", "platform_admin")
     data?.forEach((r) => targets.set(r.user_id, staffLink("admin", conv.id)))
   }

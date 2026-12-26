@@ -83,6 +83,43 @@ export function firstVisitMessage(venueName: string, v: FirstVisitInput): string
     `Jam: ${v.time} WIB`,
     `Nama: ${v.name}`,
     `WhatsApp: +${v.whatsapp}`,
-    "Status: menunggu konfirmasi. Pembayaran dilakukan langsung di tempat. Data ini belum dikirim ke pihak tempat.",
+    `Status: menunggu konfirmasi dari ${venueName}. Pembayaran dilakukan langsung di tempat. Nama dan nomor WhatsApp ini dibagikan ke ${venueName} untuk kunjungan ini.`,
   ].join("\n")
+}
+
+export const FIRST_VISIT_SUBJECT_PREFIX = "Kunjungan pertama"
+export const isFirstVisitConversation = (c: { topic: string; subject: string }) =>
+  c.topic === "member" && c.subject.startsWith(FIRST_VISIT_SUBJECT_PREFIX)
+
+export const VISIT_DECLINE_REASONS = [
+  { value: "penuh", label: "Jadwal pada waktu itu penuh" },
+  { value: "layanan", label: "Layanan belum tersedia pada waktu itu" },
+  { value: "lain", label: "Alasan lain" },
+] as const
+
+export type VisitOutcome =
+  | { outcome: "confirm" }
+  | { outcome: "suggest"; date: string; time: string }
+  | { outcome: "decline"; reason: string }
+
+/** Validasi tanggapan dari tempat; kembalikan teks pesan untuk pengunjung dan status percakapan sesudahnya. */
+export function visitOutcomeMessage(
+  venueName: string, hours: { open: unknown; close: unknown }, b: any, requested: { date?: string; time?: string } = {}, now = new Date(),
+): { ok: true; text: string; resolve: boolean } | { ok: false; error: string } {
+  if (b?.outcome === "confirm") {
+    const when = requested.date && requested.time ? ` pada ${visitDates(now).find((d) => d.value === requested.date)?.label ?? requested.date} pukul ${requested.time} WIB` : " sesuai waktu yang Anda minta"
+    return { ok: true, resolve: true, text: `Kunjungan pertama Anda dikonfirmasi oleh ${venueName}${when}. Pembayaran dilakukan langsung di tempat. Sampai jumpa!` }
+  }
+  if (b?.outcome === "suggest") {
+    const d = visitDates(now).find((x) => x.value === b?.date)
+    if (!d) return { ok: false, error: "Pilih tanggal yang tersedia" }
+    if (!visitSlots(hours.open, hours.close).includes(b?.time)) return { ok: false, error: "Pilih jam dalam jam buka" }
+    return { ok: true, resolve: false, text: `${venueName} mengusulkan waktu lain: ${d.label} pukul ${b.time} WIB. Balas pesan ini bila setuju, atau usulkan waktu yang cocok untuk Anda.` }
+  }
+  if (b?.outcome === "decline") {
+    const r = VISIT_DECLINE_REASONS.find((x) => x.value === b?.reason)
+    if (!r) return { ok: false, error: "Pilih alasan" }
+    return { ok: true, resolve: true, text: `Maaf, ${venueName} belum bisa menerima kunjungan pertama pada waktu yang diminta (${r.label.toLowerCase()}). Anda bisa mengajukan lagi dengan waktu lain.` }
+  }
+  return { ok: false, error: "Tanggapan tidak dikenal" }
 }

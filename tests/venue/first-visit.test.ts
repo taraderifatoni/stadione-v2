@@ -29,3 +29,30 @@ test("validasi menerima isian benar dan menolak yang salah", () => {
   assert.equal(validateFirstVisit(cfg, h, { ...ok, kind: "yoga" }, now).ok, false)
   assert.equal(validateFirstVisit(cfg, { open: null, close: null }, ok, now).ok, false)
 })
+
+import { visitOutcomeMessage, isFirstVisitConversation } from "../../src/lib/first-visit.ts"
+import { canAccess, type CsActor, type CsConversation } from "../../src/lib/cs/access.ts"
+
+const hrs = { open: "06:00", close: "21:00" }
+test("tanggapan tempat: konfirmasi, usul, tolak, dan salah isi", () => {
+  const c = visitOutcomeMessage("Wondher", hrs, { outcome: "confirm" }, { date: "2026-12-28", time: "10:00" }, now)
+  assert.ok(c.ok && c.resolve && c.text.includes("10:00"))
+  const s = visitOutcomeMessage("Wondher", hrs, { outcome: "suggest", date: "2026-12-29", time: "09:00" }, {}, now)
+  assert.ok(s.ok && !s.resolve)
+  assert.equal(visitOutcomeMessage("Wondher", hrs, { outcome: "suggest", date: "2026-12-29", time: "22:00" }, {}, now).ok, false)
+  const d = visitOutcomeMessage("Wondher", hrs, { outcome: "decline", reason: "penuh" }, {}, now)
+  assert.ok(d.ok && d.resolve)
+  assert.equal(visitOutcomeMessage("Wondher", hrs, { outcome: "decline", reason: "xx" }, {}, now).ok, false)
+  assert.equal(visitOutcomeMessage("Wondher", hrs, { outcome: "hapus" }, {}, now).ok, false)
+})
+
+test("permintaan kunjungan pertama hanya terbaca tim venue itu sendiri", () => {
+  const none: CsActor = { userId: "u0", platformAdmin: false, merchAdmin: false, venueIds: [], vendorIds: [] }
+  const conv = { requester_id: "cust", scope: "venue", venue_id: "wondher", vendor_id: null, topic: "member", subject: "Kunjungan pertama Wondher · Pilates" } as CsConversation
+  assert.ok(isFirstVisitConversation(conv))
+  assert.equal(canAccess({ ...none, userId: "mgrW", venueIds: ["wondher"] }, conv), "staff")
+  assert.equal(canAccess({ ...none, userId: "mgrOther", venueIds: ["lain"] }, conv), null) // manajer venue lain
+  assert.equal(canAccess({ ...none, userId: "ownerMerch", vendorIds: ["m1"], merchAdmin: true }, conv), null)
+  assert.equal(canAccess({ ...none, userId: "cust" }, conv), "customer")
+  assert.equal(canAccess({ ...none, userId: "other" }, conv), null)
+})
