@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { OrderExtras } from "./_order-extras"
+import { OrderChat } from "../../_order-chat"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { halfAmount, roundToStep } from "@/lib/merch/form-helpers"
@@ -196,6 +197,7 @@ export default function OrderDetailPage() {
 
       <NoticeView notice={notice} />
       <OrderExtras order={order} act={orderAction} busy={busy} />
+      {order.state === "paid" && (order.viewer?.is_buyer || order.viewer?.is_admin) && <OrderChat orderId={order.id} />}
       {error && <div style={{ marginBottom: 12 }}><Alert kind="error">{error}</Alert></div>}
 
       <div className="m-grid m-grid-2" style={{ alignItems: "start" }}>

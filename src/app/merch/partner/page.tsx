@@ -5,6 +5,7 @@ import Link from "next/link"
 import { MOTIF_NAMES, PRODUCTS } from "@/lib/merch/catalog"
 import { PROVINCES, REGENCIES } from "@/lib/indonesia-regions"
 import PayoutForm from "@/components/partner/PayoutForm"
+import { OrderChat } from "../_order-chat"
 import { DecisionCard, DelayNotice, NegotiationInbox, ScheduleSettings } from "./_partner-flow-ui"
 import { buildVendorChecklist } from "@/lib/partner/checklist"
 import { roundToStep, sanitizeSlug, slugify, suggestSku } from "@/lib/merch/form-helpers"
@@ -849,6 +850,7 @@ export default function PartnerPage() {
                 const snapshot = o.snapshot || {}
                 return (
                   <div key={o.id} className="m-card m-stack">
+                    <OrderChat orderId={o.id} />
                     <div className="m-panel-title" style={{ marginBottom: 0 }}>
                       <div>
                         <h2 className="m-h3" style={{ margin: 0 }}>Pesanan #{o.id.slice(0, 8)}</h2>
