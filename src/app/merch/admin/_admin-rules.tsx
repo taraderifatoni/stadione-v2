@@ -8,12 +8,32 @@ type Act = (body: Record<string, unknown>, okText: string, key?: string) => Prom
 export function AdminRules({ data, act, busy, canEdit }: { data: any; act: Act; busy: string; canEdit: boolean }) {
   const [day, setDay] = useState("")
   const [name, setName] = useState("")
+  const [links, setLinks] = useState<Record<string, string>>({})
+  const meds: any[] = data?.mediations || []
   const cs: any[] = data?.csQueue || []
   const holidays: any[] = data?.holidays || []
   const rules: any[] = data?.ruleSettings || []
   const vendorName = (id: string) => (data?.vendors || []).find((v: any) => v.id === id)?.name || id.slice(0, 8)
   return (
     <div className="m-stack">
+      <div className="m-card m-stack">
+        <h2 className="m-h3" style={{ margin: 0 }}>Mediasi video ({meds.length})</h2>
+        <p className="m-small m-muted">Pembeli sudah memilih jam. Buat ruang rapat Google Meet atau Zoom, tempel tautannya, lalu kami kirim ke email pembeli dan mitra.</p>
+        {meds.length === 0 && <div className="m-empty">Tidak ada permintaan mediasi.</div>}
+        {meds.map(m => (
+          <div key={m.id} className="m-stack" style={{ borderTop: "1px solid #ddd", paddingTop: 8, gap: 6 }}>
+            <div><strong>#{String(m.order_id).slice(0, 8)}</strong> · {m.reason}
+              <div className="m-small m-muted">Jam pilihan pembeli: {new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date(m.preferred_at))} WIB{m.detail ? ` · ${m.detail}` : ""}</div>
+              {m.status === "scheduled" && <div className="m-small">Tautan sudah dikirim: {m.meeting_url}</div>}</div>
+            {canEdit && (
+              <div className="m-row" style={{ gap: 6, flexWrap: "wrap" }}>
+                <input className="m-input" style={{ flex: 1, minWidth: 200 }} placeholder="Tempel tautan Meet atau Zoom" value={links[m.id] ?? m.meeting_url ?? ""} onChange={e => setLinks(l => ({ ...l, [m.id]: e.target.value }))} aria-label="Tautan rapat" />
+                <button type="button" className="m-btn m-btn-primary" disabled={!!busy || !(links[m.id] ?? m.meeting_url)} onClick={() => act({ action: "mediation_schedule", id: m.id, url: links[m.id] ?? m.meeting_url }, "Tautan dikirim lewat email.", `md:${m.id}`)}>{m.status === "scheduled" ? "Kirim ulang" : "Kirim tautan"}</button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
       <div className="m-card m-stack">
         <h2 className="m-h3" style={{ margin: 0 }}>Perlu tindak lanjut CS ({cs.length})</h2>
         <p className="m-small m-muted">Mitra menolak atau tidak menjawab dalam 24 jam. Hubungi mitra dulu. Bila tetap tidak ada kepastian, kirim pilihan ke pembeli: menunggu 1x24 jam lagi atau uang kembali. Pesanan tidak dipindah otomatis.</p>

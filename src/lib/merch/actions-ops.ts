@@ -7,6 +7,7 @@ import { PRODUCTS } from "./catalog"
 import { partnerDecide, partnerDelayNotice, partnerNegotiationAnswer, partnerNegotiations, sweepDecisions } from "./partner-flow"
 import { STANDARD_DAYS } from "./partner-rules"
 import { clearHolidayCache } from "./calendar"
+import { mediationQueue, mediationSchedule } from "./mediation"
 import { generateProductionPacket, parseAdvanceError, QC_KEYS } from "./production"
 
 const ROLE_VALUES = ["buyer", "vendor_owner", "vendor_operator", "vendor_finance", "admin", "auditor", "creator", "sponsor", "store_owner"]
@@ -405,7 +406,7 @@ export async function handleAdmin(req: Request) {
     }
     return json({
       ok: true, viewer: { isAdmin: ctx.isAdmin, isAuditor: ctx.isAuditor, email: ctx.user.email }, metrics, artOrders,
-      csQueue: csRows || [], holidays: holidays || [], ruleSettings: ruleSettings || [],
+      csQueue: csRows || [], mediations: await mediationQueue(), holidays: holidays || [], ruleSettings: ruleSettings || [],
       vendors: vendors.data || [], services: services.data || [], sponsors: sponsors.data || [],
       proposals: proposals.data || [], licenses: licenses.data || [], designs: designs.data || [],
       stores: stores.data || [], storeProducts: storeProducts.data || [], refunds: refunds.data || [],
@@ -566,6 +567,11 @@ export async function handleAdmin(req: Request) {
     const { error } = await db.rpc("merch_cs_send_choice", { p_order: id, p_admin: ctx.user.id })
     if (error) return fail(409, "Pesanan ini tidak sedang menunggu tindak lanjut")
     return json({ ok: true })
+  }
+  if (action === "mediation_schedule") {
+    const r = await mediationSchedule(ctx.user.id, str(input.id, 40), str(input.url, 300))
+    if (!r.ok) return fail(r.status, r.error)
+    return json({ ok: true, emailed: r.emailed, total: r.total })
   }
   if (action === "reassign_apply") {
     const id = str(input.orderId, 40)
