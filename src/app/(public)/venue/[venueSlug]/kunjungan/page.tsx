@@ -8,6 +8,8 @@ import { TopBar } from "@/components/shared/TopBar"
 import { ChevronLeft } from "lucide-react"
 import { C } from "@/lib/design"
 import { firstVisitConfig, visitDates, visitSlots } from "@/lib/first-visit"
+import { loginUrl } from "@/lib/auth-redirect"
+import { clearDraft, loadDraft, saveDraft } from "@/lib/auth-return"
 
 const field = { width: "100%", padding: "11px 12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.text, fontSize: 14 } as const
 const label = { fontSize: 12, color: C.textMuted, marginBottom: 4, display: "block" } as const
@@ -34,6 +36,19 @@ export default function FirstVisitPage() {
   }, [supabase, venueSlug])
 
   const dates = useMemo(() => visitDates(), [])
+  const draftKey = `kunjungan:${venueSlug}`
+
+  // Isian yang dibuat sebelum masuk/daftar dikembalikan (hanya di peramban; dihapus setelah terkirim).
+  useEffect(() => {
+    const d = loadDraft<{ kind?: string; date?: string; time?: string; name?: string; wa?: string }>(draftKey)
+    if (!d) return
+    if (d.kind && cfg?.kinds.some((k) => k.value === d.kind)) setKind(d.kind)
+    if (d.date && visitDates().some((x) => x.value === d.date)) setDate(d.date)
+    if (d.time) setTime(d.time)
+    if (d.name) setName(d.name)
+    if (d.wa) setWa(d.wa)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftKey])
   const hours = typeof venue?.operating_hours === "object" ? venue?.operating_hours : null
   const slots = visitSlots(hours?.open, hours?.close)
   const canSubmit = !!kind && !!date && !!time && name.trim().length >= 2 && wa.trim().length >= 9 && !busy
@@ -46,7 +61,12 @@ export default function FirstVisitPage() {
 
   async function submit() {
     if (!canSubmit) return
-    if (!user) { router.push("/login"); return }
+    const { data: auth } = await supabase.auth.getUser()
+    if (!auth.user) {
+      // Masuk baru diminta saat mengirim; isian disimpan dan halaman ini dibuka lagi sesudah masuk atau daftar.
+      saveDraft(draftKey, { kind, date, time, name, wa })
+      router.push(loginUrl(`/venue/${encodeURIComponent(venueSlug)}/kunjungan`)); return
+    }
     setBusy(true); setError("")
     try {
       const res = await fetch("/api/venue/first-visit", {
@@ -55,7 +75,7 @@ export default function FirstVisitPage() {
       })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) { setError(j.error || "Permintaan gagal dikirim, coba lagi"); return }
-      setDoneId(j.conversationId || "ok")
+      clearDraft(draftKey); setDoneId(j.conversationId || "ok")
     } catch { setError("Koneksi bermasalah, coba lagi") } finally { setBusy(false) }
   }
 
@@ -102,14 +122,14 @@ export default function FirstVisitPage() {
 
             <label style={label}>Nomor WhatsApp</label>
             <input value={wa} onChange={(e) => setWa(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="0812xxxxxxx" maxLength={20} style={{ ...field, marginBottom: 6 }} />
-            <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 14 }}>Dipakai untuk konfirmasi kunjungan.</div>
+            <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 14 }}>Dipakai untuk konfirmasi kunjungan.{!user && " Kamu diminta masuk saat mengirim; isianmu tetap tersimpan."}</div>
 
             <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, padding: 10, marginBottom: 12, fontSize: 12, color: C.textSec, lineHeight: 1.5 }}>
               Dengan mengirim, nama dan nomor WhatsApp kamu dibagikan ke {venue?.name || "tempatnya"} untuk keperluan kunjungan ini. Hasilnya (dikonfirmasi, usul waktu lain, atau ditolak) kamu lihat di Stadione dan lewat notifikasi.
             </div>
             {error && <div style={{ color: C.danger, fontSize: 13, marginBottom: 8 }}>{error}</div>}
             <button type="button" disabled={!canSubmit} onClick={submit} style={{ width: "100%", padding: "13px 0", borderRadius: 12, border: "none", background: canSubmit ? C.primary : C.border, color: "#fff", fontSize: 15, fontWeight: 700, cursor: canSubmit ? "pointer" : "not-allowed" }}>
-              {busy ? "Mengirim..." : user ? "Kirim permintaan" : "Masuk untuk mengirim"}
+              {busy ? "Mengirim..." : "Kirim permintaan"}
             </button>
           </>
         )}

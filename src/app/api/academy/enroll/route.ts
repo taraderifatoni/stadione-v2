@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createDokuPayment, getAppPublicUrl } from "@/lib/doku/client"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { getRequestUser } from "@/lib/booking/server-booking"
-import { ageGroupFromBirthDate, validateEnrollInput } from "@/lib/academy-enroll"
+import { ageGroupFromBirthDate, parseAgeRange, validateEnrollInput } from "@/lib/academy-enroll"
 
 /**
  * POST /api/academy/enroll — daftar anak ke program akademi.
@@ -16,24 +16,30 @@ export async function POST(request: NextRequest) {
   try { body = await request.json() } catch { return NextResponse.json({ error: "Invalid JSON" }, { status: 400 }) }
 
   const today = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10)
-  const v = validateEnrollInput(body, today)
-  if (!v.ok) return NextResponse.json({ error: v.error }, { status: 400 })
-  const input = v.value
+  if (typeof body?.programId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.programId)) return NextResponse.json({ error: "Program tidak valid" }, { status: 400 })
   const admin = createAdminClient()
 
   const { data: program } = await admin.from("programs")
-    .select("id, name, price, max_students, is_active, academy_id, academies(venue_id, interest_only, venues(status))")
-    .eq("id", input.programId).maybeSingle()
+    .select("id, name, price, max_students, is_active, academy_id, age_group, academies(venue_id, interest_only, venues(status))")
+    .eq("id", body.programId).maybeSingle()
   if (!program || !program.is_active) return NextResponse.json({ error: "Program tidak tersedia" }, { status: 404 })
   const venueId = (program as any).academies?.venue_id as string | undefined
   if (!venueId) return NextResponse.json({ error: "Akademi tidak valid" }, { status: 404 })
   if ((program as any).academies?.venues?.status !== "active") return NextResponse.json({ error: "Program tidak tersedia" }, { status: 404 })
+
+  // Aturan usia mengikuti rentang program ("11-17+" = 11 tahun ke atas); dicek di server, bukan hanya di formulir.
+  const range = parseAgeRange((program as any).age_group)
+  const interestOnly = !!(program as any).academies?.interest_only
+  const v = validateEnrollInput(body, today, range, { interest: interestOnly })
+  if (!v.ok) return NextResponse.json({ error: v.error }, { status: 400 })
+  const input = v.value
 
   // Akademi yang belum membuka pembayaran online: simpan minat saja, tanpa kursi dan tanpa tagihan.
   if ((program as any).academies?.interest_only) {
     const { error: ie } = await admin.from("academy_interests").insert({
       program_id: program.id, parent_user_id: user.id, child_name: input.childName,
       birth_date: input.birthDate, gender: input.gender, relationship: input.relationship,
+      filler: input.filler, contact_phone: input.contactWhatsapp ?? null, guardian_name: input.guardianName ?? null,
     })
     if (ie && ie.code !== "23505") return NextResponse.json({ error: "Gagal menyimpan pendaftaran minat" }, { status: 500 })
     return NextResponse.json({ success: true, interest: true })
@@ -53,7 +59,7 @@ export async function POST(request: NextRequest) {
   if (!studentId) {
     const { data: s, error: se } = await admin.from("students").insert({
       academy_id: program.academy_id, user_id: null, name: input.childName, birth_date: input.birthDate,
-      gender: input.gender, age_group: ageGroupFromBirthDate(input.birthDate, today), status: "active",
+      gender: input.gender, age_group: ageGroupFromBirthDate(input.birthDate, today, range), status: "active",
     }).select("id").single()
     if (se || !s) return NextResponse.json({ error: "Gagal menyimpan data anak" }, { status: 500 })
     studentId = s.id

@@ -73,7 +73,7 @@ function LoginForm() {
     <div>
       <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontStyle: "italic", fontWeight: 800, textTransform: "uppercase", fontSize: 38, lineHeight: 1, color: "#101010" }}>Masuk untuk lanjut</h1>
       <p style={{ margin: "10px 0 24px", fontSize: 15, color: "#3A3A3E" }}>
-        {hasPick ? "Pilihan lapangan dan jam kamu tetap tersimpan." : "Satu ketukan, langsung pakai."}
+        {hasPick ? "Isian dan pilihan kamu tetap tersimpan, kamu kembali ke halaman tadi." : "Satu ketukan, langsung pakai."}
       </p>
 
       <button type="button" onClick={handleGoogleLogin} disabled={loading} style={{ width: "100%", minHeight: 52, borderRadius: 10, border: "1px solid #C9C8CE", background: "#fff", color: "#101010", fontSize: 16, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, opacity: loading ? 0.6 : 1 }}>
@@ -100,7 +100,7 @@ function LoginForm() {
           </div>
           <button type="submit" disabled={loading} style={{ minHeight: 52, borderRadius: 10, border: "none", background: "#84102D", color: "#fff", fontSize: 16, fontWeight: 700, cursor: "pointer", opacity: loading ? 0.7 : 1 }}>{loading ? "Masuk..." : "Masuk"}</button>
           <div style={{ textAlign: "center", fontSize: 14, color: "#3A3A3E" }}>
-            Belum punya akun? <Link href="/register" style={{ color: "#84102D", fontWeight: 700 }}>Daftar dengan email</Link>
+            Belum punya akun? <Link href={hasPick ? `/register?redirect=${encodeURIComponent(safeNextPath(wanted))}` : "/register"} style={{ color: "#84102D", fontWeight: 700 }}>Daftar dengan email</Link>
           </div>
         </form>
       )}

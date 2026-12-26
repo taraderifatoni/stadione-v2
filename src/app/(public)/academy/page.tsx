@@ -6,9 +6,12 @@ import { createClient } from "@/lib/supabase/client"
 import { ChevronLeft, GraduationCap, X } from "lucide-react"
 import { C } from "@/lib/design"
 import { TopBar } from "@/components/shared/TopBar"
-import { GENDERS, RELATIONSHIPS, ageGroupFromBirthDate } from "@/lib/academy-enroll"
+import { ADULT_AGE, FILLERS, GENDERS, RELATIONSHIPS, ageGroupFromBirthDate, ageOn, birthYears, parseAgeRange } from "@/lib/academy-enroll"
+import { loginUrl } from "@/lib/auth-redirect"
+import { clearDraft, loadDraft, saveDraft } from "@/lib/auth-return"
 
 const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+const DRAFT_KEY = "academy-interest"
 const selectStyle = { width: "100%", padding: "10px 12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.text, fontSize: 14 } as const
 const labelStyle = { fontSize: 12, color: C.textMuted, marginBottom: 4, display: "block" } as const
 
@@ -27,6 +30,9 @@ export default function AcademyPage() {
   const [year, setYear] = useState("")
   const [gender, setGender] = useState("")
   const [relationship, setRelationship] = useState("")
+  const [filler, setFiller] = useState("")
+  const [guardianName, setGuardianName] = useState("")
+  const [contact, setContact] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
 
@@ -40,30 +46,61 @@ export default function AcademyPage() {
 
   useEffect(() => {
     if (!selectedAcademy) return
-    supabase.from("programs").select("*").eq("academy_id", selectedAcademy.id).eq("is_active", true).then(({ data: p }: any) => setPrograms(p || []))
+    supabase.from("programs").select("*").eq("academy_id", selectedAcademy.id).eq("is_active", true).then(({ data: p }: any) => {
+      setPrograms(p || [])
+      // Isian yang dibuat sebelum masuk/daftar dikembalikan (hanya di peramban; dihapus setelah terkirim).
+      const d = loadDraft<any>(DRAFT_KEY)
+      const prog = d && (p || []).find((x: any) => x.id === d.programId)
+      if (prog) {
+        setChildName(d.childName || ""); setDay(d.day || ""); setMonth(d.month || ""); setYear(d.year || "")
+        setGender(d.gender || ""); setRelationship(d.relationship || ""); setFiller(d.filler || "")
+        setGuardianName(d.guardianName || ""); setContact(d.contact || "")
+        setProgram(prog)
+      }
+    })
   }, [selectedAcademy, supabase])
 
   const thisYear = new Date().getFullYear()
+  const today = new Date().toISOString().slice(0, 10)
+  const range = parseAgeRange(program?.age_group)
+  const years = birthYears(range, thisYear)
+  const interestOnly = !!selectedAcademy?.interest_only
   const birthDate = day && month && year ? `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}` : ""
   const dateValid = !!birthDate && !isNaN(Date.parse(birthDate)) && new Date(birthDate).getUTCDate() === Number(day)
-  const group = dateValid ? ageGroupFromBirthDate(birthDate, new Date().toISOString().slice(0, 10)) : null
-  const canSubmit = childName.trim().length >= 2 && dateValid && !!group && !!gender && !!relationship && !busy
+  const group = dateValid ? ageGroupFromBirthDate(birthDate, today, range) : null
+  const age = dateValid ? ageOn(birthDate, today) : null
+  const isPlayer = filler === "pemain"
+  const minorPlayer = isPlayer && age !== null && age < ADULT_AGE
+  const rangeText = range.max === null ? `usia ${range.min} tahun ke atas` : `usia ${range.min}-${range.max} tahun`
+  const waOk = /^(\+?62|0)8[\d\s.-]{7,14}$/.test(contact.trim())
+  const nameLabel = isPlayer ? "Nama lengkap" : "Nama lengkap pemain"
+  const canSubmit = !!filler && childName.trim().length >= 2 && dateValid && !!group && !!gender && !busy
+    && (isPlayer || !!relationship)
+    && (!interestOnly || waOk)
+    && (!minorPlayer || guardianName.trim().length >= 2)
 
   function openRegister(p: any) {
-    if (!user) { router.push("/login"); return }
+    // Formulir bisa diisi tanpa masuk; masuk baru diminta saat mengirim.
     setError(""); setProgram(p)
   }
 
   async function submit() {
     if (!program || !canSubmit) return
+    const { data: auth } = await supabase.auth.getUser()
+    if (!auth.user) {
+      // Simpan isian di peramban, lalu kembali ke halaman ini sesudah masuk atau daftar.
+      saveDraft(DRAFT_KEY, { programId: program.id, childName, day, month, year, gender, relationship, filler, guardianName, contact })
+      router.push(loginUrl("/academy")); return
+    }
     setBusy(true); setError("")
     try {
       const res = await fetch("/api/academy/enroll", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ programId: program.id, childName, birthDate, gender, relationship }),
+        body: JSON.stringify({ programId: program.id, childName, birthDate, gender, filler, relationship: isPlayer ? "pemain" : relationship, contactWhatsapp: contact || undefined, guardianName: minorPlayer ? guardianName : undefined }),
       })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) { setError(j.error || "Pendaftaran gagal, coba lagi"); return }
+      clearDraft(DRAFT_KEY)
       if (j.payment_url) { window.location.href = j.payment_url; return }
       setProgram(null); setMsg(j.interest ? "Minat kamu tercatat. Tim Stadione akan mengabari begitu pendaftaran dibuka." : "Pendaftaran berhasil!")
       setTimeout(() => setMsg(""), j.interest ? 8000 : 4000)
@@ -106,24 +143,43 @@ export default function AcademyPage() {
               <div><div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{selectedAcademy?.interest_only ? "Daftar minat" : "Daftarkan anak"}</div><div style={{ fontSize: 12, color: C.textMuted }}>{program.name}</div></div>
               <X size={20} color={C.text} style={{ cursor: "pointer" }} onClick={() => !busy && setProgram(null)} />
             </div>
-            <label style={labelStyle}>Nama lengkap anak</label>
-            <input value={childName} onChange={e => setChildName(e.target.value)} maxLength={80} placeholder="Sesuai akta / kartu pelajar" style={{ ...selectStyle, marginBottom: 12 }} />
+            <label style={labelStyle}>Siapa yang mengisi?</label>
+            <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+              {FILLERS.map(f => <button key={f.value} type="button" onClick={() => setFiller(f.value)} style={{ flex: 1, padding: "10px 0", borderRadius: 10, border: `1px solid ${filler === f.value ? C.primary : C.border}`, background: filler === f.value ? C.primary : C.surface, color: filler === f.value ? "#fff" : C.text, fontSize: 13, cursor: "pointer" }}>{f.label}</button>)}
+            </div>
+            {filler && <>
+            <label style={labelStyle}>{nameLabel}</label>
+            <input value={childName} onChange={e => setChildName(e.target.value)} maxLength={80} placeholder={isPlayer ? "Sesuai kartu identitas" : "Sesuai akta / kartu pelajar"} style={{ ...selectStyle, marginBottom: 12 }} />
             <label style={labelStyle}>Tanggal lahir</label>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1.4fr", gap: 8, marginBottom: 4 }}>
               <select value={day} onChange={e => setDay(e.target.value)} style={selectStyle}><option value="">Tgl</option>{Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={String(i + 1)}>{i + 1}</option>)}</select>
               <select value={month} onChange={e => setMonth(e.target.value)} style={selectStyle}><option value="">Bulan</option>{MONTHS.map((m, i) => <option key={m} value={String(i + 1)}>{m}</option>)}</select>
-              <select value={year} onChange={e => setYear(e.target.value)} style={selectStyle}><option value="">Tahun</option>{Array.from({ length: 16 }, (_, i) => thisYear - 3 - i).map(y => <option key={y} value={String(y)}>{y}</option>)}</select>
+              <select value={year} onChange={e => setYear(e.target.value)} style={selectStyle}><option value="">Tahun</option>{years.map(y => <option key={y} value={String(y)}>{y}</option>)}</select>
             </div>
-            <div style={{ fontSize: 11, color: birthDate && !group ? C.danger : C.textMuted, marginBottom: 12, minHeight: 14 }}>{birthDate ? (group ? `Kelompok umur ${group}` : "Tanggal tidak valid atau usia di luar 3-18 tahun") : ""}</div>
+            <div style={{ fontSize: 11, color: birthDate && !group ? C.danger : C.textMuted, marginBottom: 12, minHeight: 14 }}>{birthDate ? (group ? `Kelompok umur ${group}` : `Program ini untuk ${rangeText}`) : `Program ini untuk ${rangeText}`}</div>
             <label style={labelStyle}>Jenis kelamin</label>
             <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
               {GENDERS.map(g => <button key={g.value} type="button" onClick={() => setGender(g.value)} style={{ flex: 1, padding: "10px 0", borderRadius: 10, border: `1px solid ${gender === g.value ? C.primary : C.border}`, background: gender === g.value ? C.primary : C.surface, color: gender === g.value ? "#fff" : C.text, fontSize: 13, cursor: "pointer" }}>{g.label}</button>)}
             </div>
-            <label style={labelStyle}>Anda adalah</label>
-            <select value={relationship} onChange={e => setRelationship(e.target.value)} style={{ ...selectStyle, marginBottom: 12 }}><option value="">Pilih</option>{RELATIONSHIPS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}</select>
+            {!isPlayer && <>
+              <label style={labelStyle}>Kamu adalah</label>
+              <select value={relationship} onChange={e => setRelationship(e.target.value)} style={{ ...selectStyle, marginBottom: 12 }}><option value="">Pilih</option>{RELATIONSHIPS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}</select>
+            </>}
+            {minorPlayer && <>
+              <label style={labelStyle}>Nama orang tua / wali</label>
+              <input value={guardianName} onChange={e => setGuardianName(e.target.value)} maxLength={80} style={{ ...selectStyle, marginBottom: 12 }} />
+            </>}
+            {(interestOnly || minorPlayer) && <>
+              <label style={labelStyle}>{minorPlayer ? "Nomor WhatsApp orang tua / wali" : "Nomor WhatsApp kamu"}</label>
+              <input value={contact} onChange={e => setContact(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="0812xxxxxxx" maxLength={20} style={{ ...selectStyle, marginBottom: 6 }} />
+              <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 12 }}>
+                {minorPlayer ? "Pemain di bawah 18 tahun boleh mendaftar minat sendiri. Pendaftaran berbayar nanti perlu persetujuan orang tua / wali." : "Dipakai akademi untuk mengabari kamu."}
+              </div>
+            </>}
+            </>}
             {error && <div style={{ color: C.danger, fontSize: 13, marginBottom: 8 }}>{error}</div>}
             <button disabled={!canSubmit} onClick={submit} style={{ width: "100%", padding: "13px 0", borderRadius: 12, border: "none", background: canSubmit ? C.primary : C.border, color: "#fff", fontSize: 15, fontWeight: 700, cursor: canSubmit ? "pointer" : "not-allowed" }}>
-              {busy ? "Memproses..." : selectedAcademy?.interest_only ? "Kirim minat" : program.price > 0 ? `Lanjut bayar Rp ${Number(program.price).toLocaleString("id-ID")}` : "Daftar gratis"}
+              {busy ? "Memproses..." : !user ? "Lanjut (masuk dulu)" : selectedAcademy?.interest_only ? "Kirim minat" : program.price > 0 ? `Lanjut bayar Rp ${Number(program.price).toLocaleString("id-ID")}` : "Daftar gratis"}
             </button>
           </div>
         </div>
