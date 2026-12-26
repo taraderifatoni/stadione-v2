@@ -32,7 +32,7 @@ export default function AcademyPage() {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }: any) => setUser(data.user || null))
-    supabase.from("academies").select("*, venues(name)").limit(20).then(({ data: a }: any) => {
+    supabase.from("academies").select("*, venues!inner(name, status)").eq("venues.status", "active").limit(20).then(({ data: a }: any) => {
       setAcademies(a || [])
       if (a?.length) setSelectedAcademy((cur: any) => cur || a[0])
     })
@@ -65,8 +65,8 @@ export default function AcademyPage() {
       const j = await res.json().catch(() => ({}))
       if (!res.ok) { setError(j.error || "Pendaftaran gagal, coba lagi"); return }
       if (j.payment_url) { window.location.href = j.payment_url; return }
-      setProgram(null); setMsg("Pendaftaran berhasil!")
-      setTimeout(() => setMsg(""), 4000)
+      setProgram(null); setMsg(j.interest ? "Minat Anda tercatat. Tim akademi akan menghubungi Anda untuk detail program dan biaya." : "Pendaftaran berhasil!")
+      setTimeout(() => setMsg(""), j.interest ? 8000 : 4000)
     } catch { setError("Koneksi bermasalah, coba lagi") } finally { setBusy(false) }
   }
 
@@ -88,13 +88,13 @@ export default function AcademyPage() {
           : programs.map((p: any) => (
             <div key={p.id} style={{ background: C.surface, borderRadius: 14, padding: 16, border: `1px solid ${C.border}`, marginBottom: 10 }}>
               <div style={{ fontSize: 15, fontWeight: 600, color: C.text }}>{p.name}</div>
-              <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>{p.age_group ? `Usia ${p.age_group}` : "Semua usia"} · {p.billing_cycle === "quarterly" ? "per 3 bulan" : p.billing_cycle === "semester" ? "per semester" : "per bulan"}</div>
+              <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>{p.age_group ? `Usia ${p.age_group}` : "Semua usia"}{selectedAcademy?.interest_only ? "" : ` · ${p.billing_cycle === "quarterly" ? "per 3 bulan" : p.billing_cycle === "semester" ? "per semester" : "per bulan"}`}</div>
               {p.description && <div style={{ fontSize: 12, color: C.textMuted, marginTop: 4 }}>{p.description}</div>}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 4 }}><GraduationCap size={13} color={C.textMuted} /><span style={{ fontSize: 12, color: C.textMuted }}>{p.max_students ? `Maks. ${p.max_students} siswa` : "Kuota terbuka"}</span></div>
-                <span style={{ fontSize: 14, fontWeight: 600, color: C.accent }}>{p.price > 0 ? `Rp ${Number(p.price).toLocaleString("id-ID")}` : "Gratis"}</span>
+                <span style={{ fontSize: 14, fontWeight: 600, color: C.accent }}>{selectedAcademy?.interest_only ? "Biaya dari akademi" : p.price > 0 ? `Rp ${Number(p.price).toLocaleString("id-ID")}` : "Gratis"}</span>
               </div>
-              <button onClick={() => openRegister(p)} style={{ marginTop: 12, width: "100%", padding: "11px 0", borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>Daftarkan anak</button>
+              <button onClick={() => openRegister(p)} style={{ marginTop: 12, width: "100%", padding: "11px 0", borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{selectedAcademy?.interest_only ? "Daftar minat" : "Daftarkan anak"}</button>
             </div>
           )))}
       </div>
@@ -103,7 +103,7 @@ export default function AcademyPage() {
         <div style={{ position: "fixed", inset: "0 0 var(--app-nav-h, 0px) 0", background: "rgba(0,0,0,.6)", zIndex: 100, display: "flex", alignItems: "flex-end", justifyContent: "center" }} onClick={() => !busy && setProgram(null)}>
           <div onClick={e => e.stopPropagation()} style={{ background: C.bg, width: "100%", maxWidth: 480, borderRadius: "18px 18px 0 0", padding: 16, maxHeight: "90vh", overflowY: "auto" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <div><div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>Daftarkan anak</div><div style={{ fontSize: 12, color: C.textMuted }}>{program.name}</div></div>
+              <div><div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{selectedAcademy?.interest_only ? "Daftar minat" : "Daftarkan anak"}</div><div style={{ fontSize: 12, color: C.textMuted }}>{program.name}</div></div>
               <X size={20} color={C.text} style={{ cursor: "pointer" }} onClick={() => !busy && setProgram(null)} />
             </div>
             <label style={labelStyle}>Nama lengkap anak</label>
@@ -123,7 +123,7 @@ export default function AcademyPage() {
             <select value={relationship} onChange={e => setRelationship(e.target.value)} style={{ ...selectStyle, marginBottom: 12 }}><option value="">Pilih</option>{RELATIONSHIPS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}</select>
             {error && <div style={{ color: C.danger, fontSize: 13, marginBottom: 8 }}>{error}</div>}
             <button disabled={!canSubmit} onClick={submit} style={{ width: "100%", padding: "13px 0", borderRadius: 12, border: "none", background: canSubmit ? C.primary : C.border, color: "#fff", fontSize: 15, fontWeight: 700, cursor: canSubmit ? "pointer" : "not-allowed" }}>
-              {busy ? "Memproses..." : program.price > 0 ? `Lanjut bayar Rp ${Number(program.price).toLocaleString("id-ID")}` : "Daftar gratis"}
+              {busy ? "Memproses..." : selectedAcademy?.interest_only ? "Kirim minat" : program.price > 0 ? `Lanjut bayar Rp ${Number(program.price).toLocaleString("id-ID")}` : "Daftar gratis"}
             </button>
           </div>
         </div>
