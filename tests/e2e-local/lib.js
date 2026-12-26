@@ -8,4 +8,4 @@ async function call(who,method,path,body){const h={cookie:cookie(who),origin:BAS
  const r=await fetch(BASE+path,{method,headers:h,body:body?JSON.stringify(body):undefined});let j;const t=await r.text();try{j=JSON.parse(t)}catch{j={raw:t.slice(0,200)}}return {status:r.status,...j}}
 const sql=q=>{try{return execSync(`psql -h /tmp -p 5544 -U pgt -At e2e -c "${q.replace(/"/g,'\\"')}"`,{stdio:['ignore','pipe','pipe']}).toString().trim()}catch(e){console.log('SQL ERR',String(e.stderr).slice(0,300));return ''}};
 let pass=0,fail=0;const ok=(c,m)=>{if(c){pass++;console.log('ok',m)}else{fail++;console.log('GAGAL',m)}};
-module.exports={call,sql,ok,res:()=>({pass,fail})};
+module.exports={cookie,call,sql,ok,res:()=>({pass,fail})};

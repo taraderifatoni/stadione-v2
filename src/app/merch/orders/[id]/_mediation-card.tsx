@@ -20,7 +20,23 @@ export function MediationCard({ orderId }: { orderId: string }) {
   useEffect(() => { void load() }, [load])
   if (!info) return null
   const active = (info.mediations || []).find((m: any) => ["requested", "scheduled"].includes(m.status))
-  if (!active && !info.can_open) return null
+  const rp = info.reprint && info.reprint.status !== "delivered" ? info.reprint : null
+  if (!active && !info.can_open && !rp) return null
+  async function received() {
+    setBusy(true); setMsg("")
+    const r = await api(`/api/merch/orders/${orderId}/mediation`, { method: "POST", body: JSON.stringify({ action: "reprint_delivered" }) })
+    setBusy(false)
+    if (!r.ok) { setMsg((r as any).error || "Gagal menyimpan"); return }
+    await load()
+  }
+  if (rp) return (
+    <div className="m-card m-stack">
+      <strong>Cetak ulang gratis untuk pesananmu</strong>
+      <p className="m-small m-muted">{rp.status === "requested" ? "Mitra akan segera mencetak ulang tanpa biaya tambahan." : rp.status === "making" ? "Mitra sedang mencetak ulang pesananmu." : "Cetak ulang sudah dikirim. Konfirmasi bila barang sudah kamu terima."}</p>
+      {msg && <p className="m-small" role="alert">{msg}</p>}
+      {rp.status === "shipped" && <button type="button" className="m-btn m-btn-primary" disabled={busy} onClick={received}>Barang sudah saya terima</button>}
+    </div>
+  )
 
   async function submit() {
     setBusy(true); setMsg("")

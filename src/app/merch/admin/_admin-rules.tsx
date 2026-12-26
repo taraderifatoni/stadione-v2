@@ -31,6 +31,16 @@ export function AdminRules({ data, act, busy, canEdit }: { data: any; act: Act; 
                 <button type="button" className="m-btn m-btn-primary" disabled={!!busy || !(links[m.id] ?? m.meeting_url)} onClick={() => act({ action: "mediation_schedule", id: m.id, url: links[m.id] ?? m.meeting_url }, "Tautan dikirim lewat email.", `md:${m.id}`)}>{m.status === "scheduled" ? "Kirim ulang" : "Kirim tautan"}</button>
               </div>
             )}
+            {canEdit && m.status === "scheduled" && (
+              <div className="m-stack" style={{ gap: 6 }}>
+                <span className="m-small m-muted">Setelah rapat, putuskan hasilnya. Bila salah mitra, cetak ulang gratis dibuat dan pencairan mitra ditahan.</span>
+                <div className="m-row" style={{ gap: 6, flexWrap: "wrap" }}>
+                  <button type="button" className="m-btn m-btn-primary" disabled={!!busy} onClick={() => act({ action: "mediation_decide", id: m.id, outcome: "partner_fault" }, "Cetak ulang gratis dibuat.", `mdd:${m.id}`)}>Salah mitra: cetak ulang gratis</button>
+                  <button type="button" className="m-btn" disabled={!!busy} onClick={() => act({ action: "mediation_decide", id: m.id, outcome: "buyer_fault" }, "Hasil disimpan.", `mdd:${m.id}`)}>Salah pembeli</button>
+                  <button type="button" className="m-btn" disabled={!!busy} onClick={() => act({ action: "mediation_decide", id: m.id, outcome: "no_issue" }, "Hasil disimpan.", `mdd:${m.id}`)}>Tidak ada masalah</button>
+                </div>
+              </div>
+            )}
           </div>
         ))}
       </div>

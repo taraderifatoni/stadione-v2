@@ -241,3 +241,29 @@ export function PartnerPrices({ services, prices, markupPct, refPrices, vendorId
     </div>
   )
 }
+
+const REPRINT_STEP: Record<string, { to: string; label: string; hint: string }> = {
+  requested: { to: "making", label: "Mulai cetak ulang", hint: "Hasil mediasi: kesalahan ada di produksi. Cetak ulang tanpa biaya tambahan." },
+  making: { to: "shipped", label: "Tandai sudah dikirim", hint: "Sedang dicetak ulang." },
+  shipped: { to: "", label: "", hint: "Menunggu pembeli mengonfirmasi barang diterima. Pencairan dilepas setelah itu." },
+}
+/** Cetak ulang gratis dari hasil mediasi. */
+export function PartnerReprints({ reprints, vendorId, act, busy }: {
+  reprints: any[]; vendorId: string; act: (body: Record<string, unknown>, okText: string, key?: string) => Promise<any>; busy: string
+}) {
+  if (!reprints.length) return null
+  return (
+    <div className="m-card m-stack" style={{ marginBottom: 12 }}>
+      <h2 className="m-h3" style={{ margin: 0 }}>Cetak ulang gratis ({reprints.length})</h2>
+      {reprints.map(r => {
+        const st = REPRINT_STEP[r.status]
+        return (
+          <div key={r.id} className="m-row-between" style={{ gap: 8, flexWrap: "wrap", borderTop: "1px solid #ddd", paddingTop: 8 }}>
+            <div><strong>#{String(r.order_id).slice(0, 8)}</strong><div className="m-small m-muted">{st?.hint}{r.note ? ` Catatan: ${r.note}` : ""}</div></div>
+            {st?.to && <button type="button" className="m-btn m-btn-primary" disabled={!!busy} onClick={() => act({ action: "reprint_advance", vendorId, id: r.id, to: st.to }, "Status cetak ulang diperbarui.", `rp:${r.id}`)}>{st.label}</button>}
+          </div>
+        )
+      })}
+    </div>
+  )
+}

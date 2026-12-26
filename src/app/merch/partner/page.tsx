@@ -6,7 +6,7 @@ import { MOTIF_NAMES, PRODUCTS } from "@/lib/merch/catalog"
 import { PROVINCES, REGENCIES } from "@/lib/indonesia-regions"
 import PayoutForm from "@/components/partner/PayoutForm"
 import { OrderChat } from "../_order-chat"
-import { DecisionCard, DelayNotice, NegotiationInbox, PartnerPrices, ScheduleSettings } from "./_partner-flow-ui"
+import { DecisionCard, DelayNotice, NegotiationInbox, PartnerPrices, PartnerReprints, ScheduleSettings } from "./_partner-flow-ui"
 import { buildVendorChecklist } from "@/lib/partner/checklist"
 import { roundToStep, sanitizeSlug, slugify, suggestSku } from "@/lib/merch/form-helpers"
 import {
@@ -453,6 +453,7 @@ export default function PartnerPage() {
 
           {tab === "layanan" && vendor && (isOwner || canOps) && (
             <>
+              <PartnerReprints reprints={data?.reprints || []} vendorId={vendorId} act={act} busy={busy} />
               <PartnerPrices services={services} prices={data?.partnerPrices || []} markupPct={Number(data?.markupPct ?? 15)} refPrices={data?.refPrices || {}} vendorId={vendorId} act={act} busy={busy} />
               <ScheduleSettings vendor={vendor} services={services} vendorId={vendorId} act={act} busy={busy} />
             </>
