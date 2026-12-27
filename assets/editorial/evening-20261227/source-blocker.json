@@ -1,0 +1,282 @@
+{
+  "checked_at": "2026-12-27T12:01:32.307Z",
+  "phase": "BLOCKED_FOOTAGE_VERIFICATION",
+  "failure": {
+    "stage": "FOOTAGE_SOURCE_ACCESS_AND_MEDIA_RIGHTS",
+    "reason": "Three public YouTube source pages from three creators redirected to Google unusual-traffic verification. Actual footage/audio/context could not be inspected. API metadata uses standard YouTube license; redistribution and sound permissions remain unverified. No challenge bypass or download; no carousel fallback produced.",
+    "attempts": [
+      {
+        "page_url": "https://www.youtube.com/watch?v=kWeG5hBWVNA",
+        "creator": "Indosiar",
+        "checked_at": "2026-12-27T12:00:04.112Z",
+        "result": "NOT_ACCESSIBLE",
+        "metadata": {
+          "published_at": "2026-12-26T12:30:09Z",
+          "license": "youtube",
+          "embeddable": true,
+          "duration_seconds": 175,
+          "title": "Bali United FC vs Persebaya Surabaya - Highlights | BRI Super League 2026/27"
+        },
+        "rights_status": "PERMISSION_UNCONFIRMED",
+        "audio_status": "AUDIO_UNCLEARED",
+        "proof": {
+          "kind": "BROWSER_ANTI_BOT_PAGE",
+          "summary": "Chromium redirected to unusual-traffic verification; source-indosiar-video/browser-cdp-private.json retained privately."
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=mYSbYbqBg6Q",
+        "creator": "Official Bali United",
+        "checked_at": "2026-12-27T12:00:20.329Z",
+        "result": "NOT_ACCESSIBLE",
+        "metadata": {
+          "published_at": "2026-12-26T12:19:14Z",
+          "license": "youtube",
+          "embeddable": true,
+          "duration_seconds": 180,
+          "title": "[HIGHLIGHT] Bali United FC vs Persebaya | Goal Skill Save"
+        },
+        "rights_status": "PERMISSION_UNCONFIRMED",
+        "audio_status": "AUDIO_UNCLEARED",
+        "proof": {
+          "kind": "BROWSER_ANTI_BOT_PAGE",
+          "summary": "Chromium redirected to unusual-traffic verification; source-bali-video/browser-cdp-private.json retained privately."
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=G9V7dTgVV0Y",
+        "creator": "Official Persebaya",
+        "checked_at": "2026-12-27T11:59:50.768Z",
+        "result": "NOT_ACCESSIBLE",
+        "metadata": {
+          "published_at": "2026-12-26T14:49:39Z",
+          "license": "youtube",
+          "embeddable": true,
+          "duration_seconds": 139,
+          "title": "MATCH HIGHLIGHT | BALI UNITED FC 4 - 0 PERSEBAYA"
+        },
+        "rights_status": "PERMISSION_UNCONFIRMED",
+        "audio_status": "AUDIO_UNCLEARED",
+        "proof": {
+          "kind": "BROWSER_ANTI_BOT_PAGE",
+          "summary": "Chromium redirected to unusual-traffic verification; source-persebaya-video/browser-cdp-private.json retained privately."
+        }
+      }
+    ]
+  },
+  "base_commit": "40040496a5d70ed8e25492ab7879088244103dcf",
+  "window_utc": {
+    "start": "2026-12-27T12:01:26.858Z",
+    "end": "2026-12-27T14:01:26.858Z"
+  },
+  "target": {
+    "id": "5409318d-f28c-4e71-8721-9583a8a1f787",
+    "status": "DRAFT",
+    "format": "REEL",
+    "plan_key": "2026-12-27:match-pm",
+    "pillar": "Sepak Bola Indonesia",
+    "scheduled_at": "2026-12-27T13:00:00+00:00",
+    "time_wib": "27 Desember 2026 20.00 WIB",
+    "parent_id": null,
+    "archived_at": null,
+    "tombstone": null,
+    "attempts": 0
+  },
+  "calendar": {
+    "weekly_limit": 12,
+    "current_week_published_scheduled_routine": 0,
+    "allowed_sunday_clocks_wib": [
+      "08:00",
+      "20:00"
+    ],
+    "serial_framework": "Setelah Peluit",
+    "existing_pillar_preserved": "Sepak Bola Indonesia",
+    "illustration_required": false,
+    "note": "Existing Indonesian football pillar and REEL format retained. Serial is a framework; no fabricated community quote, permission or match fact."
+  },
+  "research": {
+    "pool_date": "2026-12-27",
+    "pool_fetched_at": "2026-12-27T11:58:17.476Z",
+    "pillar": "Sepak Bola Indonesia",
+    "source_groups": {
+      "google_trends_trending_now": {
+        "cached": true,
+        "discovered": 12,
+        "eligible": 2
+      },
+      "google_news": {
+        "cached": true,
+        "discovered": 15,
+        "eligible": 3
+      },
+      "bing_videos": {
+        "cached": true,
+        "discovered": 20,
+        "eligible": 0
+      }
+    },
+    "video_queries": [
+      "Persija|Persib|Persebaya|PSS Sleman|Timnas Indonesia|Maarten Paes|pemain Timnas Indonesia di luar negeri",
+      "Bali United Persebaya"
+    ],
+    "video_providers": [
+      "YOUTUBE_DATA_API",
+      "YOUTUBE_DATA_API"
+    ],
+    "candidate_counts": [
+      14,
+      20
+    ],
+    "actual_source_pages_attempted": 3,
+    "full_reporting_sources_read": 2,
+    "primary_reporting_read": true,
+    "full_source_pages": [
+      {
+        "url": "https://lenteratoday.com/post/item/242786/Liga-1-Indonesia-Persebaya-Kalah-0-4-dari-Bali-United-dengan-Dua-Pemain-Dikartu-Merah",
+        "role": "Lentera secondary match report",
+        "body_lines": [
+          26,
+          62
+        ],
+        "checked_at": "2026-12-27T11:59:18.073Z",
+        "characters": 4379,
+        "lines": 97,
+        "body_sha256": "c299fe9d57e5d48310e64ae4d4b7d0ac47db02d247d06bc95bd3313ca453c734"
+      },
+      {
+        "url": "https://www.persebaya.id/r/4373/pulang-dengan-kekalahan-telak",
+        "role": "Persebaya primary match report",
+        "body_lines": [
+          13,
+          31
+        ],
+        "checked_at": "2026-12-27T12:00:34.204Z",
+        "characters": 4120,
+        "lines": 83,
+        "body_sha256": "691602497b00ab3dc129568c2f540dcc3ba6ee7510528a51acdbd35573d373a2"
+      }
+    ],
+    "source_independence_limit": "Lentera and Persebaya are separate publishers. Lentera credits Suara Surabaya; original not read or counted as third source.",
+    "timing_limit": "Reports differ on minutes of Walber/Risto chances; exact action timing not video-verified.",
+    "fact_verification": "POSTMATCH_REPORTS_READ; date26December,4-0 and9players agree; exact action timing, referee reasons and tactical causality not verified by video; held before canonical article",
+    "rights_review": "Standard YouTube license is not evidence of Stadione redistribution permission; audio not auditioned or cleared",
+    "candidate_topic": "Bali United Persebaya postmatch reports agree4-0 and9players; exact action timing, referee reasons and causal interpretation not video-verified",
+    "cms_candidate_title_matches": [],
+    "instagram_duplicates": {
+      "checked_at": "2026-12-27T12:01:29.868Z",
+      "http": 200,
+      "inspected_count": 100,
+      "scope": "At most100 recent Instagram media; only candidate topic terms, not completed event identity or semantic duplicate review",
+      "matching_recent_ids": [],
+      "error": null
+    },
+    "fallback_carousel": false,
+    "narration_or_illustration_input_prepared": false
+  },
+  "runtime": {
+    "active_root": "/opt/stadione-releases/6f31711",
+    "missing_paths": [],
+    "publisher_timer": {
+      "LastTriggerUSec": "Sun 2026-12-27 12:01:06 UTC",
+      "ActiveState": "active",
+      "SubState": "waiting"
+    },
+    "publisher_service": {
+      "Result": "success",
+      "ExecMainExitTimestamp": "Sun 2026-12-27 12:01:06 UTC",
+      "ExecMainStatus": "0"
+    },
+    "note": "Runtime and source pool available. Service exit status does not establish target publication."
+  },
+  "references": {
+    "entries": 74,
+    "latest_read_at": "2026-12-27T00:53:55.000Z",
+    "age_hours": 11.12551611111111,
+    "fresh_at_check": true,
+    "fresh_at_slot": true,
+    "expires_at": "2026-12-28T12:53:55.000Z",
+    "sha256": "7fb995e77d84c2973aea5453a5dd84b19d772ef28f821ac79e8ad454dc403023",
+    "runtime_identical_committed": true,
+    "issues": [],
+    "active_consumer_verified": true,
+    "active_reader_journal_identical": true,
+    "writer_brief_news_ids": [
+      "goal-20261226-spalletti-postmatch-interview-news",
+      "goal-20261224-flick-postmatch-quote-led-news",
+      "goal-20261222-concussion-substitution-rule-explainer-news"
+    ]
+  },
+  "instagram_readonly": {
+    "checked_at": "2026-12-27T12:01:26.964Z",
+    "account": "stadione.id",
+    "http": 200,
+    "media_count": 5,
+    "latest": [
+      {
+        "id": "18357181528253619",
+        "published_at": "2026-12-27T12:00:44+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 0,
+          "reach": 0,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18105772469460211",
+        "published_at": "2026-12-26T12:01:30+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 136,
+          "reach": 111,
+          "likes": 2,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 3
+        },
+        "unavailable": null
+      },
+      {
+        "id": "18178709041510001",
+        "published_at": "2026-12-25T12:01:42+0000",
+        "format": "REELS",
+        "http": 200,
+        "metrics": {
+          "views": 130,
+          "reach": 108,
+          "likes": 3,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 3
+        },
+        "unavailable": null
+      }
+    ],
+    "error": null,
+    "count_scope": "At most five latest items; not total account media count"
+  },
+  "verification": {
+    "cms_rows": 389,
+    "all_cms_rows_identical": true,
+    "target_attempts_identical": true,
+    "cms_mutations": 0,
+    "render": "NOT_RUN",
+    "audio": "NOT_PRODUCED_OR_AUDITIONED",
+    "article_pair": "NOT_CREATED",
+    "publication": "NOT_ATTEMPTED",
+    "production_idempotence": "NOT_RUN; no production call and CMS/attempts unchanged",
+    "target_metrics": null,
+    "metric_limit": "Actual historical Instagram snapshots have differing ages; unavailable is not zero. No24h/7d, retention or nonfollower assumptions."
+  },
+  "protected": "No edits to13WIB/additional/SCHEDULED/PUBLISHED/archive/tombstone/other drafts; no slot creation or rescheduling, renderer/credential/code/symlink/service changes or restart.",
+  "remaining": "Obtain accessible, fact-checked sources and explicitly permitted footage/audio or licensed original narration before producing a still-eligible slot; do not resurrect elapsed slots."
+}
