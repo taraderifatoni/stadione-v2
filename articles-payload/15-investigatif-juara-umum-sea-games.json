@@ -17,7 +17,7 @@
    },
    {
     "heading": "Tangga yang terus naik",
-    "text": "Pada 2017, Indonesia meraih 38 emas dan finis kelima. Dua tahun kemudian jumlahnya naik menjadi 72 emas dan peringkat keempat. Pada 2021 Indonesia mengumpulkan 69 emas dan naik ke peringkat ketiga, bertahan di peringkat itu pada 2023 dengan 87 emas, lalu mencapai peringkat kedua pada 2025 dengan 91 emas. Dari 38 menjadi 91, tambahannya 53 emas. Di tabel di bawah, kita bisa melihatnya berdampingan dengan emas milik juara umum setiap edisi.",
+    "text": "Pada 2017, Indonesia meraih 38 emas dan finis kelima. Dua tahun kemudian jumlahnya naik menjadi 72 emas dan peringkat keempat. Pada 2021 Indonesia mengumpulkan 69 emas dan naik ke peringkat ketiga, bertahan di peringkat itu pada 2023 dengan 87 emas, lalu mencapai peringkat kedua pada 2025 dengan 91 emas. Dari 38 menjadi 91, tambahannya 53 emas. Tabel di bawah merangkumnya dari edisi ke edisi.",
     "source_ids": [
      "s3",
      "s4",
@@ -26,50 +26,44 @@
      "s8"
     ],
     "table": {
-     "caption": "Emas Indonesia dan emas juara umum, 2017 sampai 2025",
+     "caption": "Emas dan peringkat Indonesia, 2017 sampai 2025",
      "header": [
       "Edisi",
       "Emas Indonesia",
-      "Peringkat",
-      "Emas juara umum"
+      "Peringkat"
      ],
      "rows": [
       [
        "2017",
        "38",
-       "5",
-       "145"
+       "5"
       ],
       [
        "2019",
        "72",
-       "4",
-       "149"
+       "4"
       ],
       [
        "2021",
        "69",
-       "3",
-       "205"
+       "3"
       ],
       [
        "2023",
        "87",
-       "3",
-       "136"
+       "3"
       ],
       [
        "2025",
        "91",
-       "2",
-       "233"
+       "2"
       ]
      ]
     }
    },
    {
     "heading": "Juara umum bukan sekadar yang terbaik",
-    "text": "Kolom paling kanan di tabel itu menyimpan petunjuk. Pada 2017, 2019, 2021, dan 2025, juara umum adalah tuan rumah: Malaysia dengan 145 emas, Filipina dengan 149 emas, Vietnam dengan 205 emas, dan Thailand dengan 233 emas. Jumlah emas juara umum pun melonjak dari 145 menjadi 233. Indonesia sendiri terakhir juara umum sebagai tuan rumah pada 2011 dengan 182 emas, dan di luar kandang terakhir pada 1993.",
+    "text": "Ada petunjuk di balik tabel itu. Pada 2017, 2019, 2021, dan 2025, juara umum adalah tuan rumah: Malaysia, Filipina, Vietnam dengan 205 emas, dan Thailand dengan 233 emas. Jumlah emas juara umum pun melonjak dari 205 pada 2021 menjadi 233 pada 2025. Indonesia sendiri terakhir juara umum sebagai tuan rumah pada 2011 dengan 182 emas, dan di luar kandang terakhir pada 1993.",
     "source_ids": [
      "s1",
      "s2",
