@@ -1,0 +1,34 @@
+{
+  "10-recap-2026.json": {
+    "dry_run": true,
+    "saved": false,
+    "issues": [
+      "Paragraf 1: wajib merujuk sumber yang valid.",
+      "Paragraf 2: wajib merujuk sumber yang valid.",
+      "Paragraf 3: wajib merujuk sumber yang valid.",
+      "Paragraf 4: wajib merujuk sumber yang valid.",
+      "Paragraf 5: wajib merujuk sumber yang valid.",
+      "Paragraf 6: wajib merujuk sumber yang valid.",
+      "Paragraf 7: wajib merujuk sumber yang valid.",
+      "Paragraf 8: wajib merujuk sumber yang valid.",
+      "Paragraf 9: wajib merujuk sumber yang valid.",
+      "Paragraf 10: wajib merujuk sumber yang valid.",
+      "Paragraf 11: wajib merujuk sumber yang valid.",
+      "Isi artikel harus bertumpu pada dua sumber independen.",
+      "Artikel mendalam harus benar-benar merujuk minimal tiga sumber.",
+      "Perhitungan 1 (Lama Knicks menunggu gelar NBA (tahun)): input a tanpa sumber valid.",
+      "Perhitungan 1 (Lama Knicks menunggu gelar NBA (tahun)): input b tanpa sumber valid.",
+      "Perhitungan 1 (Lama Knicks menunggu gelar NBA (tahun)): variabel a tidak ada di inputs.",
+      "Perhitungan 2 (Selisih emas Asian Games 2026 dari target): input a tanpa sumber valid.",
+      "Perhitungan 2 (Selisih emas Asian Games 2026 dari target): input b tanpa sumber valid.",
+      "Perhitungan 2 (Selisih emas Asian Games 2026 dari target): variabel a tidak ada di inputs.",
+      "Perhitungan 3 (Penurunan emas Asian Games dibanding Hangzhou): input a tanpa sumber valid.",
+      "Perhitungan 3 (Penurunan emas Asian Games dibanding Hangzhou): input b tanpa sumber valid.",
+      "Perhitungan 3 (Penurunan emas Asian Games dibanding Hangzhou): variabel a tidak ada di inputs.",
+      "Perhitungan 4 (Lama Villa menunggu trofi (tahun)): input a tanpa sumber valid.",
+      "Perhitungan 4 (Lama Villa menunggu trofi (tahun)): input b tanpa sumber valid.",
+      "Perhitungan 4 (Lama Villa menunggu trofi (tahun)): variabel a tidak ada di inputs.",
+      "Sumber tidak bisa dibaca/diizinkan: https://www.aljazeera.com/sports/2026/5/20/top-five-factors-behind-arsenals-first-premier-league-title-in-22-years, https://www.aljazeera.com/amp/sports/2026/5/21/2118, https://www.rte.ie/sport/soccer/2026/0520/1574268-aston-villa-cruise-to-europa-league-final-triumph/, https://aljazeera.com/sports/2026/6/14/knicks-vs-spurs-new-york-san-antonio-nba-finals-game-5, https://abc7.com/post/new-york-knicks-win-first-nba-title-1973-94-90-victory-san-antonio-spurs-game-5/19292501/, https://abc7news.com/amp/post/spain-wins-world-cup-beating-argentina-1-0-ferran-torres-goal-extra-time/19540044/, https://www.nbcnewyork.com/world-cup/spain-argentina-final-messi-yamal-score/6527556/, https://megapolitan.antaranews.com/berita/531320/persib-hattrik-juara-liga-1-borneo-runner-up-meski-menang-telak-7-1"
+    ]
+  }
+}
