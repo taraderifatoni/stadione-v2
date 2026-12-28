@@ -1,0 +1,15 @@
+{
+  "10-recap-2026.json": {
+    "dry_run": true,
+    "saved": false,
+    "issues": [
+      "Paragraf 4: wajib merujuk sumber yang valid.",
+      "Paragraf 5: wajib merujuk sumber yang valid.",
+      "Paragraf 6: wajib merujuk sumber yang valid.",
+      "Paragraf 7: wajib merujuk sumber yang valid.",
+      "Paragraf 10: wajib merujuk sumber yang valid.",
+      "Perhitungan 2 (Selisih emas Asian Games 2026 dari target): nilai 4 untuk b tidak ditemukan pada sumber s13.",
+      "Sumber tidak bisa dibaca/diizinkan: https://nba.com/news/how-the-knicks-won-the-2026-nba-championship, https://en.wikipedia.org/wiki/2026_FIFA_World_Cup"
+    ]
+  }
+}
