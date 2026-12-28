@@ -1,0 +1,147 @@
+{
+  "checked_at": "2026-12-28T12:07:03.825Z",
+  "state": "BLOCKED",
+  "stage": "NARRATION_PREFLIGHT",
+  "reason_code": "NARRATION_PROVIDER_MISSING",
+  "reason": "Production preflight finds no configured OpenAI narration provider. No licensed scene recording is bound to this target. Provider configuration or authorized scene recordings must be verified before production.",
+  "target": {
+    "id": "3347d361-e883-45ab-8baa-5e3321e52160",
+    "plan_key": "2026-12-28:mon-pm",
+    "title": "Tarkam of the week — 28/12/2026",
+    "status": "DRAFT",
+    "format": "REEL",
+    "pillar": "Tarkam & Komunitas",
+    "scheduled_at": "2026-12-28T13:00:00+00:00",
+    "time_wib": "28 Desember 2026 20.00 WIB",
+    "origin": "WEEKLY_MATRIX_AUTO",
+    "parent_id": null,
+    "assets": 0,
+    "attempts": 0,
+    "archived_at": null,
+    "tombstone": null
+  },
+  "scope": {
+    "window_start": "2026-12-28T12:05:10.111Z",
+    "window_end": "2026-12-28T14:05:10.111Z",
+    "baseline_rows": 399,
+    "final_rows": 399,
+    "all_rows_identical": true,
+    "attempts_identical": true,
+    "mutations": 0,
+    "weekly_routine_scheduled_or_published": 1,
+    "weekly_limit": 12,
+    "protected_rows_and_other_drafts_preserved": true
+  },
+  "policy": {
+    "serial": "Satu Keputusan, Efek Besar",
+    "serial_only_framework": true,
+    "mandatory_illustration": true,
+    "original_pillar_clock_format_preserved": true,
+    "carousel_fallback": false
+  },
+  "preflight": {
+    "command": "node --env-file=/opt/stadione/.env.production scripts/cms-illustrated-preflight.cjs",
+    "checked_at": "2026-12-28T12:05:30.691Z",
+    "exit_code": 2,
+    "state": "BLOCKED",
+    "stage": "NARRATION_PREFLIGHT",
+    "provider": "openai",
+    "provider_configured": false,
+    "issues": [
+      "NARRATION_PROVIDER_MISSING: OPENAI_API_KEY belum dikonfigurasi untuk Stadione. Alternatif: rekaman narasi berizin per adegan."
+    ],
+    "target_assignment": {
+      "id": "3347d361-e883-45ab-8baa-5e3321e52160",
+      "title": "Tarkam of the week — 28/12/2026",
+      "status": "DRAFT",
+      "current_format": "REEL",
+      "required_format": "REEL",
+      "required_visual_mode": "illustration",
+      "plan_key": "2026-12-28:mon-pm",
+      "scheduled_at": "2026-12-28T13:00:00+00:00"
+    },
+    "mutations": 0
+  },
+  "references": {
+    "entries": 74,
+    "sha256": "7fb995e77d84c2973aea5453a5dd84b19d772ef28f821ac79e8ad454dc403023",
+    "bytes": 122658,
+    "runtime_identical_committed": true,
+    "latest_read_at": "2026-12-27T00:53:55.000Z",
+    "expires_at": "2026-12-28T12:53:55.000Z",
+    "fresh_at_check": true,
+    "fresh_at_slot": false,
+    "timestamps_preserved": true,
+    "note": "Current journal valid/fresh now but will expire before20WIB without a genuine new full Goal reading. No timestamp refresh or journal mutation in production routine."
+  },
+  "runtime": {
+    "active_release": "/opt/stadione-releases/6f31711",
+    "publisher_timer": "ActiveState=active\nSubState=waiting\n",
+    "publisher_service": "Result=success\nExecMainStatus=0\n",
+    "read_only": true,
+    "deployment": false,
+    "restart": false
+  },
+  "example_review": {
+    "path": "/opt/stadione-editorial/hypit-kane-v4-20261027",
+    "visual_mode": "illustration",
+    "scenes": 12,
+    "manifest_and_motion_document_read": true,
+    "prototype_audio_not_reused": true,
+    "prototype_is_not_verified_commercial_voice_grant": true,
+    "compiler_fidelity_and_agent_review_still_required": true
+  },
+  "instagram": {
+    "http": 200,
+    "username": "stadione.id"
+  },
+  "metrics": {
+    "checked_at": "2026-12-28T12:07:03.825Z",
+    "target": null,
+    "target_reason": "Target remains DRAFT with no publish attempt or Instagram media_id; metrics unavailable.",
+    "history": [
+      {
+        "id": "17999856149847316",
+        "published_at": "2026-12-28T12:01:48+0000",
+        "format": "REELS",
+        "http": 200,
+        "values": {
+          "views": 0,
+          "reach": 0,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": []
+      },
+      {
+        "id": "18147532777614829",
+        "published_at": "2026-12-28T01:02:11+0000",
+        "format": "FEED",
+        "http": 200,
+        "values": {
+          "views": 2,
+          "reach": 1,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": []
+      }
+    ],
+    "limits": "Read-only snapshots at differing posting ages; no exact24h/7d or causal/retention/nonfollower claims. Missing values never assumed zero."
+  },
+  "not_executed": [
+    "Topic selection / fresh SerpAPI pool / two full production news sources: stopped at mandatory preflight before choosing a story.",
+    "No event-specific CMS/Instagram duplicate check because no topic selected; no claim of complete semantic dedupe.",
+    "No article, illustration assets, narration, fixture, music or EdgeTTS produced.",
+    "No cms-produce-slot preview, render/audio QA, approval, paired ARTICLE, scheduling or publishing.",
+    "Production idempotence not tested; read-only CMS/attempt byte-equivalence verified."
+  ],
+  "remaining": "Resolve verified narration configuration or licensed scene recordings, obtain genuinely fresh Goal reference before target clock, then source-led story within original Tarkam pillar, illustrations, audio/timing QA, shared preview, CMS approval and identical paired ARTICLE schedule while slot is still eligible. Do not revive elapsed slots or change protected content.",
+  "rollback_commit": "094e2f40bb20e233f8721ec6b885c9fbb23d17fe"
+}
