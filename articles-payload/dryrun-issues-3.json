@@ -1,0 +1,11 @@
+{
+  "08-biografi-susy-susanti.json": {
+    "dry_run": true,
+    "saved": false,
+    "issues": [
+      "Paragraf 3: angka \"31\" tidak ada pada sumber yang dirujuk.",
+      "Paragraf 3: angka \"31\" di tabel tidak ada pada sumber atau perhitungan.",
+      "Paragraf 8: angka \"31\" tidak ada pada sumber yang dirujuk."
+    ]
+  }
+}
