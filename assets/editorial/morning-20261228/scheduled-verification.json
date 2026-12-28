@@ -1,0 +1,142 @@
+{
+  "checked_at": "2026-12-28T00:22:57.720Z",
+  "phase": "VALID_SCHEDULED_BEFORE_CLOCK",
+  "pre_schedule_commit": "486ad9a5f603517f1cd728fa5b43c451c2d18aa1",
+  "adapter_result": {
+    "id": "fa44bb8d-593b-472a-8be5-b905b1010c80",
+    "state": "AUTO_SCHEDULED",
+    "assets": 5,
+    "review_required": false,
+    "publish_at": "2026-12-28T01:00:00.000Z"
+  },
+  "verification": {
+    "checked_at": "2026-12-28T00:22:18.770Z",
+    "phase": "VALID_SCHEDULED_BEFORE_CLOCK",
+    "social": {
+      "id": "fa44bb8d-593b-472a-8be5-b905b1010c80",
+      "status": "SCHEDULED",
+      "format": "CAROUSEL",
+      "plan_key": "2026-12-28:mon-am",
+      "event_key": "united-forest-two-goals-goalline-20261227",
+      "scheduled_at": "2026-12-28T01:00:00+00:00",
+      "time_wib": "28 Desember 2026 08.00 WIB",
+      "auto_publish": true,
+      "assets": 5,
+      "publication_issues": []
+    },
+    "article": {
+      "id": "5681a686-f930-475c-8704-2958343ec06a",
+      "status": "SCHEDULED",
+      "slug": "dua-gol-cepat-lalu-bertahan-fa44bb8d",
+      "scheduled_at": "2026-12-28T01:00:00+00:00",
+      "title": "Dua Gol Cepat, Lalu Bertahan",
+      "canonical_body_identical": true,
+      "canonical_dek_identical": true,
+      "digest": "724d44bd9272b43d615e88a79258479dd702b27617b24490d97d60dc1b85f1ce",
+      "issues": [],
+      "hero": {
+        "http": 200,
+        "bytes": 794683,
+        "sha256": "93c6da5858235dc9efe6dd3c225619632c2efd3fedcdd246684b73554ef903a5",
+        "clean_original_without_text": true
+      }
+    },
+    "renders": [
+      {
+        "page": 1,
+        "http": 200,
+        "bytes": 682604,
+        "sha256": "3e4253f811b74c6d01ec19e7287cc3374b9803c6176064aa2ef4cc3d31bf62ae",
+        "identical_reviewed_preview": true
+      },
+      {
+        "page": 2,
+        "http": 200,
+        "bytes": 188246,
+        "sha256": "2eaafd66bc9f9ff21720ba8f58123a26c11ce0a94b346335763bb9d46fbcd8b7",
+        "identical_reviewed_preview": true
+      },
+      {
+        "page": 3,
+        "http": 200,
+        "bytes": 226954,
+        "sha256": "9fefdd348845fc0324127e1690bf93639993482304b57ebf7e573aaa44813cac",
+        "identical_reviewed_preview": true
+      },
+      {
+        "page": 4,
+        "http": 200,
+        "bytes": 216251,
+        "sha256": "2562fc7b6ec58bfb2c0e11878574c7716cf5211e82420a8a57dab5af4896fc4c",
+        "identical_reviewed_preview": true
+      },
+      {
+        "page": 5,
+        "http": 200,
+        "bytes": 240437,
+        "sha256": "0e06daae409ec6111e3ad01b319630fbdd726d09691c6113fdf270f9292959a5",
+        "identical_reviewed_preview": true
+      }
+    ],
+    "instagram": {
+      "account": "stadione.id",
+      "media_count": 100,
+      "duplicate_matches": 0
+    },
+    "attempts": 0,
+    "baseline_rows": 392,
+    "current_rows": 393,
+    "unchanged_existing_other_rows": 391,
+    "changed_other_rows": [],
+    "new_article_rows": 1,
+    "weekly_routine_published_or_scheduled_count": 1,
+    "weekly_limit": 12,
+    "reference": {
+      "entries": 74,
+      "sha256": "7fb995e77d84c2973aea5453a5dd84b19d772ef28f821ac79e8ad454dc403023",
+      "runtime_committed_identical": true
+    },
+    "native_render_review": {
+      "all_five_actual_JPEGs_contactsheet_opened": true,
+      "reviewed_bytes_match_scheduled_assets": true,
+      "hero_opened": true,
+      "cover_count": "1/5",
+      "no_overflow_or_clipping": true
+    },
+    "publisher": "Future08WIB sharedsystemdpublisher; noMetaDirect, no claimInstagram orwebsite already published; targetmetrics unavailable.",
+    "pre_schedule_commit": "486ad9a5f603517f1cd728fa5b43c451c2d18aa1"
+  },
+  "idempotence": {
+    "checked_at": "2026-12-28T00:22:20.064Z",
+    "adapter_result": {
+      "skipped": true,
+      "id": "fa44bb8d-593b-472a-8be5-b905b1010c80",
+      "status": "SCHEDULED",
+      "reason": "existing_scheduled_published_archived_or_attempt"
+    },
+    "all_rows_identical": true,
+    "rows": 393,
+    "durable_attempts_identical": true,
+    "attempts": 0,
+    "no_extra_article_or_assets": true
+  },
+  "format_decision": {
+    "initial": "CAROUSEL",
+    "final": "CAROUSEL",
+    "original_clock_and_pillar_retained": true,
+    "mandatory_illustration": false,
+    "no_reel_fallback_invoked": true
+  },
+  "full_history_duplicate_check": {
+    "cms_rows": 392,
+    "instagram_media": 100,
+    "cms": [],
+    "instagram": []
+  },
+  "publisher_liveness": {
+    "timer": "ActiveState=active\nSubState=waiting\n",
+    "service": "Result=success\nExecMainStatus=0\nActiveState=inactive\nSubState=dead\n",
+    "note": "Read-only systemd liveness. Future shared publisher handoff, not proof of target Instagram or website publication."
+  },
+  "remaining": "Leave valid SCHEDULED SOCIAL/ARTICLE at28Dec08WIB to shared publisher. Target InstagramID, website publication and target metrics unavailable. No service restart, deployment or protected-row change."
+}
