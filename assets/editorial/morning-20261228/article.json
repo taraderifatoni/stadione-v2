@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "genre": "NEWS",
+  "title": "Dua Gol Cepat, Lalu Bertahan",
+  "dek": "United mengubah skor selepas jeda. Mazraoui kemudian menjaga keunggulan. Foto arsip Rashford 2018.",
+  "caption": "Dua gol cepat membuka jalan United saat menjamu Forest. Namun, kemenangan tetap membutuhkan intervensi di ujung lapangan lain: sundulan Delap ditepis Lammens, lalu usaha Gibbs-White dihentikan Mazraoui di garis gawang.\n\nMenurutmu, momen mana yang paling menentukan: penyelesaian selepas jeda atau penyelamatan ketika Forest berusaha bangkit? Jelaskan pilihanmu.\n\nSumber: laporan Manchester United dan Nottingham Forest, 27 Desember 2026.\n\nFoto arsip Marcus Rashford, 3 Juli 2018: Oleg Bkhambri (Voltmetro)/Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Marcus_Rashford,_FWC_2018_-_Round_of_16_-_COL_v_ENG_-_Photo_106_(cropped).jpg . https://creativecommons.org/licenses/by-sa/4.0/ . Crop asli digunakan; latar dan tipografi cover diolah. Foto bukan laga 2026. Adaptasi foto/cover berlisensi CC BY-SA 4.0; tanpa dukungan tersirat.",
+  "paragraphs": [
+    {
+      "id": "lead",
+      "heading": "Perubahan Setelah Jeda",
+      "kind": "FACT",
+      "claim_ids": [
+        "RESULT",
+        "GOALS"
+      ],
+      "text": "Manchester United mencetak dua gol beruntun pada awal babak kedua untuk mengalahkan Nottingham Forest 2–0 di Old Trafford, 27 Desember 2026. Youri Tielemans dan Marcus Rashford memecah kebuntuan setelah babak pertama berakhir tanpa gol."
+    },
+    {
+      "id": "goals",
+      "heading": "Dua Sepak Pojok",
+      "kind": "FACT",
+      "claim_ids": [
+        "GOALS"
+      ],
+      "text": "Laporan United mencatat gol Tielemans pada menit ke-46, setelah upaya Mason Mount dari sepak pojok Bruno Fernandes mengarahkan bola kepadanya. Pada menit ke-50, sepak pojok pendek Fernandes menemukan Rashford. Tembakannya mengenai tiang sebelum masuk. Forest juga mencatat kedua gol datang berdekatan sesudah jeda."
+    },
+    {
+      "id": "resistance",
+      "heading": "Forest Masih Mengancam",
+      "kind": "FACT",
+      "claim_ids": [
+        "SAVE",
+        "RESULT"
+      ],
+      "text": "Forest tetap mencari jalan kembali. Sundulan Liam Delap ditepis Senne Lammens, tetapi ancaman belum selesai. Morgan Gibbs-White mendapat kesempatan lanjutan yang dihentikan Noussair Mazraoui di garis gawang. Kedua klub mencatat rangkaian penyelamatan itu dalam laporan pertandingan mereka."
+    },
+    {
+      "id": "meaning",
+      "heading": "Keunggulan Perlu Dijaga",
+      "kind": "ANALYSIS",
+      "claim_ids": [
+        "GOALS",
+        "SAVE"
+      ],
+      "text": "Dua gol cepat memberi United ruang untuk memimpin, tetapi peluang beruntun Forest menunjukkan pekerjaan belum selesai. Intervensi Lammens dan Mazraoui menjaga lawan tetap tanpa gol. Detail ini layak diperhatikan saat mengikuti pertandingan: penyelesaian mengubah skor, sementara respons terhadap bola berikutnya dapat menjaga keunggulan."
+    }
+  ],
+  "benchmark_ids": [
+    "goal-20261226-spalletti-postmatch-interview-news",
+    "goal-20261224-flick-postmatch-quote-led-news"
+  ],
+  "review": {
+    "reviewer_id": "CODEX_EDITOR",
+    "reviewed_at": "2026-12-28T00:04:08.930Z",
+    "article_digest": "724d44bd9272b43d615e88a79258479dd702b27617b24490d97d60dc1b85f1ce"
+  }
+}

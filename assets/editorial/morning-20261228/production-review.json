@@ -1,0 +1,400 @@
+{
+  "checked_at": "2026-12-28T00:21:22.664Z",
+  "phase": "VISUALLY_REVIEWED_PREVIEW_BEFORE_SHARED_SCHEDULE",
+  "target": {
+    "id": "fa44bb8d-593b-472a-8be5-b905b1010c80",
+    "status": "DRAFT",
+    "scheduled_at": "2026-12-28T01:00:00+00:00",
+    "format": "CAROUSEL",
+    "pillar": "Sepak Bola Eropa",
+    "assets": 0,
+    "parent_id": null,
+    "attempts": 0,
+    "plan_key": "2026-12-28:mon-am",
+    "event_key": "united-forest-two-goals-goalline-20261227",
+    "time_wib": "28 Desember 2026 08.00 WIB"
+  },
+  "article": {
+    "title": "Dua Gol Cepat, Lalu Bertahan",
+    "genre": "NEWS",
+    "paragraphs": 4,
+    "words": 157,
+    "slides": 5,
+    "digest": "724d44bd9272b43d615e88a79258479dd702b27617b24490d97d60dc1b85f1ce",
+    "benchmarks": [
+      "goal-20261226-spalletti-postmatch-interview-news",
+      "goal-20261224-flick-postmatch-quote-led-news"
+    ],
+    "complete_before_pagination": true,
+    "article_validation_issues": []
+  },
+  "growth": {
+    "serial": "30 Detik Paham Laga",
+    "application": "Explain two quick goals and the later two-stage defensive intervention; retain existing Monday08 European CAROUSEL instead of forcing a Reel or mandatory Monday20 illustration.",
+    "hook": "Dua Gol Cepat, Lalu Bertahan",
+    "payoff": "Supporters can follow how a lead is earned and protected, then discuss the more decisive phase.",
+    "format_reason": "PreserveexistingMonday08CAROUSEL,pillarEurope;notmandatoryMonday20illustration."
+  },
+  "sources": [
+    {
+      "id": "UNITED",
+      "url": "https://www.manutd.com/en/news/report-manchester-united-2-nottingham-forest-0-dec-2026",
+      "publisher_group": "MANCHESTER_UNITED",
+      "primary": true,
+      "published_at": "2026-12-27",
+      "retrieved_at": "2026-12-28T00:04:08.930Z",
+      "sha256": "d5d94afff8defd9b1a110a65c59538203eb0857be282482aeffa1fcbdca4da1c",
+      "evidence_characters": 5628,
+      "full_read": true,
+      "method": "Complete browser DOM read through closing"
+    },
+    {
+      "id": "FOREST",
+      "url": "https://www.nottinghamforest.co.uk/news/2026/december/27/man-utd-report/",
+      "publisher_group": "NOTTINGHAM_FOREST",
+      "primary": true,
+      "published_at": "2026-12-27",
+      "retrieved_at": "2026-12-28T00:04:08.930Z",
+      "sha256": "516f1f19f5882cd1d0006cb423967ec98e4321ceda1d84de9509b9ce47e9215c",
+      "evidence_characters": 5701,
+      "full_read": true,
+      "method": "Complete browser DOM read through closing"
+    },
+    {
+      "id": "PHOTO",
+      "url": "https://commons.wikimedia.org/wiki/File:Marcus_Rashford,_FWC_2018_-_Round_of_16_-_COL_v_ENG_-_Photo_106_(cropped).jpg",
+      "publisher_group": "VOLTMETRO_COMMONS",
+      "primary": true,
+      "published_at": "2018-07-03",
+      "retrieved_at": "2026-12-28T00:04:08.930Z",
+      "sha256": "924d81184e3392fc6f666bf94f0efe08d871ac3288000e9f5c29f76e887607c4",
+      "evidence_characters": 2481,
+      "full_read": true,
+      "method": "Commons imageinfo metadata and original photo inspected"
+    },
+    {
+      "id": "LICENSE",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "publisher_group": "CREATIVECOMMONS",
+      "primary": true,
+      "published_at": "",
+      "retrieved_at": "2026-12-28T00:05:35.624Z",
+      "sha256": "d5ec3f8f83008b40ce51e0f0d9617d58e8ce869830d1b241bb3c077360e8783f",
+      "evidence_characters": 4604,
+      "full_read": true,
+      "method": "Complete browser DOM read through closing"
+    }
+  ],
+  "research": {
+    "pool": {
+      "date": "2026-12-28",
+      "fetched_at": "2026-12-27T23:57:22.906Z",
+      "sources": {
+        "google_trends_trending_now": {
+          "cached": true,
+          "discovered": 12,
+          "eligible": 6
+        },
+        "google_news": {
+          "cached": true,
+          "discovered": 15,
+          "eligible": 0
+        },
+        "bing_videos": {
+          "cached": true,
+          "discovered": 20,
+          "eligible": 0
+        }
+      }
+    },
+    "selection": "Actual latest pool United-Forest trend followed to both separately published participant-club match reports. Both full narratives confirm result, quick goals and defensive sequence. These are independent club publishers, not neutral journalism or independently produced statistics.",
+    "date_verification": "Forest canonical dated27December2026 and fixture footer Sun27Dec16:30; United report dated27Dec. Exact publication time not invented from relative5h display.",
+    "excluded": "Forest page has inconsistent bottom/13th claims; all standings omitted. Save minute omitted. No xG, invented quotes, tactical diagnosis or reconstructed highlights."
+  },
+  "media": {
+    "type": "CAROUSEL",
+    "photo_author": "Oleg Bkhambri (Voltmetro)",
+    "photo_date": "2018-07-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Marcus_Rashford,_FWC_2018_-_Round_of_16_-_COL_v_ENG_-_Photo_106_(cropped).jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photo_sha256": "93c6da5858235dc9efe6dd3c225619632c2efd3fedcdd246684b73554ef903a5",
+    "archive_label": "FOTO ARSIP RASHFORD 2018",
+    "scope": "Authentic 2018 England19 Rashford portrait; AI-assisted editorial background and typography disclosed. Not a2026match photograph. No kit replacement or endorsement.",
+    "cover_variant": "KLASIK",
+    "previous_variants": [],
+    "source_label": "MANUTD.COM",
+    "page_count": 5,
+    "cover_input_sha256": "59de6eba68f9f3da88bf7b26093df779fd5e6dae64314ff439d4a6476ea08b8b",
+    "sharealike_attribution_changes_in_caption": true,
+    "audio": "Carousel contains no audio; no automatic catalogue music attached or claimed. No footage, TTS or music generated."
+  },
+  "visual_review": {
+    "checked_at": "2026-12-28T00:21:22.664Z",
+    "all_five_actual_JPEGs_contactsheet_opened": true,
+    "original_photo_and_generated_cover_opened": true,
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "count": "1/5 through5/5",
+    "safe_wrap": true,
+    "no_overflow_or_clipping": true,
+    "archive_source_visible": true,
+    "render_audit": [
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_collage_cover",
+        "authentic_photo": true,
+        "editorial_background": true,
+        "source_label": "MANUTD.COM",
+        "cover_input_sha256": "59de6eba68f9f3da88bf7b26093df779fd5e6dae64314ff439d4a6476ea08b8b",
+        "output_sha256": "3e4253f811b74c6d01ec19e7287cc3374b9803c6176064aa2ef4cc3d31bf62ae",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "safe_wrap": true,
+        "ok": true
+      },
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_article",
+        "interior_version": "EDITORIAL_READABLE_V2",
+        "paper_tone": "#eee9dd",
+        "authentic_photo": false,
+        "source_label": null,
+        "text_sha256": "b3a6b3b46db9a29c19375154dcc57ef869a50da6414beb930fe017f6546fc91a",
+        "output_sha256": "2eaafd66bc9f9ff21720ba8f58123a26c11ce0a94b346335763bb9d46fbcd8b7",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "headline_height": 59,
+        "body_height": 449,
+        "headline_font_size": 60,
+        "body_font_size": 48,
+        "divider_top": 300,
+        "divider_thickness": 4,
+        "headline_divider_gap": 36,
+        "divider_body_gap": 36,
+        "boxes": [
+          {
+            "x": 72,
+            "y": 205,
+            "width": 804,
+            "height": 59,
+            "font_size": 60
+          },
+          {
+            "x": 72,
+            "y": 340,
+            "width": 932,
+            "height": 449,
+            "font_size": 48
+          }
+        ],
+        "safe_wrap": true,
+        "columns": 1,
+        "ok": true
+      },
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_article",
+        "interior_version": "EDITORIAL_READABLE_V2",
+        "paper_tone": "#eee9dd",
+        "authentic_photo": false,
+        "source_label": null,
+        "text_sha256": "1b6afc5f9ac45c8b957228e537eb15f15d929f8f3f2960a047c9a90e2412526e",
+        "output_sha256": "9fefdd348845fc0324127e1690bf93639993482304b57ebf7e573aaa44813cac",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "headline_height": 59,
+        "body_height": 650,
+        "headline_font_size": 60,
+        "body_font_size": 48,
+        "divider_top": 300,
+        "divider_thickness": 4,
+        "headline_divider_gap": 36,
+        "divider_body_gap": 36,
+        "boxes": [
+          {
+            "x": 72,
+            "y": 205,
+            "width": 566,
+            "height": 59,
+            "font_size": 60
+          },
+          {
+            "x": 72,
+            "y": 340,
+            "width": 898,
+            "height": 650,
+            "font_size": 48
+          }
+        ],
+        "safe_wrap": true,
+        "columns": 1,
+        "ok": true
+      },
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_article",
+        "interior_version": "EDITORIAL_READABLE_V2",
+        "paper_tone": "#eee9dd",
+        "authentic_photo": false,
+        "source_label": null,
+        "text_sha256": "4293bbcae00c2263161bf36b8c351f6f511860baa9501e1ee9efedcaf6d46660",
+        "output_sha256": "2562fc7b6ec58bfb2c0e11878574c7716cf5211e82420a8a57dab5af4896fc4c",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "headline_height": 59,
+        "body_height": 583,
+        "headline_font_size": 60,
+        "body_font_size": 48,
+        "divider_top": 300,
+        "divider_thickness": 4,
+        "headline_divider_gap": 36,
+        "divider_body_gap": 36,
+        "boxes": [
+          {
+            "x": 72,
+            "y": 205,
+            "width": 857,
+            "height": 59,
+            "font_size": 60
+          },
+          {
+            "x": 72,
+            "y": 340,
+            "width": 933,
+            "height": 583,
+            "font_size": 48
+          }
+        ],
+        "safe_wrap": true,
+        "columns": 1,
+        "ok": true
+      },
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_article",
+        "interior_version": "EDITORIAL_READABLE_V2",
+        "paper_tone": "#eee9dd",
+        "authentic_photo": false,
+        "source_label": null,
+        "text_sha256": "5d028944516881e99730b1e5d4be31b1c6f2a6c221bbf3e2510532dfb6c21c43",
+        "output_sha256": "0e06daae409ec6111e3ad01b319630fbdd726d09691c6113fdf270f9292959a5",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "headline_height": 59,
+        "body_height": 717,
+        "headline_font_size": 60,
+        "body_font_size": 48,
+        "divider_top": 300,
+        "divider_thickness": 4,
+        "headline_divider_gap": 36,
+        "divider_body_gap": 36,
+        "boxes": [
+          {
+            "x": 72,
+            "y": 205,
+            "width": 832,
+            "height": 59,
+            "font_size": 60
+          },
+          {
+            "x": 72,
+            "y": 340,
+            "width": 904,
+            "height": 717,
+            "font_size": 48
+          }
+        ],
+        "safe_wrap": true,
+        "columns": 1,
+        "ok": true
+      }
+    ],
+    "contactsheet_sha256": "be37cbae378630194d303cfbcf32d741aa227572ac0838fdd1260a740d49bb23"
+  },
+  "references": {
+    "entries": 74,
+    "sha256": "7fb995e77d84c2973aea5453a5dd84b19d772ef28f821ac79e8ad454dc403023",
+    "runtime_identical_committed": true,
+    "latest": "goal-20261227-japan-2011-human-context-feature",
+    "application": "News references guide outcome-led opening, attributed details, distinct fact and interpretation, and a closing tied to a concrete match action. Existing reading timestamps preserved."
+  },
+  "scope": {
+    "checked_at": "2026-12-28T00:21:22.664Z",
+    "baseline_rows": 392,
+    "current_rows": 392,
+    "unchanged_other_rows": 391,
+    "target": {
+      "id": "fa44bb8d-593b-472a-8be5-b905b1010c80",
+      "status": "DRAFT",
+      "scheduled_at": "2026-12-28T01:00:00+00:00",
+      "format": "CAROUSEL",
+      "pillar": "Sepak Bola Eropa",
+      "assets": 0,
+      "parent_id": null,
+      "attempts": 0
+    },
+    "weekly_routine_before": 0,
+    "weekly_routine_proposed": 1,
+    "weekly_limit": 12,
+    "instagram_media": 100,
+    "duplicate_matches": 0
+  },
+  "full_history_duplicates": {
+    "cms": [],
+    "instagram": []
+  },
+  "metrics": {
+    "checked_at": "2026-12-28T00:21:22.664Z",
+    "target_metrics": null,
+    "posts": [
+      {
+        "id": "18357181528253619",
+        "published_at": "2026-12-27T12:00:44+0000",
+        "format": "REELS",
+        "http": 200,
+        "values": {
+          "views": 117,
+          "reach": 101,
+          "likes": 4,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 4
+        },
+        "unavailable": []
+      },
+      {
+        "id": "18105772469460211",
+        "published_at": "2026-12-26T12:01:30+0000",
+        "format": "REELS",
+        "http": 200,
+        "values": {
+          "views": 138,
+          "reach": 113,
+          "likes": 2,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 3
+        },
+        "unavailable": []
+      }
+    ],
+    "limits": "Actual snapshots with different posting ages; no exact24h/7d, retention or nonfollower inference. Missing metrics are unavailable, never assumed zero."
+  },
+  "rollback_commit": "e376c1e054b2cb938bd2a44ccbb994b5bafdc536",
+  "remaining": "Commit and push reviewed proof, then shared schedule, identical paired ARTICLE, live asset checks and idempotence. Preview is not scheduled or published."
+}
