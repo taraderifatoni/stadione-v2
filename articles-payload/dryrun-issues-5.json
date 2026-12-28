@@ -1,0 +1,11 @@
+{
+  "09-deep-medali-olimpiade.json": {
+    "dry_run": true,
+    "saved": false,
+    "issues": [
+      "Paragraf 1: wajib merujuk sumber yang valid.",
+      "Paragraf 5: wajib merujuk sumber yang valid.",
+      "Sumber tidak bisa dibaca/diizinkan: https://www.investortrust.id/news//daftar-atlet-indonesia-penyumbang-medali-emas-olimpiade"
+    ]
+  }
+}
