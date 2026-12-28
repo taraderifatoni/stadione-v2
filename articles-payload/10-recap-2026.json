@@ -78,13 +78,6 @@
     ]
    },
    {
-    "heading": "Mexico City: juara dunia termuda F1",
-    "text": "Pada 1 November, di Grand Prix Meksiko, Kimi Antonelli menjadi juara dunia Formula 1 termuda sepanjang masa pada usia 20 tahun. Ia finis ketiga di Autódromo Hermanos Rodríguez, Mexico City, dan dengan hasil itu memastikan gelar juara dunia pertamanya. Di sebuah olahraga yang biasanya ditentukan oleh pengalaman bertahun-tahun, penantian anak muda ini ternyata jauh lebih singkat.",
-    "source_ids": [
-     "s20"
-    ]
-   },
-   {
     "heading": "Valencia: Marc Marquez menutup kariernya",
     "text": "Pada 27 November, sebelum sesi latihan pertama MotoGP Valencia, Marc Marquez mengumumkan pensiun. Beberapa hari sebelumnya ia menjadi juara dunia MotoGP 2026, gelar ke-8 di MotoGP dan ke-10 di dua kelas. Ia menutup kariernya sebagai juara, di usia 33 tahun, bersama Ducati.",
     "source_ids": [
@@ -118,7 +111,7 @@
    },
    {
     "heading": "Apa yang diajarkan 2026",
-    "text": "Dari 9 cerita ini, pelajarannya sederhana. Penantian berakhir ketika sebuah tim akhirnya tiba di hari yang tepat: Arsenal di bawah Arteta, Villa di bawah Emery, Knicks lewat Brunson, dan Indonesia lewat adu penalti di rumah sendiri. Dan tim yang bertahan, seperti Persib, tetap bisa memenangkan perebutan sampai pekan terakhir. Tahun depan akan membawa kalender baru dan pertanyaan yang sama: siapa berikutnya yang selesai menunggu?",
+    "text": "Dari semua cerita ini, pelajarannya sederhana. Penantian berakhir ketika sebuah tim akhirnya tiba di hari yang tepat: Arsenal di bawah Arteta, Villa di bawah Emery, Knicks lewat Brunson, dan Indonesia lewat adu penalti di rumah sendiri. Dan tim yang bertahan, seperti Persib, tetap bisa memenangkan perebutan sampai pekan terakhir. Yang membuat olahraga layak diikuti bukan hanya trofinya, melainkan perjalanan panjang menuju hari itu, dengan kesabaran suporter di setiap musim yang gagal sebelum akhirnya berhasil. Tahun depan akan membawa kalender baru dan pertanyaan yang sama: siapa berikutnya yang selesai menunggu?",
     "source_ids": [
      "s1",
      "s3",
@@ -189,11 +182,6 @@
    "id": "s18",
    "url": "https://cnnindonesia.com/olahraga/20261127182920-156-1432492/kronologi-marc-marquez-pensiun-dari-motogp",
    "title": "Kronologi Marc Marquez pensiun dari MotoGP"
-  },
-  {
-   "id": "s20",
-   "url": "https://en.wikipedia.org/wiki/2026_Mexico_City_Grand_Prix",
-   "title": "2026 Mexico City Grand Prix"
   }
  ],
  "calculations": [
@@ -255,10 +243,6 @@
    {
     "claim": "Persib hattrick juara 2025/26, 79 poin sama dengan Borneo, head to head",
     "basis": "s9"
-   },
-   {
-    "claim": "Antonelli juara dunia F1 termuda, 1 November 2026, usia 20",
-    "basis": "s20"
    },
    {
     "claim": "Marquez pensiun 27 November 2026 setelah gelar MotoGP ke-8",
