@@ -1,0 +1,88 @@
+{
+  "16-komparatif-rudy-king.json": {
+    "commit": "d51457d",
+    "dry_run": true,
+    "saved": false,
+    "error": null,
+    "issues": [
+      "Paragraf 1: wajib merujuk sumber yang valid.",
+      "Paragraf 2: wajib merujuk sumber yang valid.",
+      "Paragraf 4: wajib merujuk sumber yang valid.",
+      "Paragraf 5: wajib merujuk sumber yang valid.",
+      "Paragraf 8: wajib merujuk sumber yang valid.",
+      "Paragraf 9: wajib merujuk sumber yang valid.",
+      "Perhitungan 1 (Selisih gelar All England Rudy dan Liem): input rudy tanpa sumber valid.",
+      "Perhitungan 1 (Selisih gelar All England Rudy dan Liem): input liem tanpa sumber valid.",
+      "Perhitungan 1 (Selisih gelar All England Rudy dan Liem): variabel rudy tidak ada di inputs.",
+      "Sumber tidak bisa dibaca/diizinkan: https://voi.id/en/amp/39928"
+    ]
+  },
+  "17-investigatif-piala-thomas.json": {
+    "commit": "7a6b6ec",
+    "dry_run": true,
+    "saved": false,
+    "error": null,
+    "issues": [
+      "Artikel mendalam butuh minimal tiga sumber.",
+      "Paragraf 1: wajib merujuk sumber yang valid.",
+      "Paragraf 2: wajib merujuk sumber yang valid.",
+      "Paragraf 5: wajib merujuk sumber yang valid.",
+      "Paragraf 6: wajib merujuk sumber yang valid.",
+      "Paragraf 8: wajib merujuk sumber yang valid.",
+      "Artikel mendalam harus benar-benar merujuk minimal tiga sumber.",
+      "Perhitungan 1 (Lama Indonesia menanti gelar (tahun, menurut kalender)): input a tanpa sumber valid.",
+      "Perhitungan 1 (Lama Indonesia menanti gelar (tahun, menurut kalender)): input b tanpa sumber valid.",
+      "Perhitungan 1 (Lama Indonesia menanti gelar (tahun, menurut kalender)): variabel a tidak ada di inputs.",
+      "Sumber tidak bisa dibaca/diizinkan: https://www.goodnewsfromindonesia.id/indonesiana/internasional/19-tahun-menanti-indonesia-kembali-ke-podium-tertinggi-thomas-cup"
+    ]
+  },
+  "18-deep-evolusi-penyerang.json": {
+    "commit": "20d138b",
+    "dry_run": true,
+    "saved": false,
+    "error": null,
+    "issues": [
+      "Paragraf 5: wajib merujuk sumber yang valid.",
+      "Paragraf 7: wajib merujuk sumber yang valid.",
+      "Sumber tidak bisa dibaca/diizinkan: https://www.sbs.com.au/sport/article/how-brazil-invented-the-back-four/ybila71sc"
+    ]
+  },
+  "20-mitos-atau-fakta.json": {
+    "commit": "ed1872d",
+    "dry_run": true,
+    "saved": false,
+    "error": null,
+    "issues": [
+      "Paragraf 3: wajib merujuk sumber yang valid.",
+      "Perhitungan 2 (Selisih emas juara umum dan tuan rumah 2015): nilai 95 untuk a tidak ditemukan pada sumber s6.",
+      "Perhitungan 2 (Selisih emas juara umum dan tuan rumah 2015): nilai 84 untuk b tidak ditemukan pada sumber s6.",
+      "Sumber tidak bisa dibaca/diizinkan: https://www.goodnewsfromindonesia.id/indonesiana/humaniora/kiprah-indonesia-di-piala-dunia-1938-di-prancis"
+    ]
+  },
+  "21-tebak-atlet-tiga-petunjuk.json": {
+    "commit": "e424137",
+    "dry_run": true,
+    "saved": false,
+    "error": null,
+    "issues": [
+      "Paragraf 2: wajib merujuk sumber yang valid.",
+      "Paragraf 3: wajib merujuk sumber yang valid.",
+      "Paragraf 8: wajib merujuk sumber yang valid.",
+      "Sumber tidak bisa dibaca/diizinkan: https://voi.id/en/amp/39928"
+    ]
+  },
+  "22-peringkat-cabang-emas-asian-games.json": {
+    "commit": "948abd3",
+    "dry_run": true,
+    "saved": false,
+    "error": null,
+    "issues": [
+      "Paragraf 1: wajib merujuk sumber yang valid.",
+      "Paragraf 2: wajib merujuk sumber yang valid.",
+      "Paragraf 5: wajib merujuk sumber yang valid.",
+      "Paragraf 7: wajib merujuk sumber yang valid.",
+      "Paragraf 9: wajib merujuk sumber yang valid.",
+      "Sumber tidak bisa dibaca/diizinkan: https://en.wikipedia.org/wiki/Indonesia_at_the_2018_Asian_Games, https://www.goodnewsfromindonesia.id/indonesiana/olahraga/perolehan-medali-indonesia-di-asian-games"
+    ]
+  }
+}
