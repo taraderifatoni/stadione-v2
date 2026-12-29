@@ -842,3 +842,18 @@
   .pub-vd-title h1 { font-size: 30px; }
   .pub-vd-title { left: 24px; bottom: 20px; }
 }
+
+/* ---------- Akademi: halaman jualan program ---------- */
+.pub-ac { display: grid; gap: 18px; }
+.pub-ac-main { min-width: 0; }
+.pub-ac-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pub-ac-gallery { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+@media (min-width: 640px) { .pub-ac-gallery { grid-template-columns: repeat(auto-fill, minmax(150px, 300px)); } }
+.pub-ac-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 85%; border-radius: 14px; }
+.pub-ac-about { margin: 16px 0 0; font-size: 16px; line-height: 1.65; color: var(--p-text); max-width: 62ch; }
+.pub-ac-facts { list-style: none; margin: 14px 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pub-ac-facts li { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--p-border); background: var(--p-surface); font-size: 13px; font-weight: 600; color: var(--p-text); }
+@media (min-width: 900px) {
+  .pub-ac { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 28px; align-items: start; }
+  .pub-ac-side { position: sticky; top: 88px; }
+}

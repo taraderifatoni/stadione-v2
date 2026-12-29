@@ -20,7 +20,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/my-bookings/") ||
     pathname === "/notifications" ||
     pathname.startsWith("/notifications/")
-  const isWide = pathname === "/venues" || pathname === "/news"
+  const isWide = pathname === "/venues" || pathname === "/news" || pathname === "/academy"
 
   return (
     <div className="flex min-h-screen w-full" style={{ background: isHome ? "#F8F7F4" : C.bg }}>

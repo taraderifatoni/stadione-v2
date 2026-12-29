@@ -1,9 +1,10 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
-import { ChevronLeft, GraduationCap, X } from "lucide-react"
+import { ChevronLeft, GraduationCap, MapPin, X } from "lucide-react"
 import { C } from "@/lib/design"
 import { TopBar } from "@/components/shared/TopBar"
 import { ADULT_AGE, FILLERS, GENDERS, RELATIONSHIPS, ageGroupFromBirthDate, ageOn, birthYears, startLabel, parseAgeRange } from "@/lib/academy-enroll"
@@ -61,7 +62,7 @@ export default function AcademyPage() {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }: any) => setUser(data.user || null))
-    supabase.from("academies").select("*, venues!inner(name, status)").eq("venues.status", "active").limit(20).then(({ data: a }: any) => {
+    supabase.from("academies").select("*, venues!inner(name, slug, city, photos, status)").eq("venues.status", "active").limit(20).then(({ data: a }: any) => {
       setAcademies(a || [])
       if (a?.length) setSelectedAcademy((cur: any) => cur || a[0])
     })
@@ -85,6 +86,21 @@ export default function AcademyPage() {
       }
     })
   }, [selectedAcademy, supabase])
+
+  const photos: string[] = (() => {
+    const raw = selectedAcademy?.venues?.photos
+    let v: unknown = raw
+    if (typeof raw === "string") { try { v = JSON.parse(raw) } catch { v = [] } }
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.startsWith("/")) : []
+  })()
+  const first = programs[0]
+  const facts: string[] = first ? [
+    first.age_group ? `Usia ${first.age_group}` : "",
+    startLabel(first.start_date),
+    first.duration_text || "",
+    first.location_text ? String(first.location_text).split(".")[0] : "",
+    first.max_students ? `Kuota ${first.max_students} orang` : "",
+  ].filter(Boolean) : []
 
   const thisYear = new Date().getFullYear()
   const today = new Date().toISOString().slice(0, 10)
@@ -140,21 +156,54 @@ export default function AcademyPage() {
   }
 
   return (
-    <div>
+    <div className="pub">
       <TopBar mobileOnly title="Akademi" left={<ChevronLeft size={20} color={C.text} onClick={() => router.push("/")} style={{ cursor: "pointer" }} />} />
-      <div style={{ padding: "0 16px 16px" }}>
+      <div className="pub-page">
+        <div className="pub-page-head hidden md:block">
+          <h1 className="pub-page-title">Akademi</h1>
+          <p className="pub-page-sub">Program latihan untuk pemain muda dari akademi mitra Stadione.</p>
+        </div>
         {msg && <div style={{ background: C.successBg, color: "#4CAF50", padding: 10, borderRadius: 10, fontSize: 13, textAlign: "center", marginBottom: 12 }}>{msg}</div>}
-        <div style={{ display: "flex", gap: 4, overflowX: "auto", padding: "0 0 12px" }}>
+        {academies.length > 1 && <div style={{ display: "flex", gap: 4, overflowX: "auto", padding: "0 0 12px" }}>
           {academies.map((a: any) => (
             <button key={a.id} onClick={() => setSelectedAcademy(a)} style={{ padding: "8px 14px", borderRadius: 20, border: selectedAcademy?.id === a.id ? "none" : `1px solid ${C.border}`, background: selectedAcademy?.id === a.id ? C.primary : C.surface, color: selectedAcademy?.id === a.id ? "#fff" : C.textSec, fontSize: 12, whiteSpace: "nowrap", cursor: "pointer" }}>{a.venues?.name} Academy</button>
           ))}
-        </div>
+        </div>}
 
         {!selectedAcademy && <div style={{ textAlign: "center", padding: 40, color: C.textMuted, fontSize: 13 }}>Pilih akademi</div>}
 
-        {selectedAcademy && (programs.length === 0
-          ? <div style={{ textAlign: "center", padding: 40, color: C.textMuted, fontSize: 13 }}>Belum ada program</div>
-          : programs.map((p: any) => (
+        {selectedAcademy && (
+          <div className="pub-ac">
+            <div className="pub-ac-main">
+              {photos.length > 0 && (
+                <div className="pub-vd-hero">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photos[0]} alt={selectedAcademy.venues?.name || "Foto akademi"} width={768} height={427} />
+                  <div className="pub-vd-shade" aria-hidden="true" />
+                  <div className="pub-vd-title">
+                    <h1>{selectedAcademy.venues?.name}</h1>
+                    {selectedAcademy.venues?.city && <p><MapPin size={14} aria-hidden="true" />{selectedAcademy.venues.city}</p>}
+                  </div>
+                </div>
+              )}
+              {photos.length > 1 && (
+                <div className="pub-ac-gallery" aria-label="Galeri foto">
+                  {photos.slice(1, 5).map((src) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={src} src={src} alt={`${selectedAcademy.venues?.name} - suasana latihan`} loading="lazy" />
+                  ))}
+                </div>
+              )}
+              {selectedAcademy.description && <p className="pub-ac-about">{selectedAcademy.description}</p>}
+              {facts.length > 0 && <ul className="pub-ac-facts" aria-label="Info program">{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
+              {selectedAcademy.venues?.slug && (
+                <Link className="pub-btn" href={`/venue/${encodeURIComponent(selectedAcademy.venues.slug)}`}>Lihat halaman {selectedAcademy.venues?.name}</Link>
+              )}
+            </div>
+            <div className="pub-ac-side">
+              {programs.length === 0
+                ? <div style={{ textAlign: "center", padding: 40, color: C.textMuted, fontSize: 13 }}>Belum ada program</div>
+                : programs.map((p: any) => (
             <div key={p.id} style={{ background: C.surface, borderRadius: 14, padding: 16, border: `1px solid ${C.border}`, marginBottom: 10 }}>
               <div style={{ fontSize: 15, fontWeight: 600, color: C.text }}>{p.name}</div>
               <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>{p.age_group ? `Usia ${p.age_group}` : "Semua usia"}{startLabel(p.start_date) ? ` · ${startLabel(p.start_date)}` : ""}{p.duration_text ? ` · ${p.duration_text}` : selectedAcademy?.interest_only ? "" : ` · ${p.billing_cycle === "quarterly" ? "per 3 bulan" : p.billing_cycle === "semester" ? "per semester" : "per bulan"}`}</div>
@@ -166,7 +215,10 @@ export default function AcademyPage() {
               </div>
               <button disabled={!!seats[p.id]?.full} onClick={() => openRegister(p)} style={{ marginTop: 12, width: "100%", padding: "11px 0", borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{seats[p.id]?.full ? "Kuota penuh" : p.price_on_request ? "Chat admin untuk biaya" : selectedAcademy?.interest_only ? "Daftar minat" : "Daftar program"}</button>
             </div>
-          )))}
+                ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {program && (
