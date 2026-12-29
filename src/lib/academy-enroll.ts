@@ -107,7 +107,7 @@ export function validateEnrollInput(
 
   const wa = b?.contactWhatsapp ? normalizeWhatsapp(b.contactWhatsapp) : null
   if (b?.contactWhatsapp && !wa) return { ok: false, error: "Nomor WhatsApp tidak valid" }
-  if (opts.interest && !wa) return { ok: false, error: "Isi nomor WhatsApp yang bisa dihubungi" }
+  if (!wa) return { ok: false, error: "Isi nomor WhatsApp yang bisa dihubungi" }
 
   if (filler === "wali") {
     if (!RELATIONSHIPS.some((r) => r.value === b?.relationship)) return { ok: false, error: "Pilih hubungan dengan pemain" }
@@ -122,4 +122,15 @@ export function validateEnrollInput(
     if (guardianName.length < 2 || guardianName.length > 80 || !NAME_RE.test(guardianName)) return { ok: false, error: "Isi nama orang tua atau wali" }
   }
   return { ok: true, value: { programId: b.programId, childName, birthDate: b.birthDate, gender: b.gender, filler, relationship: "pemain", ...(wa ? { contactWhatsapp: wa } : {}), ...(guardianName ? { guardianName } : {}) } }
+}
+
+/** "2027-02-01" -> "Mulai 1 Februari 2027"; kosong bila tanggal belum ada atau tidak valid. */
+export function startLabel(d?: string | null): string {
+  if (!d) return ""
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d)
+  if (!m) return ""
+  const bulan = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"]
+  const mi = Number(m[2]) - 1
+  if (mi < 0 || mi > 11) return ""
+  return `Mulai ${Number(m[3])} ${bulan[mi]} ${m[1]}`
 }

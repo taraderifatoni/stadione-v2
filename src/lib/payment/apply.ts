@@ -19,7 +19,7 @@ export interface PaymentRow {
 
 export type ConfirmResult = "confirmed" | "revived" | "already" | "slot_taken" | "cancelled_by_user" | "error"
 
-type IssueKind = "paid_slot_taken" | "paid_booking_cancelled" | "paid_confirm_failed"
+type IssueKind = "paid_slot_taken" | "paid_booking_cancelled" | "paid_confirm_failed" | "paid_enrollment_full"
 
 /** Records money that arrived but could not be applied, and tells venue owners/managers in-app. */
 export async function recordPaymentIssue(
@@ -32,6 +32,16 @@ export async function recordPaymentIssue(
     reference_id: args.referenceId, kind: args.kind, detail: args.detail,
   })
   if (error && (error as { code?: string }).code === "23505") return // already open for this reference
+  if (args.kind === "paid_enrollment_full") {
+    // Akademi tanpa pemilik terdaftar: admin platform yang me-refund, jadi mereka dikabari juga.
+    const { data: admins } = await admin.from("venue_roles").select("user_id").eq("role", "platform_admin")
+    for (const a of (admins || []) as { user_id: string }[]) {
+      await admin.from("notifications").insert({
+        user_id: a.user_id, type: "payment_issue", is_read: false, title: "Perlu refund: pendaftaran akademi",
+        body: `${args.detail} Invoice ${args.payment?.doku_invoice_id ?? "-"}. Buka Refund & pembayaran bermasalah di admin.`, link: "/admin/refund",
+      })
+    }
+  }
   if (!args.venueId) return
   const { data: staff } = await admin.from("venue_roles").select("user_id")
     .eq("venue_id", args.venueId).in("role", ["owner", "manager"])
@@ -103,8 +113,20 @@ export async function settlePaid(
   }).eq("id", payment.id).eq("status", "pending").select("id").maybeSingle()
   if (!moved) return "duplicate"
 
+  let overQuota = false
   if (payment.reference_type === "booking") {
     await confirmPaidBooking(admin, payment.reference_id, payment)
+  } else if (payment.reference_type === "enrollment") {
+    // Aktifkan lewat fungsi database yang memeriksa kuota lagi (kunci baris program). Bila tahanan sudah habis dan kuota penuh:
+    // pendaftaran tidak diaktifkan, masuk daftar refund.
+    const { data: r } = await admin.rpc("academy_confirm_paid", { p_enrollment: payment.reference_id })
+    if (r === "over_quota") {
+      overQuota = true
+      await recordPaymentIssue(admin, {
+        payment, referenceType: "enrollment", referenceId: payment.reference_id, venueId: payment.venue_id ?? null, kind: "paid_enrollment_full",
+        detail: `Pembayaran Rp ${Number(payment.amount).toLocaleString("id-ID")} masuk setelah tahanan habis dan kuota penuh. Refund penuh.`,
+      })
+    }
   } else if (payment.reference_type === "membership") {
     const { data: m } = await admin.from("members").select("plan_id, status").eq("id", payment.reference_id).maybeSingle()
     if (m && ["pending", "cancelled", "expired"].includes(m.status)) {
@@ -115,7 +137,10 @@ export async function settlePaid(
       }).eq("id", payment.reference_id)
     }
   }
-  await admin.from("notifications").insert({
+  await admin.from("notifications").insert(overQuota ? {
+    user_id: payment.user_id, type: "payment", title: "Pembayaran diterima, tempat sudah penuh", is_read: false,
+    body: "Pembayaranmu masuk setelah batas waktu dan kuota sudah penuh. Uangmu dikembalikan penuh oleh admin.",
+  } : {
     user_id: payment.user_id, type: "payment", title: "Pembayaran Berhasil", is_read: false,
     body: `Pembayaran Rp ${Number(payment.amount).toLocaleString("id-ID")}${opts.channel ? ` via ${opts.channel}` : ""} berhasil.`,
   })
@@ -132,6 +157,9 @@ export async function settleFailed(admin: SupabaseClient, payment: PaymentRow, s
       .eq("id", payment.reference_id).eq("status", "pending")
   } else if (payment.reference_type === "membership") {
     await admin.from("members").update({ status: "cancelled" }).eq("id", payment.reference_id).eq("status", "pending")
+  } else if (payment.reference_type === "enrollment") {
+    // Bayar gagal/kedaluwarsa: lepas tempat yang ditahan.
+    await admin.from("enrollments").update({ status: "dropped" }).eq("id", payment.reference_id).eq("status", "unpaid")
   }
   return true
 }

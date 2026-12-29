@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createDokuPayment, getAppPublicUrl } from "@/lib/doku/client"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { getRequestUser } from "@/lib/booking/server-booking"
+import { termsFor } from "@/lib/academy-terms"
 import { ageGroupFromBirthDate, parseAgeRange, validateEnrollInput } from "@/lib/academy-enroll"
 
 /**
@@ -20,12 +21,17 @@ export async function POST(request: NextRequest) {
   const admin = createAdminClient()
 
   const { data: program } = await admin.from("programs")
-    .select("id, name, price, max_students, is_active, academy_id, age_group, academies(venue_id, interest_only, venues(status))")
+    .select("id, name, price, max_students, is_active, academy_id, age_group, terms_version, price_on_request, academies(venue_id, interest_only, venues(status))")
     .eq("id", body.programId).maybeSingle()
   if (!program || !program.is_active) return NextResponse.json({ error: "Program tidak tersedia" }, { status: 404 })
   const venueId = (program as any).academies?.venue_id as string | undefined
   if (!venueId) return NextResponse.json({ error: "Akademi tidak valid" }, { status: 404 })
   if ((program as any).academies?.venues?.status !== "active") return NextResponse.json({ error: "Program tidak tersedia" }, { status: 404 })
+
+  // Biaya ditentukan admin (menyesuaikan usia): tidak ada pendaftaran atau tagihan dari halaman publik, apa pun status saklar bayar.
+  if ((program as any).price_on_request) {
+    return NextResponse.json({ error: "Biaya program ini ditentukan admin. Pakai tombol Chat admin untuk biaya." }, { status: 409 })
+  }
 
   // Aturan usia mengikuti rentang program ("11-17+" = 11 tahun ke atas); dicek di server, bukan hanya di formulir.
   const range = parseAgeRange((program as any).age_group)
@@ -70,6 +76,12 @@ export async function POST(request: NextRequest) {
     if (le) { await admin.from("students").delete().eq("id", studentId); return NextResponse.json({ error: "Gagal menyimpan data anak" }, { status: 500 }) }
   }
 
+  // Syarat pembatalan wajib disetujui sebelum membayar; versi yang disetujui disimpan di pendaftaran.
+  const terms = termsFor((program as any).terms_version)
+  if (terms && Number(program.price) > 0 && body.acceptTerms !== true) {
+    return NextResponse.json({ error: "Setujui syarat pembatalan dulu" }, { status: 400 })
+  }
+
   const amount = Number(program.price)
   const free = !(amount > 0)
   // Kursi dipesan atomik di database (kunci baris program) supaya dua orang tua tidak mendapat kursi terakhir bersamaan.
@@ -82,6 +94,10 @@ export async function POST(request: NextRequest) {
     if (m.includes("program_unavailable")) return NextResponse.json({ error: "Program tidak tersedia" }, { status: 404 })
     return NextResponse.json({ error: "Gagal membuat pendaftaran" }, { status: 500 })
   }
+  await admin.from("enrollments").update({
+    contact_phone: input.contactWhatsapp ?? null,
+    ...(terms && !free ? { terms_version: terms.version, terms_accepted_at: new Date().toISOString() } : {}),
+  }).eq("id", enrollmentId as string)
   if (free) return NextResponse.json({ success: true, free: true, enrollment_id: enrollmentId })
   if (amount < 10000) return NextResponse.json({ error: "Nominal pembayaran tidak valid" }, { status: 400 })
 
@@ -94,7 +110,7 @@ export async function POST(request: NextRequest) {
     if (pe) return NextResponse.json({ error: "Gagal membuat catatan pembayaran" }, { status: 500 })
     const result = await createDokuPayment({
       amount, invoiceNumber: invoice, itemName: `Akademi: ${program.name}`.slice(0, 100),
-      customerName: user.name, customerEmail: user.email, callbackUrl: `${getAppPublicUrl()}/academy`,
+      customerName: user.name, customerEmail: user.email, callbackUrl: `${getAppPublicUrl()}/academy?bayar=${enrollmentId}`,
     })
     return NextResponse.json({ success: true, enrollment_id: enrollmentId, payment_url: result.payment_url, invoice, amount })
   } catch (e: any) {

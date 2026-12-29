@@ -100,7 +100,7 @@ async function handle(request: NextRequest) {
 
   // Bookings and memberships settle through the shared helpers (same code path as the pull-based reconciler):
   // compare-and-set on payment_records, so a webhook racing a status check applies effects exactly once.
-  const sharedRef = payment.reference_type === "booking" || payment.reference_type === "membership"
+  const sharedRef = payment.reference_type === "booking" || payment.reference_type === "membership" || payment.reference_type === "enrollment"
   if (sharedRef && ourStatus === "paid") {
     const r = await settlePaid(supabase, payment, { paidAt: paymentDate, raw: payload, channel })
     if (r === "duplicate") return NextResponse.json({ success: true, invoice: invoiceNumber, status, concurrent: true })
@@ -117,10 +117,6 @@ async function handle(request: NextRequest) {
     if (!updated) {
       // Concurrent notification already changed the row; acknowledge idempotently.
       return NextResponse.json({ success: true, invoice: invoiceNumber, status, concurrent: true })
-    }
-    if (ourStatus === "paid" && payment.reference_type === "enrollment") {
-      await supabase.from("enrollments").update({ status: "active", payment_status: "paid" })
-        .eq("id", payment.reference_id).eq("status", "unpaid")
     }
     if (ourStatus === "paid" && payment.user_id) {
       await supabase.from("notifications").insert({

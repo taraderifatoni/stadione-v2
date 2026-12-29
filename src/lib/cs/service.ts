@@ -125,7 +125,7 @@ async function notifyStaff(conv: CsConversation) {
   // Permintaan kunjungan pertama: admin platform tetap dikabari sebagai cadangan bila tempatnya belum menanggapi.
   if (!targets.size || conv.subject.startsWith("Kunjungan pertama")) {
     const { data } = await db.from("venue_roles").select("user_id").eq("role", "platform_admin")
-    data?.forEach((r) => targets.set(r.user_id, staffLink("admin", conv.id)))
+    data?.forEach((r) => { if (!targets.has(r.user_id)) targets.set(r.user_id, staffLink("admin", conv.id)) }) // akun yang juga manajer venue tetap memakai tautan kotak masuk venue
   }
   await Promise.all([...targets].map(([userId, link]) => sendNotification({
     userId, type: "cs.new", title: conv.is_problem ? "Kendala pelanggan baru" : "Pertanyaan pelanggan baru",

@@ -60,3 +60,32 @@ test("draf: tersimpan, kedaluwarsa 60 menit, dan terhapus setelah terkirim", () 
   saveDraft("k", { a: 1 }, 5000, s); clearDraft("k", s)
   assert.equal(loadDraft("k", 5000, s), null)
 })
+
+test("startLabel: tanggal mulai program", async () => {
+  const { startLabel } = await import("../../src/lib/academy-enroll.ts")
+  assert.equal(startLabel("2027-02-01"), "Mulai 1 Februari 2027")
+  assert.equal(startLabel(null), "")
+  assert.equal(startLabel("bukan tanggal"), "")
+})
+
+test("syarat pembatalan JFM: versi dan angka sesuai keputusan Tara", async () => {
+  const { termsFor } = await import("../../src/lib/academy-terms.ts")
+  const t = termsFor("jfm-2027-2")!
+  assert.equal(t.refundPercent, 80)
+  assert.equal(t.refundUntil, "2027-01-25")
+  assert.ok(t.lines.some((l) => l.includes("80%") && l.includes("20%")))
+  assert.ok(!t.lines.some((l) => /Rp\s?\d/.test(l)), "syarat tidak memuat nominal")
+  assert.equal(termsFor("tidak-ada"), null)
+})
+
+test("WhatsApp wajib untuk semua pendaftaran (kabar lokasi)", () => {
+  const r = validateEnrollInput({ programId: PID, childName: "Rafi Pratama", birthDate: "2012-03-04", gender: "male", filler: "wali", relationship: "ayah" }, TODAY, jfm)
+  assert.equal(r.ok, false)
+})
+
+test("pesan pembuka chat biaya memuat yang dibutuhkan admin", async () => {
+  const { inquiryMessage } = await import("../../src/lib/academy-inquiry.ts")
+  const m = inquiryMessage("Program JFM", "usia 11 tahun ke atas", "U-15", { programId: PID, childName: "Rafi Pratama", birthDate: "2012-03-04", gender: "male", filler: "wali", relationship: "ayah", contactWhatsapp: "6281211112222" })
+  for (const x of ["Program JFM", "usia 11 tahun ke atas", "Orang tua / wali (Ayah)", "Rafi Pratama", "2012-03-04", "U-15", "6281211112222"]) assert.ok(m.includes(x), x)
+  assert.ok(!/Rp\s?\d/.test(m))
+})

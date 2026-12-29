@@ -8,6 +8,7 @@ import { TopBar } from "@/components/shared/TopBar"
 import { C } from "@/lib/design"
 import { SPORTS, VenueArt, classifyVenue, formatRupiah } from "@/lib/sport-art"
 import { firstVisitConfig } from "@/lib/first-visit"
+import { startLabel } from "@/lib/academy-enroll"
 import { ChevronLeft, MapPin, Clock, Phone, Calendar, Dumbbell, GraduationCap, ChevronRight } from "lucide-react"
 
 const COURT_LABEL: Record<string, string> = { futsal: "Futsal", basketball: "Basket", badminton: "Badminton", soccer: "Mini Soccer", tennis: "Tenis", volleyball: "Voli" }
@@ -19,6 +20,12 @@ function heroPhoto(venue: any, sport: string): string | null {
   if (sport === "futsal" || sport === "soccer") return "/photos/p0.jpg"
   if (sport === "basket") return "/photos/p1.jpg"
   return null // fitness, akademi, umum: pakai ilustrasi berwarna, bukan foto lapangan yang tidak cocok
+}
+
+/** Foto tambahan (setelah foto utama) untuk galeri kecil. */
+function morePhotos(venue: any): string[] {
+  const photos = typeof venue.photos === "string" ? safeParse(venue.photos) : venue.photos
+  return Array.isArray(photos) ? photos.slice(1).filter((x): x is string => typeof x === "string" && !!x).slice(0, 4) : []
 }
 
 function safeParse(v: string): unknown {
@@ -44,6 +51,7 @@ export default function VenuePublicPage() {
   const [bookable, setBookable] = useState<boolean | null>(null)
   const [hasMembership, setHasMembership] = useState(false)
   const [hasAcademy, setHasAcademy] = useState(false)
+  const [about, setAbout] = useState("")
   const [programs, setPrograms] = useState<any[]>([])
   const router = useRouter()
   const supabase = createClient()
@@ -60,10 +68,11 @@ export default function VenuePublicPage() {
       setHasMembership(domains.includes("membership") || domains.includes("fitness"))
       setHasAcademy(domains.includes("academy"))
       if (domains.includes("academy")) {
-        supabase.from("academies").select("id, interest_only").eq("venue_id", data.id).then(({ data: a }) => {
+        supabase.from("academies").select("id, interest_only, description").eq("venue_id", data.id).then(({ data: a }) => {
+          setAbout((a || []).map((x: any) => x.description).find(Boolean) || "")
           const ids = (a || []).map((x: any) => x.id)
           if (!ids.length) return
-          supabase.from("programs").select("id, name, price, duration_text, description").in("academy_id", ids).eq("is_active", true).then(({ data: p }) => setPrograms(p || []))
+          supabase.from("programs").select("id, name, price, price_on_request, duration_text, start_date, description").in("academy_id", ids).eq("is_active", true).then(({ data: p }) => setPrograms(p || []))
         })
       }
       supabase.from("courts").select("*").eq("venue_id", data.id).eq("is_active", true).then(({ data: c }) => {
@@ -137,12 +146,21 @@ export default function VenuePublicPage() {
                 <strong>{formatRupiah(minPrice)} <em>/jam</em></strong>
               </>
             ) : bookable === false ? (
-              <span className="pub-price-label">{firstVisitConfig(venueSlug) ? "Kunjungan pertama bisa diajukan di sini, konfirmasi dan pembayaran di tempatnya" : hasAcademy ? "Lihat program dan daftar minat di halaman Akademi" : "Venue ini belum menerima booking online"}</span>
+              <span className="pub-price-label">{firstVisitConfig(venueSlug) ? "Kunjungan pertama bisa diajukan di sini, konfirmasi dan pembayaran di tempatnya" : hasAcademy ? "Lihat program dan daftar di halaman Akademi" : "Venue ini belum menerima booking online"}</span>
             ) : (
               <span className="pub-price-label">Cek jadwal dan harga di halaman booking</span>
             )}
           </div>
         </div>
+
+        {morePhotos(venue).length > 0 && (
+          <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(morePhotos(venue).length, 3)}, 1fr)`, gap: 8, margin: "0 0 12px" }} aria-label="Galeri foto">
+            {morePhotos(venue).map((src) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={src} src={src} alt={`${venue.name} - suasana`} loading="lazy" style={{ width: "100%", aspectRatio: morePhotos(venue).length === 1 ? "16 / 9" : "4 / 3", objectFit: "cover", objectPosition: "50% 85%", borderRadius: 12 }} />
+            ))}
+          </div>
+        )}
 
         <div className="pub-vd-actions">
           {courts.length > 0 && bookable && (
@@ -165,10 +183,12 @@ export default function VenuePublicPage() {
           )}
           {hasAcademy && (
             <button type="button" className={hasAcademy && bookable === false ? "pub-btn pub-btn-primary" : "pub-btn"} onClick={() => router.push("/academy")}>
-              <GraduationCap size={16} aria-hidden="true" />{programs.length ? "Lihat program" : "Akademi"}
+              <GraduationCap size={16} aria-hidden="true" />{programs.some((x: any) => x.price_on_request) ? "Chat admin untuk biaya" : programs.length ? "Lihat program" : "Akademi"}
             </button>
           )}
         </div>
+
+        {about && <p style={{ margin: "0 0 14px", fontSize: 15, lineHeight: 1.6, opacity: 0.9 }}>{about}</p>}
 
         {programs.length > 0 && (
           <section className="pub-vd-card" aria-label="Program akademi">
@@ -176,7 +196,7 @@ export default function VenuePublicPage() {
             {programs.map((pr: any) => (
               <div key={pr.id} style={{ marginBottom: 8 }}>
                 <strong>{pr.name}</strong>
-                <p style={{ margin: "4px 0 0" }}>{pr.duration_text ? `${pr.duration_text} · ` : ""}{Number(pr.price) > 0 ? formatRupiah(Number(pr.price)) : "Gratis"}</p>
+                <p style={{ margin: "4px 0 0" }}>{startLabel(pr.start_date) ? `${startLabel(pr.start_date)} · ` : ""}{pr.duration_text ? `${pr.duration_text} · ` : ""}{pr.price_on_request ? "Biaya menyesuaikan usia, tanya admin lewat chat" : Number(pr.price) > 0 ? formatRupiah(Number(pr.price)) : "Gratis"}</p>
                 {pr.description && <p style={{ margin: "6px 0 0", opacity: 0.8, fontSize: 14 }}>{pr.description}</p>}
               </div>
             ))}
