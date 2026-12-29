@@ -1,0 +1,6 @@
+window.SPEC={slides:[{type:'cover',tag:'Kalender',title:'Yang ditunggu tahun depan',sub:'Enam acara, satu kalender.',photo:'img/Stadion_Utama_Gelora_Bung_Karno_5_Oktober_2026.jpg',cuts:[{src:'img/cut_desak.png',x:150,y:105,h:560}],credit:'Foto: contoh'},
+{type:'tanggal',kick:'Motor',day:'7',month:'Maret',title:'Musim baru dibuka',sub:'Aturan mesin berubah.'},
+{type:'tanggal',kick:'Bulu tangkis',day:'21',month:'April',title:'Turnamen beregu',sub:'24 tim, 12 hari.',photo:'img/Gelora_Bung_Karno_Main_Stadium_interior.jpg'},
+{type:'tanggal',kick:'Multi-event',day:'18',month:'September',dsz:260,title:'Pesta olahraga tetangga',sub:'Penutupan 11 hari kemudian.'},
+{type:'tanggal',kick:'Jadwal baru',day:'23',month:'Desember',title:'Puncak tahun ini',sub:'Satu grup dengan tiga lawan berat.',photo:'img/Stadion_Utama_Gelora_Bung_Karno_5_Oktober_2026.jpg'},
+{type:'cta',primary:'venue',ask:'Pertanyaan untuk komentar? Tulis di sini.',photo:'img/Stadion_Utama_Gelora_Bung_Karno_5_Oktober_2026.jpg',credit:''}]};

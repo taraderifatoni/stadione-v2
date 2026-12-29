@@ -1,0 +1,2 @@
+# Adegan taktik 3D (pemain blok bergaya, tanpa wajah)
+Butuh three.js (sudah ada di js/), Playwright, server statis: `python3 -m http.server 8765` di folder ini, lalu `node anim.js <frame-awal> <frame-akhir>` menyimpan JPEG ke `af/` (24 fps, 540x960). Render di CPU tanpa GPU: sekitar 1,5 detik per frame. Formasi dan gerak diatur di `anim.html` (A433, A_ADV, B442, B_RET, rantai operan `chain`). Pemain generik, bukan pemain nyata.

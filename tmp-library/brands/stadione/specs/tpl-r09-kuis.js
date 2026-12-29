@@ -1,0 +1,5 @@
+window.SPEC={id:'tpl-r09-kuis',scenes:[{type:'cover',dur:5,tag:'Kuis olahraga',title:'Tebak jawabannya',sub:'Dua pertanyaan, satu jawaban benar.',photo:'img/Gelora_Bung_Karno_Main_Stadium_interior.jpg',cuts:[{src:'img/cut_marc.png',x:150,y:170,h:620,z:4}],credit:'Foto: contoh'},
+{type:'tanya',dur:9,q:'Pertanyaan pertama di sini?',opts:['Pilihan satu','Pilihan dua','Pilihan tiga'],ans:1,bgphoto:'img/Stadion_Utama_Gelora_Bung_Karno_5_Oktober_2026.jpg'},
+{type:'tanya',dur:9,q:'Pertanyaan kedua di sini?',opts:['Pilihan satu','Pilihan dua','Pilihan tiga','Pilihan empat'],ans:2,oy:340,bgphoto:'img/Gelora_Bung_Karno_Main_Stadium_interior.jpg'},
+{type:'keynum',dur:7,title:'Skor kamu',v:2,label:'dari dua benar',lsz:44,sub:'Tulis skormu di komentar.',bgphoto:'img/Stadion_Utama_Gelora_Bung_Karno_5_Oktober_2026.jpg'},
+{type:'cta',dur:8,primary:'merch',ask:'Pertanyaan untuk komentar? Tulis di sini.',credit:''}]};

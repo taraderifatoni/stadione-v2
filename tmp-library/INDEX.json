@@ -1,0 +1,226 @@
+{
+ "brands": {
+  "stadione": {
+   "path": "brands/stadione",
+   "brand_file": "brand.js"
+  }
+ },
+ "templates": [
+  {
+   "id": "R1",
+   "name": "Biografi",
+   "story_type": "biografi",
+   "format": "reels",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/eko.js",
+   "preview": "brands/stadione/previews/R1-biografi.jpg"
+  },
+  {
+   "id": "R2",
+   "name": "Komparatif tiga nama",
+   "story_type": "komparatif",
+   "format": "reels",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/motogp.js",
+   "preview": "brands/stadione/previews/R2-komparatif.jpg"
+  },
+  {
+   "id": "R3",
+   "name": "Investigatif data",
+   "story_type": "investigatif",
+   "format": "reels",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/sea.js",
+   "preview": "brands/stadione/previews/R3-investigatif.jpg"
+  },
+  {
+   "id": "R4",
+   "name": "Deep / peta angka",
+   "story_type": "deep",
+   "format": "reels",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/medali.js",
+   "preview": "brands/stadione/previews/R4-deep.jpg"
+  },
+  {
+   "id": "R5",
+   "name": "Rekap tahun",
+   "story_type": "rekap",
+   "format": "reels",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/recap2026.js",
+   "preview": "brands/stadione/previews/R5-rekap-tahun.jpg"
+  },
+  {
+   "id": "R6",
+   "name": "Kalender acara",
+   "story_type": "kalender",
+   "format": "reels",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/pre2027.js",
+   "preview": "brands/stadione/previews/R6-kalender.jpg"
+  },
+  {
+   "id": "R7",
+   "name": "Peringkat top 5",
+   "story_type": "peringkat",
+   "format": "reels",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tpl-r07-peringkat.js",
+   "preview": "brands/stadione/previews/R7-peringkat.jpg"
+  },
+  {
+   "id": "R8",
+   "name": "Mitos atau fakta",
+   "story_type": "mitos-fakta",
+   "format": "reels",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tpl-r08-mitos-fakta.js",
+   "preview": "brands/stadione/previews/R8-mitos-fakta.jpg"
+  },
+  {
+   "id": "R9",
+   "name": "Kuis tebak",
+   "story_type": "kuis",
+   "format": "reels",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tpl-r09-kuis.js",
+   "preview": "brands/stadione/previews/R9-kuis.jpg"
+  },
+  {
+   "id": "R10",
+   "name": "Profil klub/tim",
+   "story_type": "profil",
+   "format": "reels",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tpl-r10-profil-tim.js",
+   "preview": "brands/stadione/previews/R10-profil-tim.jpg"
+  },
+  {
+   "id": "R11",
+   "name": "Adu dua atlet (adegan duel)",
+   "story_type": "komparatif",
+   "format": "reels",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tpl-r11-duel.js",
+   "preview": "brands/stadione/previews/R11-duel.jpg"
+  },
+  {
+   "id": "C1",
+   "name": "Investigatif",
+   "story_type": "investigatif",
+   "format": "carousel",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/car-invest.js",
+   "preview": "brands/stadione/previews/C1-investigatif.jpg"
+  },
+  {
+   "id": "C2",
+   "name": "Biografi",
+   "story_type": "biografi",
+   "format": "carousel",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tplc-c02-biografi.js",
+   "preview": "brands/stadione/previews/C2-biografi.jpg"
+  },
+  {
+   "id": "C3",
+   "name": "Komparatif",
+   "story_type": "komparatif",
+   "format": "carousel",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tplc-c03-komparatif.js",
+   "preview": "brands/stadione/previews/C3-komparatif.jpg"
+  },
+  {
+   "id": "C4",
+   "name": "Kalender",
+   "story_type": "kalender",
+   "format": "carousel",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tplc-c04-kalender.js",
+   "preview": "brands/stadione/previews/C4-kalender.jpg"
+  },
+  {
+   "id": "C5",
+   "name": "Peringkat top 5",
+   "story_type": "peringkat",
+   "format": "carousel",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tplc-c05-top5.js",
+   "preview": "brands/stadione/previews/C5-peringkat.jpg"
+  },
+  {
+   "id": "C6",
+   "name": "Mitos atau fakta",
+   "story_type": "mitos-fakta",
+   "format": "carousel",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tplc-c06-mitos-fakta.js",
+   "preview": "brands/stadione/previews/C6-mitos-fakta.jpg"
+  },
+  {
+   "id": "C7",
+   "name": "Rekap tahun",
+   "story_type": "rekap",
+   "format": "carousel",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tplc-c07-rekap-tahun.js",
+   "preview": "brands/stadione/previews/C7-rekap-tahun.jpg"
+  },
+  {
+   "id": "C8",
+   "name": "Kuis",
+   "story_type": "kuis",
+   "format": "carousel",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tplc-c08-kuis.js",
+   "preview": "brands/stadione/previews/C8-kuis.jpg"
+  },
+  {
+   "id": "C9",
+   "name": "Panduan langkah",
+   "story_type": "panduan",
+   "format": "carousel",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tplc-c09-panduan.js",
+   "preview": "brands/stadione/previews/C9-panduan.jpg"
+  },
+  {
+   "id": "C10",
+   "name": "Profil atlet",
+   "story_type": "profil",
+   "format": "carousel",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tplc-c10-profil-atlet.js",
+   "preview": "brands/stadione/previews/C10-profil-atlet.jpg"
+  },
+  {
+   "id": "C11",
+   "name": "Adu dua atlet (slide duel)",
+   "story_type": "komparatif",
+   "format": "carousel",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tplc-c11-duel.js",
+   "preview": "brands/stadione/previews/C11-duel.jpg"
+  },
+  {
+   "id": "R12",
+   "name": "Peta karier klub (adegan jejak)",
+   "story_type": "biografi",
+   "format": "reels",
+   "brand": "stadione",
+   "spec": "brands/stadione/specs/tpl-r12-jejak.js",
+   "preview": "brands/stadione/previews/R12-jejak.jpg"
+  },
+  {
+   "id": "R13",
+   "name": "Taktik 3D (formasi dan operan)",
+   "story_type": "taktik",
+   "format": "reels",
+   "brand": "stadione",
+   "spec": "brands/stadione/taktik3d/anim.html",
+   "preview": "brands/stadione/previews/R13-taktik3d.jpg"
+  }
+ ]
+}
