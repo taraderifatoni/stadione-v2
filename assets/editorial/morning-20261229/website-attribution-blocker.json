@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-12-29T00:16:36.487Z",
+  "stage": "PUBLIC_ARTICLE_IMAGE_ATTRIBUTION",
+  "state": "BLOCKED",
+  "reason": "Licensed CC BY-SA4.0 hero has full credit/source/license/changes stored in ARTICLE assets[0].credit and Instagram caption, but active public article component renders the hero without reading or displaying that credit. Website-visible attribution is not complete.",
+  "article_credit": "Foto arsip Maarten Paes di Ajax, 11 April 2026: Hans Reefman/wikiportret.nl via Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Maarten_Paes.JPG . https://creativecommons.org/licenses/by-sa/4.0/ . Ukuran foto disesuaikan; latar dan tipografi cover diolah. Bukan foto wawancara Desember. Adaptasi foto/cover berlisensi CC BY-SA 4.0; tanpa dukungan tersirat.",
+  "instagram_caption_credit_verified": true,
+  "cms_metadata_credit_verified": true,
+  "active_component": "/opt/stadione-current/src/app/(public)/news/[slug]/page.tsx",
+  "component_sha256": "9925851228d488d04cb2cdfa56bbc552bd0b650289dd85d061188b431adfcca4",
+  "component_references_credit": false,
+  "hero_markup": "{image ? <img className=\"nw-cover\" src={image} alt={article.title} /> : null}",
+  "method": "Read active deployed component and paired ARTICLE asset metadata. Target HTTP article not yet published; no claim of a live published target DOM check.",
+  "detected_after_scheduling": true,
+  "required_action": "Display the stored hero credit, source and license links in public article before its08WIB release. Do not silently mutate protected SCHEDULED content or claim publication complete.",
+  "production_code_modified": false,
+  "protected_scheduled_rows_modified_after_schedule": false,
+  "publisher_disabled_or_rescheduled": false
+}

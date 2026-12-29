@@ -1,0 +1,168 @@
+{
+  "checked_at": "2026-12-29T00:16:36.488Z",
+  "phase": "SCHEDULED_WITH_WEBSITE_ATTRIBUTION_BLOCKER",
+  "pre_schedule_commit": "1b191c76d09fa08f5d14c8bf8753029ea2964d17",
+  "adapter_result": {
+    "id": "e698166b-8316-48f5-b2ef-0340c7b7e799",
+    "state": "AUTO_SCHEDULED",
+    "assets": 5,
+    "review_required": false,
+    "publish_at": "2026-12-29T01:00:00.000Z"
+  },
+  "verification": {
+    "checked_at": "2026-12-29T00:13:30.452Z",
+    "phase": "VALID_SCHEDULED_BEFORE_CLOCK",
+    "social": {
+      "id": "e698166b-8316-48f5-b2ef-0340c7b7e799",
+      "status": "SCHEDULED",
+      "format": "CAROUSEL",
+      "plan_key": "2026-12-29:mid-am",
+      "event_key": "paes-ajax-pressure-internal-feedback-20261225",
+      "scheduled_at": "2026-12-29T01:00:00+00:00",
+      "time_wib": "29 Desember 2026 08.00 WIB",
+      "auto_publish": true,
+      "assets": 5,
+      "publication_issues": []
+    },
+    "article": {
+      "id": "e19b43e7-248c-4f49-bb41-0517a39ecf92",
+      "status": "SCHEDULED",
+      "slug": "paes-memilih-mana-yang-didengar-e698166b",
+      "scheduled_at": "2026-12-29T01:00:00+00:00",
+      "title": "Paes Memilih Mana yang Didengar",
+      "canonical_body_identical": true,
+      "canonical_dek_identical": true,
+      "digest": "93d4c4890bca50fe2ef14132d5feff9409757cf7a1b09d886654b11120489452",
+      "issues": [],
+      "hero": {
+        "http": 200,
+        "bytes": 651144,
+        "sha256": "fe37b2a9db6fbedd8ef862ad3cfd76167694cf40a00ab7f380ca7e305aa3baaf",
+        "clean_original_without_text": true
+      }
+    },
+    "renders": [
+      {
+        "page": 1,
+        "http": 200,
+        "bytes": 676672,
+        "sha256": "ba30e3f182138570e4c2a0a261da0ba80b1e7d352d63712b0c5a8205ffc1761c",
+        "identical_reviewed_preview": true
+      },
+      {
+        "page": 2,
+        "http": 200,
+        "bytes": 195213,
+        "sha256": "86800040bf38500122e6401408babe81c74faaf4ce363ede0dc0f99d6dc26bf0",
+        "identical_reviewed_preview": true
+      },
+      {
+        "page": 3,
+        "http": 200,
+        "bytes": 220293,
+        "sha256": "a8c3bbdd4045e93a4a4dc5faa2ea7e218b029531425cfedd78d19305aad1a4a8",
+        "identical_reviewed_preview": true
+      },
+      {
+        "page": 4,
+        "http": 200,
+        "bytes": 215065,
+        "sha256": "bc5ca1f46a2a0743b022f72c908d4e3e98c2ebda85c84614489eec561b8692f2",
+        "identical_reviewed_preview": true
+      },
+      {
+        "page": 5,
+        "http": 200,
+        "bytes": 217655,
+        "sha256": "487ccaebde05124a4736f742b61007359ff539e7f1d015ff91d32742bb72b5c3",
+        "identical_reviewed_preview": true
+      }
+    ],
+    "instagram": {
+      "account": "stadione.id",
+      "media_count": 100,
+      "duplicate_matches": 0
+    },
+    "attempts": 0,
+    "baseline_rows": 402,
+    "current_rows": 403,
+    "unchanged_existing_other_rows": 401,
+    "changed_other_rows": [],
+    "new_article_rows": 1,
+    "weekly_routine_published_or_scheduled_count": 2,
+    "weekly_limit": 12,
+    "reference": {
+      "entries": 75,
+      "sha256": "8d9b4afd0e4e083f49f781edba347a0d15f3e67caa6547cf9c0c79ce72c8803d",
+      "runtime_committed_identical": true
+    },
+    "native_render_review": {
+      "all_five_actual_JPEGs_contactsheet_opened": true,
+      "reviewed_bytes_match_scheduled_assets": true,
+      "hero_opened": true,
+      "cover_count": "1/5",
+      "no_overflow_or_clipping": true
+    },
+    "publisher": "Future08WIB sharedsystemdpublisher; noMetaDirect, no claimInstagram orwebsite already published; targetmetrics unavailable.",
+    "pre_schedule_commit": "1b191c76d09fa08f5d14c8bf8753029ea2964d17"
+  },
+  "idempotence": {
+    "checked_at": "2026-12-29T00:13:31.397Z",
+    "adapter_result": {
+      "skipped": true,
+      "id": "e698166b-8316-48f5-b2ef-0340c7b7e799",
+      "status": "SCHEDULED",
+      "reason": "existing_scheduled_published_archived_or_attempt"
+    },
+    "all_rows_identical": true,
+    "rows": 403,
+    "durable_attempts_identical": true,
+    "attempts": 0,
+    "no_extra_article_or_assets": true
+  },
+  "format_decision": {
+    "initial": "REEL",
+    "final": "CAROUSEL",
+    "original_clock_and_pillar_retained": true,
+    "mandatory_illustration": false,
+    "failure_stage": "SOURCE_MEDIA_ACCESS_CONTEXT_AND_RIGHTS",
+    "fallback_issues": [],
+    "canonical_research_digest": "48f845e5e8b79fe05abc00bd3ee831fa7516b1506acb853792b6a09a0dbc7ec4"
+  },
+  "full_history_duplicate_check": {
+    "cms_rows": 402,
+    "instagram_media": 100,
+    "cms": [],
+    "instagram": [],
+    "terms": [
+      "paes",
+      "tekanan"
+    ],
+    "broader_check": "All402CMS rows and100mostrecentInstagram captions inspected for Paes; no candidate, not a claim of universal semantic coverage beyond accessible history."
+  },
+  "publisher_liveness": {
+    "timer": "ActiveState=active\nSubState=running\n",
+    "service": "Result=success\nExecMainStatus=0\n",
+    "note": "Read-only liveness, not evidence of target publication. No timer/service changes despite late attribution finding."
+  },
+  "attribution_blocker": {
+    "checked_at": "2026-12-29T00:16:36.487Z",
+    "stage": "PUBLIC_ARTICLE_IMAGE_ATTRIBUTION",
+    "state": "BLOCKED",
+    "reason": "Licensed CC BY-SA4.0 hero has full credit/source/license/changes stored in ARTICLE assets[0].credit and Instagram caption, but active public article component renders the hero without reading or displaying that credit. Website-visible attribution is not complete.",
+    "article_credit": "Foto arsip Maarten Paes di Ajax, 11 April 2026: Hans Reefman/wikiportret.nl via Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Maarten_Paes.JPG . https://creativecommons.org/licenses/by-sa/4.0/ . Ukuran foto disesuaikan; latar dan tipografi cover diolah. Bukan foto wawancara Desember. Adaptasi foto/cover berlisensi CC BY-SA 4.0; tanpa dukungan tersirat.",
+    "instagram_caption_credit_verified": true,
+    "cms_metadata_credit_verified": true,
+    "active_component": "/opt/stadione-current/src/app/(public)/news/[slug]/page.tsx",
+    "component_sha256": "9925851228d488d04cb2cdfa56bbc552bd0b650289dd85d061188b431adfcca4",
+    "component_references_credit": false,
+    "hero_markup": "{image ? <img className=\"nw-cover\" src={image} alt={article.title} /> : null}",
+    "method": "Read active deployed component and paired ARTICLE asset metadata. Target HTTP article not yet published; no claim of a live published target DOM check.",
+    "detected_after_scheduling": true,
+    "required_action": "Display the stored hero credit, source and license links in public article before its08WIB release. Do not silently mutate protected SCHEDULED content or claim publication complete.",
+    "production_code_modified": false,
+    "protected_scheduled_rows_modified_after_schedule": false,
+    "publisher_disabled_or_rescheduled": false
+  },
+  "remaining": "Owner attention required for visible website image attribution before29Dec08WIB. SOCIAL and ARTICLE remain SCHEDULED per protected-content instruction; do not claim complete production or publication. No deployed code/renderer/credentials changes, no restart. Target metrics and final publication unavailable."
+}
