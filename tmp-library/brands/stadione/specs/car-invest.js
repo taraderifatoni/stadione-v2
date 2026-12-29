@@ -1,0 +1,8 @@
+window.SPEC={slides:[
+{type:'cover',cuts:[{src:'img/cut_elkan.png',x:150,y:105,h:560}],tag:'Investigatif · Piala AFF',title:'Kapan Indonesia Juara Piala AFF? Jawabannya di Angka Kebobolan',sub:'6 final, 0 gelar. Serangan nyaris sama di tiap final.',photo:'img/Stadion_Utama_Gelora_Bung_Karno_5_Oktober_2026.jpg',pos:'center',credit:'Foto: Daddynnoob / CC0 (Wikimedia Commons)'},
+{type:'point',big:'2',head:'Gol, final demi final',text:'Di 6 final Piala AFF, Indonesia mencetak 2 gol di 5 di antaranya. Yang berubah-ubah bukan serangannya.',photo:'img/Facup_1923_crowd_pitch.jpg',credit:'Foto arsip: domain publik (Wikimedia Commons)'},
+{type:'data',head:'Gol kebobolan di 6 final',hi:5,stamp:'Agregat',rows:[['2000','4','vs Thailand'],['2002','2','vs Thailand (penalti)'],['2004','5','vs Singapura'],['2010','4','vs Malaysia'],['2016','3','vs Thailand'],['2020','6','vs Thailand']]},
+{type:'point',big:'50%',bsz:240,head:'Bukan tim yang lemah',text:'Indonesia memainkan 82 laga dan menang 41, atau 50%. Di final 2016 sempat unggul 2-1 sebelum kalah 0-2 di Bangkok.',photo:'img/WembleyStadiumAerialView1923.jpg',credit:'Foto arsip: Times Wide World Photo / domain publik (Wikimedia Commons)'},
+{type:'catatan',head:'Kesimpulan',text:'Lihat satu angka di final berikutnya: gol yang masuk di leg pertama.',stamp:'Catatan',photo:'img/Gelora_Bung_Karno_Main_Stadium_interior.jpg',credit:'Foto: RasyaAbhirama13 / CC BY-SA 4.0 (Wikimedia Commons)'},
+{type:'cta',primary:'venue',ask:'Menurutmu, kapan Garuda juara? Tulis di komentar.',photo:'img/Stadion_Utama_Gelora_Bung_Karno_5_Oktober_2026.jpg',credit:'Foto: Daddynnoob / CC0 (Wikimedia Commons)'}
+]};

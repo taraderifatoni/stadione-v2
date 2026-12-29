@@ -1,0 +1,6 @@
+window.SPEC={id:'tpl-r08-mitos-fakta',scenes:[{type:'cover',dur:6,tag:'Mitos atau fakta',title:'Benarkah begitu?',sub:'Tiga anggapan populer, kita cek satu per satu.',photo:'img/Stadion_Utama_Gelora_Bung_Karno_5_Oktober_2026.jpg',cuts:[{src:'img/cut_elkan.png',x:130,y:170,h:620,z:4}],credit:'Foto: contoh'},
+{type:'mitos',dur:9,mitos:'Anggapan populer nomor satu.',fakta:'Fakta yang meluruskan dengan angka',note:'Sumber singkat dan konteks.',bgphoto:'img/Gelora_Bung_Karno_Main_Stadium_interior.jpg'},
+{type:'mitos',dur:9,mitos:'Anggapan populer nomor dua.',fakta:'Fakta kedua yang jelas',note:'Konteks satu kalimat.',bgphoto:'img/Stadion_Utama_Gelora_Bung_Karno_5_Oktober_2026.jpg'},
+{type:'keynum',dur:8,title:'Angka penentu',v:3,label:'dari tiga terbukti',lsz:44,sub:'Satu kalimat ringkasan.',bgphoto:'img/Gelora_Bung_Karno_Main_Stadium_interior.jpg'},
+{type:'catatan',dur:7,head:'Putusan',text:'Pisahkan mitos dari fakta',fs:70},
+{type:'cta',dur:8,primary:'venue',ask:'Pertanyaan untuk komentar? Tulis di sini.',credit:''}]};
