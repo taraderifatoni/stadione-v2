@@ -134,7 +134,7 @@ export function Studio({ initialDesign, initialProduct, resume = false, saved, s
 
   const qty = studioQty(state)
   const zone = state.pickup ? "DIY" : state.province && state.city ? zoneForDestination(state.province, state.city) : null
-  const vendors = useVendorOptions({ product: state.product, qty, zone: step === "kirim" ? zone : null, neededBy: state.neededBy || undefined, item: state.item, pkg: state.pkg })
+  const vendors = useVendorOptions({ product: state.product, qty, zone: step === "kirim" ? zone : null, neededBy: state.neededBy || undefined, item: state.item, pkg: state.pkg, destination: step === "kirim" && !state.pickup && state.province && state.city ? { province: state.province, city: state.city } : null })
   const unit = vendors.selected ? Number(vendors.selected.unit_idr) : estimateUnitIdr({ product: state.product, sleeve: state.sleeve, qty: Math.max(1, qty) })
 
   const samplePlayer = state.mode === "names" ? state.players[0] : null

@@ -40,7 +40,7 @@ export function PriceChoice({ state, update, prices, chosen }: { state: StudioSt
           </button>
         ))}
       </div>
-      <p className="st-hint">Harga akhir mengikuti mitra yang kamu pilih, belum termasuk ongkir.</p>
+      <p className="st-hint">Estimasi harga; angka final mengikuti mitra yang kamu pilih dan dikonfirmasi sebelum bayar. Belum termasuk ongkir.</p>
       <details>
         <summary className="st-hint" style={{ cursor: "pointer" }}>Tambahan (opsional)</summary>
         <div className="st-two" style={{ marginTop: 8 }}>

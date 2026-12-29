@@ -18,7 +18,7 @@ export function recommendReason(top: any, options: any[]): string {
   if (others.every(o => top.total_idr < o.total_idr)) return "Paling hemat"
   if (others.every(o => top.ready_estimate < o.ready_estimate)) return "Paling cepat"
   if (others.every(o => top.rating > o.rating)) return "Kualitas terbaik"
-  if (others.every(o => top.total_idr <= o.total_idr)) return "Harga terbaik untuk kualitas ini"
+  if (others.every(o => top.total_idr <= o.total_idr) && others.some(o => top.total_idr < o.total_idr)) return "Harga terbaik untuk kualitas ini"
   return "Paling cocok untuk pesananmu"
 }
 

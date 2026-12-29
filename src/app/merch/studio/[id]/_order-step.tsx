@@ -24,7 +24,7 @@ export interface VendorOptions {
 }
 
 /** Pembuat yang siap untuk produk, jumlah, dan tujuan ini. Pilihan terbaik dari server terpilih otomatis. */
-export function useVendorOptions({ product, qty, zone, neededBy, item, pkg }: { product: string; qty: number; zone: string | null; neededBy?: string; item?: string; pkg?: string }): VendorOptions {
+export function useVendorOptions({ product, qty, zone, neededBy, item, pkg, destination }: { product: string; qty: number; zone: string | null; neededBy?: string; item?: string; pkg?: string; destination?: { province: string; city: string } | null }): VendorOptions {
   const key = zone && qty > 0 && pkg ? `product=${encodeURIComponent(product)}&qty=${qty}&zone=${encodeURIComponent(zone)}&package=${encodeURIComponent(pkg)}&item=${encodeURIComponent(item || "atasan")}${neededBy ? `&neededBy=${neededBy}` : ""}` : ""
   const [result, setResult] = useState<{ key: string; options: any[]; failed: boolean; prices?: Record<string, number> }>({ key: "", options: [], failed: false })
   const [slot, setSlot] = useState("")
@@ -39,8 +39,21 @@ export function useVendorOptions({ product, qty, zone, neededBy, item, pkg }: { 
     }, 200)
     return () => { cancelled = true; window.clearTimeout(t) }
   }, [key])
+  const estKey = destination?.province && destination.city && zone ? `province=${encodeURIComponent(destination.province)}&city=${encodeURIComponent(destination.city)}&item=${encodeURIComponent(item || "atasan")}&qty=${qty}` : ""
+  const [est, setEst] = useState<{ key: string; e: any | null }>({ key: "", e: null })
+  useEffect(() => {
+    if (!estKey) return
+    let cancelled = false
+    const t = window.setTimeout(async () => {
+      const r = await api(`/api/merch/shipping-estimate?${estKey}`)
+      if (!cancelled) setEst({ key: estKey, e: r.ok ? r.data.estimate : null })
+    }, 300)
+    return () => { cancelled = true; window.clearTimeout(t) }
+  }, [estKey])
+  const estimate = estKey && est.key === estKey ? est.e : null
   const fresh = !!key && result.key === key
-  const options = fresh ? result.options : []
+  const withEstimate = (o: any) => estimate ? { ...o, shipping_idr: estimate.idr, shipping_estimate: estimate } : o
+  const options = (fresh ? result.options : []).map(withEstimate)
   const open = options.filter(o => !o.unavailable_reason && o.slot_id)
   return {
     loading: !!key && !fresh, failed: fresh && result.failed, options: open,
@@ -124,9 +137,9 @@ export function ShippingStep({ state, update, vendors, zone, qty, closed, joined
             <div className="m-summary-row"><span>{qty} jersey {state.product}</span><span>{fmtIdr(p.unit)}/jersey</span></div>
             {(lp?.lines || []).map(l => <div key={l.key} className="m-summary-row"><span>{l.label}</span><span>{fmtIdr(l.amount_idr)}</span></div>)}
             {p.rush > 0 && <div className="m-summary-row"><span>Biaya kilat 25%</span><span>{fmtIdr(p.rush)}</span></div>}
-            <div className="m-summary-row"><span>{state.pickup ? "Ongkir" : `Ongkir ke ${state.city}`}</span><span>{state.pickup ? "Ambil sendiri, Rp0" : fmtIdr(v.shipping_idr)}</span></div>
-            {!state.pickup && <div className="m-summary-row"><span>Perkiraan tiba</span><span>{v.etc_min_days} sampai {v.etc_max_days} hari</span></div>}
-            <div className="m-summary-row m-total"><span>{closed ? "Perkiraan total" : "Total"}</span><span>{fmtIdr(p.total)}</span></div>
+            <div className="m-summary-row"><span>{state.pickup ? "Ongkir" : `${v.shipping_estimate ? "Estimasi ongkir" : "Ongkir"} ke ${state.city}${v.shipping_estimate ? ` (${v.shipping_estimate.courier} ${v.shipping_estimate.service}, ${v.shipping_estimate.weight_kg} kg)` : ""}`}</span><span>{state.pickup ? "Ambil sendiri, Rp0" : v.shipping_idr > 0 ? `${v.shipping_estimate ? "±" : ""}${fmtIdr(v.shipping_idr)}` : "Dihitung sebelum bayar"}</span></div>
+            {!state.pickup && <div className="m-summary-row"><span>Perkiraan tiba</span><span>{v.shipping_estimate?.etd ? `${v.shipping_estimate.etd} setelah dikirim` : `${v.etc_min_days} sampai ${v.etc_max_days} hari`}</span></div>}
+            <div className="m-summary-row m-total"><span>{closed || v.shipping_estimate || (!state.pickup && !(v.shipping_idr > 0)) ? "Estimasi total" : "Total"}</span><span>{fmtIdr(p.total)}</span></div>
           </div>
         )
       })()}
