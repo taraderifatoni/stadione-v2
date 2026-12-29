@@ -842,3 +842,27 @@
   .pub-vd-title h1 { font-size: 30px; }
   .pub-vd-title { left: 24px; bottom: 20px; }
 }
+
+/* ---------- Akademi: halaman jualan program ---------- */
+.pub-ac { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.pub-ac-hero img { object-position: 50% 100%; }
+.pub-ac-intro { min-width: 0; }
+.pub-ac-name { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; color: var(--p-text); letter-spacing: -0.01em; }
+.pub-ac-city { margin: 4px 0 0; display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--p-sec); }
+.pub-ac-about { margin: 4px 0 0; font-size: 16px; line-height: 1.65; color: var(--p-text); max-width: 62ch; }
+.pub-ac-facts { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pub-ac-facts li { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--p-border); background: var(--p-surface); font-size: 13px; font-weight: 600; color: var(--p-text); }
+.pub-ac-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pub-ac-link { width: 100%; }
+.pub-ac-gallery { display: grid; gap: 8px; }
+.pub-ac-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 60%; border-radius: 14px; }
+@media (min-width: 900px) {
+  .pub-ac { grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); gap: 16px 28px; align-items: start;
+    grid-template-areas: "hero side" "intro side" "about side" "gallery side"; grid-template-rows: auto auto auto 1fr; }
+  .pub-ac-hero { grid-area: hero; }
+  .pub-ac-intro { grid-area: intro; }
+  .pub-ac-about { grid-area: about; margin-top: 0; }
+  .pub-ac-gallery { grid-area: gallery; }
+  .pub-ac-side { grid-area: side; position: sticky; top: 88px; }
+  .pub-ac-gallery img { aspect-ratio: 16 / 11; }
+}

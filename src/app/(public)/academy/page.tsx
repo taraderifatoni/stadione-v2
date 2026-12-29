@@ -1,9 +1,10 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
-import { ChevronLeft, GraduationCap, X } from "lucide-react"
+import { ChevronLeft, GraduationCap, MapPin, X } from "lucide-react"
 import { C } from "@/lib/design"
 import { TopBar } from "@/components/shared/TopBar"
 import { ADULT_AGE, FILLERS, GENDERS, RELATIONSHIPS, ageGroupFromBirthDate, ageOn, birthYears, startLabel, parseAgeRange } from "@/lib/academy-enroll"
@@ -61,7 +62,7 @@ export default function AcademyPage() {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }: any) => setUser(data.user || null))
-    supabase.from("academies").select("*, venues!inner(name, status)").eq("venues.status", "active").limit(20).then(({ data: a }: any) => {
+    supabase.from("academies").select("*, venues!inner(name, slug, city, photos, status)").eq("venues.status", "active").limit(20).then(({ data: a }: any) => {
       setAcademies(a || [])
       if (a?.length) setSelectedAcademy((cur: any) => cur || a[0])
     })
@@ -85,6 +86,25 @@ export default function AcademyPage() {
       }
     })
   }, [selectedAcademy, supabase])
+
+  const photos: string[] = (() => {
+    const raw = selectedAcademy?.venues?.photos
+    let v: unknown = raw
+    if (typeof raw === "string") { try { v = JSON.parse(raw) } catch { v = [] } }
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.startsWith("/")) : []
+  })()
+  const first = programs[0]
+  const single = programs.length === 1
+  // Satu program: info ringkas tampil sekali sebagai chip, kartu program tidak mengulanginya.
+  const facts: string[] = single ? [
+    first.age_group ? `Usia ${first.age_group}` : "",
+    startLabel(first.start_date),
+    first.duration_text || "",
+    first.max_students ? `Kuota ${first.max_students} orang` : "",
+  ].filter(Boolean) : []
+  // Foto utama: foto latihan yang terang bila ada, selain itu foto pertama.
+  const heroSrc = photos.find((x) => x.includes("latihan")) || photos[0]
+  const restPhotos = photos.filter((x) => x !== heroSrc).slice(0, 3)
 
   const thisYear = new Date().getFullYear()
   const today = new Date().toISOString().slice(0, 10)
@@ -140,33 +160,67 @@ export default function AcademyPage() {
   }
 
   return (
-    <div>
+    <div className="pub">
       <TopBar mobileOnly title="Akademi" left={<ChevronLeft size={20} color={C.text} onClick={() => router.push("/")} style={{ cursor: "pointer" }} />} />
-      <div style={{ padding: "0 16px 16px" }}>
+      <div className="pub-page">
+        <div className="pub-page-head hidden md:block">
+          <h1 className="pub-page-title">Akademi</h1>
+          <p className="pub-page-sub">Program latihan untuk pemain muda dari akademi mitra Stadione.</p>
+        </div>
         {msg && <div style={{ background: C.successBg, color: "#4CAF50", padding: 10, borderRadius: 10, fontSize: 13, textAlign: "center", marginBottom: 12 }}>{msg}</div>}
-        <div style={{ display: "flex", gap: 4, overflowX: "auto", padding: "0 0 12px" }}>
+        {academies.length > 1 && <div style={{ display: "flex", gap: 4, overflowX: "auto", padding: "0 0 12px" }}>
           {academies.map((a: any) => (
             <button key={a.id} onClick={() => setSelectedAcademy(a)} style={{ padding: "8px 14px", borderRadius: 20, border: selectedAcademy?.id === a.id ? "none" : `1px solid ${C.border}`, background: selectedAcademy?.id === a.id ? C.primary : C.surface, color: selectedAcademy?.id === a.id ? "#fff" : C.textSec, fontSize: 12, whiteSpace: "nowrap", cursor: "pointer" }}>{a.venues?.name} Academy</button>
           ))}
-        </div>
+        </div>}
 
         {!selectedAcademy && <div style={{ textAlign: "center", padding: 40, color: C.textMuted, fontSize: 13 }}>Pilih akademi</div>}
 
-        {selectedAcademy && (programs.length === 0
-          ? <div style={{ textAlign: "center", padding: 40, color: C.textMuted, fontSize: 13 }}>Belum ada program</div>
-          : programs.map((p: any) => (
-            <div key={p.id} style={{ background: C.surface, borderRadius: 14, padding: 16, border: `1px solid ${C.border}`, marginBottom: 10 }}>
-              <div style={{ fontSize: 15, fontWeight: 600, color: C.text }}>{p.name}</div>
-              <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>{p.age_group ? `Usia ${p.age_group}` : "Semua usia"}{startLabel(p.start_date) ? ` · ${startLabel(p.start_date)}` : ""}{p.duration_text ? ` · ${p.duration_text}` : selectedAcademy?.interest_only ? "" : ` · ${p.billing_cycle === "quarterly" ? "per 3 bulan" : p.billing_cycle === "semester" ? "per semester" : "per bulan"}`}</div>
-              {p.description && <div style={{ fontSize: 12, color: C.textMuted, marginTop: 4 }}>{p.description}</div>}
-              {p.location_text && <div style={{ fontSize: 12, color: C.textMuted, marginTop: 4 }}>{p.location_text}</div>}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 4 }}><GraduationCap size={13} color={C.textMuted} /><span style={{ fontSize: 12, color: C.textMuted }}>{p.max_students ? (seats[p.id] ? (seats[p.id].full ? "Kuota penuh" : `Sisa ${seats[p.id].remaining} dari ${p.max_students} tempat`) : `Kuota ${p.max_students} orang`) : selectedAcademy?.interest_only ? "Kuota menyusul" : "Kuota terbuka"}</span></div>
+        {selectedAcademy && (
+          <div className="pub-ac">
+            {heroSrc && (
+              <div className="pub-vd-hero pub-ac-hero">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={heroSrc} alt={`${selectedAcademy.venues?.name || "Akademi"} - pemain berlatih`} width={768} height={427} />
+              </div>
+            )}
+            <div className="pub-ac-intro">
+              <h2 className="pub-ac-name">{selectedAcademy.venues?.name}</h2>
+              {selectedAcademy.venues?.city && <p className="pub-ac-city"><MapPin size={14} aria-hidden="true" />{selectedAcademy.venues.city}</p>}
+              {facts.length > 0 && <ul className="pub-ac-facts" aria-label="Info program">{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
+            </div>
+            <div className="pub-ac-side">
+              {programs.length === 0
+                ? <div style={{ textAlign: "center", padding: 40, color: C.textMuted, fontSize: 13 }}>Belum ada program</div>
+                : programs.map((p: any) => (
+            <div key={p.id} style={{ background: C.surface, borderRadius: 14, padding: 16, border: `1px solid ${C.border}` }}>
+              <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{p.name}</div>
+              {!single && <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>{p.age_group ? `Usia ${p.age_group}` : "Semua usia"}{startLabel(p.start_date) ? ` · ${startLabel(p.start_date)}` : ""}{p.duration_text ? ` · ${p.duration_text}` : selectedAcademy?.interest_only ? "" : ` · ${p.billing_cycle === "quarterly" ? "per 3 bulan" : p.billing_cycle === "semester" ? "per semester" : "per bulan"}`}</div>}
+              {p.description && <div style={{ fontSize: 13, color: C.textMuted, marginTop: 6, lineHeight: 1.5 }}>{p.description}</div>}
+              {p.location_text && <div style={{ fontSize: 13, color: C.textMuted, marginTop: 6, lineHeight: 1.5 }}>{p.location_text}</div>}
+              <div style={{ display: "flex", justifyContent: single ? "flex-end" : "space-between", alignItems: "center", marginTop: 10 }}>
+                {!single && <div style={{ display: "flex", alignItems: "center", gap: 4 }}><GraduationCap size={13} color={C.textMuted} /><span style={{ fontSize: 12, color: C.textMuted }}>{p.max_students ? (seats[p.id] ? (seats[p.id].full ? "Kuota penuh" : `Sisa ${seats[p.id].remaining} dari ${p.max_students} tempat`) : `Kuota ${p.max_students} orang`) : selectedAcademy?.interest_only ? "Kuota menyusul" : "Kuota terbuka"}</span></div>}
                 <span style={{ fontSize: 14, fontWeight: 600, color: C.accent }}>{p.price_on_request ? "Biaya: tanya admin" : p.price > 0 ? `Rp ${Number(p.price).toLocaleString("id-ID")}` : "Gratis"}</span>
               </div>
-              <button disabled={!!seats[p.id]?.full} onClick={() => openRegister(p)} style={{ marginTop: 12, width: "100%", padding: "11px 0", borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{seats[p.id]?.full ? "Kuota penuh" : p.price_on_request ? "Chat admin untuk biaya" : selectedAcademy?.interest_only ? "Daftar minat" : "Daftar program"}</button>
+              {single && seats[p.id] && <div style={{ fontSize: 12, color: seats[p.id].full ? C.danger : C.textMuted, marginTop: 6 }}>{seats[p.id].full ? "Kuota penuh" : `Sisa ${seats[p.id].remaining} dari ${p.max_students} tempat`}</div>}
+              <button disabled={!!seats[p.id]?.full} onClick={() => openRegister(p)} style={{ marginTop: 12, width: "100%", padding: "12px 0", borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{seats[p.id]?.full ? "Kuota penuh" : p.price_on_request ? "Chat admin untuk biaya" : selectedAcademy?.interest_only ? "Daftar minat" : "Daftar program"}</button>
             </div>
-          )))}
+                ))}
+              {selectedAcademy.venues?.slug && (
+                <Link className="pub-btn pub-ac-link" href={`/venue/${encodeURIComponent(selectedAcademy.venues.slug)}`}>Lihat halaman {selectedAcademy.venues?.name}</Link>
+              )}
+            </div>
+            {selectedAcademy.description && <p className="pub-ac-about">{selectedAcademy.description}</p>}
+            {restPhotos.length > 0 && (
+              <div className="pub-ac-gallery" aria-label="Galeri foto" style={{ gridTemplateColumns: `repeat(${restPhotos.length}, minmax(0, 1fr))` }}>
+                {restPhotos.map((src) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={src} src={src} alt={`${selectedAcademy.venues?.name} - suasana latihan`} loading="lazy" />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {program && (
