@@ -107,7 +107,7 @@ export function validateEnrollInput(
 
   const wa = b?.contactWhatsapp ? normalizeWhatsapp(b.contactWhatsapp) : null
   if (b?.contactWhatsapp && !wa) return { ok: false, error: "Nomor WhatsApp tidak valid" }
-  if (opts.interest && !wa) return { ok: false, error: "Isi nomor WhatsApp yang bisa dihubungi" }
+  if (!wa) return { ok: false, error: "Isi nomor WhatsApp yang bisa dihubungi" }
 
   if (filler === "wali") {
     if (!RELATIONSHIPS.some((r) => r.value === b?.relationship)) return { ok: false, error: "Pilih hubungan dengan pemain" }

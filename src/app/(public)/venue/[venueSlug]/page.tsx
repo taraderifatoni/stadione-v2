@@ -22,6 +22,12 @@ function heroPhoto(venue: any, sport: string): string | null {
   return null // fitness, akademi, umum: pakai ilustrasi berwarna, bukan foto lapangan yang tidak cocok
 }
 
+/** Foto tambahan (setelah foto utama) untuk galeri kecil. */
+function morePhotos(venue: any): string[] {
+  const photos = typeof venue.photos === "string" ? safeParse(venue.photos) : venue.photos
+  return Array.isArray(photos) ? photos.slice(1).filter((x): x is string => typeof x === "string" && !!x).slice(0, 4) : []
+}
+
 function safeParse(v: string): unknown {
   try { return JSON.parse(v) } catch { return [] }
 }
@@ -138,12 +144,21 @@ export default function VenuePublicPage() {
                 <strong>{formatRupiah(minPrice)} <em>/jam</em></strong>
               </>
             ) : bookable === false ? (
-              <span className="pub-price-label">{firstVisitConfig(venueSlug) ? "Kunjungan pertama bisa diajukan di sini, konfirmasi dan pembayaran di tempatnya" : hasAcademy ? "Lihat program dan daftar minat di halaman Akademi" : "Venue ini belum menerima booking online"}</span>
+              <span className="pub-price-label">{firstVisitConfig(venueSlug) ? "Kunjungan pertama bisa diajukan di sini, konfirmasi dan pembayaran di tempatnya" : hasAcademy ? "Lihat program dan daftar di halaman Akademi" : "Venue ini belum menerima booking online"}</span>
             ) : (
               <span className="pub-price-label">Cek jadwal dan harga di halaman booking</span>
             )}
           </div>
         </div>
+
+        {morePhotos(venue).length > 0 && (
+          <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(morePhotos(venue).length, 3)}, 1fr)`, gap: 8, margin: "0 0 12px" }} aria-label="Galeri foto">
+            {morePhotos(venue).map((src) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={src} src={src} alt={`${venue.name} - suasana`} loading="lazy" style={{ width: "100%", aspectRatio: morePhotos(venue).length === 1 ? "16 / 9" : "4 / 3", objectFit: "cover", borderRadius: 12 }} />
+            ))}
+          </div>
+        )}
 
         <div className="pub-vd-actions">
           {courts.length > 0 && bookable && (

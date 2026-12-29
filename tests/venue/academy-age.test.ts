@@ -67,3 +67,17 @@ test("startLabel: tanggal mulai program", async () => {
   assert.equal(startLabel(null), "")
   assert.equal(startLabel("bukan tanggal"), "")
 })
+
+test("syarat pembatalan JFM: versi dan angka sesuai keputusan Tara", async () => {
+  const { termsFor } = await import("../../src/lib/academy-terms.ts")
+  const t = termsFor("jfm-2027-1")!
+  assert.equal(t.refundPercent, 80)
+  assert.equal(t.refundUntil, "2027-01-25")
+  assert.ok(t.lines.some((l) => l.includes("Rp1.600.000")))
+  assert.equal(termsFor("tidak-ada"), null)
+})
+
+test("WhatsApp wajib untuk semua pendaftaran (kabar lokasi)", () => {
+  const r = validateEnrollInput({ programId: PID, childName: "Rafi Pratama", birthDate: "2012-03-04", gender: "male", filler: "wali", relationship: "ayah" }, TODAY, jfm)
+  assert.equal(r.ok, false)
+})

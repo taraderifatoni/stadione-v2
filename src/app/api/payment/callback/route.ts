@@ -118,11 +118,20 @@ async function handle(request: NextRequest) {
       // Concurrent notification already changed the row; acknowledge idempotently.
       return NextResponse.json({ success: true, invoice: invoiceNumber, status, concurrent: true })
     }
+    let overQuota = false
     if (ourStatus === "paid" && payment.reference_type === "enrollment") {
-      await supabase.from("enrollments").update({ status: "active", payment_status: "paid" })
-        .eq("id", payment.reference_id).eq("status", "unpaid")
+      // Aktifkan lewat RPC: bila bayar masuk setelah tahanan habis dan kuota penuh, pendaftaran ditandai untuk refund manual.
+      const { data: r } = await supabase.rpc("academy_confirm_paid", { p_enrollment: payment.reference_id })
+      if (r === "over_quota") {
+        overQuota = true
+        console.error("[payment/callback] enrollment paid after quota full; manual refund needed", payment.reference_id)
+        if (payment.user_id) await supabase.from("notifications").insert({
+          user_id: payment.user_id, type: "payment", title: "Pembayaran diterima, tempat sudah penuh", is_read: false,
+          body: "Pembayaranmu masuk setelah batas waktu dan kuota sudah penuh. Uangmu dikembalikan penuh oleh admin.",
+        })
+      }
     }
-    if (ourStatus === "paid" && payment.user_id) {
+    if (ourStatus === "paid" && payment.user_id && !overQuota) {
       await supabase.from("notifications").insert({
         user_id: payment.user_id, type: "payment", title: "Pembayaran Berhasil", is_read: false,
         body: `Pembayaran Rp ${declaredAmount.toLocaleString("id-ID")} via ${channel} berhasil.`,
