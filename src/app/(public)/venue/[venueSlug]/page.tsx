@@ -51,6 +51,7 @@ export default function VenuePublicPage() {
   const [bookable, setBookable] = useState<boolean | null>(null)
   const [hasMembership, setHasMembership] = useState(false)
   const [hasAcademy, setHasAcademy] = useState(false)
+  const [about, setAbout] = useState("")
   const [programs, setPrograms] = useState<any[]>([])
   const router = useRouter()
   const supabase = createClient()
@@ -67,10 +68,11 @@ export default function VenuePublicPage() {
       setHasMembership(domains.includes("membership") || domains.includes("fitness"))
       setHasAcademy(domains.includes("academy"))
       if (domains.includes("academy")) {
-        supabase.from("academies").select("id, interest_only").eq("venue_id", data.id).then(({ data: a }) => {
+        supabase.from("academies").select("id, interest_only, description").eq("venue_id", data.id).then(({ data: a }) => {
+          setAbout((a || []).map((x: any) => x.description).find(Boolean) || "")
           const ids = (a || []).map((x: any) => x.id)
           if (!ids.length) return
-          supabase.from("programs").select("id, name, price, duration_text, start_date, description").in("academy_id", ids).eq("is_active", true).then(({ data: p }) => setPrograms(p || []))
+          supabase.from("programs").select("id, name, price, price_on_request, duration_text, start_date, description").in("academy_id", ids).eq("is_active", true).then(({ data: p }) => setPrograms(p || []))
         })
       }
       supabase.from("courts").select("*").eq("venue_id", data.id).eq("is_active", true).then(({ data: c }) => {
@@ -181,10 +183,12 @@ export default function VenuePublicPage() {
           )}
           {hasAcademy && (
             <button type="button" className={hasAcademy && bookable === false ? "pub-btn pub-btn-primary" : "pub-btn"} onClick={() => router.push("/academy")}>
-              <GraduationCap size={16} aria-hidden="true" />{programs.length ? "Lihat program" : "Akademi"}
+              <GraduationCap size={16} aria-hidden="true" />{programs.some((x: any) => x.price_on_request) ? "Chat admin untuk biaya" : programs.length ? "Lihat program" : "Akademi"}
             </button>
           )}
         </div>
+
+        {about && <p style={{ margin: "0 0 14px", fontSize: 15, lineHeight: 1.6, opacity: 0.9 }}>{about}</p>}
 
         {programs.length > 0 && (
           <section className="pub-vd-card" aria-label="Program akademi">
@@ -192,7 +196,7 @@ export default function VenuePublicPage() {
             {programs.map((pr: any) => (
               <div key={pr.id} style={{ marginBottom: 8 }}>
                 <strong>{pr.name}</strong>
-                <p style={{ margin: "4px 0 0" }}>{startLabel(pr.start_date) ? `${startLabel(pr.start_date)} · ` : ""}{pr.duration_text ? `${pr.duration_text} · ` : ""}{Number(pr.price) > 0 ? formatRupiah(Number(pr.price)) : "Gratis"}</p>
+                <p style={{ margin: "4px 0 0" }}>{startLabel(pr.start_date) ? `${startLabel(pr.start_date)} · ` : ""}{pr.duration_text ? `${pr.duration_text} · ` : ""}{pr.price_on_request ? "Biaya menyesuaikan usia, tanya admin lewat chat" : Number(pr.price) > 0 ? formatRupiah(Number(pr.price)) : "Gratis"}</p>
                 {pr.description && <p style={{ margin: "6px 0 0", opacity: 0.8, fontSize: 14 }}>{pr.description}</p>}
               </div>
             ))}

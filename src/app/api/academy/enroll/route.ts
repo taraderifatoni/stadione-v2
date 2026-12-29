@@ -21,12 +21,17 @@ export async function POST(request: NextRequest) {
   const admin = createAdminClient()
 
   const { data: program } = await admin.from("programs")
-    .select("id, name, price, max_students, is_active, academy_id, age_group, terms_version, academies(venue_id, interest_only, venues(status))")
+    .select("id, name, price, max_students, is_active, academy_id, age_group, terms_version, price_on_request, academies(venue_id, interest_only, venues(status))")
     .eq("id", body.programId).maybeSingle()
   if (!program || !program.is_active) return NextResponse.json({ error: "Program tidak tersedia" }, { status: 404 })
   const venueId = (program as any).academies?.venue_id as string | undefined
   if (!venueId) return NextResponse.json({ error: "Akademi tidak valid" }, { status: 404 })
   if ((program as any).academies?.venues?.status !== "active") return NextResponse.json({ error: "Program tidak tersedia" }, { status: 404 })
+
+  // Biaya ditentukan admin (menyesuaikan usia): tidak ada pendaftaran atau tagihan dari halaman publik, apa pun status saklar bayar.
+  if ((program as any).price_on_request) {
+    return NextResponse.json({ error: "Biaya program ini ditentukan admin. Pakai tombol Chat admin untuk biaya." }, { status: 409 })
+  }
 
   // Aturan usia mengikuti rentang program ("11-17+" = 11 tahun ke atas); dicek di server, bukan hanya di formulir.
   const range = parseAgeRange((program as any).age_group)

@@ -15,14 +15,40 @@ async function pay(invoice,amount,status='SUCCESS'){const body=JSON.stringify({o
  const sig='HMACSHA256='+cr.createHmac('sha256','testsecret').update(comp).digest('base64')
  const r=await fetch(BASE+'/api/payment/callback',{method:'POST',headers:{'content-type':'application/json','client-id':'testclient','request-id':rid,'request-timestamp':ts,signature:sig},body});return r.status}
 ;(async()=>{
- const PID=sql("select p.id from programs p join academies a on a.id=p.academy_id join venues v on v.id=a.venue_id where v.slug='jogja-football-management'")
+ const JID=sql("select p.id from programs p join academies a on a.id=p.academy_id join venues v on v.id=a.venue_id where v.slug='jogja-football-management' and p.name like 'Program Latihan%'")
  const AID=sql("select a.id from academies a join venues v on v.id=a.venue_id where v.slug='jogja-football-management'")
+ sql("delete from notifications; delete from stadione_cs_messages; delete from stadione_cs_conversations; delete from academy_interests; delete from payment_issues; delete from payment_records where reference_type='enrollment'; delete from enrollments; delete from student_parents; delete from students")
+ sql(`update academies set interest_only=true where id='${AID}'`)
  sql("delete from notifications; delete from payment_issues; delete from payment_records where reference_type='enrollment'; delete from enrollments; delete from student_parents; delete from students")
+ sql(`delete from programs where name='Program Uji Berbayar'`)
+ const PID=sql(`insert into programs(academy_id,name,age_group,price,billing_cycle,max_students,is_active,terms_version,price_on_request) values('${AID}','Program Uji Berbayar','11-17+',2000000,'monthly',50,true,'jfm-2027-2',false) returning id`).split('\n')[0]
  // saklar tertutup: hanya minat
  let r=await call('buyer','POST','/api/academy/enroll',{programId:PID,childName:'Rafi Pratama',birthDate:'2012-03-04',gender:'male',filler:'wali',relationship:'ayah',contactWhatsapp:'0812-1111-2222'})
  ok(r.status===200&&r.interest===true,'saklar tertutup: hanya catat minat '+JSON.stringify(r))
  ok(sql("select count(*) from enrollments")==='0','saklar tertutup: tidak ada kursi/tagihan')
  sql(`update academies set interest_only=false where id='${AID}'`)
+
+ // ===== JFM: biaya lewat chat admin =====
+ const wb={programId:JID,childName:'Rafi Pratama',birthDate:'2012-03-04',gender:'male',filler:'wali',relationship:'ayah',contactWhatsapp:'0812-1111-2222'}
+ r=await call('buyer','POST','/api/academy/enroll',wb); ok(r.status===409&&/admin/i.test(r.error),'program biaya-ditentukan-admin: tidak bisa dibuat tagihan/pendaftaran dari halaman publik: '+r.error)
+ ok(sql("select count(*) from enrollments")==='0'&&sql("select count(*) from payment_records where reference_type='enrollment'")==='0','tidak ada kursi dan tidak ada tagihan Rp2.000.000')
+ r=await call(null,'POST','/api/academy/inquiry',wb); ok(r.status===401,'chat biaya: tanpa login ditolak')
+ r=await call('buyer','POST','/api/academy/inquiry',{...wb,filler:'pemain',relationship:'pemain'}); ok(r.status===400&&/wali/i.test(r.error),'pemain <18 tanpa nama wali ditolak: '+r.error)
+ r=await call('buyer','POST','/api/academy/inquiry',{...wb,contactWhatsapp:undefined}); ok(r.status===400,'tanpa WhatsApp ditolak')
+ r=await call('buyer','POST','/api/academy/inquiry',{...wb,birthDate:'2018-01-01'}); ok(r.status===400,'di bawah usia program ditolak')
+ r=await call('buyer','POST','/api/academy/inquiry',{...wb,programId:PID}); ok(r.status===400,'program berbiaya tetap tidak lewat jalur chat')
+ r=await call('buyer','POST','/api/academy/inquiry',{...wb,filler:'pemain',relationship:'pemain',guardianName:'Budi Pratama'}); ok(r.status===200&&r.conversationId,'pemain <18 dengan nama wali: chat terbuka '+JSON.stringify(r)); const cid0=r.conversationId
+ r=await call('buyer','POST','/api/academy/inquiry',{...wb,childName:'Dimas Aji',birthDate:'2000-01-01',filler:'pemain',relationship:'pemain'}); ok(r.status===200,'pemain 18+ mengisi sendiri: chat terbuka'); 
+ r=await call('buyer','POST','/api/academy/inquiry',wb); ok(r.status===200&&r.conversationId,'wali: chat terbuka'); const cid=r.conversationId
+ ok(sql(`select scope||'|'||topic||'|'||subject||'|'||(venue_id=(select venue_id from academies where id='${AID}'))::text from stadione_cs_conversations where id='${cid}'`)==='venue|member|Tanya biaya Program Latihan 2 Bulan JFM|true','percakapan di kotak masuk CS yang ada, venue JFM, subjek berisi nama program')
+ const msg=sql(`select body from stadione_cs_messages where conversation_id='${cid}' order by created_at limit 1`)
+ ok(/Rafi Pratama/.test(msg)&&/usia 11 tahun ke atas/.test(msg)&&/U-15/.test(msg)&&/6281211112222/.test(msg)&&/Ayah/.test(msg),'pesan pembuka berisi program, kelompok umur, pengisi, nama, lahir, WhatsApp')
+ ok(sql(`select count(*) from academy_interests where program_id='${JID}'`)==='2','minat tercatat (duplikat tidak ganda)')
+ ok(sql(`select count(*) from notifications where type='cs.new' and user_id='00000000-0000-0000-0000-0000000000a5'`)>='1','admin platform dikabari lewat lonceng')
+ r=await call('mw','GET','/api/cs/conversations/'+cid); ok(r.status===404,'orang lain tidak bisa membuka chat itu: '+r.status)
+ r=await call('admin','GET','/api/cs/conversations/'+cid); ok(r.status===200,'admin platform membuka chat: '+r.status)
+ r=await fetch('http://localhost:54330/programs?select=*&name=like.Program%20Latihan*').then(x=>x.text()); ok(!/2000000|2\.000\.000|Rp ?2/.test(r)&&/"price":0/.test(r),'data publik program JFM tidak memuat nominal')
+ sql("delete from stadione_cs_messages; delete from stadione_cs_conversations; delete from academy_interests")
  r=await call(null,'GET','/api/academy/seats?programId='+PID); ok(r.max===50&&r.remaining===50&&r.full===false,'sisa tempat nyata: '+JSON.stringify(r))
  const base={programId:PID,childName:'Rafi Pratama',birthDate:'2012-03-04',gender:'male',filler:'wali',relationship:'ayah',contactWhatsapp:'0812-1111-2222'}
  r=await call('buyer','POST','/api/academy/enroll',base); ok(r.status===400&&/syarat/i.test(r.error),'tanpa persetujuan syarat ditolak: '+r.error)
@@ -31,7 +57,7 @@ async function pay(invoice,amount,status='SUCCESS'){const body=JSON.stringify({o
  r=await call('buyer','POST','/api/academy/enroll',{...base,acceptTerms:true,birthDate:'2018-03-04'}); ok(r.status===400,'terlalu muda (<11) ditolak: '+r.error)
  r=await call(null,'POST','/api/academy/enroll',{...base,acceptTerms:true}); ok(r.status===401,'tanpa login ditolak')
  r=await call('buyer','POST','/api/academy/enroll',{...base,acceptTerms:true}); ok(r.status===200&&r.payment_url&&r.amount===2000000,'wali mendaftar: tagihan Rp2.000.000 '+JSON.stringify(r)); const inv=r.invoice,eid=r.enrollment_id
- ok(sql(`select terms_version||'|'||(terms_accepted_at is not null)||'|'||contact_phone||'|'||status from enrollments where id='${eid}'`)==='jfm-2027-1|true|6281211112222|unpaid','versi syarat, waktu setuju, WhatsApp tersimpan; status unpaid: '+sql(`select terms_version,contact_phone,status from enrollments where id='${eid}'`))
+ ok(sql(`select terms_version||'|'||(terms_accepted_at is not null)||'|'||contact_phone||'|'||status from enrollments where id='${eid}'`)==='jfm-2027-2|true|6281211112222|unpaid','versi syarat, waktu setuju, WhatsApp tersimpan; status unpaid: '+sql(`select terms_version,contact_phone,status from enrollments where id='${eid}'`))
  r=await call(null,'GET','/api/academy/seats?programId='+PID); ok(r.remaining===49,'tahanan bayar mengurangi sisa: '+r.remaining)
  ok(await pay(inv,2000000)===200,'callback bayar bertanda tangan diterima')
  ok(sql(`select status||'|'||payment_status from enrollments where id='${eid}'`)==='active|paid','bayar lunas: pendaftaran aktif')
@@ -92,6 +118,8 @@ async function pay(invoice,amount,status='SUCCESS'){const body=JSON.stringify({o
  r=await call('admin','GET','/api/admin/refund'); ok((r.items||[]).length===0,'daftar kosong setelah selesai')
 
  sql(`update academies set interest_only=true where id='${AID}'`)
+ sql("delete from notifications; delete from payment_issues; delete from payment_records where reference_type='enrollment'; delete from enrollments; delete from student_parents; delete from students")
+ sql(`delete from programs where name='Program Uji Berbayar'`)
  sql("delete from payment_issues; delete from payment_records where reference_type='enrollment'; delete from enrollments; delete from student_parents; delete from students")
  console.log(f?`${f} GAGAL`:'SEMUA LULUS');process.exit(f?1:0)
 })()

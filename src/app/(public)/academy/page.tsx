@@ -71,7 +71,7 @@ export default function AcademyPage() {
     if (!selectedAcademy) return
     supabase.from("programs").select("*").eq("academy_id", selectedAcademy.id).eq("is_active", true).then(({ data: p }: any) => {
       setPrograms(p || [])
-      if (!selectedAcademy.interest_only) (p || []).filter((x: any) => x.max_students).forEach((x: any) => {
+      if (!selectedAcademy.interest_only) (p || []).filter((x: any) => x.max_students && !x.price_on_request).forEach((x: any) => {
         fetch(`/api/academy/seats?programId=${x.id}`).then((r) => r.ok ? r.json() : null).then((j) => { if (j) setSeats((m) => ({ ...m, [x.id]: { remaining: j.remaining, full: !!j.full } })) }).catch(() => {})
       })
       // Isian yang dibuat sebelum masuk/daftar dikembalikan (hanya di peramban; dihapus setelah terkirim).
@@ -100,8 +100,10 @@ export default function AcademyPage() {
   const rangeText = range.max === null ? `usia ${range.min} tahun ke atas` : `usia ${range.min}-${range.max} tahun`
   const waOk = /^(\+?62|0)8[\d\s.-]{7,14}$/.test(contact.trim())
   const nameLabel = isPlayer ? "Nama lengkap" : "Nama lengkap pemain"
-  const terms = interestOnly ? null : termsFor(program?.terms_version)
-  const paid = !interestOnly && Number(program?.price) > 0
+  const onRequest = !!program?.price_on_request          // biaya ditentukan admin: tanya lewat chat, tanpa bayar online
+  const noPay = interestOnly || onRequest
+  const terms = noPay ? null : termsFor(program?.terms_version)
+  const paid = !noPay && Number(program?.price) > 0
   const paidMinorBlocked = paid && minorPlayer
   const canSubmit = !!filler && childName.trim().length >= 2 && dateValid && !!group && !!gender && !busy
     && (isPlayer || !!relationship)
@@ -123,13 +125,14 @@ export default function AcademyPage() {
     }
     setBusy(true); setError("")
     try {
-      const res = await fetch("/api/academy/enroll", {
+      const res = await fetch(onRequest ? "/api/academy/inquiry" : "/api/academy/enroll", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ programId: program.id, childName, birthDate, gender, filler, relationship: isPlayer ? "pemain" : relationship, contactWhatsapp: contact || undefined, acceptTerms: terms ? accepted : undefined, guardianName: minorPlayer ? guardianName : undefined }),
       })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) { setError(j.error || "Pendaftaran gagal, coba lagi"); return }
       clearDraft(DRAFT_KEY)
+      if (j.conversationId) { router.push(`/bantuan/${j.conversationId}`); return }
       if (j.payment_url) { window.location.href = j.payment_url; return }
       setProgram(null); setMsg(j.interest ? "Minat kamu tercatat. Tim Stadione akan mengabari begitu pendaftaran dibuka." : "Pendaftaran berhasil!")
       setTimeout(() => setMsg(""), j.interest ? 8000 : 4000)
@@ -159,9 +162,9 @@ export default function AcademyPage() {
               {p.location_text && <div style={{ fontSize: 12, color: C.textMuted, marginTop: 4 }}>{p.location_text}</div>}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 4 }}><GraduationCap size={13} color={C.textMuted} /><span style={{ fontSize: 12, color: C.textMuted }}>{p.max_students ? (seats[p.id] ? (seats[p.id].full ? "Kuota penuh" : `Sisa ${seats[p.id].remaining} dari ${p.max_students} tempat`) : `Kuota ${p.max_students} orang`) : selectedAcademy?.interest_only ? "Kuota menyusul" : "Kuota terbuka"}</span></div>
-                <span style={{ fontSize: 14, fontWeight: 600, color: C.accent }}>{p.price > 0 ? `Rp ${Number(p.price).toLocaleString("id-ID")}` : "Gratis"}</span>
+                <span style={{ fontSize: 14, fontWeight: 600, color: C.accent }}>{p.price_on_request ? "Biaya: tanya admin" : p.price > 0 ? `Rp ${Number(p.price).toLocaleString("id-ID")}` : "Gratis"}</span>
               </div>
-              <button disabled={!!seats[p.id]?.full} onClick={() => openRegister(p)} style={{ marginTop: 12, width: "100%", padding: "11px 0", borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{seats[p.id]?.full ? "Kuota penuh" : selectedAcademy?.interest_only ? "Daftar minat" : "Daftar program"}</button>
+              <button disabled={!!seats[p.id]?.full} onClick={() => openRegister(p)} style={{ marginTop: 12, width: "100%", padding: "11px 0", borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{seats[p.id]?.full ? "Kuota penuh" : p.price_on_request ? "Chat admin untuk biaya" : selectedAcademy?.interest_only ? "Daftar minat" : "Daftar program"}</button>
             </div>
           )))}
       </div>
@@ -170,7 +173,7 @@ export default function AcademyPage() {
         <div style={{ position: "fixed", inset: "0 0 var(--app-nav-h, 0px) 0", background: "rgba(0,0,0,.6)", zIndex: 100, display: "flex", alignItems: "flex-end", justifyContent: "center" }} onClick={() => !busy && setProgram(null)}>
           <div onClick={e => e.stopPropagation()} style={{ background: C.bg, width: "100%", maxWidth: 480, borderRadius: "18px 18px 0 0", padding: 16, maxHeight: "90vh", overflowY: "auto" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <div><div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{selectedAcademy?.interest_only ? "Daftar minat" : "Daftar program"}</div><div style={{ fontSize: 12, color: C.textMuted }}>{program.name}</div></div>
+              <div><div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{onRequest ? "Chat admin untuk biaya" : selectedAcademy?.interest_only ? "Daftar minat" : "Daftar program"}</div><div style={{ fontSize: 12, color: C.textMuted }}>{program.name}</div></div>
               <X size={20} color={C.text} style={{ cursor: "pointer" }} onClick={() => !busy && setProgram(null)} />
             </div>
             <label style={labelStyle}>Siapa yang mengisi?</label>
@@ -219,7 +222,7 @@ export default function AcademyPage() {
             </div>}
             {error && <div style={{ color: C.danger, fontSize: 13, marginBottom: 8 }}>{error}</div>}
             <button disabled={!canSubmit} onClick={submit} style={{ width: "100%", padding: "13px 0", borderRadius: 12, border: "none", background: canSubmit ? C.primary : C.border, color: "#fff", fontSize: 15, fontWeight: 700, cursor: canSubmit ? "pointer" : "not-allowed" }}>
-              {busy ? "Memproses..." : !user ? "Lanjut (masuk dulu)" : selectedAcademy?.interest_only ? "Kirim minat" : program.price > 0 ? `Lanjut bayar Rp ${Number(program.price).toLocaleString("id-ID")}` : "Daftar gratis"}
+              {busy ? "Memproses..." : !user ? "Lanjut (masuk dulu)" : onRequest ? "Kirim dan chat admin" : selectedAcademy?.interest_only ? "Kirim minat" : program.price > 0 ? `Lanjut bayar Rp ${Number(program.price).toLocaleString("id-ID")}` : "Daftar gratis"}
             </button>
           </div>
         </div>
