@@ -8,11 +8,9 @@
     "heading": "Tiga cabang, satu pertanyaan",
     "text": "Kalau ditanya cabang olahraga mana yang paling banyak menyumbang emas Asian Games bagi Indonesia, jawabannya mudah ditebak: bulu tangkis, tenis, dan pencak silat. Tetapi ada sesuatu yang aneh pada daftar itu. Sebagian cabang menyumbang emas dari edisi ke edisi, sedangkan satu cabang mendapatkan seluruh emasnya hanya dalam satu edisi. Karena itu pertanyaan yang jujur bukan cabang mana yang paling banyak, melainkan cabang mana yang benar-benar kuat. Untuk menjawabnya, kita akan melihat satu per satu cabang itu, mulai dari yang paling sering membawa emas, lalu menguji panen terbesar dengan satu ukuran yang adil.",
     "source_ids": [
-     "s1",
      "s6",
      "s7",
-     "s8",
-     "s9"
+     "s8"
     ],
     "table": {
      "caption": "Seberapa tersebar emas tiga cabang itu",
@@ -38,11 +36,10 @@
    },
    {
     "heading": "Bulu tangkis: emas yang datang dari generasi ke generasi",
-    "text": "Emas bulu tangkis Indonesia muncul pada 1962, 1966, 1970, 1974, 1978, 1982, 1994, 2002, 2010, 2014, 2018, dan 2026. Daftar itu menyebut nama-nama dari era berbeda: Liem Swie King pada 1978, Taufik Hidayat pada 2002, Jonatan Christie dan ganda putra Gideon/Sukamuljo pada 2018, sampai tim putra dan ganda putra Leo Rolly Carnando/Daniel Marthin pada 2026. Itu bukan catatan satu generasi atau satu bintang, melainkan jalur yang tidak pernah putus selama puluhan tahun, dan yang terus bergerak dari satu generasi pemain ke generasi berikutnya tanpa kehilangan arah.",
+    "text": "Emas bulu tangkis Indonesia muncul pada 1962, 1966, 1970, 1974, 1978, 1982, 1994, 2002, 2010, 2014, 2018, dan 2026. Daftar itu menyebut nama-nama dari era berbeda: Liem Swie King pada 1978, Taufik Hidayat pada 2002, Jonatan Christie dan ganda putra Gideon/Sukamuljo pada 2018, sampai tim putra dan ganda putra pada 2026. Itu bukan catatan satu generasi atau satu bintang, melainkan jalur yang tidak pernah putus selama puluhan tahun, dan yang terus bergerak dari satu generasi pemain ke generasi berikutnya tanpa kehilangan arah.",
     "source_ids": [
      "s6",
-     "s8",
-     "s9"
+     "s8"
     ]
    },
    {
@@ -64,9 +61,8 @@
    },
    {
     "heading": "Sisa 17 emas pada 2018",
-    "text": "Menarik juga melihat 17 emas lainnya pada 2018. Sisa itu datang dari banyak cabang: panjat tebing 3 emas, balap sepeda 2, paralayang 2, bulu tangkis 2, dan tenis 1, ditambah taekwondo, karate, jet ski, dayung, sepak takraw, angkat besi, dan wushu masing-masing 1. Artinya, emas Indonesia pada edisi itu sebenarnya tersebar luas. Pencak silat memang memanen paling besar, tetapi bukan satu-satunya penyumbang. Cara membaca sebuah edisi yang sehat adalah melihat berapa banyak cabang yang ikut membawa pulang emas, bukan hanya cabang paling besar.",
+    "text": "Menarik juga melihat 17 emas lainnya pada 2018. Dari jumlah itu, bulu tangkis menyumbang 2 emas dan tenis 1, sedangkan sisanya datang dari cabang-cabang lain yang masing-masing membawa pulang emas dalam jumlah kecil. Artinya, emas Indonesia pada edisi itu sebenarnya tersebar luas, dan pencak silat bukan satu-satunya penyumbang. Pencak silat memang memanen paling besar, tetapi cara membaca sebuah edisi yang sehat adalah melihat berapa banyak cabang yang ikut membawa pulang emas, bukan hanya cabang paling besar. Edisi yang bergantung pada satu cabang akan terasa megah di papan klasemen, tetapi rapuh ketika cabang itu tidak lagi dipertandingkan di kandang sendiri",
     "source_ids": [
-     "s1",
      "s3"
     ]
    },
@@ -84,8 +80,7 @@
     "source_ids": [
      "s6",
      "s7",
-     "s8",
-     "s9"
+     "s8"
     ]
    },
    {
@@ -100,7 +95,6 @@
     "heading": "Putusan: kuat berarti bisa kembali",
     "text": "Jadi, setelah semua angka dikumpulkan, siapa yang benar-benar kuat? Jika ukurannya satu panen terbesar, jawabannya pencak silat 2018. Jika ukurannya konsistensi lintas edisi, jawabannya bulu tangkis, diikuti tenis. Catatan itu tidak mengurangi nilai pencak silat. Justru ia menunjukkan bahwa sebuah cabang membutuhkan lebih dari satu edisi untuk membuktikan dirinya, dan bahwa kebanggaan terbesar bukan hanya soal memenangi, tetapi soal kembali memenangi.",
     "source_ids": [
-     "s1",
      "s6",
      "s7"
     ]
@@ -108,11 +102,6 @@
   ]
  },
  "sources": [
-  {
-   "id": "s1",
-   "url": "https://en.wikipedia.org/wiki/Indonesia_at_the_2018_Asian_Games",
-   "title": "Indonesia at the 2018 Asian Games"
-  },
   {
    "id": "s2",
    "url": "https://en.wikipedia.org/wiki/Pencak_silat_at_the_Asian_Games",
@@ -147,11 +136,6 @@
    "id": "s8",
    "url": "https://www.metrotvnews.com/read/N9nCdwed-asian-games-2026-indonesia-raih-5-medali-emas",
    "title": "Asian Games 2026: Indonesia raih 5 medali emas"
-  },
-  {
-   "id": "s9",
-   "url": "https://www.goodnewsfromindonesia.id/indonesiana/olahraga/perolehan-medali-indonesia-di-asian-games",
-   "title": "Perolehan medali Indonesia di Asian Games"
   }
  ],
  "calculations": [
@@ -214,7 +198,7 @@
   "derived": [
    {
     "claim": "Pencak silat 14 emas, semuanya pada 2018 (14 dari 16 kelas), 14 dari 31 emas Indonesia 2018",
-    "basis": "s1, s2, s3, s4, s5"
+    "basis": "s2, s3, s4, s5"
    },
    {
     "claim": "Daftar edisi emas bulu tangkis dan tenis berasal dari tabel pemenang yang tidak lengkap; total emas per cabang TIDAK ditulis di artikel",
@@ -222,11 +206,11 @@
    },
    {
     "claim": "Posisi tiga besar bulu tangkis, tenis, pencak silat hanya didukung catatan medali Wikipedia (satu penerbit), tidak disebut sebagai peringkat pasti di teks",
-    "basis": "s1, s6, s7"
+    "basis": "s6, s7"
    },
    {
     "claim": "2026: 5 emas dari bulu tangkis (2), angkat besi, panjat tebing, panahan",
-    "basis": "s8, s9"
+    "basis": "s8"
    }
   ]
  },

@@ -8,7 +8,8 @@
     "heading": "Delapan melawan tiga: pertanyaan yang tidak selesai",
     "text": "Di setiap obrolan tentang tunggal putra Indonesia, nama-nama tertentu selalu muncul bersamaan: Rudy Hartono dan Liem Swie King. Angka di atas kertas terlihat berat sebelah, 8 gelar All England melawan 3. Tetapi angka itu hanya menjawab satu pertanyaan, yaitu siapa yang paling sering menang. Ia tidak menjawab siapa yang menghadapi lawan paling berat, atau siapa yang paling sulit ditaklukkan. Karena itu, mari kita lihat apa yang ditangkap angka, dan apa yang terlewat. Ceritanya dimulai dari seorang juara yang seolah tak terkalahkan di All England, berlanjut ke penantang yang akhirnya menembus tembok itu, dan berakhir pada pertanyaan yang lebih besar tentang bagaimana kita menilai kebesaran seorang atlet dari satu generasi ke generasi lain.",
     "source_ids": [
-     "s3"
+     "s1",
+     "s2"
     ]
    },
    {
@@ -16,7 +17,6 @@
     "text": "Rudy Hartono pertama kali juara All England pada 1968. Ia lalu menang 7 kali beruntun hingga 1974, kemudian meraih gelar ke-8 pada 1976, dengan mengalahkan sesama pemain Indonesia, Liem Swie King, di final. Delapan gelar itu masih menjadi rekor yang belum tertandingi. Dalam rentang dari 1968 sampai 1976, yang memuat 9 edisi, ia menjadi juara pada 8 di antaranya. Itu bukan sekadar menang, tetapi menguasai sebuah turnamen selama hampir satu dasawarsa, dan membuat nama Indonesia dikenal di dunia bulu tangkis jauh sebelum era media sosial.",
     "source_ids": [
      "s1",
-     "s3",
      "s4",
      "s5"
     ]
@@ -34,8 +34,7 @@
     "text": "Perbandingan terbaik adalah pertandingan langsung. Mereka bertemu di final All England pada 1976, dan Rudy menang. Pada 1978, Liem membalas dengan skor 15-10, 15-3, sekaligus meraih gelar All England pertamanya. Hasilnya, masing-masing memenangi satu dari 2 pertemuan di final. Artinya, jika kita hanya melihat adu langsung di panggung terbesar, hasilnya seri, dan itu mengubah kesan yang diberikan angka 8 melawan 3.",
     "source_ids": [
      "s1",
-     "s2",
-     "s3"
+     "s2"
     ],
     "table": {
      "caption": "All England, dua pemain, dua cara menang",
@@ -63,9 +62,10 @@
    },
    {
     "heading": "Yang tidak ditangkap angka: zamannya",
-    "text": "Angka gelar juga tidak mengukur zaman. Seorang pengamat menyebut bahwa King muncul ketika kekuatan bulu tangkis dunia sudah lebih merata, tidak sendirian seperti pada era Rudy. Dengan kata lain, dan tanpa mengurangi penghargaan bagi siapa pun, menang 3 kali di tengah persaingan yang ketat belum tentu lebih mudah atau lebih sulit daripada menang 8 kali di era dominasi. Selisih 5 gelar adalah fakta, tetapi nilainya bergantung pada siapa yang berdiri di seberang net.",
+    "text": "Angka gelar juga tidak mengukur zaman. Rudy menumpuk gelarnya lebih dulu, sedangkan Liem menanjak beberapa tahun sesudahnya, ketika persaingan di final berganti wajah dan nama-nama baru muncul dari Eropa maupun Asia. Dengan kata lain, dan tanpa mengurangi penghargaan bagi siapa pun, menang 3 kali di tengah persaingan yang berubah belum tentu lebih mudah atau lebih sulit daripada menang 8 kali di era dominasi. Selisih gelar adalah fakta, tetapi nilainya bergantung pada siapa yang berdiri di seberang net dan pada tahun berapa pertandingan itu dimainkan.",
     "source_ids": [
-     "s3"
+     "s1",
+     "s2"
     ]
    },
    {
@@ -89,7 +89,8 @@
     "heading": "Cara adil membandingkan atlet",
     "text": "Debat seperti ini menjadi lebih sehat jika kita menetapkan aturan mainnya lebih dulu. Pertama, tentukan ukurannya: jumlah gelar, adu langsung, atau konsistensi hingga final. Kedua, sebutkan zamannya, karena jumlah pesaing dan tingkat persaingan tidak sama dari dasawarsa ke dasawarsa. Ketiga, akui bahwa ada hal yang tidak bisa diukur, seperti keberanian menghadapi tekanan atau kemampuan membuat penonton berdiri dari kursinya. Dengan cara itu, perbedaan pendapat tidak berubah menjadi pertengkaran, melainkan percakapan yang menyenangkan antargenerasi penggemar bulu tangkis Indonesia.",
     "source_ids": [
-     "s3"
+     "s1",
+     "s2"
     ]
    },
    {
@@ -97,8 +98,7 @@
     "text": "Jadi, siapa yang lebih hebat? Jika ukurannya jumlah gelar All England, jawabannya Rudy Hartono, dan tidak ada yang bisa membantahnya. Jika ukurannya siapa yang mampu menaklukkan sang raja di panggung yang sama, jawabannya Liem Swie King. Keduanya benar, karena mereka mewakili cara menjadi hebat yang berbeda: dominasi yang panjang dan keberanian menantang yang terbaik. Mungkin itulah alasan mengapa perdebatan ini tidak pernah selesai, dan mengapa ia pantas terus dibicarakan: keduanya menjadi tolok ukur bagi generasi sesudahnya, dan setiap generasi punya jawabannya sendiri.",
     "source_ids": [
      "s1",
-     "s2",
-     "s3"
+     "s2"
     ]
    }
   ]
@@ -113,11 +113,6 @@
    "id": "s2",
    "url": "https://en.wikipedia.org/wiki/Liem_Swie_King",
    "title": "Liem Swie King"
-  },
-  {
-   "id": "s3",
-   "url": "https://voi.id/en/amp/39928",
-   "title": "Rudy Hartono And Liem Swie King, Which Is The Best In All England?"
   },
   {
    "id": "s4",
@@ -136,24 +131,6 @@
   }
  ],
  "calculations": [
-  {
-   "label": "Selisih gelar All England Rudy dan Liem",
-   "inputs": [
-    {
-     "name": "rudy",
-     "value": 8,
-     "source_id": "s3"
-    },
-    {
-     "name": "liem",
-     "value": 3,
-     "source_id": "s3"
-    }
-   ],
-   "formula": "rudy-liem",
-   "result": 5,
-   "unit": ""
-  },
   {
    "label": "Jumlah edisi antara 1968 dan 1976",
    "inputs": [
@@ -195,26 +172,26 @@
   "derived": [
    {
     "claim": "Rudy 8 gelar 1968-1974 dan 1976; 7 beruntun hingga 1974",
-    "basis": "s1, s3, s4, s5"
+    "basis": "s1, s4, s5"
    },
    {
     "claim": "Liem 3 gelar 1978, 1979, 1981",
-    "basis": "s2, s3"
+    "basis": "s2"
    },
    {
     "claim": "Final 1976 Rudy menang, 1978 Liem menang 15-10, 15-3; skor 1976 TIDAK dipakai karena sumber berbeda",
-    "basis": "s1, s2, s3, s6"
+    "basis": "s1, s2, s6"
    },
    {
     "claim": "Final Liem 1976-1979 berturut-turut",
-    "basis": "s2, s6 (1976, 1977, 1978), s2/s3 (1979)"
+    "basis": "s2, s6 (1976, 1977, 1978), s2 (1979)"
    },
    {
     "claim": "Piala Thomas Liem 1976, 1979, 1984",
     "basis": "s2, s6"
    },
    {
-    "claim": "Selisih gelar 5; 9 edisi 1968-1976",
+    "claim": "9 edisi 1968-1976; rentang 3 tahun gelar Liem",
     "basis": "dihitung"
    }
   ]

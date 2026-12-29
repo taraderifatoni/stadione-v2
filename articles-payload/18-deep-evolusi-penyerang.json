@@ -82,10 +82,9 @@
    },
    {
     "heading": "Titik balik ketiga: Brasil 1958 dan 4-2-4",
-    "text": "Hanya 5 tahun setelah Wembley, Brasil memperlihatkan jawabannya di Piala Dunia 1958. Mereka bermain dengan 4 bek dan formasi 4-2-4: 4 bek, 2 gelandang, dan 4 penyerang. Brasil tidak kebobolan sampai semifinal, lalu mengalahkan Swedia 5-2 di final untuk meraih gelar pertama mereka. Gagasan yang dibawa adalah selalu ada pemain tambahan sebagai cadangan di belakang. Garis depan kini tinggal 4, dan 2 pemain dari 5 penyerang awal sudah menjadi bek atau gelandang.",
+    "text": "Hanya 5 tahun setelah Wembley, Brasil memperlihatkan jawabannya di Piala Dunia 1958. Mereka bermain dengan 4 bek dan formasi 4-2-4: 4 bek, 2 gelandang, dan 4 penyerang. Mereka mengalahkan Swedia 5-2 di final untuk meraih gelar pertama mereka, dan susunan itu langsung dicontoh banyak tim sesudahnya. Gagasan yang dibawa adalah menempatkan pemain tambahan di belakang tanpa menghapus daya serang. Garis depan kini tinggal 4, dan 2 pemain dari 5 penyerang awal sudah menjadi bek atau gelandang.",
     "source_ids": [
      "s1",
-     "s7",
      "s8"
     ]
    },
@@ -100,10 +99,10 @@
    },
    {
     "heading": "Mengapa penyerang terus mundur?",
-    "text": "Rangkaian perubahan itu punya benang merah. Pada WM, setiap bek menjaga satu lawan secara langsung, dan itu membuat barisan belakang rapuh bila satu duel kalah. Gagasan yang kemudian lahir adalah selalu ada pemain tambahan sebagai cover di belakang. Untuk menyediakan pemain tambahan itu, tim harus mengambilnya dari suatu tempat, dan tempat yang paling mudah adalah garis depan. Jadi setiap kali sebuah formasi menambah penjaga di belakang atau penghubung di tengah, garis depan menyusut, dan penyerang yang tersisa harus lebih pandai bergerak, menjemput bola, dan menciptakan ruang.",
+    "text": "Rangkaian perubahan itu punya benang merah. Setiap formasi baru menambah satu lapis perlindungan di belakang atau satu penghubung di tengah. Untuk menyediakan pemain tambahan itu, tim harus mengambilnya dari suatu tempat, dan tempat yang paling mudah adalah garis depan. Jadi setiap kali sebuah formasi menambah penjaga di belakang atau penghubung di tengah, garis depan menyusut, dan penyerang yang tersisa harus lebih pandai bergerak, menjemput bola, dan menciptakan ruang.",
     "source_ids": [
-     "s6",
-     "s7"
+     "s1",
+     "s6"
     ]
    },
    {
@@ -149,11 +148,6 @@
    "id": "s6",
    "url": "https://fourfourtwo.com/features/6-football-tactics-changed-game-we-know-it",
    "title": "6 football tactics that changed the game as we know it"
-  },
-  {
-   "id": "s7",
-   "url": "https://www.sbs.com.au/sport/article/how-brazil-invented-the-back-four/ybila71sc",
-   "title": "How Brazil invented the back four"
   },
   {
    "id": "s8",
@@ -262,11 +256,11 @@
    },
    {
     "claim": "Hungaria 6-3 Inggris 25 Nov 1953, Wembley; Hidegkuti nomor 9 turun ke dalam, penjaga tengah Johnston",
-    "basis": "s4, s5, s6, s7"
+    "basis": "s4, s5, s6"
    },
    {
-    "claim": "Brasil 1958: 4-2-4, juara 5-2 Swedia, tidak kebobolan sampai semifinal",
-    "basis": "s1, s7, s8"
+    "claim": "Brasil 1958: 4-2-4, juara 5-2 Swedia, final 5-2 Swedia (klaim kebobolan dibuang)",
+    "basis": "s1, s8"
    },
    {
     "claim": "4-3-3: Brasil juara 1962, final 3-1 Cekoslowakia (Uruguay sengaja tidak dipakai, satu sumber)",

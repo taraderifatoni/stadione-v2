@@ -52,7 +52,6 @@
     "text": "Ini mitos yang paling menarik karena jawabannya ada di buku sejarah, dan banyak orang terkejut ketika mendengarnya untuk pertama kali. Pada 5 Juni 1938 di Prancis, tim Hindia Belanda, yang kini dikenal sebagai Indonesia, bertanding melawan Hungaria di putaran final Piala Dunia dan kalah 0-6. Tim itu bisa berangkat karena Jepang, yang semula dijadwalkan mewakili Asia, mengundurkan diri. FIFA mencatat tim itu sebagai wakil Asia pertama yang tampil di turnamen tersebut. Tentu saja saat itu namanya belum Indonesia seperti sekarang, tetapi FIFA sendiri menulis bahwa Hindia Belanda dikenal sekarang sebagai Indonesia. Vonisnya: mitos, meski dengan catatan sejarah yang perlu dijelaskan. Catatan itu sekaligus mengingatkan bahwa sepak bola Indonesia punya akar yang jauh lebih dalam daripada yang sering kita bayangkan, dan bahwa kisah perdananya di panggung dunia sudah ditulis hampir seabad yang lalu.",
     "source_ids": [
      "s3",
-     "s4",
      "s5"
     ]
    },
@@ -113,11 +112,6 @@
    "title": "Dutch East Indies national football team"
   },
   {
-   "id": "s4",
-   "url": "https://www.goodnewsfromindonesia.id/indonesiana/humaniora/kiprah-indonesia-di-piala-dunia-1938-di-prancis",
-   "title": "Kiprah Indonesia di Piala Dunia 1938 di Prancis"
-  },
-  {
    "id": "s5",
    "url": "https://www.metrotvnews.com/play/KvJCLG1M-timnas-indonesia-jadi-negara-asia-pertama-yang-tampil-di-piala-dunia-ini-kisahnya",
    "title": "Timnas Indonesia jadi negara Asia pertama yang tampil di Piala Dunia, ini kisahnya"
@@ -168,12 +162,12 @@
     {
      "name": "a",
      "value": 95,
-     "source_id": "s6"
+     "source_id": "s7"
     },
     {
      "name": "b",
      "value": 84,
-     "source_id": "s6"
+     "source_id": "s7"
     }
    ],
    "formula": "a-b",
@@ -207,7 +201,7 @@
    },
    {
     "claim": "5 Juni 1938 Hindia Belanda 0-6 Hungaria (venue Reims hanya di s3, tidak dipakai)",
-    "basis": "s3, s4, s5"
+    "basis": "s3, s5"
    },
    {
     "claim": "SEA 2015 Thailand 95, Singapura 84 kedua; 2023 Vietnam 136, Kamboja keempat 81",

@@ -18,7 +18,6 @@
     "text": "Petunjuk pertama: ia pertama kali juara di turnamen bulu tangkis tertua dunia pada 1968. Petunjuk kedua: ia kemudian menang 7 kali beruntun, dari 1968 sampai 1974, rentang 6 tahun yang nyaris tanpa celah. Petunjuk ketiga: gelar ke-8 datang pada 1976 setelah mengalahkan sesama pemain Indonesia di final, dan jumlah itu masih menjadi rekor yang belum tertandingi. Jawabannya: Rudy Hartono, dengan 8 gelar All England. Catatan itu terasa makin besar karena tidak ada pemain lain yang sampai sekarang melampauinya, dan karena ia dicapai di turnamen yang mempertemukan pemain terbaik dunia setiap tahun.",
     "source_ids": [
      "s1",
-     "s3",
      "s4"
     ]
    },
@@ -27,7 +26,6 @@
     "text": "Petunjuk pertama: ia kalah di final turnamen yang sama pada 1976 dan 1977, di final yang berbeda tetapi dalam tahun yang berurutan. Petunjuk kedua: pada 1978 ia membalas dan mengalahkan raja lama dengan 15-10, 15-3, lalu kembali juara pada 1979 dan 1981, rentang 3 tahun untuk 3 gelar. Petunjuk ketiga: ia dikenal dengan julukan King Smash, dan ikut menjuarai Piala Thomas bersama tim Indonesia pada 1976, 1979, dan 1984. Jawabannya: Liem Swie King. Perhatikan bahwa petunjuk pertamanya adalah kekalahan, bukan kemenangan, dan itu justru yang membuatnya lebih sulit ditebak.",
     "source_ids": [
      "s2",
-     "s3",
      "s5"
     ]
    },
@@ -72,7 +70,6 @@
     "text": "Setelah menebak, coba renungkan 3 pertanyaan. Pertama, mengapa atlet pertama dan kedua selalu disebut berpasangan, padahal mereka bertemu hanya di final tertentu? Kedua, apa yang membuat kekalahan bisa menjadi petunjuk yang lebih kuat daripada kemenangan? Ketiga, apa artinya membangun sasana bagi seorang atlet yang sudah memiliki medali Olimpiade? Tidak ada jawaban tunggal. Yang ada hanya cara pandang yang membuat kita lebih menghargai perjalanan mereka dan lebih peka terhadap cerita yang tidak selalu tertulis di papan skor.",
     "source_ids": [
      "s2",
-     "s3",
      "s8"
     ]
    },
@@ -97,11 +94,6 @@
    "id": "s2",
    "url": "https://en.wikipedia.org/wiki/Liem_Swie_King",
    "title": "Liem Swie King"
-  },
-  {
-   "id": "s3",
-   "url": "https://voi.id/en/amp/39928",
-   "title": "Rudy Hartono And Liem Swie King, Which Is The Best In All England?"
   },
   {
    "id": "s4",
@@ -189,11 +181,11 @@
   "derived": [
    {
     "claim": "Rudy 8 gelar, 7 beruntun 1968-1974, gelar ke-8 1976 vs Liem, rekor",
-    "basis": "s1, s3, s4"
+    "basis": "s1, s4"
    },
    {
     "claim": "Liem finalis 1976 dan 1977, juara 1978 (15-10, 15-3), 1979, 1981; Thomas 1976, 1979, 1984; King Smash",
-    "basis": "s2, s3, s5"
+    "basis": "s2, s5"
    },
    {
     "claim": "Eko Yuli lahir 24 Juli 1989 Metro; perunggu 2008 dan 2012, perak 2016 dan 2020; Olimpiade 2008-2024; sasana Bekasi",
