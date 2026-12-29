@@ -1,0 +1,270 @@
+{
+ "genre": "DEEP",
+ "article": {
+  "title": "Dulu 5 Penyerang, Sekarang 3: Ke Mana Perginya Para Penyerang?",
+  "dek": "Dari piramida 2-3-5 sampai 4-3-3, garis depan menyusut dari 5 menjadi 3. Tetapi apakah sepak bola benar-benar menjadi kurang menyerang?",
+  "paragraphs": [
+   {
+    "heading": "Dulu 5 penyerang, sekarang 3?",
+    "text": "Bayangkan sebuah tim yang menurunkan 5 penyerang dalam satu garis di depan. Itulah sepak bola dulu, ketika formasi 2-3-5 menjadi standar yang dipakai hampir semua tim besar sampai pertengahan 1920-an. Kini tim paling menyerang pun jarang memakai lebih dari 3 penyerang di garis depan. Pertanyaannya sederhana dan menarik: ke mana perginya para penyerang itu? Apakah sepak bola menjadi kurang menyerang, atau para penyerangnya hanya berpindah tempat? Jawabannya akan kita cari lewat 4 titik balik dalam sejarah formasi, dari era piramida sampai era Brasil, dengan angka dan posisi yang jelas di setiap langkah.",
+    "source_ids": [
+     "s1",
+     "s6"
+    ]
+   },
+   {
+    "heading": "Piramida: 2 bek, 3 gelandang, 5 penyerang",
+    "text": "Mari mulai dari awal. Dalam 2-3-5, tim menempatkan 2 bek di belakang, 3 gelandang di tengah, dan 5 penyerang di depan, total 10 pemain luar gawang. Formasi ini bertahan puluhan tahun karena sederhana dan masuk akal pada zamannya, dan karena belum ada alasan kuat untuk mengubahnya. Tetapi sebuah aturan mengubah segalanya: pada 1925, jumlah lawan yang harus ada di antara penyerang dan garis gawang dikurangi dari 3 menjadi 2. Tiba-tiba penyerang lebih mudah lolos dari jebakan offside, dan 2 bek saja tidak cukup.",
+    "source_ids": [
+     "s1",
+     "s3",
+     "s6"
+    ]
+   },
+   {
+    "heading": "Titik balik pertama: Chapman dan WM",
+    "text": "Herbert Chapman di Arsenal menjawab perubahan itu dengan memindahkan penjaga tengah dari lini tengah menjadi bek tambahan di tengah barisan belakang. Hasilnya adalah WM, yang dicatat sebagai 3-2-2-3: 3 bek, 2 gelandang, 2 penyerang pendukung, dan 3 penyerang. Arsenal menjuarai liga pada 1930-31 dan 1932-33. Di titik ini, jumlah pemain di garis paling depan sudah turun dari 5 menjadi 3, dan satu bek baru muncul di belakang.",
+    "source_ids": [
+     "s1",
+     "s3",
+     "s6"
+    ],
+    "table": {
+     "caption": "Empat titik balik, satu garis depan yang menyusut",
+     "header": [
+      "Era",
+      "Formasi",
+      "Bek-tengah-depan",
+      "Titik balik"
+     ],
+     "rows": [
+      [
+       "Sampai 1920-an",
+       "2-3-5",
+       "2-3-5",
+       "Piramida standar"
+      ],
+      [
+       "Mid-1920-an",
+       "WM (3-2-2-3)",
+       "3-2-2-3",
+       "Chapman di Arsenal"
+      ],
+      [
+       "1953",
+       "WM melawan penyerang yang turun",
+       "Hidegkuti bermain dari dalam",
+       "Hungaria 6-3 Inggris"
+      ],
+      [
+       "1958",
+       "4-2-4",
+       "4-2-4",
+       "Brasil juara"
+      ],
+      [
+       "1962",
+       "4-3-3",
+       "4-3-3",
+       "Dipakai Brasil"
+      ]
+     ]
+    }
+   },
+   {
+    "heading": "Titik balik kedua: Hidegkuti turun ke dalam",
+    "text": "Pada 25 November 1953, 28 tahun setelah aturan offside diubah, Hungaria menang 6-3 di Wembley atas Inggris, yang bermain dengan WM seperti biasa. Nandor Hidegkuti, pemain bernomor 9, tidak berdiri di depan, melainkan turun ke dalam, bebas bergerak di antara lini tengah dan lini serang. Penjaga tengah Inggris, Harry Johnston, tidak tahu apakah harus mengikutinya atau tetap di posisi. Itulah momen ketika seorang penyerang berhenti menjadi penghuni garis depan dan mulai bermain dari belakangnya.",
+    "source_ids": [
+     "s4",
+     "s5",
+     "s6"
+    ]
+   },
+   {
+    "heading": "Titik balik ketiga: Brasil 1958 dan 4-2-4",
+    "text": "Hanya 5 tahun setelah Wembley, Brasil memperlihatkan jawabannya di Piala Dunia 1958. Mereka bermain dengan 4 bek dan formasi 4-2-4: 4 bek, 2 gelandang, dan 4 penyerang. Brasil tidak kebobolan sampai semifinal, lalu mengalahkan Swedia 5-2 di final untuk meraih gelar pertama mereka. Gagasan yang dibawa adalah selalu ada pemain tambahan sebagai cadangan di belakang. Garis depan kini tinggal 4, dan 2 pemain dari 5 penyerang awal sudah menjadi bek atau gelandang.",
+    "source_ids": [
+     "s1",
+     "s7",
+     "s8"
+    ]
+   },
+   {
+    "heading": "Titik balik keempat: 4-3-3",
+    "text": "Langkah berikutnya adalah 4-3-3, yang dipakai Brasil di Piala Dunia 1962 dan sebelumnya oleh Uruguay pada Piala Dunia 1950 dan 1954. Garis belakang tetap 4 bek, lini tengah tumbuh menjadi 3 gelandang, dan garis depan menyusut menjadi 3. Dibandingkan dengan 2-3-5, garis depan berkurang 2 pemain, sementara jumlah bek bertambah 2. Seluruh perubahan itu ternyata lebih seperti perpindahan daripada pengurangan.",
+    "source_ids": [
+     "s1"
+    ]
+   },
+   {
+    "heading": "Mengapa penyerang terus mundur?",
+    "text": "Rangkaian perubahan itu punya benang merah. Pada WM, setiap bek menjaga satu lawan secara langsung, dan itu membuat barisan belakang rapuh bila satu duel kalah. Gagasan yang kemudian lahir adalah selalu ada pemain tambahan sebagai cover di belakang. Untuk menyediakan pemain tambahan itu, tim harus mengambilnya dari suatu tempat, dan tempat yang paling mudah adalah garis depan. Jadi setiap kali sebuah formasi menambah penjaga di belakang atau penghubung di tengah, garis depan menyusut, dan penyerang yang tersisa harus lebih pandai bergerak, menjemput bola, dan menciptakan ruang.",
+    "source_ids": [
+     "s6",
+     "s7"
+    ]
+   },
+   {
+    "heading": "Cara membaca angka formasi",
+    "text": "Angka formasi seperti 2-3-5 atau 4-3-3 dibaca dari belakang ke depan: jumlah bek, jumlah gelandang, jumlah penyerang. Kuncinya adalah selalu menjumlahkannya sampai 10 pemain luar gawang. Pada 2-3-5, jumlahnya 10, begitu juga pada 4-3-3. Karena jumlah pemain luar gawang tidak berubah, setiap tambahan di satu garis berarti pengurangan di garis lain. Itulah cara paling sederhana untuk memahami mengapa garis depan menyusut dari 5 menjadi 3 tanpa pemain mana pun benar-benar dibuang.",
+    "source_ids": [
+     "s1"
+    ]
+   },
+   {
+    "heading": "Putusan: penyerang tidak hilang, mereka mulai dari belakang",
+    "text": "Jadi, ke mana perginya para penyerang? Mereka tidak menghilang. Dalam 2-3-5, 5 penyerang berdiri berjajar di garis depan. Dalam 4-3-3, hanya 3 yang berdiri di sana, tetapi para penyerang yang mundur membuat lini tengah lebih kuat dan serangan dimulai dari tempat yang lebih dalam, seperti yang diperlihatkan Hidegkuti sejak 1953. Sepak bola tidak menjadi kurang menyerang. Para penyerangnya hanya mulai dari tempat yang lebih jauh, dan itulah sebabnya angka di garis depan menyusut sementara permainan menyerang justru tetap hidup. Lain kali Anda melihat susunan pemain di layar dan menemukan hanya 3 nama di barisan depan, ingatlah bahwa di belakang mereka ada puluhan tahun gagasan yang menjaga para penyerang tetap berbahaya, hanya dari posisi yang berbeda.",
+    "source_ids": [
+     "s1",
+     "s4",
+     "s5"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://en.wikipedia.org/wiki/Formation_(association_football)",
+   "title": "Formation (association football)"
+  },
+  {
+   "id": "s3",
+   "url": "https://en.wikipedia.org/wiki/Herbert_Chapman",
+   "title": "Herbert Chapman"
+  },
+  {
+   "id": "s4",
+   "url": "https://en.wikipedia.org/wiki/England_v_Hungary_(1953)",
+   "title": "England v Hungary (1953)"
+  },
+  {
+   "id": "s5",
+   "url": "https://en.wikipedia.org/wiki/N%C3%A1ndor_Hidegkuti",
+   "title": "Nándor Hidegkuti"
+  },
+  {
+   "id": "s6",
+   "url": "https://fourfourtwo.com/features/6-football-tactics-changed-game-we-know-it",
+   "title": "6 football tactics that changed the game as we know it"
+  },
+  {
+   "id": "s7",
+   "url": "https://www.sbs.com.au/sport/article/how-brazil-invented-the-back-four/ybila71sc",
+   "title": "How Brazil invented the back four"
+  },
+  {
+   "id": "s8",
+   "url": "https://en.wikipedia.org/wiki/1958_FIFA_World_Cup",
+   "title": "1958 FIFA World Cup"
+  }
+ ],
+ "calculations": [
+  {
+   "label": "Jumlah pemain luar gawang pada 2-3-5",
+   "inputs": [
+    {
+     "name": "a",
+     "value": 2,
+     "source_id": "s1"
+    },
+    {
+     "name": "b",
+     "value": 3,
+     "source_id": "s1"
+    },
+    {
+     "name": "c",
+     "value": 5,
+     "source_id": "s1"
+    }
+   ],
+   "formula": "a+b+c",
+   "result": 10,
+   "unit": ""
+  },
+  {
+   "label": "Penyerang berkurang dari 2-3-5 ke 4-3-3 (garis depan)",
+   "inputs": [
+    {
+     "name": "a",
+     "value": 5,
+     "source_id": "s1"
+    },
+    {
+     "name": "b",
+     "value": 3,
+     "source_id": "s1"
+    }
+   ],
+   "formula": "a-b",
+   "result": 2,
+   "unit": ""
+  },
+  {
+   "label": "Jarak dari perubahan offside 1925 ke Hungaria 1953 (tahun)",
+   "inputs": [
+    {
+     "name": "a",
+     "value": 1953,
+     "source_id": "s4"
+    },
+    {
+     "name": "b",
+     "value": 1925,
+     "source_id": "s1"
+    }
+   ],
+   "formula": "a-b",
+   "result": 28,
+   "unit": ""
+  },
+  {
+   "label": "Jarak dari Hungaria 1953 ke Brasil 1958 (tahun)",
+   "inputs": [
+    {
+     "name": "a",
+     "value": 1958,
+     "source_id": "s1"
+    },
+    {
+     "name": "b",
+     "value": 1953,
+     "source_id": "s4"
+    }
+   ],
+   "formula": "a-b",
+   "result": 5,
+   "unit": ""
+  }
+ ],
+ "fact_check": {
+  "derived": [
+   {
+    "claim": "2-3-5 standar sampai 1920-an/1930-an (sumber: wiki 'until 1930s', FFT 'mid-1920s'); 1925 offside 3 ke 2",
+    "basis": "s1, s3, s6"
+   },
+   {
+    "claim": "WM = 3-2-2-3 (FFT menulis 2-3-2-3, dua notasi berbeda, yang dipakai di artikel s1)",
+    "basis": "s1, s6"
+   },
+   {
+    "claim": "Hungaria 6-3 Inggris 25 Nov 1953, Wembley; Hidegkuti nomor 9 turun ke dalam, penjaga tengah Johnston",
+    "basis": "s4, s5, s6, s7"
+   },
+   {
+    "claim": "Brasil 1958: 4-2-4, juara 5-2 Swedia, tidak kebobolan sampai semifinal",
+    "basis": "s1, s7, s8"
+   },
+   {
+    "claim": "4-3-3: Brasil 1962, Uruguay 1950 dan 1954",
+    "basis": "s1 (satu sumber)"
+   },
+   {
+    "claim": "Garis depan 5 ke 3 (selisih 2), bek 2 ke 4 (selisih 2)",
+    "basis": "dihitung dari s1"
+   }
+  ]
+ },
+ "publish_at": "2027-01-07T11:00:00Z"
+}
