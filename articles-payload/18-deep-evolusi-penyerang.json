@@ -91,9 +91,11 @@
    },
    {
     "heading": "Titik balik keempat: 4-3-3",
-    "text": "Langkah berikutnya adalah 4-3-3, yang dipakai Brasil di Piala Dunia 1962 dan sebelumnya oleh Uruguay pada Piala Dunia 1950 dan 1954. Garis belakang tetap 4 bek, lini tengah tumbuh menjadi 3 gelandang, dan garis depan menyusut menjadi 3. Dibandingkan dengan 2-3-5, garis depan berkurang 2 pemain, sementara jumlah bek bertambah 2. Seluruh perubahan itu ternyata lebih seperti perpindahan daripada pengurangan.",
+    "text": "Langkah berikutnya adalah 4-3-3, yang dipakai Brasil di Piala Dunia 1962. Mereka menang 3-1 atas Cekoslowakia di final dan mempertahankan gelar, dengan formasi yang pada masanya dianggap tidak lazim. Garis belakang tetap 4 bek, lini tengah tumbuh menjadi 3 gelandang, dan garis depan menyusut menjadi 3. Dibandingkan dengan 2-3-5, garis depan berkurang 2 pemain, sementara jumlah bek bertambah 2. Seluruh perubahan itu ternyata lebih seperti perpindahan daripada pengurangan.",
     "source_ids": [
-     "s1"
+     "s1",
+     "s9",
+     "s10"
     ]
    },
    {
@@ -157,6 +159,16 @@
    "id": "s8",
    "url": "https://en.wikipedia.org/wiki/1958_FIFA_World_Cup",
    "title": "1958 FIFA World Cup"
+  },
+  {
+   "id": "s9",
+   "url": "https://skysports.com/football/news/17252/11384017/world-cups-remembered-chile-1962",
+   "title": "World Cups remembered: Chile 1962"
+  },
+  {
+   "id": "s10",
+   "url": "https://en.wikipedia.org/wiki/1962_FIFA_World_Cup",
+   "title": "1962 FIFA World Cup"
   }
  ],
  "calculations": [
@@ -257,8 +269,8 @@
     "basis": "s1, s7, s8"
    },
    {
-    "claim": "4-3-3: Brasil 1962, Uruguay 1950 dan 1954",
-    "basis": "s1 (satu sumber)"
+    "claim": "4-3-3: Brasil juara 1962, final 3-1 Cekoslowakia (Uruguay sengaja tidak dipakai, satu sumber)",
+    "basis": "s1, s9, s10"
    },
    {
     "claim": "Garis depan 5 ke 3 (selisih 2), bek 2 ke 4 (selisih 2)",
