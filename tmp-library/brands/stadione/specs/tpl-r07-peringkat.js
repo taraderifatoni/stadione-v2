@@ -1,5 +1,0 @@
-window.SPEC={id:'tpl-r07-peringkat',scenes:[{type:'cover',dur:6,tag:'Peringkat · Top 5',title:'5 teratas versi data',sub:'Sub-judul satu kalimat tentang daftar ini.',photo:'img/Stadion_Utama_Gelora_Bung_Karno_5_Oktober_2026.jpg',cuts:[{src:'img/cut_desak.png',x:130,y:170,h:620,z:4}],credit:'Foto: contoh'},
-{type:'peringkat',dur:12,title:'Lima teratas',rows:[['Nama satu','50'],['Nama dua','44'],['Nama tiga','39'],['Nama empat','31'],['Nama lima','27']],note:'Satu kalimat catatan data.',bgphoto:'img/Gelora_Bung_Karno_Main_Stadium_interior.jpg'},
-{type:'keynum',dur:8,title:'Juara daftar ini',v:50,label:'nilai tertinggi',lsz:44,sub:'Satu kalimat konteks.',bgphoto:'img/Gelora_Bung_Karno_Main_Stadium_interior.jpg'},
-{type:'catatan',dur:7,head:'Kesimpulan',text:'Satu kalimat putusan',fs:84},
-{type:'cta',dur:8,primary:'merch',ask:'Pertanyaan untuk komentar? Tulis di sini.',credit:''}]};

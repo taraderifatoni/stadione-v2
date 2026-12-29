@@ -1,5 +1,0 @@
-window.SPEC={slides:[{type:'cover',tag:'Panduan',title:'Cara memulai dalam empat langkah',sub:'Singkat, jelas, bisa dicoba hari ini.',photo:'img/Stadion_Utama_Gelora_Bung_Karno_5_Oktober_2026.jpg',cuts:[{src:'img/cut_desak.png',x:150,y:105,h:560}],credit:'Foto: contoh'},
-{type:'langkah',head:'Empat langkah',steps:['Langkah pertama yang jelas dan singkat.','Langkah kedua dengan satu kata kerja.','Langkah ketiga, hasil yang bisa dilihat.','Langkah keempat, ajak teman ikut.']},
-{type:'point',big:'1',bsz:300,head:'Mulai dari yang kecil',text:'Satu tips tambahan yang paling sering terlewat.'},
-{type:'catatan',head:'Ringkasan',text:'Mulai kecil, lakukan rutin',fs:72},
-{type:'cta',primary:'venue',ask:'Pertanyaan untuk komentar? Tulis di sini.',photo:'img/Stadion_Utama_Gelora_Bung_Karno_5_Oktober_2026.jpg',credit:''}]};

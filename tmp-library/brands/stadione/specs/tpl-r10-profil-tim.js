@@ -1,6 +1,0 @@
-window.SPEC={id:'tpl-r10-profil-tim',scenes:[{type:'cover',dur:6,tag:'Profil · Klub atau tim',title:'Kenalan dengan satu tim',sub:'Sejarah singkat dan angka yang perlu kamu tahu.',photo:'img/Gelora_Bung_Karno_Main_Stadium_interior.jpg',cuts:[{src:'img/cut_saka.png',x:120,y:200,h:560,z:4}],credit:'Foto: contoh'},
-{type:'keynum',dur:8,title:'Berdiri sejak',v:1950,label:'tahun pendirian',lsz:44,nsz:230,sub:'Satu kalimat asal-usul.',bgphoto:'img/Stadion_Utama_Gelora_Bung_Karno_5_Oktober_2026.jpg'},
-{type:'timeline',dur:12,title:'Tonggak penting',items:[['1950','Kejadian pertama'],['1975','Kejadian kedua'],['2000','Kejadian ketiga'],['2025','Kejadian keempat']],bgphoto:'img/Gelora_Bung_Karno_Main_Stadium_interior.jpg'},
-{type:'versus',dur:9,title:'Dua musim dibandingkan',cards:[{lbl:'Musim A',v:60,suf:' poin',sub:'catatan'},{lbl:'Musim B',v:72,suf:' poin',sub:'catatan'}],punch:'Naik dua belas poin',note:'Satu kalimat konteks.',bgphoto:'img/Stadion_Utama_Gelora_Bung_Karno_5_Oktober_2026.jpg'},
-{type:'moment',dur:7,n:1,when:'Sekarang',title:'Yang sedang dibangun',text:'Satu atau dua kalimat tentang arah tim.',credit:''},
-{type:'cta',dur:8,primary:'venue',ask:'Pertanyaan untuk komentar? Tulis di sini.',credit:''}]};
