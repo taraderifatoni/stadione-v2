@@ -53,6 +53,7 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
       { href: "/admin/customers", label: "Pelanggan", icon: Users },
       { href: "/admin/venue-promos", label: "Promo mitra", icon: Ticket },
       { href: "/admin/academy", label: "Akademi", icon: GraduationCap },
+      { href: "/admin/refund", label: "Refund & bermasalah", icon: BarChart3 },
       { href: "/admin/fees", label: "Biaya Platform", icon: Percent },
     ],
   },

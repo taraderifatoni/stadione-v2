@@ -39,6 +39,26 @@ export default function AcademyPage() {
   const [seats, setSeats] = useState<Record<string, { remaining: number | null; full: boolean }>>({})
   const [error, setError] = useState("")
 
+  // Kembali dari pembayaran: tanyakan status ke server (yang bertanya ke DOKU bila belum ada kabar), lalu tampilkan hasilnya.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("bayar")
+    if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return
+    let stop = false
+    setMsg("Memeriksa pembayaranmu…")
+    ;(async () => {
+      for (let i = 0; i < 8 && !stop; i++) {
+        const r = await fetch(`/api/payment/status?enrollmentId=${id}`).catch(() => null)
+        const j = r && r.ok ? await r.json().catch(() => null) : null
+        if (j?.enrollmentStatus === "active") { setMsg("Pembayaran diterima. Kamu terdaftar di program ini. Lokasi dan jadwal latihan dikabari lewat WhatsApp."); return }
+        if (j?.enrollmentStatus === "dropped" && j?.paymentStatus === "paid") { setMsg("Pembayaranmu masuk setelah batas waktu dan kuota sudah penuh. Uangmu dikembalikan penuh oleh admin."); return }
+        if (j?.paymentStatus === "failed" || j?.paymentStatus === "expired") { setMsg("Pembayaran belum berhasil atau sudah kedaluwarsa. Kamu bisa mendaftar lagi."); return }
+        await new Promise((res) => setTimeout(res, 3000))
+      }
+      if (!stop) setMsg("Pembayaranmu masih menunggu konfirmasi. Halaman ini bisa dibuka lagi nanti; kalau sudah membayar, pendaftaran aktif otomatis.")
+    })()
+    return () => { stop = true }
+  }, [])
+
   useEffect(() => {
     supabase.auth.getUser().then(({ data }: any) => setUser(data.user || null))
     supabase.from("academies").select("*, venues!inner(name, status)").eq("venues.status", "active").limit(20).then(({ data: a }: any) => {
@@ -141,7 +161,7 @@ export default function AcademyPage() {
                 <div style={{ display: "flex", alignItems: "center", gap: 4 }}><GraduationCap size={13} color={C.textMuted} /><span style={{ fontSize: 12, color: C.textMuted }}>{p.max_students ? (seats[p.id] ? (seats[p.id].full ? "Kuota penuh" : `Sisa ${seats[p.id].remaining} dari ${p.max_students} tempat`) : `Kuota ${p.max_students} orang`) : selectedAcademy?.interest_only ? "Kuota menyusul" : "Kuota terbuka"}</span></div>
                 <span style={{ fontSize: 14, fontWeight: 600, color: C.accent }}>{p.price > 0 ? `Rp ${Number(p.price).toLocaleString("id-ID")}` : "Gratis"}</span>
               </div>
-              <button disabled={!!seats[p.id]?.full} onClick={() => openRegister(p)} style={{ marginTop: 12, width: "100%", padding: "11px 0", borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{seats[p.id]?.full ? "Kuota penuh" : selectedAcademy?.interest_only ? "Daftar minat" : "Daftarkan anak"}</button>
+              <button disabled={!!seats[p.id]?.full} onClick={() => openRegister(p)} style={{ marginTop: 12, width: "100%", padding: "11px 0", borderRadius: 10, border: "none", background: C.primary, color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{seats[p.id]?.full ? "Kuota penuh" : selectedAcademy?.interest_only ? "Daftar minat" : "Daftar program"}</button>
             </div>
           )))}
       </div>
@@ -150,7 +170,7 @@ export default function AcademyPage() {
         <div style={{ position: "fixed", inset: "0 0 var(--app-nav-h, 0px) 0", background: "rgba(0,0,0,.6)", zIndex: 100, display: "flex", alignItems: "flex-end", justifyContent: "center" }} onClick={() => !busy && setProgram(null)}>
           <div onClick={e => e.stopPropagation()} style={{ background: C.bg, width: "100%", maxWidth: 480, borderRadius: "18px 18px 0 0", padding: 16, maxHeight: "90vh", overflowY: "auto" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <div><div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{selectedAcademy?.interest_only ? "Daftar minat" : "Daftarkan anak"}</div><div style={{ fontSize: 12, color: C.textMuted }}>{program.name}</div></div>
+              <div><div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{selectedAcademy?.interest_only ? "Daftar minat" : "Daftar program"}</div><div style={{ fontSize: 12, color: C.textMuted }}>{program.name}</div></div>
               <X size={20} color={C.text} style={{ cursor: "pointer" }} onClick={() => !busy && setProgram(null)} />
             </div>
             <label style={labelStyle}>Siapa yang mengisi?</label>

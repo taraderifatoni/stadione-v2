@@ -15,9 +15,9 @@ export async function GET(request: Request) {
   const admin = createAdminClient()
   const since = new Date(Date.now() - 3 * 3600 * 1000).toISOString()
   const { data: rows } = await admin.from("payment_records")
-    .select("id, user_id, reference_type, reference_id, amount, status, doku_invoice_id")
+    .select("id, user_id, venue_id, reference_type, reference_id, amount, status, doku_invoice_id")
     .eq("status", "pending").not("doku_invoice_id", "is", null)
-    .in("reference_type", ["booking", "membership"])
+    .in("reference_type", ["booking", "membership", "enrollment"])
     .gte("created_at", since).order("created_at").limit(50)
 
   const summary: Record<string, number> = {}

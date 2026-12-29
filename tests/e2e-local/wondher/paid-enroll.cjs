@@ -1,13 +1,14 @@
 // Uji jalur pendaftaran berbayar JFM (lokal): saklar, syarat, kuota, bayar, kedaluwarsa, bayar telat. Pengganti DOKU di /tmp/e2e2/doku.js.
 const {execSync}=require('child_process'),cr=require('crypto')
 const BASE='http://localhost:3056',K=require('./keys.js')
-const users={buyer:['00000000-0000-0000-0000-0000000000a1','buyer@t.test'],mw:['00000000-0000-0000-0000-0000000000a2','mw@t.test']}
+const users={admin:['00000000-0000-0000-0000-0000000000a5','admin@t.test'],buyer:['00000000-0000-0000-0000-0000000000a1','buyer@t.test'],mw:['00000000-0000-0000-0000-0000000000a2','mw@t.test']}
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url')
 const jwt=id=>{const h=b64({alg:'HS256',typ:'JWT'}),p=b64({sub:id,role:'authenticated',aud:'authenticated',iss:'test',exp:4102444800});return h+'.'+p+'.'+cr.createHmac('sha256',K.secret).update(h+'.'+p).digest('base64url')}
 const cookie=w=>{const [id,e]=users[w];return 'sb-localhost-auth-token=base64-'+Buffer.from(JSON.stringify({access_token:jwt(id),refresh_token:'r',expires_at:4102444800,expires_in:999999,token_type:'bearer',user:{id,email:e,aud:'authenticated',role:'authenticated',email_confirmed_at:'2026-01-01T00:00:00Z',app_metadata:{},user_metadata:{},created_at:'2026-01-01T00:00:00Z'}})).toString('base64url')}
 async function call(w,m,p,b){const h={origin:BASE};if(w)h.cookie=cookie(w);if(b)h['content-type']='application/json';const r=await fetch(BASE+p,{method:m,headers:h,body:b?JSON.stringify(b):undefined});const t=await r.text();let j;try{j=JSON.parse(t)}catch{j={raw:t.slice(0,150)}}return {status:r.status,...j}}
 const sql=q=>execSync(`psql -h /tmp/pgd -p 5544 -U postgres -At e2e2 -c "${q.replace(/"/g,'\\"')}"`).toString().trim()
 let f=0;const ok=(c,m)=>{console.log(c?'ok   ':'GAGAL',m);if(!c)f++}
+const dokuSet=(invoice,status)=>fetch('http://localhost:54400/__set',{method:'POST',body:JSON.stringify({invoice,status})})
 async function pay(invoice,amount,status='SUCCESS'){const body=JSON.stringify({order:{invoice_number:invoice,amount},transaction:{status,date:new Date().toISOString()},channel:{id:'QRIS'}})
  const rid=cr.randomUUID(),ts=new Date().toISOString().replace(/\.\d{3}/,''),dg=cr.createHash('sha256').update(body).digest('base64')
  const comp=[`Client-Id:testclient`,`Request-Id:${rid}`,`Request-Timestamp:${ts}`,`Request-Target:/api/payment/callback`,`Digest:${dg}`].join('\n')
@@ -16,7 +17,7 @@ async function pay(invoice,amount,status='SUCCESS'){const body=JSON.stringify({o
 ;(async()=>{
  const PID=sql("select p.id from programs p join academies a on a.id=p.academy_id join venues v on v.id=a.venue_id where v.slug='jogja-football-management'")
  const AID=sql("select a.id from academies a join venues v on v.id=a.venue_id where v.slug='jogja-football-management'")
- sql("delete from payment_records where reference_type='enrollment'; delete from enrollments; delete from student_parents; delete from students")
+ sql("delete from notifications; delete from payment_issues; delete from payment_records where reference_type='enrollment'; delete from enrollments; delete from student_parents; delete from students")
  // saklar tertutup: hanya minat
  let r=await call('buyer','POST','/api/academy/enroll',{programId:PID,childName:'Rafi Pratama',birthDate:'2012-03-04',gender:'male',filler:'wali',relationship:'ayah',contactWhatsapp:'0812-1111-2222'})
  ok(r.status===200&&r.interest===true,'saklar tertutup: hanya catat minat '+JSON.stringify(r))
@@ -52,8 +53,45 @@ async function pay(invoice,amount,status='SUCCESS'){const body=JSON.stringify({o
  // bayar telat setelah tempat diambil
  ok(await pay(inv2,2000000)===200,'pembayaran peserta kedua masuk setelah tahanan habis dan kuota penuh')
  ok(sql(`select status||'|'||payment_status||'|'||(review_note is not null) from enrollments where id='${eid2}'`)==='dropped|paid|true','bayar telat saat penuh: tidak diaktifkan, ditandai refund penuh manual')
- ok(sql(`select count(*) from notifications where title like 'Pembayaran diterima, tempat sudah penuh%'`)==='1','pembayar diberi tahu uangnya dikembalikan')
+ ok(sql(`select count(*) from notifications where title like 'Pembayaran diterima, tempat sudah penuh%'`)==='1','pembayar diberi tahu uangnya dikembalikan: '+sql("select title||'|'||user_id from notifications").replace(/\n/g,' ; '))
+ // ===== B. konfirmasi lewat cek status DOKU (callback tidak sampai) =====
+ sql("delete from payment_issues; delete from notifications; delete from payment_records where reference_type='enrollment'; delete from enrollments; delete from student_parents; delete from students")
+ const mk=async(w,name,by)=>call(w,'POST','/api/academy/enroll',{...base,childName:name,birthDate:by,acceptTerms:true,contactWhatsapp:'081277770000'})
+ let a=await mk('buyer','Anak Satu','2011-01-01'); await dokuSet(a.invoice,'SUCCESS')
+ r=await call('buyer','GET','/api/payment/status?enrollmentId='+a.enrollment_id)
+ ok(r.status===200&&r.enrollmentStatus==='active'&&r.paymentStatus==='paid','halaman status menanyakan DOKU dan mengaktifkan tanpa callback: '+JSON.stringify(r))
+ r=await call('mw','GET','/api/payment/status?enrollmentId='+a.enrollment_id); ok(r.status===404,'orang lain tidak bisa melihat status pendaftaran ini')
+ // callback + cek status bersamaan: aktif sekali, satu notifikasi
+ let c=await mk('buyer','Anak Dua','2011-02-02'); await dokuSet(c.invoice,'SUCCESS'); sql("delete from notifications")
+ const rs=await Promise.all([pay(c.invoice,2000000),call('buyer','GET','/api/payment/status?enrollmentId='+c.enrollment_id),pay(c.invoice,2000000),call('buyer','GET','/api/payment/status?enrollmentId='+c.enrollment_id)])
+ ok(sql(`select status from enrollments where id='${c.enrollment_id}'`)==='active'&&sql("select count(*) from notifications where title='Pembayaran Berhasil'")==='1','callback + status bersamaan: aktif sekali, satu notifikasi ('+rs.map(x=>x.status||x).join(',')+')')
+ // job rekonsiliasi (cron)
+ let d=await mk('buyer','Anak Tiga','2011-03-03'); await dokuSet(d.invoice,'SUCCESS')
+ const cr=await fetch(BASE+'/api/cron/payment-reconcile',{headers:{authorization:'Bearer cronsecret'}}).then(x=>x.json())
+ ok(cr.paid>=1&&sql(`select status from enrollments where id='${d.enrollment_id}'`)==='active','job rekonsiliasi mengaktifkan pendaftaran akademi: '+JSON.stringify(cr))
+ // kedaluwarsa di DOKU melepas tempat
+ let e=await mk('buyer','Anak Empat','2011-04-04'); await dokuSet(e.invoice,'EXPIRED')
+ r=await call('buyer','GET','/api/payment/status?enrollmentId='+e.enrollment_id)
+ ok(r.paymentStatus==='failed'&&sql(`select status from enrollments where id='${e.enrollment_id}'`)==='dropped','kedaluwarsa di DOKU: tempat dilepas ('+r.paymentStatus+')')
+ r=await call(null,'GET','/api/academy/seats?programId='+PID); ok(r.remaining===47,'sisa tempat benar setelah 3 aktif: '+r.remaining)
+ // bayar lewat cek status saat kuota penuh -> daftar refund
+ let g=await mk('mw','Anak Lima','2011-05-05'); sql(`update enrollments set created_at=now()-interval '3 hours' where id='${g.enrollment_id}'`)
+ sql(`insert into students(academy_id,name,birth_date,gender,status) select '${AID}','Penuh '||g,'2010-01-01','male','active' from generate_series(1,47) g; insert into enrollments(student_id,program_id,status,payment_status) select id,'${PID}','active','paid' from students where name like 'Penuh %'`)
+ await dokuSet(g.invoice,'SUCCESS')
+ r=await call('mw','GET','/api/payment/status?enrollmentId='+g.enrollment_id)
+ ok(r.enrollmentStatus==='dropped'&&r.paymentStatus==='paid','bayar telat lewat cek status saat penuh: tidak diaktifkan: '+JSON.stringify(r))
+ ok(sql("select count(*) from payment_issues where kind='paid_enrollment_full' and resolved_at is null")==='1','masuk payment_issues (daftar refund)')
+ ok(sql("select count(*) from notifications where title like 'Perlu refund%' and user_id='00000000-0000-0000-0000-0000000000a5'")==='1','admin platform dikabari')
+ r=await call('buyer','GET','/api/admin/refund'); ok(r.status===403,'bukan admin: daftar refund ditolak '+r.status)
+ r=await call(null,'GET','/api/admin/refund'); ok(r.status===401,'tanpa login: ditolak '+r.status)
+ r=await call('admin','GET','/api/admin/refund'); const it=(r.items||[])[0]
+ ok(r.status===200&&it&&it.amount===2000000&&it.payer&&it.reason&&it.invoice===g.invoice,'admin melihat nama, jumlah, alasan, invoice: '+JSON.stringify(it))
+ r=await call('buyer','POST','/api/admin/refund',{id:it.id}); ok(r.status===403,'bukan admin tak bisa menandai selesai')
+ r=await call('admin','POST','/api/admin/refund',{id:it.id}); ok(r.status===200,'admin menandai selesai')
+ r=await call('admin','POST','/api/admin/refund',{id:it.id}); ok(r.status===404,'ditandai dua kali ditolak')
+ r=await call('admin','GET','/api/admin/refund'); ok((r.items||[]).length===0,'daftar kosong setelah selesai')
+
  sql(`update academies set interest_only=true where id='${AID}'`)
- sql("delete from enrollments; delete from student_parents; delete from students; delete from payment_records where reference_type='enrollment'")
+ sql("delete from payment_issues; delete from payment_records where reference_type='enrollment'; delete from enrollments; delete from student_parents; delete from students")
  console.log(f?`${f} GAGAL`:'SEMUA LULUS');process.exit(f?1:0)
 })()

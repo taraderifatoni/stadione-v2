@@ -105,7 +105,7 @@ export async function POST(request: NextRequest) {
     if (pe) return NextResponse.json({ error: "Gagal membuat catatan pembayaran" }, { status: 500 })
     const result = await createDokuPayment({
       amount, invoiceNumber: invoice, itemName: `Akademi: ${program.name}`.slice(0, 100),
-      customerName: user.name, customerEmail: user.email, callbackUrl: `${getAppPublicUrl()}/academy`,
+      customerName: user.name, customerEmail: user.email, callbackUrl: `${getAppPublicUrl()}/academy?bayar=${enrollmentId}`,
     })
     return NextResponse.json({ success: true, enrollment_id: enrollmentId, payment_url: result.payment_url, invoice, amount })
   } catch (e: any) {

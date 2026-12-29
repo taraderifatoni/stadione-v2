@@ -155,7 +155,7 @@ export default function VenuePublicPage() {
           <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(morePhotos(venue).length, 3)}, 1fr)`, gap: 8, margin: "0 0 12px" }} aria-label="Galeri foto">
             {morePhotos(venue).map((src) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={src} src={src} alt={`${venue.name} - suasana`} loading="lazy" style={{ width: "100%", aspectRatio: morePhotos(venue).length === 1 ? "16 / 9" : "4 / 3", objectFit: "cover", borderRadius: 12 }} />
+              <img key={src} src={src} alt={`${venue.name} - suasana`} loading="lazy" style={{ width: "100%", aspectRatio: morePhotos(venue).length === 1 ? "16 / 9" : "4 / 3", objectFit: "cover", objectPosition: "50% 85%", borderRadius: 12 }} />
             ))}
           </div>
         )}

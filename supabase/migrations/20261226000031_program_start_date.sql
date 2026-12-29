@@ -7,5 +7,5 @@ JOIN public.venues v ON v.id = a.venue_id
 WHERE p.academy_id = a.id AND v.slug = 'jogja-football-management' AND p.start_date IS NULL;
 
 -- Foto sampul JFM (foto sendiri dari akun resmi JFM; sumber di public/photos/partners/SUMBER.md). Hanya jika belum ada foto.
-UPDATE public.venues SET photos = '["/photos/partners/jfm-latihan.jpg", "/photos/partners/jfm-briefing.jpg"]'::jsonb
+UPDATE public.venues SET photos = '["/photos/partners/jfm-briefing.jpg", "/photos/partners/jfm-latihan.jpg"]'::jsonb
 WHERE slug = 'jogja-football-management' AND (photos IS NULL OR photos::text IN ('[]', 'null', '""'));
