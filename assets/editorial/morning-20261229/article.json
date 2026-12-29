@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "genre": "NEWS",
+  "title": "Paes Memilih Mana yang Didengar",
+  "dek": "Tekanan Timnas membekali Paes di Ajax. Ia memusatkan perhatian pada penilaian orang-orang yang bekerja dengannya. Foto arsip April 2026.",
+  "caption": "Menurut Maarten Paes, pengalaman membela Timnas Indonesia membantunya menghadapi tekanan di Ajax. Ia mengakui komentar tetap terlihat, tetapi penilaian rekan setim dan orang-orang yang bekerja dengannya setiap hari lebih berarti baginya.\n\nPernyataan itu juga punya konteks: Paes sedang menyesuaikan diri sebagai kiper kedua. Persiapan yang ia ceritakan mencakup mempelajari lawan dan bekerja dekat dengan analis video.\n\nSelain menit bermain, perkembangan apa yang ingin kamu ikuti dari Paes di Ajax? Sebutkan alasannya.\n\nSumber: wawancara resmi Ajax, 25 Desember; CNN Indonesia, 28 Desember 2026.\n\nFoto arsip Maarten Paes di Ajax, 11 April 2026: Hans Reefman/wikiportret.nl via Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Maarten_Paes.JPG . https://creativecommons.org/licenses/by-sa/4.0/ . Ukuran foto disesuaikan; latar dan tipografi cover diolah. Bukan foto wawancara Desember. Adaptasi foto/cover berlisensi CC BY-SA 4.0; tanpa dukungan tersirat.",
+  "paragraphs": [
+    {
+      "id": "lead",
+      "heading": "Tekanan yang Sudah Dikenal",
+      "kind": "FACT",
+      "claim_ids": [
+        "PRESSURE",
+        "ROLE"
+      ],
+      "text": "Maarten Paes menyebut pengalaman membela Timnas Indonesia membantunya menghadapi tekanan di Ajax. Dalam wawancara situs klub yang terbit 25 Desember, ia menjelaskan cara menyaring komentar sambil menyesuaikan diri dengan peran kiper kedua."
+    },
+    {
+      "id": "noise",
+      "heading": "Penilaian dari Dalam Tim",
+      "kind": "FACT",
+      "claim_ids": [
+        "NOISE",
+        "PRESSURE"
+      ],
+      "text": "Paes mengatakan ia memusatkan perhatian pada hal yang bisa ia pengaruhi. Ia mengakui algoritma tetap membuat komentar positif maupun negatif terlihat. Baginya, penilaian rekan setim serta orang-orang yang bekerja dengannya setiap hari lebih penting. CNN Indonesia mengangkat bagian ini pada 28 Desember."
+    },
+    {
+      "id": "role",
+      "heading": "Siap Saat Kesempatan Datang",
+      "kind": "FACT",
+      "claim_ids": [
+        "ROLE"
+      ],
+      "text": "Di Ajax, Paes kini menyiapkan diri sebagai kiper kedua di belakang Marc ter Stegen. Kepada situs klub, ia menjelaskan bahwa persiapannya juga mencakup mempelajari lawan dan duduk di dekat analis video saat pertandingan. Kontribusi yang ia ceritakan melampaui menit di lapangan."
+    },
+    {
+      "id": "meaning",
+      "heading": "Membaca Perubahan Peran",
+      "kind": "ANALYSIS",
+      "claim_ids": [
+        "NOISE",
+        "ROLE"
+      ],
+      "text": "Fokus Paes pada penilaian internal menjadi lebih bermakna ketika dibaca bersama perannya sebagai pelapis. Ukuran kerja yang ia ceritakan datang dari kesiapan dan hubungan sehari-hari dengan tim. Bagi suporter Indonesia, perkembangan peran itu layak diikuti bersama kesempatan bermain yang ia peroleh."
+    }
+  ],
+  "benchmark_ids": [
+    "goal-20261229-carragher-arsenal-interview-news",
+    "goal-20261226-spalletti-postmatch-interview-news"
+  ],
+  "review": {
+    "reviewer_id": "CODEX_EDITOR",
+    "reviewed_at": "2026-12-29T00:06:27.383Z",
+    "article_digest": "93d4c4890bca50fe2ef14132d5feff9409757cf7a1b09d886654b11120489452"
+  }
+}

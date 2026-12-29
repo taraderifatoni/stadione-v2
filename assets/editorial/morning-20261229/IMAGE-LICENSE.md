@@ -1,0 +1,5 @@
+# Photo and adaptation
+
+Original Maarten Paes.JPG, 11April2026, Hans Reefman/wikiportret.nl, https://commons.wikimedia.org/wiki/File:Maarten_Paes.JPG . CC BY-SA4.0 https://creativecommons.org/licenses/by-sa/4.0/ . Wikimedia VRT confirmation ticket2026041510009998 read on public grant page; private correspondence not accessed. Original SHA256 f267d6a2947afd41be975a9eecd9220d4fc8042807bda08aea5a0fb39ddcfd6d, 18791474bytes,8192x5464. Original actual photo inspected: purple Ajax kit, short hair/beard, red/white gloves. Date is archive, notDecember interview.
+
+Hero is the original resized without cropping to2048wide, no overlay. Cover background/newspaper collage and typography adapted with image generation, preserving athlete identity/pose/kit; then contained without crop into1080x1350. Credit, source/license links, archive date and changes disclosed in caption. Adapted photo/cover and its reproduction in QA contact sheet are licensed CC BY-SA4.0, without implied endorsement or additional restrictions. Other reference-photo candidates with conflicting dates or extracted-video provenance were not used.

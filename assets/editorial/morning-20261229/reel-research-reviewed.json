@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "plan_key": "2026-12-29:mid-am",
+  "checked_at": "2026-12-29T00:06:28.511Z",
+  "queries": [
+    "Arsenal|Manchester United|Chelsea|Manchester City|Liverpool|Juventus|Inter Milan|AS Roma|Real Madrid|Barcelona|PSG|Bayern|Ajax",
+    "Maarten Paes Ajax"
+  ],
+  "attempts": [
+    {
+      "page_url": "https://www.youtube.com/watch?v=4qk1c4_gV5s",
+      "creator": "Agus Sapoetra",
+      "checked_at": "2026-12-28T23:58:51.583Z",
+      "result": "NOT_ACCESSIBLE",
+      "detail": "Actual source page redirects to Google unusual-traffic verification. No challenge bypass, footage download, transcript, source-audio audition or permission grant. Metadata upload date/title/license is not verified scene context or reuse rights. Description refers to historical Utrecht action, not the Ajax interview.",
+      "proof": {
+        "kind": "BROWSER_DOM",
+        "summary": "Public Chromium source-page attempt ended at unusual-traffic page; saved DOM and checked timestamp. No verified footage/audio or reuse permission.",
+        "dom_sha256": "3cf7ef2d25d85b8555097d240ac8a2780ec1c3b70b2e9c4397aec3e8a16c9314"
+      }
+    },
+    {
+      "page_url": "https://www.youtube.com/watch?v=fV5ebpoIJAE",
+      "creator": "update_bola7",
+      "checked_at": "2026-12-28T23:59:27.746Z",
+      "result": "NOT_ACCESSIBLE",
+      "detail": "Actual source page redirects to Google unusual-traffic verification. No challenge bypass, footage download, transcript, source-audio audition or permission grant. Metadata upload date/title/license is not verified scene context or reuse rights. Description reports interview but actual footage/audio remains inaccessible.",
+      "proof": {
+        "kind": "BROWSER_DOM",
+        "summary": "Public Chromium source-page attempt ended at unusual-traffic page; saved DOM and checked timestamp. No verified footage/audio or reuse permission.",
+        "dom_sha256": "af862193353fd3a17c8937be6f9b8c9b695d87598d67796f77a1cf051fd2fead"
+      }
+    },
+    {
+      "page_url": "https://www.youtube.com/watch?v=oU75NlVTgpc",
+      "creator": "Tendangan Sudut",
+      "checked_at": "2026-12-28T23:58:37.638Z",
+      "result": "NOT_ACCESSIBLE",
+      "detail": "Actual source page redirects to Google unusual-traffic verification. No challenge bypass, footage download, transcript, source-audio audition or permission grant. Metadata upload date/title/license is not verified scene context or reuse rights. Transfer speculation description does not establish interview or action context.",
+      "proof": {
+        "kind": "BROWSER_DOM",
+        "summary": "Public Chromium source-page attempt ended at unusual-traffic page; saved DOM and checked timestamp. No verified footage/audio or reuse permission.",
+        "dom_sha256": "035f701bb763bcc5e12e0454983d1998a5a1dc9a50e48be6f52502cb38157add"
+      }
+    }
+  ],
+  "review": {
+    "reviewer_id": "CODEX_EDITOR",
+    "reviewed_at": "2026-12-29T00:06:28.511Z",
+    "digest": "48f845e5e8b79fe05abc00bd3ee831fa7516b1506acb853792b6a09a0dbc7ec4"
+  }
+}
