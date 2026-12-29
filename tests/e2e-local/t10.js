@@ -1,0 +1,23 @@
+const {call,sql,ok,res}=require('./lib.js');
+const st=async()=>(await (await fetch('http://localhost:54399/stats')).json());
+(async()=>{
+ const q='/api/merch/shipping-estimate?province=32&city='+encodeURIComponent('Kota Bandung')+'&item=atasan&qty=12';
+ const a=await call(null,'GET',q);
+ ok(a.ok&&a.estimate&&a.estimate.idr===8000*4+4000&&a.estimate.courier==='J&T'&&a.estimate.weight_kg===4,'estimasi termurah, berat 4 kg dibulatkan: '+JSON.stringify(a.estimate));
+ const s1=await st();ok(s1.search===2&&s1.cost===1,'asal dan tujuan dicari lalu hitung: '+JSON.stringify(s1));
+ const b=await call(null,'GET',q);const s2=await st();
+ ok(b.estimate&&s2.search===2&&s2.cost===1,'permintaan sama memakai cache, tanpa hit baru');
+ const c=await call(null,'GET','/api/merch/shipping-estimate?province=32&city='+encodeURIComponent('Kota Bandung')+'&item=atasan&qty=30');const s3=await st();
+ ok(c.estimate&&c.estimate.weight_kg===8&&s3.search===2&&s3.cost===2,'berat lain: hanya hitung ulang, tujuan dari cache');
+ const d=await call(null,'GET','/api/merch/shipping-estimate?province=32&city='+encodeURIComponent('Kota Tidakada')+'&item=atasan&qty=12');
+ ok(d.ok&&d.estimate===null&&d.reason==='unknown_destination','kota tak dikenal: tanpa estimasi, bukan angka salah');
+ ok((await call(null,'GET','/api/merch/shipping-estimate?province=xx&city=a')).status===400,'provinsi tak valid ditolak');
+ ok((await call(null,'GET','/api/merch/shipping-estimate?province=32&city=Kota%20Bandung&item=roket')).status===400,'produk asing ditolak');
+ const s3b=await st();sql(`update merch_ship_usage set hits=90`);
+ const e=await call(null,'GET','/api/merch/shipping-estimate?province=34&city='+encodeURIComponent('Kabupaten Sleman')+'&item=atasan&qty=12');
+ ok(e.estimate===null&&e.reason==='quota','kuota harian habis: berhenti memanggil ('+e.reason+')');
+ const s4=await st();ok(s4.search===s3b.search&&s4.cost===s3b.cost,'tidak ada panggilan keluar saat kuota habis');
+ const f=await call(null,'GET',q);ok(f.estimate,'yang sudah di cache tetap terlayani saat kuota habis');
+ ok(!JSON.stringify(a).includes('testkey'),'kunci tidak bocor ke browser');
+ console.log('res',res());
+})();

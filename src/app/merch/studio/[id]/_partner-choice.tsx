@@ -55,7 +55,7 @@ export function PartnerList({ options, selectedSlot, onChoose }: {
           )
         })}
       </div>
-      <p className="st-hint">Harga per jersey belum termasuk ongkir.</p>
+      <p className="st-hint">Estimasi harga per jersey, belum termasuk ongkir. Angka final dikonfirmasi sebelum kamu membayar.</p>
     </div>
   )
 }
