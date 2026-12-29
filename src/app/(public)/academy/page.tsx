@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client"
 import { ChevronLeft, GraduationCap, X } from "lucide-react"
 import { C } from "@/lib/design"
 import { TopBar } from "@/components/shared/TopBar"
-import { ADULT_AGE, FILLERS, GENDERS, RELATIONSHIPS, ageGroupFromBirthDate, ageOn, birthYears, parseAgeRange } from "@/lib/academy-enroll"
+import { ADULT_AGE, FILLERS, GENDERS, RELATIONSHIPS, ageGroupFromBirthDate, ageOn, birthYears, startLabel, parseAgeRange } from "@/lib/academy-enroll"
 import { loginUrl } from "@/lib/auth-redirect"
 import { clearDraft, loadDraft, saveDraft } from "@/lib/auth-return"
 
@@ -125,7 +125,7 @@ export default function AcademyPage() {
           : programs.map((p: any) => (
             <div key={p.id} style={{ background: C.surface, borderRadius: 14, padding: 16, border: `1px solid ${C.border}`, marginBottom: 10 }}>
               <div style={{ fontSize: 15, fontWeight: 600, color: C.text }}>{p.name}</div>
-              <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>{p.age_group ? `Usia ${p.age_group}` : "Semua usia"}{p.duration_text ? ` · ${p.duration_text}` : selectedAcademy?.interest_only ? "" : ` · ${p.billing_cycle === "quarterly" ? "per 3 bulan" : p.billing_cycle === "semester" ? "per semester" : "per bulan"}`}</div>
+              <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>{p.age_group ? `Usia ${p.age_group}` : "Semua usia"}{startLabel(p.start_date) ? ` · ${startLabel(p.start_date)}` : ""}{p.duration_text ? ` · ${p.duration_text}` : selectedAcademy?.interest_only ? "" : ` · ${p.billing_cycle === "quarterly" ? "per 3 bulan" : p.billing_cycle === "semester" ? "per semester" : "per bulan"}`}</div>
               {p.description && <div style={{ fontSize: 12, color: C.textMuted, marginTop: 4 }}>{p.description}</div>}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 4 }}><GraduationCap size={13} color={C.textMuted} /><span style={{ fontSize: 12, color: C.textMuted }}>{p.max_students ? `Maks. ${p.max_students} siswa` : selectedAcademy?.interest_only ? "Kuota menyusul" : "Kuota terbuka"}</span></div>

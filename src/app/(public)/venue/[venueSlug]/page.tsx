@@ -8,6 +8,7 @@ import { TopBar } from "@/components/shared/TopBar"
 import { C } from "@/lib/design"
 import { SPORTS, VenueArt, classifyVenue, formatRupiah } from "@/lib/sport-art"
 import { firstVisitConfig } from "@/lib/first-visit"
+import { startLabel } from "@/lib/academy-enroll"
 import { ChevronLeft, MapPin, Clock, Phone, Calendar, Dumbbell, GraduationCap, ChevronRight } from "lucide-react"
 
 const COURT_LABEL: Record<string, string> = { futsal: "Futsal", basketball: "Basket", badminton: "Badminton", soccer: "Mini Soccer", tennis: "Tenis", volleyball: "Voli" }
@@ -63,7 +64,7 @@ export default function VenuePublicPage() {
         supabase.from("academies").select("id, interest_only").eq("venue_id", data.id).then(({ data: a }) => {
           const ids = (a || []).map((x: any) => x.id)
           if (!ids.length) return
-          supabase.from("programs").select("id, name, price, duration_text, description").in("academy_id", ids).eq("is_active", true).then(({ data: p }) => setPrograms(p || []))
+          supabase.from("programs").select("id, name, price, duration_text, start_date, description").in("academy_id", ids).eq("is_active", true).then(({ data: p }) => setPrograms(p || []))
         })
       }
       supabase.from("courts").select("*").eq("venue_id", data.id).eq("is_active", true).then(({ data: c }) => {
@@ -176,7 +177,7 @@ export default function VenuePublicPage() {
             {programs.map((pr: any) => (
               <div key={pr.id} style={{ marginBottom: 8 }}>
                 <strong>{pr.name}</strong>
-                <p style={{ margin: "4px 0 0" }}>{pr.duration_text ? `${pr.duration_text} · ` : ""}{Number(pr.price) > 0 ? formatRupiah(Number(pr.price)) : "Gratis"}</p>
+                <p style={{ margin: "4px 0 0" }}>{startLabel(pr.start_date) ? `${startLabel(pr.start_date)} · ` : ""}{pr.duration_text ? `${pr.duration_text} · ` : ""}{Number(pr.price) > 0 ? formatRupiah(Number(pr.price)) : "Gratis"}</p>
                 {pr.description && <p style={{ margin: "6px 0 0", opacity: 0.8, fontSize: 14 }}>{pr.description}</p>}
               </div>
             ))}

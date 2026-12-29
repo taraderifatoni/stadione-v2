@@ -60,3 +60,10 @@ test("draf: tersimpan, kedaluwarsa 60 menit, dan terhapus setelah terkirim", () 
   saveDraft("k", { a: 1 }, 5000, s); clearDraft("k", s)
   assert.equal(loadDraft("k", 5000, s), null)
 })
+
+test("startLabel: tanggal mulai program", async () => {
+  const { startLabel } = await import("../../src/lib/academy-enroll.ts")
+  assert.equal(startLabel("2027-02-01"), "Mulai 1 Februari 2027")
+  assert.equal(startLabel(null), "")
+  assert.equal(startLabel("bukan tanggal"), "")
+})
