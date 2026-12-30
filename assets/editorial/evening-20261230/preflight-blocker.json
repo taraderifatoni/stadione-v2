@@ -1,0 +1,128 @@
+{
+  "checked_at": "2026-12-30T11:59:30.053Z",
+  "state": "BLOCKED",
+  "stage": "NARRATION_PREFLIGHT",
+  "reason_code": "NARRATION_PROVIDER_MISSING",
+  "reason": "Production-environment preflight finds OPENAI_API_KEY not configured. Configured licensed narration or authorized recordings per scene must be available and actually reviewed before production.",
+  "target": {
+    "id": "9eb3fb9b-cd1f-44b0-9a7e-8062b27ba483",
+    "plan_key": "2026-12-30:mid-pm",
+    "title": "Hot news / quotes — 30/12/2026",
+    "status": "DRAFT",
+    "format": "REEL",
+    "pillar": "Sepak Bola Indonesia",
+    "scheduled_at": "2026-12-30T13:00:00+00:00",
+    "time_wib": "30 Desember 2026 20.00 WIB",
+    "origin": "WEEKLY_MATRIX_AUTO",
+    "parent_id": null,
+    "assets": 0,
+    "attempts": 0,
+    "archived_at": null,
+    "tombstone": null,
+    "bound_illustrated_audio_present": false,
+    "bound_audio_rights": null
+  },
+  "calendar": {
+    "weekly_limit": 12,
+    "weekly_published_or_scheduled": 2,
+    "slot_allowed": true,
+    "mandatory_illustration": true,
+    "serial": "Satu Momen, Satu Cerita",
+    "serial_is_framework": true,
+    "original_clock_pillar_format_preserved": true,
+    "carousel_fallback": false
+  },
+  "preflight": {
+    "command": "node --env-file=/opt/stadione/.env.production scripts/cms-illustrated-preflight.cjs",
+    "checked_at": "2026-12-30T11:57:42.714Z",
+    "exit_code": 2,
+    "state": "BLOCKED",
+    "stage": "NARRATION_PREFLIGHT",
+    "provider": "openai",
+    "provider_configured": false,
+    "issues": [
+      "NARRATION_PROVIDER_MISSING: OPENAI_API_KEY belum dikonfigurasi untuk Stadione. Alternatif: rekaman narasi berizin per adegan."
+    ],
+    "assignment": {
+      "id": "9eb3fb9b-cd1f-44b0-9a7e-8062b27ba483",
+      "title": "Hot news / quotes — 30/12/2026",
+      "status": "DRAFT",
+      "current_format": "REEL",
+      "required_format": "REEL",
+      "required_visual_mode": "illustration",
+      "plan_key": "2026-12-30:mid-pm",
+      "scheduled_at": "2026-12-30T13:00:00+00:00"
+    },
+    "mutations": 0
+  },
+  "scope": {
+    "window_start": "2026-12-30T11:57:21.396Z",
+    "window_end": "2026-12-30T13:57:21.396Z",
+    "baseline_rows": 414,
+    "final_rows": 414,
+    "all_cms_rows_identical": true,
+    "attempts_identical": true,
+    "mutations": 0,
+    "protected_rows_and_other_drafts_preserved": true
+  },
+  "references": {
+    "entries": 77,
+    "bytes": 128883,
+    "sha256": "c3a50d54b58633726eb6e6ade001d26fa6db60dfb01081f9abad2783049815aa",
+    "latest_read_at": "2026-12-30T00:40:49.360Z",
+    "expires_at": "2026-12-31T12:40:49.360Z",
+    "fresh_at_check": true,
+    "fresh_at_slot": true,
+    "runtime_identical_committed": true,
+    "reader_deep_identical": true,
+    "news_brief": [
+      "goal-20261230-city-everton-goalless-match-news",
+      "goal-20261229-carragher-arsenal-interview-news",
+      "goal-20261226-spalletti-postmatch-interview-news"
+    ],
+    "timestamp_mutations": 0
+  },
+  "example_review": {
+    "motion_document": "docs/STADIONE_MOTION_STORY.md",
+    "example": "/opt/stadione-editorial/hypit-kane-v4-20261027",
+    "visual_mode": "illustration",
+    "scenes": 12,
+    "prototype_voice": "./assets/narration.wav",
+    "prototype_audio_used": false,
+    "edge_tts_used": false,
+    "rights_not_inferred_from_prototype": true,
+    "generator_compiler_fidelity_and_agent_review_still_required": true
+  },
+  "runtime": {
+    "active_release": "/opt/stadione-releases/8277151",
+    "publisher_timer": "ActiveState=active\nSubState=running\n",
+    "publisher_service": "Result=success\nExecMainStatus=0\n",
+    "read_only": true,
+    "deployment": false,
+    "restart": false,
+    "note": "Liveness only, not proof of target Instagram or website publication."
+  },
+  "not_executed": {
+    "topic_and_pool": "Not run: mandatory preflight stopped production before story selection.",
+    "full_production_news_sources": "Not read for a new story; no verified fact/quote claim.",
+    "event_specific_deduplication": "Not run because no event selected; no semantic duplicate check claimed.",
+    "article": "NOT_WRITTEN",
+    "illustration": "NOT_GENERATED",
+    "narration": "NOT_GENERATED_OR_AUDITIONED",
+    "music": "NOT_ADDED",
+    "fixture": "NOT_PUBLISHED",
+    "cms_produce_slot": "NOT_CALLED",
+    "preview_render_timing": "NOT_REVIEWED",
+    "cms_approval": "NOT_RUN",
+    "article_pair": "NOT_CREATED",
+    "schedule_publication": "NOT_ATTEMPTED",
+    "production_idempotence": "NOT_RUN; read-only snapshots verified identical"
+  },
+  "metrics": {
+    "target": null,
+    "reason": "Target DRAFT has no Instagram media_id, publish attempt or produced assets; target metrics unavailable, not zero.",
+    "historical_metrics": "NOT_QUERIED; mandatory preflight stopped production."
+  },
+  "remaining": "Configure licensed narration in production or provide authorized per-scene recordings, then verify fresh sources and permissions, whole article before pagination, agent-reviewed illustrations, actual voice/timing, shared preview, CMS approval and identical paired ARTICLE schedule while slot remains eligible. Do not revive elapsed slots or change protected content.",
+  "rollback_commit": "27238204aeb1f0898d825a4f578f86733ff762cb"
+}
