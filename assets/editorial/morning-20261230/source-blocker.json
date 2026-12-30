@@ -1,0 +1,296 @@
+{
+  "checked_at": "2026-12-30T00:10:21.000Z",
+  "state": "BLOCKED",
+  "stage": "FOOTAGE_SOURCE_ACCESS_AND_MEDIA_RIGHTS",
+  "secondary_blocker": "PUBLIC_ARTICLE_IMAGE_ATTRIBUTION",
+  "target": {
+    "id": "25d6b260-bf58-43c6-9642-30cfde26090b",
+    "plan_key": "2026-12-30:mid-am",
+    "status": "DRAFT",
+    "format": "REEL",
+    "pillar": "Sepak Bola Eropa",
+    "scheduled_at": "2026-12-30T01:00:00+00:00",
+    "time_wib": "30 Desember 2026 08.00 WIB",
+    "origin": "WEEKLY_MATRIX_AUTO",
+    "parent_id": null,
+    "assets": 0,
+    "attempts": 0
+  },
+  "calendar": {
+    "new_matrix_slots_per_week": 12,
+    "allowed_clock": "Wednesday08WIB",
+    "serial": "Laga dalam 3 Data",
+    "application": "Keep existing European REEL assignment; data series is framework, not permission to invent three statistics. No mandatory Wednesday20 illustration rule applied to08WIB.",
+    "weekly_published_or_scheduled": 2,
+    "weekly_limit": 12
+  },
+  "research": {
+    "pool": {
+      "date": "2026-12-30",
+      "fetched_at": "2026-12-30T00:03:08.487Z",
+      "sources": {
+        "google_trends_trending_now": {
+          "cached": true,
+          "discovered": 12,
+          "eligible": 2
+        },
+        "google_news": {
+          "cached": true,
+          "discovered": 15,
+          "eligible": 1
+        },
+        "bing_videos": {
+          "cached": true,
+          "discovered": 16,
+          "eligible": 0
+        }
+      }
+    },
+    "queries": [
+      "Arsenal|Manchester United|Chelsea|Manchester City|Liverpool|Juventus|Inter Milan|AS Roma|Real Madrid|Barcelona|PSG|Bayern|Ajax",
+      "Everton Manchester City"
+    ],
+    "discovery": [
+      {
+        "provider": "YOUTUBE_DATA_API",
+        "candidates": 18
+      },
+      {
+        "provider": "YOUTUBE_DATA_API",
+        "candidates": 20
+      }
+    ],
+    "attempts": [
+      {
+        "page_url": "https://www.youtube.com/watch?v=T9ld5aU0iC4",
+        "creator": "Man City",
+        "checked_at": "2026-12-30T00:06:11.590Z",
+        "result": "NOT_ACCESSIBLE",
+        "detail": "Actual public source page redirects to Google unusual-traffic verification. No challenge bypass, download, scene/audio/transcript review or redistribution permission. YouTube metadata/license/embeddable state is not a reuse grant or verified event context.",
+        "proof": {
+          "kind": "BROWSER_DOM",
+          "summary": "Chromium DOM contains unusual-traffic verification and requested YouTube URL. Actual video/audio not accessible for review; permission and sound rights remain unverified.",
+          "dom_sha256": "ead4a08f22bda9ac282c895a7e3d18f893df373bb8781a07a031128a9234ad1d"
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=CL7J3AYKllk",
+        "creator": "FALCON BLUES TV - EVERTON FAN CHANNEL",
+        "checked_at": "2026-12-30T00:06:24.896Z",
+        "result": "NOT_ACCESSIBLE",
+        "detail": "Actual public source page redirects to Google unusual-traffic verification. No challenge bypass, download, scene/audio/transcript review or redistribution permission. YouTube metadata/license/embeddable state is not a reuse grant or verified event context.",
+        "proof": {
+          "kind": "BROWSER_DOM",
+          "summary": "Chromium DOM contains unusual-traffic verification and requested YouTube URL. Actual video/audio not accessible for review; permission and sound rights remain unverified.",
+          "dom_sha256": "45cd10263233b2446802bc31cedf362841ea981219d4700f8d1d42f86f964ddd"
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=F1Kf3nObayc",
+        "creator": "كم اغنية عرفتو من ترندات",
+        "checked_at": "2026-12-30T00:05:44.161Z",
+        "result": "NOT_ACCESSIBLE",
+        "detail": "Actual public source page redirects to Google unusual-traffic verification. No challenge bypass, download, scene/audio/transcript review or redistribution permission. YouTube metadata/license/embeddable state is not a reuse grant or verified event context.",
+        "proof": {
+          "kind": "BROWSER_DOM",
+          "summary": "Chromium DOM contains unusual-traffic verification and requested YouTube URL. Actual video/audio not accessible for review; permission and sound rights remain unverified.",
+          "dom_sha256": "a270b8b3572ed99c7650699ac7f77b6f789f67c49571b44e91d24d2093ff8d0f"
+        }
+      }
+    ],
+    "research_review": {
+      "reviewer_id": "CODEX_EDITOR",
+      "reviewed_at": "2026-12-30T00:10:21.000Z",
+      "digest": "4fae7706a14e21f216c8e2573d1f0389c0075681b1455c430e2468055a4b4301"
+    },
+    "technical_fallback_policy_issues": [],
+    "fallback_not_executed": true,
+    "sources": [
+      {
+        "publisher": "EVERTON_FC",
+        "primary": true,
+        "url": "https://www.evertonfc.com/news/2026/december/29/city-report/",
+        "title": "Spirited Blues Seal Point From Impressive City Display - Everton Football Club",
+        "checked_at": "2026-12-30T00:07:24.939Z",
+        "dom_sha256": "7d9b0851895a1acde5c3984c5b40a1e58adb7c99f8248f0b06ec4e7d5109f551",
+        "dom_characters": 5037,
+        "dom_lines": 125,
+        "body_lines": [
+          35,
+          61
+        ],
+        "closing_lines": [
+          59,
+          61
+        ],
+        "full_body_read": true
+      },
+      {
+        "publisher": "THE_GUARDIAN",
+        "author": "Andy Hunter",
+        "primary": false,
+        "url": "https://www.theguardian.com/football/2026/dec/29/everton-manchester-city-premire-league-match-report",
+        "title": "Manchester City drop Donnarumma then two points at improved Everton | Premier League | The Guardian",
+        "checked_at": "2026-12-30T00:06:30.494Z",
+        "dom_sha256": "f90335a1c8fccec12136485342e0f811e6c303c84c388be5d259d23aee5d34e9",
+        "dom_characters": 7235,
+        "dom_lines": 143,
+        "body_lines": [
+          55,
+          99
+        ],
+        "closing_lines": [
+          97,
+          99
+        ],
+        "full_body_read": true
+      }
+    ],
+    "confirmed_context": "29December2026 goalless Everton-ManchesterCity draw; full club and independent report agree on Rulli-Alcaraz chance, Tarkowski intervention on Haaland and late Mykolenko clearance from Semenyo. No actual video observation or precise action timestamps claimed.",
+    "dates": "Guardian visibleTue29Dec2026 22:22GMT; Everton canonicalURL29December and text ends2026. Everton relative2h display not converted into invented exact publicationclock.",
+    "potential_angle": "Skor kosong tetap mempunyai momen penentu di garis gawang; explain specific interventions, rather than result-only headline. Candidate angle only, no canonical article created.",
+    "excluded": "No xG/shot totals, performance causation, referee/medical inference, guaranteedlineups, exactvideo timing or three-data quota invention. Guardian/Getty/Reuters images not licensed or reused.",
+    "additional_source": {
+      "url": "https://www.evertonfc.com/news/2026/december/29/highlights--everton-0-0-man-city/",
+      "title": "Highlights: Everton 0-0 Man City - Everton Football Club",
+      "checked_at": "2026-12-30T00:07:16.685Z",
+      "dom_sha256": "0731aa348313c785fad4dee08470726ca3961550c2d06254a50a9023b8d6910e",
+      "dom_characters": 2003,
+      "dom_lines": 106,
+      "body_lines": [
+        25,
+        43
+      ],
+      "closing_lines": [
+        35,
+        43
+      ],
+      "full_body_read": true,
+      "result": "LOGIN_REQUIRED",
+      "actual_footage_audio_accessed": false,
+      "downloaded": false,
+      "reuse_and_audio_permission_verified": false
+    },
+    "city_discovery_http": 403,
+    "source_access_limit": "ManCity newsHTTP403, not treated as full primary reading; Everton full report supplies primary evidence. No all-internet-unavailable claim."
+  },
+  "media": {
+    "footage_verified": false,
+    "audio_auditioned": false,
+    "reuse_rights_verified": false,
+    "voiceover": "No approved recording attached to target; no new voiceover/TTS created. No assertion about every file/provider elsewhere.",
+    "carousel": {
+      "produced": false,
+      "reason": "No image with fully satisfied publication conditions selected. Existing site component does not display hero credit; attributed/ShareAlike media must not be scheduled assuming CMS metadata alone solves visible website attribution.",
+      "component": "/opt/stadione-current/src/app/(public)/news/[slug]/page.tsx",
+      "component_sha256": "9925851228d488d04cb2cdfa56bbc552bd0b650289dd85d061188b431adfcca4",
+      "component_references_credit": false,
+      "hero_markup": "<img className=\"nw-cover\" src={image} alt={article.title} />"
+    },
+    "music_added": false,
+    "edge_tts_used": false,
+    "fixture_published": false
+  },
+  "dedupe": {
+    "cms_rows": 412,
+    "instagram_media": 100,
+    "terms": [
+      "everton",
+      "city"
+    ],
+    "cms_candidates": [
+      {
+        "id": "b25c9f6f-b832-4150-a3dc-13f086e4ecdd",
+        "status": "PUBLISHED",
+        "title": "Gabriel Menyambar di Tiang Jauh",
+        "result": "FALSE_POSITIVE",
+        "reason": "Arsenal-Everton24October story mentionsManchesterCity standings; different teams/event/date fromEverton-City29December."
+      },
+      {
+        "id": "e173c0d9-e289-4b50-9bd3-2663c9a10c27",
+        "status": "PUBLISHED",
+        "title": "Gabriel Menyambar di Tiang Jauh",
+        "result": "FALSE_POSITIVE",
+        "reason": "Arsenal-Everton24October story mentionsManchesterCity standings; different teams/event/date fromEverton-City29December."
+      }
+    ],
+    "instagram_candidates": 0,
+    "matching_event_candidates": 0,
+    "limits": "Term-based candidate review across current CMS and latest100IG captions, not universal semantic coverage of all Instagram history."
+  },
+  "references": {
+    "entries": 76,
+    "latest_read_at": "2026-12-29T00:21:22.764Z",
+    "expires_at": "2026-12-30T12:21:22.764Z",
+    "fresh_at_check": true,
+    "fresh_at_slot": true,
+    "sha256": "534e7eae916fba88ebc78bd156c24dab5b08766d7db24dd1c5cac58497f86988",
+    "runtime_identical_committed": true,
+    "reader_identical": true,
+    "news_brief": [
+      "goal-20261229-carragher-arsenal-interview-news",
+      "goal-20261226-spalletti-postmatch-interview-news",
+      "goal-20261224-flick-postmatch-quote-led-news"
+    ],
+    "timestamp_mutations": 0
+  },
+  "runtime": {
+    "active_root": "/opt/stadione-releases/5ba9578",
+    "publisher_timer": "ActiveState=active\nSubState=waiting\n",
+    "publisher_service": "Result=success\nExecMainStatus=0\n",
+    "note": "Read-only liveness, not proof target published. No deploy/restart/service/code/credential changes."
+  },
+  "metrics": {
+    "checked_at": "2026-12-30T00:10:21.000Z",
+    "target": null,
+    "history": [
+      {
+        "id": "18197045740409048",
+        "published_at": "2026-12-29T12:02:05+0000",
+        "format": "REELS",
+        "http": 200,
+        "values": {
+          "views": 24,
+          "reach": 20,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": []
+      },
+      {
+        "id": "18497052505118710",
+        "published_at": "2026-12-29T01:01:17+0000",
+        "format": "FEED",
+        "http": 200,
+        "values": {
+          "views": 3,
+          "reach": 1,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": []
+      }
+    ],
+    "limits": "Actual responses at differing posting ages; missing values not zero, no exact24h/7d/retention/nonfollower or causal claims."
+  },
+  "verification": {
+    "baseline_rows": 412,
+    "final_rows": 412,
+    "all_cms_rows_identical": true,
+    "target_attempts_identical": true,
+    "mutations": 0,
+    "article_pair": "NOT_CREATED",
+    "render": "NOT_RUN",
+    "audio": "NOT_PRODUCED",
+    "publication": "NOT_ATTEMPTED",
+    "production_idempotence": "NOT_RUN; read-only snapshots only"
+  },
+  "remaining": "Accessible scene-level footage/audio and actual reuse rights, or a carousel photo with all publication conditions including visible website attribution satisfied, then whole article before pagination, shared preview/render/audio QA, CMS approval and identical paired ARTICLE scheduling while target remains eligible. No resurrection of elapsed/protected slots.",
+  "rollback_commit": "b2ba86a805e94c29c5283f00ef956d210e512152"
+}
