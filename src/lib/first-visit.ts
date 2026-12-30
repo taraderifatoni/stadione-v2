@@ -13,6 +13,40 @@ export const FIRST_VISIT_VENUES: FirstVisitVenue[] = [
   { slug: "wondher-gym", womenOnly: true, kinds: [{ value: "gym", label: "Gym" }, { value: "pilates", label: "Pilates" }] },
 ]
 
+/** Isi halaman venue yang menjual layanan (sumber: situs resmi wondher.fit dan halaman Google Maps, 30 Des 2026). */
+export interface VenueProfile {
+  about: string
+  highlights: string[]
+  programs: { name: string; text: string }[]
+  /** Harga acuan; selalu ditampilkan dengan catatan bahwa harga mengikuti mitra. */
+  packages: { name: string; price: string; note?: string }[]
+  packagesNote: string
+  /** Foto galeri berformat tegak (potret). */
+  portraitGallery: boolean
+}
+
+export const VENUE_PROFILES: Record<string, VenueProfile> = {
+  "wondher-gym": {
+    about: "Gym dan studio Pilates khusus perempuan di Yogyakarta. Ruangnya privat dan nyaman, kelas Pilates maksimal 5 orang, dan kamu didampingi trainer perempuan. Semua bisa dimulai tanpa pengalaman.",
+    highlights: ["Khusus perempuan", "Kelas Pilates maks. 5 orang", "Trainer perempuan", "Buka setiap hari 06.00 - 21.00", "Rating 4,9 di Google Maps"],
+    programs: [
+      { name: "Pilates grup", text: "Kelas terjadwal dengan kapasitas kecil, cocok untuk pemula sampai yang sudah rutin." },
+      { name: "Private training", text: "Sesi bersama trainer pribadi, sendiri, berdua, atau bertiga, dengan program sesuai tujuanmu dan jadwal fleksibel." },
+      { name: "Gym", text: "Area gym khusus perempuan untuk latihan mandiri. Ada paket bulanan sampai tahunan, paket bersama teman, dan harga khusus pelajar dan mahasiswa." },
+    ],
+    packages: [
+      { name: "Pilates 1 sesi", price: "Rp160.000", note: "Promo sesi pertama Rp80.000" },
+      { name: "Pilates 3 sesi", price: "Rp400.000", note: "Berlaku 30 hari" },
+    ],
+    packagesNote: "Harga acuan. Harga dan promo mengikuti Wondher dan bisa berubah; kamu bisa menanyakannya saat kunjungan pertamamu dikonfirmasi.",
+    portraitGallery: true,
+  },
+}
+
+export function venueProfile(slug: string): VenueProfile | undefined {
+  return VENUE_PROFILES[slug]
+}
+
 export function firstVisitConfig(slug: string): FirstVisitVenue | undefined {
   return FIRST_VISIT_VENUES.find((v) => v.slug === slug)
 }

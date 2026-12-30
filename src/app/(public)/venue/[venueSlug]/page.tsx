@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client"
 import { TopBar } from "@/components/shared/TopBar"
 import { C } from "@/lib/design"
 import { SPORTS, VenueArt, classifyVenue, formatRupiah } from "@/lib/sport-art"
-import { firstVisitConfig } from "@/lib/first-visit"
+import { firstVisitConfig, venueProfile } from "@/lib/first-visit"
 import { startLabel } from "@/lib/academy-enroll"
 import { ChevronLeft, MapPin, Clock, Phone, Calendar, Dumbbell, GraduationCap, ChevronRight } from "lucide-react"
 
@@ -115,6 +115,7 @@ export default function VenuePublicPage() {
   const sport = SPORTS[sportKey]
   const photo = heroPhoto(venue, sportKey)
   const hours = openingHours(venue)
+  const profile = venueProfile(venueSlug)
   // harga isian venue yang belum dikonfirmasi tidak ditampilkan
   const priceValues = bookable ? Object.values(prices) : []
   const minPrice = priceValues.length ? Math.min(...priceValues) : undefined
@@ -157,7 +158,7 @@ export default function VenuePublicPage() {
           <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(morePhotos(venue).length, 3)}, 1fr)`, gap: 8, margin: "0 0 12px" }} aria-label="Galeri foto">
             {morePhotos(venue).map((src) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={src} src={src} alt={`${venue.name} - suasana`} loading="lazy" style={{ width: "100%", aspectRatio: morePhotos(venue).length === 1 ? "16 / 9" : "4 / 3", objectFit: "cover", objectPosition: "50% 85%", borderRadius: 12 }} />
+              <img key={src} src={src} alt={`${venue.name} - suasana`} loading="lazy" style={{ width: "100%", aspectRatio: profile?.portraitGallery ? "3 / 4" : morePhotos(venue).length === 1 ? "16 / 9" : "4 / 3", objectFit: "cover", objectPosition: profile?.portraitGallery ? "50% 50%" : "50% 85%", borderRadius: 12 }} />
             ))}
           </div>
         )}
@@ -188,7 +189,32 @@ export default function VenuePublicPage() {
           )}
         </div>
 
-        {about && <p style={{ margin: "0 0 14px", fontSize: 15, lineHeight: 1.6, opacity: 0.9 }}>{about}</p>}
+        {(about || profile?.about) && <p style={{ margin: "0 0 14px", fontSize: 15, lineHeight: 1.6, opacity: 0.9 }}>{about || profile?.about}</p>}
+
+        {profile && (
+          <>
+            <ul className="pub-ac-facts" aria-label="Keunggulan" style={{ margin: "0 0 18px" }}>{profile.highlights.map((h) => <li key={h}>{h}</li>)}</ul>
+            <section className="pub-vd-card" aria-label="Pilihan program">
+              <h2>Pilih cara bergerakmu</h2>
+              {profile.programs.map((pr) => (
+                <div key={pr.name} style={{ marginBottom: 10 }}>
+                  <strong>{pr.name}</strong>
+                  <p style={{ margin: "4px 0 0", opacity: 0.8, fontSize: 14 }}>{pr.text}</p>
+                </div>
+              ))}
+            </section>
+            <section className="pub-vd-card" aria-label="Harga acuan">
+              <h2>Harga acuan</h2>
+              {profile.packages.map((pk) => (
+                <div key={pk.name} style={{ display: "flex", justifyContent: "space-between", gap: 12, marginBottom: 8 }}>
+                  <div><strong>{pk.name}</strong>{pk.note && <p style={{ margin: "2px 0 0", opacity: 0.8, fontSize: 13 }}>{pk.note}</p>}</div>
+                  <strong style={{ whiteSpace: "nowrap" }}>{pk.price}</strong>
+                </div>
+              ))}
+              <p style={{ margin: "6px 0 0", opacity: 0.7, fontSize: 12 }}>{profile.packagesNote}</p>
+            </section>
+          </>
+        )}
 
         {programs.length > 0 && (
           <section className="pub-vd-card" aria-label="Program akademi">
