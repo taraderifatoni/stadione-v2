@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { firstVisitConfig, normalizeWhatsapp, validateFirstVisit, visitDates, visitSlots } from "../../src/lib/first-visit.ts"
+import { firstVisitConfig, venueProfile, normalizeWhatsapp, validateFirstVisit, visitDates, visitSlots } from "../../src/lib/first-visit.ts"
 
 const cfg = firstVisitConfig("wondher-gym")!
 const now = new Date("2026-12-26T05:00:00Z")
@@ -60,4 +60,13 @@ test("permintaan kunjungan pertama hanya terbaca tim venue itu sendiri", () => {
 test("konfirmasi sesudah usul waktu memakai kata 'disepakati', bukan waktu awal", () => {
   const c = visitOutcomeMessage("Wondher", hrs, { outcome: "confirm" }, {}, now)
   assert.ok(c.ok && c.text.includes("disepakati") && !c.text.includes("10:00"))
+})
+
+test("profil Wondher: bahasa jual, tanpa 'Anda', tanpa nama penyedia pembayaran", () => {
+  const p = venueProfile("wondher-gym")!
+  assert.ok(p.highlights.length >= 4 && p.programs.length === 3 && p.packages.length >= 1)
+  const all = JSON.stringify(p)
+  assert.ok(!/\bAnda\b/i.test(all) && !/doku/i.test(all))
+  assert.ok(p.packagesNote.includes("bisa berubah"))
+  assert.equal(venueProfile("tidak-ada"), undefined)
 })
