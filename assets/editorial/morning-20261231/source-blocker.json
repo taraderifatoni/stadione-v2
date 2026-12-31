@@ -1,0 +1,269 @@
+{
+  "checked_at": "2026-12-31T00:11:39.455Z",
+  "state": "BLOCKED",
+  "stage": "FOOTAGE_SOURCE_ACCESS_AND_MEDIA_RIGHTS",
+  "secondary_blocker": "PUBLIC_ARTICLE_IMAGE_ATTRIBUTION",
+  "target": {
+    "id": "b88a57ca-6f4d-4330-b917-f62c86de5dcf",
+    "plan_key": "2026-12-31:mid-am",
+    "status": "DRAFT",
+    "format": "REEL",
+    "pillar": "Sepak Bola Eropa",
+    "scheduled_at": "2026-12-31T01:00:00+00:00",
+    "time_wib": "31 Desember 2026 08.00 WIB",
+    "origin": "WEEKLY_MATRIX_AUTO",
+    "parent_id": null,
+    "assets": 0,
+    "attempts": 0
+  },
+  "calendar": {
+    "weekly_limit": 12,
+    "weekly_published_or_scheduled": 2,
+    "slot_allowed": "Thursday08WIB",
+    "mandatory_illustration": false,
+    "serial": "Lapangan Kita",
+    "application": "Preserve existing European pillar and REEL assignment; community framework not forced onto an existing European match slot."
+  },
+  "research": {
+    "pool": {
+      "date": "2026-12-31",
+      "fetched_at": "2026-12-31T00:06:04.300Z",
+      "sources": {
+        "google_trends_trending_now": {
+          "cached": true,
+          "discovered": 12,
+          "eligible": 6
+        },
+        "google_news": {
+          "cached": true,
+          "discovered": 15,
+          "eligible": 0
+        },
+        "bing_videos": {
+          "cached": true,
+          "discovered": 16,
+          "eligible": 0
+        }
+      }
+    },
+    "queries": [
+      "Arsenal|Manchester United|Chelsea|Manchester City|Liverpool|Juventus|Inter Milan|AS Roma|Real Madrid|Barcelona|PSG|Bayern|Ajax",
+      "Manchester United Sunderland"
+    ],
+    "discovery": [
+      {
+        "provider": "YOUTUBE_DATA_API",
+        "candidates": 17
+      },
+      {
+        "provider": "YOUTUBE_DATA_API",
+        "candidates": 18
+      }
+    ],
+    "attempts": [
+      {
+        "page_url": "https://www.youtube.com/watch?v=qe44N_qEH3M",
+        "creator": "Manchester United",
+        "checked_at": "2026-12-31T00:08:42.412Z",
+        "result": "NOT_ACCESSIBLE",
+        "detail": "Actual public source page redirects to Google unusual-traffic verification. No bypass, download, transcript, scene timing or source-audio audition. YouTube metadata/license and official channel identity are not a verified redistribution or audio grant.",
+        "proof": {
+          "kind": "BROWSER_DOM",
+          "summary": "Chromium source-page DOM records unusual-traffic verification and requested URL. Actual footage, timing, sound and reuse permission remain unverified.",
+          "dom_sha256": "409c7d59a74a637f228cf51330ef652aa21d26e09228bed6b215753a7253717d"
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=7Fmakqly-dw",
+        "creator": "SLEEPER FC",
+        "checked_at": "2026-12-31T00:08:55.281Z",
+        "result": "NOT_ACCESSIBLE",
+        "detail": "Actual public source page redirects to Google unusual-traffic verification. No bypass, download, transcript, scene timing or source-audio audition. YouTube metadata/license and official channel identity are not a verified redistribution or audio grant.",
+        "proof": {
+          "kind": "BROWSER_DOM",
+          "summary": "Chromium source-page DOM records unusual-traffic verification and requested URL. Actual footage, timing, sound and reuse permission remain unverified.",
+          "dom_sha256": "8a340cf550f179f97d0d0f10d5c483aec9ef7ebd14e7047417f39ad9c4287198"
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=WrlR3i-0_Sw",
+        "creator": "The United Stand XTRA",
+        "checked_at": "2026-12-31T00:08:29.765Z",
+        "result": "NOT_ACCESSIBLE",
+        "detail": "Actual public source page redirects to Google unusual-traffic verification. No bypass, download, transcript, scene timing or source-audio audition. YouTube metadata/license and official channel identity are not a verified redistribution or audio grant.",
+        "proof": {
+          "kind": "BROWSER_DOM",
+          "summary": "Chromium source-page DOM records unusual-traffic verification and requested URL. Actual footage, timing, sound and reuse permission remain unverified.",
+          "dom_sha256": "6731707832f68663bd803d55ecc64b23bc6a4f17b4d03e29fb9ca5dd26bfab71"
+        }
+      }
+    ],
+    "research_review": {
+      "reviewer_id": "CODEX_EDITOR",
+      "reviewed_at": "2026-12-31T00:11:39.455Z",
+      "digest": "e4da8fd9432d53379ac082fcf0ab09bfbd42bdc8e2c791063e8255f39c333d8f"
+    },
+    "technical_fallback_policy_issues": [],
+    "fallback_not_executed": true,
+    "sources": [
+      {
+        "url": "https://www.manutd.com/en/news/report-manchester-united-2-sunderland-0",
+        "title": "Report, reaction and highlights: United 2 Sunderland 0 | Manchester United",
+        "publisher": "MANCHESTER_UNITED",
+        "primary": true,
+        "author": "Jonny Webb",
+        "checked_at": "2026-12-31T00:08:17.438Z",
+        "dom_sha256": "52d0ca7ec3e18b00b7724370b865eee55a1d287e9d9eb814c7296ca0c277e290",
+        "dom_characters": 6028,
+        "dom_lines": 156,
+        "body_lines": [
+          9,
+          89
+        ],
+        "closing_lines": [
+          60,
+          64
+        ],
+        "full_body_read": true
+      },
+      {
+        "url": "https://www.theguardian.com/football/2026/dec/30/manchester-united-sunderland-premier-league-match-report",
+        "title": "Rashford and Fernandes sink Sunderland as Manchester United turn on style | Premier League | The Guardian",
+        "publisher": "THE_GUARDIAN",
+        "primary": false,
+        "author": "Jamie Jackson",
+        "checked_at": "2026-12-31T00:09:00.407Z",
+        "dom_sha256": "73accd2b0364ff71538c7c68a9f983d24b01d5400878e0765dee9dbe21ca3a48",
+        "dom_characters": 6670,
+        "dom_lines": 157,
+        "body_lines": [
+          56,
+          113
+        ],
+        "closing_lines": [
+          111,
+          113
+        ],
+        "full_body_read": true
+      }
+    ],
+    "dates": "Guardian visibleWed30Dec2026 22:03GMT; club lead Wednesdaynight, homepage matchURL20261230. Club relative2hours not converted into invented exact publicationclock.",
+    "confirmed_context": "United beat Sunderland2-0; Rashford early goal, Fernandes penalty saved byRobinRoefs, Rashford later provides Fernandes goal. Exactminutes2/67 fromprimarymatchsheet, no video timing observation. Two separate full reports, including primary.",
+    "candidate_angle": "A saved penalty did not end Fernandes contribution: later Rashford layoff and goal completed win. Candidate context only, no canonical article written.",
+    "excluded": "No invented xG/shot totals, forced community story, injury prognosis, shirt-number inference, referee judgement as established fact, current league position or causal tactical conclusion. AP/Getty/club photos not assumed licensed.",
+    "primary_video_access": {
+      "url": "https://www.manutd.com/en/news/report-manchester-united-2-sunderland-0",
+      "body_read": true,
+      "video_labels": "Login to watch: highlights and reaction",
+      "actual_video_audio_accessed": false,
+      "downloaded": false,
+      "reuse_and_audio_permission_verified": false
+    },
+    "scope_limit": "Three source-page failures do not establish that all internet footage is unavailable. Titles/simulation/prediction metadata not treated as match facts."
+  },
+  "media": {
+    "footage_verified": false,
+    "audio_auditioned": false,
+    "reuse_rights_verified": false,
+    "voiceover": "No approved recording or asset attached to target; no voiceover/TTS produced, no claim about every provider or library elsewhere.",
+    "carousel": {
+      "produced": false,
+      "photo_selected": false,
+      "reason": "No selected photo with all publication conditions satisfied. Active article component still does not display hero credit, so attributed licensed media must not be scheduled assuming metadata alone provides visible website attribution.",
+      "active_component": "/opt/stadione-current/src/app/(public)/news/[slug]/page.tsx",
+      "component_sha256": "9925851228d488d04cb2cdfa56bbc552bd0b650289dd85d061188b431adfcca4",
+      "component_references_credit": false,
+      "hero_markup": "<img className=\"nw-cover\" src={image} alt={article.title} />"
+    },
+    "music_added": false,
+    "edge_tts_used": false,
+    "prototype_or_fixture_published": false
+  },
+  "dedupe": {
+    "cms_rows": 417,
+    "instagram_media": 100,
+    "terms": [
+      "united",
+      "sunderland"
+    ],
+    "cms_candidates": 0,
+    "instagram_candidates": 0,
+    "matching_event_candidates": 0,
+    "limits": "Term-based review across current CMS and latest100Instagram captions, not universal semantic coverage."
+  },
+  "references": {
+    "entries": 77,
+    "sha256": "c3a50d54b58633726eb6e6ade001d26fa6db60dfb01081f9abad2783049815aa",
+    "latest_read_at": "2026-12-30T00:40:49.360Z",
+    "expires_at": "2026-12-31T12:40:49.360Z",
+    "fresh_at_check": true,
+    "fresh_at_slot": true,
+    "runtime_identical_committed": true,
+    "reader_identical": true,
+    "news_brief": [
+      "goal-20261230-city-everton-goalless-match-news",
+      "goal-20261229-carragher-arsenal-interview-news",
+      "goal-20261226-spalletti-postmatch-interview-news"
+    ],
+    "timestamp_mutations": 0
+  },
+  "runtime": {
+    "active_root": "/opt/stadione-releases/8277151",
+    "publisher_timer": "ActiveState=active\nSubState=waiting\n",
+    "publisher_service": "Result=success\nExecMainStatus=0\n",
+    "note": "Read-only liveness, not proof target published. No deploy/restart/code/renderer/credentials/service/symlink changes."
+  },
+  "metrics": {
+    "checked_at": "2026-12-31T00:11:39.455Z",
+    "target": null,
+    "history": [
+      {
+        "id": "18036104297872395",
+        "published_at": "2026-12-30T12:00:47+0000",
+        "format": "REELS",
+        "http": 200,
+        "values": {
+          "views": 74,
+          "reach": 53,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": []
+      },
+      {
+        "id": "18197045740409048",
+        "published_at": "2026-12-29T12:02:05+0000",
+        "format": "REELS",
+        "http": 200,
+        "values": {
+          "views": 103,
+          "reach": 91,
+          "likes": 2,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 2
+        },
+        "unavailable": []
+      }
+    ],
+    "limits": "Actual snapshots at different posting ages, not exact24h/7d, retention/nonfollower or causal measures. Missing metrics unavailable, never assumed zero."
+  },
+  "verification": {
+    "baseline_rows": 417,
+    "final_rows": 417,
+    "all_cms_rows_identical": true,
+    "target_attempts_identical": true,
+    "mutations": 0,
+    "article_pair": "NOT_CREATED",
+    "render": "NOT_RUN",
+    "audio": "NOT_PRODUCED",
+    "publication": "NOT_ATTEMPTED",
+    "production_idempotence": "NOT_RUN; only read-only state equivalence verified"
+  },
+  "remaining": "Accessible footage with verified scene context/audio and actual reuse permission, or photo with all publication and visible-attribution conditions satisfied. Then whole article before pagination, shared preview, real media/audio QA, CMS approval and identical paired ARTICLE scheduling while eligible. No resurrection or protected-content edits.",
+  "rollback_commit": "e95323a2da19573425dcc2267cc0c26b5f5dab6f"
+}
