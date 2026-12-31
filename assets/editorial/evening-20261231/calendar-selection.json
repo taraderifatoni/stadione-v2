@@ -1,0 +1,78 @@
+{
+  "checked_at": "2026-12-31T12:05:54.697Z",
+  "phase": "SKIPPED_NO_ELIGIBLE_ROUTINE_SLOT",
+  "stage": "CALENDAR_SELECTION",
+  "base_commit": "d486d0c8c838c9016fa2782f60fcad2b6cad3fd4",
+  "window_utc": {
+    "start": "2026-12-31T12:05:53.925Z",
+    "end": "2026-12-31T14:05:53.925Z"
+  },
+  "calendar": {
+    "source": "scripts/cms-seed-editorial-plan.py SLOTS parsed read-only with Python AST and STADIONE_GROWTH_PLAN.md calendar",
+    "weekly_limit": 12,
+    "matrix_slots_per_week": 12,
+    "today_wib": "2026-12-31",
+    "allowed_clocks_wib": [
+      "08:00"
+    ],
+    "eligible_count": 0,
+    "existing_window_rows": [
+      {
+        "id": "30ebdc96-f2d7-498f-b456-5ab0b3d5601b",
+        "plan_key": "2026-12-31:mid-pm",
+        "status": "DRAFT",
+        "format": "REEL",
+        "pillar": "Sepak Bola Indonesia",
+        "scheduled_at": "2026-12-31T13:00:00+00:00",
+        "clock_wib": "20:00",
+        "in_new_calendar": false,
+        "reason": "CLOCK_OUTSIDE_NEW_WEEKLY_CALENDAR"
+      }
+    ],
+    "next_existing_slot_outside_window": {
+      "id": "7c82f30a-d8b1-4e59-9a72-1476c63e6c6a",
+      "plan_key": "2027-01-01:fri-am",
+      "status": "DRAFT",
+      "format": "CAROUSEL",
+      "pillar": "Olahraga Indonesia",
+      "scheduled_at": "2027-01-01T01:00:00+00:00",
+      "clock_wib": "08:00",
+      "in_new_calendar": true,
+      "reason": "OUTSIDE_PRODUCTION_WINDOW"
+    }
+  },
+  "references": {
+    "entries": 78,
+    "latest_read_at": "2026-12-31T00:55:31.426Z",
+    "age_hours": 11.172916388888888,
+    "fresh_at_check": true,
+    "expires_at": "2027-01-01T12:55:31.426Z",
+    "sha256": "bd7b00a2ad7cf8a057b44f5887d6ae8d3a71a01d18d08b7bc725f6d23b0c9a23",
+    "runtime_identical_committed": true,
+    "reader_deep_identical": true,
+    "news_brief": [
+      "goal-20261230-city-everton-goalless-match-news",
+      "goal-20261229-carragher-arsenal-interview-news",
+      "goal-20261226-spalletti-postmatch-interview-news"
+    ],
+    "issues": []
+  },
+  "runtime_observation": {
+    "active_root": "/opt/stadione-releases/8277151",
+    "note": "Calendar gate only. No source pool, media, narration preflight or production call for excluded Thursday20 draft."
+  },
+  "verification": {
+    "cms_rows": 417,
+    "all_cms_rows_identical": true,
+    "window_attempts_identical": true,
+    "window_attempts": 0,
+    "cms_mutations": 0,
+    "article_pair": "NOT_CREATED",
+    "render": "NOT_RUN",
+    "audio": "NOT_PRODUCED",
+    "publication": "NOT_ATTEMPTED",
+    "target_metrics": null,
+    "production_idempotence": "NOT_RUN; no production call, before/after CMS and attempts identical"
+  },
+  "protected": "Legacy Thursday20 DRAFT retained unchanged. No creation/deletion/reschedule, no13WIB/additional/SCHEDULED/PUBLISHED/archive/tombstone/other draft edits, no credentials/code/services/symlink/restart changes."
+}
