@@ -1,0 +1,454 @@
+{
+  "checked_at": "2027-01-01T12:17:55.881Z",
+  "phase": "VISUALLY_REVIEWED_PREVIEW_BEFORE_SHARED_SCHEDULE",
+  "target": {
+    "id": "5475d30b-36a1-409f-9b9a-855d74ac1345",
+    "status": "PENDING_REVIEW",
+    "scheduled_at": "2027-01-01T13:00:00+00:00",
+    "format": "REEL",
+    "proposed_format": "CAROUSEL",
+    "pillar": "Sepak Bola Indonesia",
+    "assets": 0,
+    "parent_id": null,
+    "attempts": 0,
+    "plan_key": "2027-01-01:fri-pm",
+    "event_key": "nathan-contract-option-transfer-rumor-20270101",
+    "time_wib": "1 Januari 2027 20.00 WIB"
+  },
+  "article": {
+    "title": "Opsi Kontrak di Balik Rumor Nathan",
+    "genre": "NEWS",
+    "paragraphs": 3,
+    "words": 143,
+    "slides": 4,
+    "digest": "1f035ed51ff0dce88f9565a93450173af32351eb27fcb564fb2e1f8bce811cc2",
+    "benchmarks": [
+      "goal-20270101-moyes-squad-availability-preview-news",
+      "goal-20261229-carragher-arsenal-interview-news"
+    ],
+    "complete_before_pagination": true,
+    "article_validation_issues": [],
+    "visible_attribution_in_canonical_body": true
+  },
+  "growth": {
+    "serial": "Apa yang Dipertaruhkan?",
+    "application": "SpecificcontractoptionquestionbehindNathanrumor;noforcedfixtureprevieworcompletedtransferclaim.",
+    "payoff": "Knowwhatclubdecisionisstillneededanddistinguishoriginaloptionfromexercisedoption."
+  },
+  "sources": [
+    {
+      "id": "CLUB",
+      "url": "https://www.willem-ii.nl/artikel/nathan-tjoe-tekent-voor-twee-jaar",
+      "publisher_group": "WILLEM_II",
+      "primary": true,
+      "published_at": "2025-07-21",
+      "retrieved_at": "2027-01-01T12:13:28.693Z",
+      "sha256": "18595204a87478978b3751b47a38ff28c70407f6a901d72ce9efaf9fc55580ec",
+      "evidence_characters": 2358,
+      "full_read": true,
+      "method": "FullChromeDOMthroughclosing"
+    },
+    {
+      "id": "VOICE",
+      "url": "https://voiceindonesia.co/olahraga/kontrak-segera-berakhir-tiga-pemain-timnas-indonesia-berpotensi-ganti-klub",
+      "publisher_group": "VOICE_INDONESIA",
+      "primary": false,
+      "published_at": "2026-12-31T21:21:00Z",
+      "retrieved_at": "2027-01-01T12:13:28.693Z",
+      "sha256": "6c6fa93ebcb079ea9d24c86e631828b1d0bf69410b28f63699911fbc4df4d0b6",
+      "evidence_characters": 10486,
+      "full_read": true,
+      "method": "FullChromeDOMthroughclosing"
+    },
+    {
+      "id": "LICENSE",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "publisher_group": "CREATIVE_COMMONS",
+      "primary": true,
+      "published_at": "",
+      "retrieved_at": "2027-01-01T12:13:28.693Z",
+      "sha256": "0e79ee0cb6b9bdee08b670da54d3ac250384c2f8bed63b0e494dc9d3bad57c79",
+      "evidence_characters": 4127,
+      "full_read": true,
+      "method": "FullChromeDOMthroughclosing"
+    },
+    {
+      "id": "PHOTO",
+      "url": "https://commons.wikimedia.org/wiki/File:Nathan_Tjoe-A-On.jpg",
+      "publisher_group": "COMMONS_TIMNAS",
+      "primary": true,
+      "published_at": "2024-04-16",
+      "retrieved_at": "2027-01-01T12:13:28.693Z",
+      "sha256": "3dfade442367d7bc24559e5368811800abda7e513c5f3d8f4208e2e5b2dfe733",
+      "evidence_characters": 1512,
+      "full_read": true,
+      "method": "FullpublicCommonsparselegaltextplusoriginalYouTubeofficialmetadatalicense"
+    }
+  ],
+  "research": {
+    "pool": {
+      "date": "2027-01-01",
+      "fetched_at": "2027-01-01T12:02:53.662Z",
+      "sources": {
+        "google_trends_trending_now": {
+          "cached": true,
+          "discovered": 12,
+          "eligible": 0
+        },
+        "google_news": {
+          "cached": true,
+          "discovered": 15,
+          "eligible": 3
+        },
+        "bing_videos": {
+          "cached": true,
+          "discovered": 16,
+          "eligible": 0
+        }
+      }
+    },
+    "independent_publishers": [
+      "WILLEM_II",
+      "VOICE_INDONESIA"
+    ],
+    "source_scope": "Officialclub21July2025confirms2yearplus1yearoption. FreshVOICEJan1reports30June2027baselineandexplicitlyunconfirmedPersibrumor. Optiononlyverifiedthroughclub;nodoubleindependentconfirmationclaim.",
+    "excluded": "FullCNNmarketvaluearticlewasreadbutcausalinjury/age/attitudeandtransfervaluationsnotverifiedwithprimary,soexcluded. WrongguessedclubURL404andwrongsearchparameterwerenotsources;actualcontractURLdiscoveredthroughcorrectpublicsitesearch.",
+    "event_status": "RUMOR;noexercisedoption,guaranteedfreeJanuarymove,salary,transferagreementorcurrentappearancedatainvented.",
+    "footage_queries": [
+      "Persija|Persib|Persebaya|PSS Sleman|Timnas Indonesia|Maarten Paes|pemain Timnas Indonesia di luar negeri",
+      "Nathan Tjoe-A-On Willem II",
+      "Nathan Tjoe-A-On Willem II interview"
+    ],
+    "footage_attempts": [
+      {
+        "page_url": "https://www.youtube.com/watch?v=Ot1Bc90gows",
+        "creator": "KONTEKS",
+        "checked_at": "2027-01-01T12:13:28.693Z",
+        "result": "NOT_ACCESSIBLE",
+        "detail": "PublicChromevisitredirectedtoGoogleunusualtrafficverification;playback,recordingdate,voice,music,andreusegrantnotverified.Nochallengebypassandnomediadownload.",
+        "proof": {
+          "kind": "CHROME_CDP_FULL_PAGE",
+          "summary": "ActualsourceURLopened;Googleunusualtrafficverification304characters;notvideo/transcript/permissionproof.",
+          "page_sha256": "7bf0076b0a01139a845c3b8a2910689193f1c42204fb713223d8cb141c8920f1"
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=GKWrvFyUM0o",
+        "creator": "Galeri bola",
+        "checked_at": "2027-01-01T12:13:28.693Z",
+        "result": "NOT_ACCESSIBLE",
+        "detail": "PublicChromevisitredirectedtoGoogleunusualtrafficverification;playback,recordingdate,voice,music,andreusegrantnotverified.Nochallengebypassandnomediadownload.",
+        "proof": {
+          "kind": "CHROME_CDP_FULL_PAGE",
+          "summary": "ActualsourceURLopened;Googleunusualtrafficverification304characters;notvideo/transcript/permissionproof.",
+          "page_sha256": "99340bdf33b2ec5160306543c027222fb610cf46070349e616c99a272d66e93d"
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=qG0QJs-fEDM",
+        "creator": "Super Football",
+        "checked_at": "2027-01-01T12:13:28.693Z",
+        "result": "NOT_ACCESSIBLE",
+        "detail": "PublicChromevisitredirectedtoGoogleunusualtrafficverification;playback,recordingdate,voice,music,andreusegrantnotverified.Nochallengebypassandnomediadownload.",
+        "proof": {
+          "kind": "CHROME_CDP_FULL_PAGE",
+          "summary": "ActualsourceURLopened;Googleunusualtrafficverification304characters;notvideo/transcript/permissionproof.",
+          "page_sha256": "515068299bacd734b6dfef3e1f1921b1e10e86168d5512db979aa68b6ae9c76c"
+        }
+      }
+    ],
+    "footage_failure_scope": "ThreeactualsourcepagesfromthreecreatorsredirectedtoGoogleunusualtrafficverification;nochallengebypass. Interviewspecificthirdqueryreturned0candidates. Metadataisnotfootage,voice,musicorpermissionproof. Notclaimingallinternetvideounavailable.",
+    "format_fallback": {
+      "initial": "REEL",
+      "proposed": "CAROUSEL",
+      "reviewed_manifest_digest": "d426eb4bb75c57bd87684e444c2eeefef61407117f986cb4f74edbaaffd0990a",
+      "issues": [],
+      "reason": "Reviewedfallback:3actualYouTubeURLsblockedbyverification;noverifiedusablefootage/audioorunlicensedreuse. FreshNathancontractoptionexplainerretainspillarand20WIBclock."
+    }
+  },
+  "media": {
+    "photo_title": "Nathan Tjoe-A-On",
+    "photo_author": "Timnas Indonesia",
+    "original_title": "Meet the Stars: Arhan Pratama | Bersama BRI | Episode 1",
+    "photo_date": "2024-04-16",
+    "crop_creator": "Bayu Oktarino",
+    "source": "https://commons.wikimedia.org/?curid=150377088",
+    "original_source": "https://youtu.be/kiZN_GC7rZ8",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "original_YouTube_API": {
+      "http": 200,
+      "id": "kiZN_GC7rZ8",
+      "creator": "Timnas Indonesia",
+      "published_at": "2024-04-16T09:52:23Z",
+      "license": "creativeCommon"
+    },
+    "licensing": "CommonsfulllegaltextdistinguishespreAugust2025CCBY3.0fromlater4.0;doNOTrelicensephotoas4.0. Creator,title,sourceURI,licenseURI,priorcropandnewchangesvisibleincaptionANDcanonicalwebsitebody. Creditstatementinlastparagraphislicenserequirement,notpromotionalfooter.",
+    "photo_sha256": "45bfb317f4659bc3fef2ed3a7e3c84db6df5551f8bb2a682056a5ec0ddb3a0be",
+    "archive_label": "Foto arsip April 2024",
+    "scope": "AuthenticNathanportraitwhiteIndonesiashirtpreserved;AIassistededitorialbackground/typography. Not2027contractsigningorendorsement. Nooriginalvideo,audioormusicdownloaded.",
+    "cover_variant": "KOLOM",
+    "previous_variants": [
+      "PORTRAIT_MERAH",
+      "JUDUL_UTAMA",
+      "KLASIK",
+      "FOTO_DOMINAN",
+      "KOLOM",
+      "PORTRAIT_MERAH"
+    ],
+    "source_label": "WILLEM-II.NL",
+    "page_count": 4,
+    "cover_input_sha256": "e70b6b281ba89df69be4800f02ae30e42f4db80b535794fc30dbcb126dda6f98",
+    "website_attribution": "ExistingUIasset.creditdisplaynotchanged. Canonicalarticlebodyincludesfullvisiblecredit,sourceandlicenseURIsandchanges;verifyidenticalpairedARTICLEbodybeforehandoff.",
+    "audio": "Noaudio,TTS,music,orfootageincarousel;GraphAPIcarouselmusicnotclaimed."
+  },
+  "visual_review": {
+    "checked_at": "2027-01-01T12:17:55.881Z",
+    "all_four_actual_JPEGs_contactsheet_opened": true,
+    "original_photo_and_generated_cover_opened": true,
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "count": "1/4through4/4",
+    "safe_wrap": true,
+    "no_overflow_or_clipping": true,
+    "archive_source_visible": true,
+    "body_font_sizes": [
+      44,
+      44,
+      44
+    ],
+    "final_page_attribution_and_URIs_readable": true,
+    "render_audit": [
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_collage_cover",
+        "authentic_photo": true,
+        "editorial_background": true,
+        "source_label": "WILLEM-II.NL",
+        "cover_input_sha256": "e70b6b281ba89df69be4800f02ae30e42f4db80b535794fc30dbcb126dda6f98",
+        "output_sha256": "5937008dd1514a93a0bff3bce3504e875d22dd1a5f242bc55b87f672b190c5b4",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "safe_wrap": true,
+        "ok": true
+      },
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_article",
+        "interior_version": "EDITORIAL_READABLE_V2",
+        "paper_tone": "#eee9dd",
+        "authentic_photo": false,
+        "source_label": null,
+        "text_sha256": "879dbf88a8912d62d6455a1ae305e5778d03cc0497bc41c24a74712f5655e1ba",
+        "output_sha256": "a36f3905656fcee285a34f6a901f9f69436b22a7355fa60b8ace1dbcd6afcf18",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "headline_height": 59,
+        "body_height": 539,
+        "headline_font_size": 60,
+        "body_font_size": 44,
+        "divider_top": 300,
+        "divider_thickness": 4,
+        "headline_divider_gap": 36,
+        "divider_body_gap": 36,
+        "boxes": [
+          {
+            "x": 72,
+            "y": 205,
+            "width": 820,
+            "height": 59,
+            "font_size": 60
+          },
+          {
+            "x": 72,
+            "y": 340,
+            "width": 903,
+            "height": 539,
+            "font_size": 44
+          }
+        ],
+        "safe_wrap": true,
+        "columns": 1,
+        "ok": true
+      },
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_article",
+        "interior_version": "EDITORIAL_READABLE_V2",
+        "paper_tone": "#eee9dd",
+        "authentic_photo": false,
+        "source_label": null,
+        "text_sha256": "1d3dfeff3d5033ffdec99edfea927605335a3707e2f2cff14e789e8dcbb98610",
+        "output_sha256": "3fa7914cdbd65f0dd4e47ff0273220306f999790ec6d8a37a8163c062a79d23b",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "headline_height": 128,
+        "body_height": 477,
+        "headline_font_size": 60,
+        "body_font_size": 44,
+        "divider_top": 369,
+        "divider_thickness": 4,
+        "headline_divider_gap": 36,
+        "divider_body_gap": 36,
+        "boxes": [
+          {
+            "x": 72,
+            "y": 205,
+            "width": 762,
+            "height": 128,
+            "font_size": 60
+          },
+          {
+            "x": 72,
+            "y": 409,
+            "width": 918,
+            "height": 477,
+            "font_size": 44
+          }
+        ],
+        "safe_wrap": true,
+        "columns": 1,
+        "ok": true
+      },
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_article",
+        "interior_version": "EDITORIAL_READABLE_V2",
+        "paper_tone": "#eee9dd",
+        "authentic_photo": false,
+        "source_label": null,
+        "text_sha256": "5a6d270751058094714ccfb1d912cd4bd090eeeee93a4d62d080cf20a816eb9c",
+        "output_sha256": "18d5f387ae2a67695cca99369f0d1208f0a59bf60f9f4be857f2203c1a6e9a62",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "headline_height": 140,
+        "body_height": 841,
+        "headline_font_size": 60,
+        "body_font_size": 44,
+        "divider_top": 381,
+        "divider_thickness": 4,
+        "headline_divider_gap": 36,
+        "divider_body_gap": 36,
+        "boxes": [
+          {
+            "x": 72,
+            "y": 205,
+            "width": 583,
+            "height": 140,
+            "font_size": 60
+          },
+          {
+            "x": 72,
+            "y": 421,
+            "width": 931,
+            "height": 841,
+            "font_size": 44
+          }
+        ],
+        "safe_wrap": true,
+        "columns": 1,
+        "ok": true
+      }
+    ],
+    "contactsheet_sha256": "2656a4576b9aaeb4f839989ebf2df6b720054dcdf7440a79365914db57310238"
+  },
+  "references": {
+    "entries": 79,
+    "sha256": "8d806e181d5ebb829ef8aad9b4acfce378365dc0e489228cfff4255cdbcc41b4",
+    "runtime_identical_committed": true,
+    "active_reader_identical": true,
+    "NEWS_brief": [
+      "goal-20270101-moyes-squad-availability-preview-news",
+      "goal-20261230-city-everton-goalless-match-news",
+      "goal-20261229-carragher-arsenal-interview-news"
+    ],
+    "fresh_read_commit": "3046d6efabe60544d2b13dfd21a4e1ac66b46bed",
+    "application": "Moyespreviewlessons:concretesquad/contractchangeanduncertainfuturedecisionskeptdistinctfromcompletedoutcome."
+  },
+  "scope": {
+    "checked_at": "2027-01-01T12:17:55.881Z",
+    "baseline_rows": 421,
+    "current_rows": 421,
+    "unchanged_other_rows": 420,
+    "target": {
+      "id": "5475d30b-36a1-409f-9b9a-855d74ac1345",
+      "status": "PENDING_REVIEW",
+      "scheduled_at": "2027-01-01T13:00:00+00:00",
+      "format": "REEL",
+      "proposed_format": "CAROUSEL",
+      "pillar": "Sepak Bola Indonesia",
+      "assets": 0,
+      "parent_id": null,
+      "attempts": 0
+    },
+    "weekly_routine_before": 3,
+    "weekly_routine_proposed": 4,
+    "weekly_limit": 12,
+    "instagram_media": 100,
+    "duplicate_matches": 0,
+    "initial_status": "DRAFT",
+    "target_background_transition_observed": true,
+    "background_transition": {
+      "initial": "DRAFT",
+      "current": "PENDING_REVIEW",
+      "updated_at": "2027-01-01T12:15:02.119435+00:00",
+      "engine_state": "BLOCKED",
+      "source_url": "https://www.cnnindonesia.com/olahraga/20261231172953-142-1444980/3-pemain-timnas-indonesia-mengalami-penurunan-nilai-pasar"
+    }
+  },
+  "full_history_duplicates": {
+    "cms": [],
+    "instagram": []
+  },
+  "metrics": {
+    "checked_at": "2027-01-01T12:17:55.881Z",
+    "target_metrics": null,
+    "posts": [
+      {
+        "id": "18065995319580503",
+        "published_at": "2027-01-01T12:02:02+0000",
+        "format": "REELS",
+        "http": 200,
+        "values": {
+          "views": 0,
+          "reach": 0,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": []
+      },
+      {
+        "id": "17999177295073850",
+        "published_at": "2027-01-01T01:01:49+0000",
+        "format": "FEED",
+        "http": 200,
+        "values": {
+          "views": 3,
+          "reach": 1,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": []
+      }
+    ],
+    "limits": "Actualdifferentagesnapshots;noexact24h/7d,retentionornonfollowerassumption.Missingmetricsunavailable,notzero."
+  },
+  "rollback_commit": "3046d6efabe60544d2b13dfd21a4e1ac66b46bed",
+  "remaining": "Commitpushreviewbeforeactualsharedschedule;thenverifypairedARTICLEidenticalbodyincludingcredit,sameclock,assetSHA,gatesandidempotence. Previewisnotscheduledorpublished."
+}

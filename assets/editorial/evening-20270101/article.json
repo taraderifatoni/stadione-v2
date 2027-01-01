@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "genre": "NEWS",
+  "title": "Opsi Kontrak di Balik Rumor Nathan",
+  "dek": "Willem II menyertakan opsi satu musim tambahan saat merekrut Nathan. Foto arsip April 2024.",
+  "caption": "Kontrak Nathan Tjoe-A-On perlu dibaca bersama opsinya. Saat merekrut Nathan pada 21 Juli 2025, Willem II mengumumkan durasi dua tahun dengan opsi satu musim tambahan.\n\nVOICE Indonesia pada 1 Januari 2027 menyebut kontraknya hingga 30 Juni 2027 dan mengaitkan namanya dengan Persib. Laporan yang sama menegaskan kabar tawaran itu masih rumor tanpa konfirmasi resmi dari kedua klub.\n\nAdanya opsi belum berarti opsi tersebut sudah dipakai. Status opsi itulah salah satu hal yang perlu diperjelas ketika membahas masa depan Nathan. Informasi apa yang paling ingin kamu dengar dari klub: keputusan kontrak atau rencana perannya?\n\nSumber: pengumuman resmi Willem II, 21 Juli 2025; VOICE Indonesia, 1 Januari 2027.\n\nFoto arsip Nathan Tjoe-A-On, 16 April 2024: Timnas Indonesia, Meet the Stars: Arhan Pratama | Bersama BRI | Episode 1 (https://youtu.be/kiZN_GC7rZ8); crop Bayu Oktarino. CC BY 3.0: https://creativecommons.org/licenses/by/3.0/ . Ukuran foto, latar dan tipografi cover diolah. Sumber crop: https://commons.wikimedia.org/?curid=150377088 . Bukan dokumentasi transfer Januari 2027 dan tanpa dukungan tersirat.",
+  "paragraphs": [
+    {
+      "id": "lead",
+      "heading": "Ada Opsi dalam Kontrak",
+      "kind": "FACT",
+      "claim_ids": [
+        "CONTRACT"
+      ],
+      "text": "Kontrak Nathan Tjoe-A-On menyimpan detail penting di tengah kabar ketertarikan Persib. Ketika merekrutnya pada 21 Juli 2025, Willem II mengumumkan kontrak dua tahun dengan opsi satu musim tambahan. Opsi tersebut menjadi bagian yang perlu diperhatikan saat membahas masa depannya."
+    },
+    {
+      "id": "rumor",
+      "heading": "Tawaran Masih Berupa Rumor",
+      "kind": "FACT",
+      "claim_ids": [
+        "RUMOR",
+        "CONTRACT"
+      ],
+      "text": "VOICE Indonesia pada 1 Januari 2027 menyebut kontrak Nathan berlangsung hingga 30 Juni 2027. Media itu juga mengabarkan namanya dikaitkan dengan Persib, tetapi menegaskan informasi mengenai tawaran masih berupa rumor dan belum mendapat konfirmasi resmi dari Persib maupun Willem II."
+    },
+    {
+      "id": "meaning",
+      "heading": "Status Opsi Perlu Diperjelas",
+      "kind": "ANALYSIS",
+      "claim_ids": [
+        "CONTRACT",
+        "RUMOR",
+        "PHOTO"
+      ],
+      "text": "Pengumuman adanya opsi berbeda dari keputusan untuk memakainya. Karena itu, status opsi menjadi pertanyaan konkret bagi klub ketika membahas masa depan Nathan, sebelum rumor kepindahan dianggap sebagai keputusan.\n\nFoto arsip Nathan Tjoe-A-On, 16 April 2024: Timnas Indonesia, Meet the Stars: Arhan Pratama | Bersama BRI | Episode 1 (https://youtu.be/kiZN_GC7rZ8); crop Bayu Oktarino. CC BY 3.0: https://creativecommons.org/licenses/by/3.0/ . Ukuran foto, latar dan tipografi cover diolah."
+    }
+  ],
+  "benchmark_ids": [
+    "goal-20270101-moyes-squad-availability-preview-news",
+    "goal-20261229-carragher-arsenal-interview-news"
+  ],
+  "review": {
+    "reviewer_id": "CODEX_EDITOR",
+    "reviewed_at": "2027-01-01T12:13:28.693Z",
+    "article_digest": "1f035ed51ff0dce88f9565a93450173af32351eb27fcb564fb2e1f8bce811cc2"
+  }
+}
