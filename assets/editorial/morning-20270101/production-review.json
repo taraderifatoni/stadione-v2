@@ -1,0 +1,390 @@
+{
+  "checked_at": "2027-01-01T00:19:46.855Z",
+  "phase": "VISUALLY_REVIEWED_PREVIEW_BEFORE_SHARED_SCHEDULE",
+  "target": {
+    "id": "7c82f30a-d8b1-4e59-9a72-1476c63e6c6a",
+    "status": "PENDING_REVIEW",
+    "scheduled_at": "2027-01-01T01:00:00+00:00",
+    "format": "CAROUSEL",
+    "pillar": "Olahraga Indonesia",
+    "assets": 0,
+    "parent_id": null,
+    "attempts": 0,
+    "plan_key": "2027-01-01:fri-am",
+    "event_key": "rahmat-two-record-measures-20260926",
+    "time_wib": "1 Januari 2027 08.00 WIB"
+  },
+  "article": {
+    "title": "Dua Angka di Balik Rekor Rahmat",
+    "genre": "NEWS",
+    "paragraphs": 3,
+    "words": 154,
+    "slides": 4,
+    "digest": "50144e43540c58ba671af432aa311494e1358ccdaf5f399b02aca89accada4d3",
+    "benchmarks": [
+      "goal-20261230-city-everton-goalless-match-news",
+      "goal-20261229-carragher-arsenal-interview-news"
+    ],
+    "complete_before_pagination": true,
+    "article_validation_issues": []
+  },
+  "growth": {
+    "serial": "Panduan Pekan Ini",
+    "application": "Utility explanation of two record labels, not a forcedfixturecalendar. ExistingFriday08OlahragaIndonesiaCAROUSEL preserved.",
+    "payoff": "Read206kgclean&jerkand366kgtotalwithcorrectlabels;save/sharewithoutmistakingtotalforonebarbelllift."
+  },
+  "sources": [
+    {
+      "id": "RESULT",
+      "url": "https://www.kemenpora.go.id/detail/7196/rahmat-erwin-abdullah-persembahkan-emas-kedua-indonesia-di-asian",
+      "publisher_group": "KEMENPORA",
+      "primary": true,
+      "published_at": "2026-09-26",
+      "retrieved_at": "2027-01-01T00:13:21.546Z",
+      "sha256": "35fe25d5aac47a660d585678e61c1010c52bce2ab73cc5d26d42b73791b04173",
+      "evidence_characters": 5790,
+      "full_read": true,
+      "method": "CompleteChromeDOMthroughclosing"
+    },
+    {
+      "id": "DETIK",
+      "url": "https://sport.detik.com/fotosport/d-8821620/potret-terbaik-olahraga-indonesia-2026",
+      "publisher_group": "DETIK",
+      "primary": false,
+      "published_at": "2026-12-31T09:30:00Z",
+      "retrieved_at": "2027-01-01T00:13:21.546Z",
+      "sha256": "2a7a73e3c60fc93d64e2d965ed46c86f11aab1b90886a27fcde1698601d41967",
+      "evidence_characters": 8318,
+      "full_read": true,
+      "method": "CompleteChromeDOMthroughclosing"
+    },
+    {
+      "id": "MEANING",
+      "url": "https://www.kemenpora.go.id/detail/7198/rahmat-erwin-ungkap-medali-emas-asian-games-2026-punya-makna-mend",
+      "publisher_group": "KEMENPORA",
+      "primary": true,
+      "published_at": "2026-09-26",
+      "retrieved_at": "2027-01-01T00:13:21.546Z",
+      "sha256": "bba4d3ce08bcdd6865d8f4e2877c126e0187ad73c457218891dcfc79fdde1ff6",
+      "evidence_characters": 6812,
+      "full_read": true,
+      "method": "CompleteChromeDOMthroughclosing"
+    },
+    {
+      "id": "GOVPHOTO",
+      "url": "https://www.kemenpora.go.id/detail/761/terbaik-di-grup-b-rahmat-erwin-menunggu-hasil-grup-a-untuk-dapatkan-medali",
+      "publisher_group": "KEMENPORA",
+      "primary": true,
+      "published_at": "2021-07-28",
+      "retrieved_at": "2027-01-01T00:13:21.546Z",
+      "sha256": "f54de5d6a33ade33ef4127ec0049d8ef30c530608d5fd01ebbe411b2cc42af17",
+      "evidence_characters": 6773,
+      "full_read": true,
+      "method": "CompleteChromeDOMthroughclosing"
+    },
+    {
+      "id": "PHOTO",
+      "url": "https://commons.wikimedia.org/wiki/File:Rahmat_Erwin_Abdullah-2.jpg",
+      "publisher_group": "WIKIMEDIA_COMMONS",
+      "primary": true,
+      "published_at": "2021-07-28",
+      "retrieved_at": "2027-01-01T00:13:21.546Z",
+      "sha256": "f03318f3b3c862bccbbf20058f9fa24c2992c78e34185b1c46dcd0860e9d7716",
+      "evidence_characters": 4158,
+      "full_read": true,
+      "method": "PublicCommonsparselegaltextandimageinfometadata;actualoriginalphotoinspected"
+    }
+  ],
+  "research": {
+    "pool": {
+      "date": "2027-01-01",
+      "fetched_at": "2026-12-31T23:57:19.144Z",
+      "sources": {
+        "google_trends_trending_now": {
+          "cached": true,
+          "discovered": 12,
+          "eligible": 12
+        },
+        "google_news": {
+          "cached": true,
+          "discovered": 15,
+          "eligible": 15
+        },
+        "bing_videos": {
+          "cached": true,
+          "discovered": 16,
+          "eligible": 16
+        }
+      }
+    },
+    "selection": "FreshDetik31DecemberyearreviewselectedRahmatnonfootballstory;Kemenpora7196and7198fullyreadforprimaryresults. ThreeKemenporapagesareonepublishergroup,notthreeindependentpublishers. DetikSportandKemenporaaretwopublishers.",
+    "dates": "Historical26September2026event;notJanuary1victory,current2027recordstatusornewrecordclaim. Detik31December16:30WIBfreshpeg.",
+    "discrepancy": "ExcludedKemenpora7197total305,inconsistentwithits160and206detail. Separateofficial7196and7198both366andindependentDetik366/206resolvewithoutrewritingfaultysource.",
+    "unavailable": "ElshintaCAPTCHAandIWFCloudflarewereNOTfullread;nochallengebypass. CommonsHTML429notreadaspage;standardpublicCommonsaction=parseAPIHTTP200fulllegaltextread. OldprivateChromehardcodeENOENTresolvedbyexistingGoogleChrome153systembinary;noinstallationorproductioncodechange.",
+    "duplication": "ExistingPUBLISHEDARTICLEbcf9c462-f8ac-4845-a540-b2119563b64a31December03:00UTCmentionsgold75/366inbroadmultisportyearreview. Thisdistinctutilityangleexplains206and160+206,notrepeatgoldannouncement. NoCMSorlast100IGmatchforRahmat+206;oneIGgeneralweightliftingmedalspostisnotthisstory."
+  },
+  "media": {
+    "type": "CAROUSEL",
+    "photo_author": "nocindonesia",
+    "photo_date": "2021-07-28",
+    "source": "https://commons.wikimedia.org/wiki/File:Rahmat_Erwin_Abdullah-2.jpg",
+    "original_government_publication": "https://www.kemenpora.go.id/detail/761/terbaik-di-grup-b-rahmat-erwin-menunggu-hasil-grup-a-untuk-dapatkan-medali",
+    "license": "Public domain in Indonesia, PD-IDGov, Article43Law28/2014",
+    "attribution_required": false,
+    "license_scope": "Commonsfulllegaltextgovernmentpublicationexceptionandmetadataverified;noassertionofworldwidepublicdomainormodelendorsement. Voluntarysourcecreditincaptionanddocs.",
+    "photo_sha256": "7c499b6381fd28d719cfa44a37a272dd0126ed187840be89547941c4ebd02478",
+    "archive_label": "Foto arsip Tokyo 2021",
+    "scope": "Authentic2021Rahmatportrait,blackIndonesiasinglet/face/posepreserved. AIassistedmonochromecutoutbackgroundtypography;noclaimof2026eventphotograph.",
+    "cover_variant": "PORTRAIT_MERAH",
+    "previous_variants": [
+      "JUDUL_UTAMA",
+      "KLASIK",
+      "FOTO_DOMINAN",
+      "KOLOM",
+      "PORTRAIT_MERAH",
+      "JUDUL_UTAMA"
+    ],
+    "source_label": "KEMENPORA.GO.ID",
+    "page_count": 4,
+    "cover_input_sha256": "6f2f9978522e66431243c78c8f2551cc8bf2ce1847c910e24baf891a3dab5f9c",
+    "website": "CleanPDoriginalhero;existingpublicnewscomponentdoesnotdisplayasset.credit. NoUIbugfixclaimed. ThisselectedPDassetrequiresnoattributionperCommons;voluntarycaptioncreditretained.",
+    "audio": "Carouselcontainsnoaudio,noTTS,nofootage,nocataloguemusicattachedorclaimed."
+  },
+  "visual_review": {
+    "checked_at": "2027-01-01T00:19:46.855Z",
+    "all_four_actual_JPEGs_reviewed": true,
+    "original_photo_and_generated_cover_reviewed": true,
+    "final_cover_after_containment_reviewed": true,
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "count": "1/4 through4/4",
+    "safe_wrap": true,
+    "no_overflow_or_clipping": true,
+    "archive_source_visible": true,
+    "interior_body_font_px": 48,
+    "cover_containment": "960x1200artworkcenteredwithin1080x1350charcoalframe60pxhorizontal75pxvertical;sourceandcountfurtherinset.",
+    "render_audit": [
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_collage_cover",
+        "authentic_photo": true,
+        "editorial_background": true,
+        "source_label": "KEMENPORA.GO.ID",
+        "cover_input_sha256": "6f2f9978522e66431243c78c8f2551cc8bf2ce1847c910e24baf891a3dab5f9c",
+        "output_sha256": "80d973e5c9f803adcd54129f5bcabfc2da216b0c31047e0da79042e203142075",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "safe_wrap": true,
+        "ok": true
+      },
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_article",
+        "interior_version": "EDITORIAL_READABLE_V2",
+        "paper_tone": "#eee9dd",
+        "authentic_photo": false,
+        "source_label": null,
+        "text_sha256": "7d64bc1e1d202b72b40e3bb92bdfe5091df90259d31f1b9f14b67eed9f387102",
+        "output_sha256": "38366ed9fca82a3b867e11d897b4822093ee0082930a93ca09838be43e35938e",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "headline_height": 55,
+        "body_height": 641,
+        "headline_font_size": 60,
+        "body_font_size": 48,
+        "divider_top": 296,
+        "divider_thickness": 4,
+        "headline_divider_gap": 36,
+        "divider_body_gap": 36,
+        "boxes": [
+          {
+            "x": 72,
+            "y": 205,
+            "width": 775,
+            "height": 55,
+            "font_size": 60
+          },
+          {
+            "x": 72,
+            "y": 336,
+            "width": 911,
+            "height": 641,
+            "font_size": 48
+          }
+        ],
+        "safe_wrap": true,
+        "columns": 1,
+        "ok": true
+      },
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_article",
+        "interior_version": "EDITORIAL_READABLE_V2",
+        "paper_tone": "#eee9dd",
+        "authentic_photo": false,
+        "source_label": null,
+        "text_sha256": "3ca416ebf5b12709a4ad47fdbf6fab90c910aa9a09fb0056730c2ac94a96954e",
+        "output_sha256": "f216432b60de7c902fa56f9998002434ea9a2bbcc7eacd0349771223af3e9577",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "headline_height": 47,
+        "body_height": 650,
+        "headline_font_size": 60,
+        "body_font_size": 48,
+        "divider_top": 288,
+        "divider_thickness": 4,
+        "headline_divider_gap": 36,
+        "divider_body_gap": 36,
+        "boxes": [
+          {
+            "x": 72,
+            "y": 205,
+            "width": 831,
+            "height": 47,
+            "font_size": 60
+          },
+          {
+            "x": 72,
+            "y": 328,
+            "width": 928,
+            "height": 650,
+            "font_size": 48
+          }
+        ],
+        "safe_wrap": true,
+        "columns": 1,
+        "ok": true
+      },
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_article",
+        "interior_version": "EDITORIAL_READABLE_V2",
+        "paper_tone": "#eee9dd",
+        "authentic_photo": false,
+        "source_label": null,
+        "text_sha256": "6aa6eeb84357a8537d27a3e77e731a8d700e81f41025d47e3a9b8325bd09c596",
+        "output_sha256": "d472f8a0a98eb6b723376cc5e683f1730949120408b173f2c2031c1b6adefc35",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "headline_height": 140,
+        "body_height": 784,
+        "headline_font_size": 60,
+        "body_font_size": 48,
+        "divider_top": 381,
+        "divider_thickness": 4,
+        "headline_divider_gap": 36,
+        "divider_body_gap": 36,
+        "boxes": [
+          {
+            "x": 72,
+            "y": 205,
+            "width": 487,
+            "height": 140,
+            "font_size": 60
+          },
+          {
+            "x": 72,
+            "y": 421,
+            "width": 925,
+            "height": 784,
+            "font_size": 48
+          }
+        ],
+        "safe_wrap": true,
+        "columns": 1,
+        "ok": true
+      }
+    ],
+    "contactsheet_sha256": "cac4e43abf340cce47019cccaa001a6779d0b1751b46d8bf77c13c4fa1118742",
+    "final_contactsheet_opened_at": "2027-01-01T00:20:35.284Z"
+  },
+  "references": {
+    "entries": 78,
+    "sha256": "bd7b00a2ad7cf8a057b44f5887d6ae8d3a71a01d18d08b7bc725f6d23b0c9a23",
+    "runtime_identical_committed": true,
+    "latest": "goal-20261231-mavericks-tactical-freedom-analysis-feature",
+    "application": "Newsreferencesguidefactledopening,attributednumericdetail,distinctinterpretationandconcreteclosing;existingtimestampspreserved."
+  },
+  "scope": {
+    "checked_at": "2027-01-01T00:19:46.855Z",
+    "baseline_rows": 420,
+    "current_rows": 420,
+    "unchanged_other_rows": 419,
+    "target": {
+      "id": "7c82f30a-d8b1-4e59-9a72-1476c63e6c6a",
+      "status": "PENDING_REVIEW",
+      "scheduled_at": "2027-01-01T01:00:00+00:00",
+      "format": "CAROUSEL",
+      "pillar": "Olahraga Indonesia",
+      "assets": 0,
+      "parent_id": null,
+      "attempts": 0
+    },
+    "weekly_routine_before": 2,
+    "weekly_routine_proposed": 3,
+    "weekly_limit": 12,
+    "instagram_media": 100,
+    "distinct_angle_duplicate_matches": 0,
+    "target_external_transition": {
+      "before": "DRAFT",
+      "current": "PENDING_REVIEW",
+      "observed_updated_at": "2027-01-01T00:15:05.571342+00:00",
+      "reason": "BackgroundenginepreparedblockedKONIDepokscaffoldat00:15UTCduringresearch;targetremainseligiblePENDING_REVIEWassets0attempt0. Notagentmutation."
+    }
+  },
+  "full_history_duplicates": {
+    "cms": [],
+    "instagram": []
+  },
+  "metrics": {
+    "checked_at": "2027-01-01T00:19:46.855Z",
+    "target_metrics": null,
+    "posts": [
+      {
+        "id": "17998527966120444",
+        "published_at": "2026-12-31T05:00:42+0000",
+        "format": "REELS",
+        "http": 200,
+        "values": {
+          "views": 113,
+          "reach": 101,
+          "likes": 3,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 3
+        },
+        "unavailable": []
+      },
+      {
+        "id": "18036104297872395",
+        "published_at": "2026-12-30T12:00:47+0000",
+        "format": "REELS",
+        "http": 200,
+        "values": {
+          "views": 138,
+          "reach": 110,
+          "likes": 1,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 1
+        },
+        "unavailable": []
+      }
+    ],
+    "limits": "Actualdifferentagesnapshots;noexact24h/7d,retentionornonfollowerinference.Missingmetricsunavailable,notassumedzero."
+  },
+  "rollback_commit": "174e334bf3bd0d856ae5869ec67d4cf2e86791b3",
+  "remaining": "Commitandpushreview,sharedschedule,verifyidenticalpairedARTICLE,sameclock,liveassetSHA,publicationgateandidempotence. PREVIEW_ONLYisnotscheduledorpublished."
+}

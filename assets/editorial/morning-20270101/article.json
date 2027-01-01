@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "genre": "NEWS",
+  "title": "Dua Angka di Balik Rekor Rahmat",
+  "dek": "206 kg pada clean and jerk, 366 kg untuk total. Foto arsip Tokyo 2021.",
+  "caption": "Dua rekor Rahmat Erwin Abdullah di Asian Games 2026 memakai ukuran yang berbeda: clean and jerk 206 kg dan total 366 kg. Memisahkan keduanya membantu kita membaca besarnya pencapaian itu dengan tepat.\n\nTotal tersebut terdiri atas snatch 160 kg dan clean and jerk 206 kg, menurut dua laporan resmi Kemenpora. Capaian 26 September ini kembali masuk potret olahraga akhir tahun detikSport pada 31 Desember 2026.\n\nSaat membagikan catatan angkat besi, sertakan jenis angkatannya agar angka rekor tidak tertukar. Bagian mana yang paling ingin kamu pahami dari cabang ini?\n\nSumber: Kemenpora, 26 September 2026; detikSport, 31 Desember 2026.\n\nFoto arsip Rahmat Erwin Abdullah, Tokyo, 28 Juli 2021: nocindonesia/Kemenpora via Wikimedia Commons. Domain publik di Indonesia (PD-IDGov, Pasal 43 UU 28/2014), atribusi tidak diwajibkan menurut metadata Commons. https://commons.wikimedia.org/wiki/File:Rahmat_Erwin_Abdullah-2.jpg . Latar dan tipografi cover diolah; wajah, pakaian, dan pose asli dipertahankan. Bukan foto Asian Games 2026; tanpa dukungan tersirat.",
+  "paragraphs": [
+    {
+      "id": "lead",
+      "heading": "Dua Rekor, Dua Ukuran",
+      "kind": "FACT",
+      "claim_ids": [
+        "RECORDS"
+      ],
+      "text": "Rekor Rahmat Erwin Abdullah di Asian Games 2026 perlu dibaca dengan dua label: 206 kg untuk clean and jerk, serta 366 kg untuk total angkatan. Lifter Indonesia itu meraih emas kelas 75 kg putra di Nagoya pada 26 September. Pencapaiannya kembali ditampilkan dalam potret olahraga akhir tahun detikSport, 31 Desember 2026."
+    },
+    {
+      "id": "composition",
+      "heading": "Dari Mana Total Berasal?",
+      "kind": "FACT",
+      "claim_ids": [
+        "LIFTS",
+        "RECORDS"
+      ],
+      "text": "Laporan hasil Kemenpora mencatat snatch Rahmat sebesar 160 kg dan clean and jerk 206 kg. Laporan resmi lain tentang reaksinya seusai pertandingan memuat rincian yang sama. Penjumlahan kedua jenis angkatan itulah yang menghasilkan total 366 kg; angka total tersebut tidak berarti Rahmat mengangkat barbel seberat itu dalam satu gerakan."
+    },
+    {
+      "id": "reading",
+      "heading": "Sertakan Jenis Angkatannya",
+      "kind": "ANALYSIS",
+      "claim_ids": [
+        "RECORDS",
+        "LIFTS"
+      ],
+      "text": "Perbedaan ini menentukan cara kita menceritakan rekornya. Angka 206 kg menjelaskan capaian pada clean and jerk, sedangkan 366 kg menggambarkan gabungan hasil snatch dan clean and jerk. Kelas 75 kg adalah label nomor pertandingan yang diikutinya. Saat menyimpan atau membagikan pencapaian Rahmat, sertakan label itu bersama angkanya agar jenis rekor yang diraih tetap jelas."
+    }
+  ],
+  "benchmark_ids": [
+    "goal-20261230-city-everton-goalless-match-news",
+    "goal-20261229-carragher-arsenal-interview-news"
+  ],
+  "review": {
+    "reviewer_id": "CODEX_EDITOR",
+    "reviewed_at": "2027-01-01T00:13:21.546Z",
+    "article_digest": "50144e43540c58ba671af432aa311494e1358ccdaf5f399b02aca89accada4d3"
+  }
+}
