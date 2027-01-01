@@ -1,0 +1,14 @@
+{
+  "checked_at": "2027-01-01T00:21:53.993Z",
+  "adapter_result": {
+    "skipped": true,
+    "id": "7c82f30a-d8b1-4e59-9a72-1476c63e6c6a",
+    "status": "SCHEDULED",
+    "reason": "existing_scheduled_published_archived_or_attempt"
+  },
+  "all_rows_identical": true,
+  "rows": 421,
+  "durable_attempts_identical": true,
+  "attempts": 0,
+  "no_extra_article_or_assets": true
+}
