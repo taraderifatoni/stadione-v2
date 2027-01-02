@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "genre": "NEWS",
+  "title": "Dua Laga Utuh, Ujian Baru di Brighton",
+  "dek": "Shaw dan Maguire menuntaskan dua kemenangan tanpa kebobolan. Foto arsip Shaw 2026.",
+  "caption": "Luke Shaw dan Harry Maguire masing-masing menuntaskan 90 menit dalam dua kemenangan 2–0 United atas Nottingham Forest dan Sunderland, menurut laporan resmi klub. Dua pertandingan tanpa kebobolan itu berlangsung di Old Trafford.\n\nTantangan berikutnya berubah menjadi laga tandang ke Brighton, yang berada di peringkat ketiga dengan 34 poin sebelum pertemuan ini. Pertandingan dijadwalkan Sabtu, 2 Januari 2027, pukul 19.30 WIB (12.30 GMT).\n\nJika pemain tersedia, apakah kamu akan mempertahankan duet Shaw–Maguire? Beri alasan dari dua laga terakhir. Susunan pemain untuk Brighton belum dipastikan oleh materi ini.\n\nSumber: Manchester United, 1 Januari; Sky Sports, 31 Desember 2026; Goal, 1 Januari 2027.\n\nFoto arsip Luke Shaw, 30 Agustus 2026: Bennyglo, https://commons.wikimedia.org/?curid=204817198 . CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ . Crop asli dipakai; orientasi dan ukuran foto, latar serta tipografi cover diolah. Bukan dokumentasi Brighton–United Januari 2027 dan tanpa dukungan tersirat.",
+  "paragraphs": [
+    {
+      "id": "lead",
+      "heading": "Dua Kali Menuntaskan Laga",
+      "kind": "FACT",
+      "claim_ids": [
+        "DEFENCE"
+      ],
+      "text": "Luke Shaw dan Harry Maguire masing-masing menuntaskan 90 menit dalam dua kemenangan 2–0 Manchester United atas Nottingham Forest dan Sunderland, menurut laporan resmi klub. Dua pertandingan di Old Trafford itu dilalui tanpa kebobolan. Sky Sports juga mencatat perubahan di barisan belakang United, termasuk peran kedua pemain tersebut."
+    },
+    {
+      "id": "next",
+      "heading": "Brighton Menunggu di Kandang",
+      "kind": "FACT",
+      "claim_ids": [
+        "OPPONENT",
+        "FIXTURE"
+      ],
+      "text": "Berikutnya United bertamu ke Brighton, Sabtu, 2 Januari 2027. Laman resmi United menjadwalkan sepak mula pukul 12.30 GMT atau 19.30 WIB. Tuan rumah berada di peringkat ketiga dengan 34 poin sebelum laga ini, angka yang juga dicatat Goal dalam preview mereka."
+    },
+    {
+      "id": "meaning",
+      "heading": "Ukuran Berikutnya bagi United",
+      "kind": "ANALYSIS",
+      "claim_ids": [
+        "DEFENCE",
+        "OPPONENT",
+        "FIXTURE",
+        "PHOTO"
+      ],
+      "text": "Peralihan dari dua laga kandang ke markas tim peringkat ketiga memberi ukuran berikutnya bagi United. Sorotan layak diarahkan pada apakah pertahanan yang melewati dua pertandingan tanpa kebobolan dapat menjaga hasil itu saat tandang.\n\nFoto arsip Luke Shaw, 30 Agustus 2026: Bennyglo, https://commons.wikimedia.org/?curid=204817198 . CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ . Crop asli dipakai; orientasi dan ukuran foto, latar serta tipografi cover diolah."
+    }
+  ],
+  "benchmark_ids": [
+    "goal-20270101-moyes-squad-availability-preview-news",
+    "goal-20261230-city-everton-goalless-match-news"
+  ],
+  "review": {
+    "reviewer_id": "CODEX_EDITOR",
+    "reviewed_at": "2027-01-02T00:11:17.858Z",
+    "article_digest": "bf6ca7226357f716fd3da1c97ec335e4ed68c9c4608723e5064bc4bebaeb95cd"
+  }
+}
