@@ -1,0 +1,454 @@
+{
+  "checked_at": "2027-01-02T12:19:25.209Z",
+  "phase": "VISUALLY_REVIEWED_PREVIEW_BEFORE_SHARED_SCHEDULE",
+  "target": {
+    "id": "788a36e6-dc3f-4ed1-bd31-4f983ed64553",
+    "status": "PENDING_REVIEW",
+    "scheduled_at": "2027-01-02T13:00:00+00:00",
+    "format": "REEL",
+    "proposed_format": "CAROUSEL",
+    "pillar": "Sepak Bola Indonesia",
+    "assets": 0,
+    "parent_id": null,
+    "attempts": 0,
+    "plan_key": "2027-01-02:match-pm",
+    "event_key": "persib-bg-pathum-two-legs-afc-calendar-20270211",
+    "time_wib": "2 Januari 2027 20.00 WIB"
+  },
+  "article": {
+    "title": "Dua Leg yang Membuka Jalan Persib",
+    "genre": "NEWS",
+    "paragraphs": 2,
+    "words": 108,
+    "slides": 3,
+    "digest": "f9a1494eab375d8f351689135943988dd15ab66100ea6564030b05fe97f27de8",
+    "benchmarks": [
+      "goal-20270101-moyes-squad-availability-preview-news",
+      "goal-20261230-city-everton-goalless-match-news"
+    ],
+    "complete_before_pagination": true,
+    "article_validation_issues": [],
+    "visible_attribution_and_sharealike_in_canonical_body": true
+  },
+  "growth": {
+    "serial": "Tribun Pilih Siapa?",
+    "application": "Reasonedfanquestionaboutthefirstlegandconcretecalendartokeep;nofabricatedfanreactionorforcedplayercomparison.",
+    "payoff": "KnowtheAFCdates11and18Februaryandaway-homeorder,distinguishperfectgrouprecordfromnextknockoutstep."
+  },
+  "sources": [
+    {
+      "id": "DRAW",
+      "url": "https://www.the-afc.com/en/club/afc_champions_league_two.html/news/draw-produces-exciting-knockout-stage-ties",
+      "publisher_group": "AFC",
+      "primary": true,
+      "published_at": "2026-12-17",
+      "retrieved_at": "2027-01-02T12:12:30.763Z",
+      "sha256": "5e60d6ba8ae59f8a5147ed34fbcd75a54a4d9008a2d37d7a55f052037af0fcf9",
+      "evidence_characters": 4276,
+      "full_read": true,
+      "method": "CompletepublicChromeDOMread;fixturetableandclubrosterreadinfull"
+    },
+    {
+      "id": "FIXTURES",
+      "url": "https://www.the-afc.com/en/club/afc_champions_league_two/fixtures__standings.html",
+      "publisher_group": "AFC",
+      "primary": true,
+      "published_at": "",
+      "retrieved_at": "2027-01-02T12:12:30.763Z",
+      "sha256": "cefa639633526a2197c35c29cb947bf45c146a4bc0590debb5a606fe23926703",
+      "evidence_characters": 3115,
+      "full_read": true,
+      "method": "CompletepublicChromeDOMread;fixturetableandclubrosterreadinfull"
+    },
+    {
+      "id": "CNN",
+      "url": "https://www.cnnindonesia.com/olahraga/20270101175550-142-1445268/persib-bisa-jadi-klub-pertama-indonesia-juara-kontinental-di-2027",
+      "publisher_group": "CNN_INDONESIA",
+      "primary": false,
+      "published_at": "2027-01-01T11:35:00Z",
+      "retrieved_at": "2027-01-02T12:12:30.763Z",
+      "sha256": "aa701dcd10483faaffa03daf582be9503a4f6cf9029f38de554249d10026ad2b",
+      "evidence_characters": 3645,
+      "full_read": true,
+      "method": "CompletepublicChromeDOMread;fixturetableandclubrosterreadinfull"
+    },
+    {
+      "id": "ROSTER",
+      "url": "https://persib.co.id/club-players",
+      "publisher_group": "PERSIB",
+      "primary": true,
+      "published_at": "",
+      "retrieved_at": "2027-01-02T12:12:30.763Z",
+      "sha256": "da3fb78268b87f076035e16f349852a914d7869916014e9f4e9b6faaba80987a",
+      "evidence_characters": 840,
+      "full_read": true,
+      "method": "CompletepublicChromeDOMread;fixturetableandclubrosterreadinfull"
+    },
+    {
+      "id": "LICENSE",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "publisher_group": "CREATIVE_COMMONS",
+      "primary": true,
+      "published_at": "",
+      "retrieved_at": "2027-01-02T12:12:30.763Z",
+      "sha256": "d5ec3f8f83008b40ce51e0f0d9617d58e8ce869830d1b241bb3c077360e8783f",
+      "evidence_characters": 4604,
+      "full_read": true,
+      "method": "CompletepublicChromeDOMread;fixturetableandclubrosterreadinfull"
+    },
+    {
+      "id": "PHOTO",
+      "url": "https://commons.wikimedia.org/wiki/File:Indonesia-Brunei_17_October_2023_45_(Sandy_Walsh).jpg",
+      "publisher_group": "PANGALAU_COMMONS",
+      "primary": true,
+      "published_at": "2023-10-17",
+      "retrieved_at": "2027-01-02T12:12:30.763Z",
+      "sha256": "85c75b0df7083817d099e1729306268c6270d26e09791293ed6523663d8f02e3",
+      "evidence_characters": 1725,
+      "full_read": true,
+      "method": "FullpublicCommonscopyrightandlicensepageplusimageinfometadata;actualphotoopened"
+    }
+  ],
+  "research": {
+    "pool": {
+      "date": "2027-01-02",
+      "fetched_at": "2027-01-02T12:01:32.444Z",
+      "sources": {
+        "google_trends_trending_now": {
+          "cached": true,
+          "discovered": 12,
+          "eligible": 0
+        },
+        "google_news": {
+          "cached": true,
+          "discovered": 15,
+          "eligible": 2
+        },
+        "bing_videos": {
+          "cached": true,
+          "discovered": 16,
+          "eligible": 0
+        }
+      }
+    },
+    "independent_publishers": [
+      "AFC",
+      "CNN_INDONESIA"
+    ],
+    "primary_additional": "PERSIBofficialrosterverifiesSandyWalshcurrentclub;doesnotestablishAFCregistrationorFebruaryXI.",
+    "fact_scope": "AFCDec17drawconfirmsPersibGroupEperfect6winsandBGrunnerupF,CNNcorroboratesunbeatenGroupE/BGrunnerupF.Exact6attributedAFConly.AFCfullfixturetablelists11FebawayPathumThaniand18FebhomeGBLA;nodualindependentconfirmationclaimforthespecificdates.",
+    "date_resolution": "CNNJan1reports9or10Februaryforfirstleg;excludedagainstcurrentAFC11FebruaryfixtureandEastdrawrange10-11February.SecondlegAFC18FebruarywithinEastrange17-18.Noassertionofthedatethefixturewasupdated,norclaimofreschedule.ExactkickoffclocksnotusedbecausebrowserdisplaytogglehasYourTime/VenueTime.",
+    "syndication": "NWOnlinefullarticleexplicitlystatesAIrewritingandlinksSumbawanews;notindependentcorroborationandnotpacketfactualsource.",
+    "excluded_claims": "NohistoricalfirstIndonesiachampionclaim,probability,transfer-spendingcausality,quarterfinalopponentpath,oradvance-titleclaim.CNNcurrentpegusedforround16/opponent/twolegcontextonly.",
+    "blocked_pages": "PersibDecemberarticleandoriginalgovernmentphotoBeckhampageCloudflareblocked,notfullread,notusedasclaimsources.Beckhamcandidateunselected.SelectedSandyhasexplicitCCBYSA4grant.",
+    "footage_queries": [
+      "Persija|Persib|Persebaya|PSS Sleman|Timnas Indonesia|Maarten Paes|pemain Timnas Indonesia di luar negeri",
+      "Persib AFC Champions League Two"
+    ],
+    "footage_attempts": [
+      {
+        "page_url": "https://www.youtube.com/watch?v=cCIwH2HvbBk",
+        "creator": "GTV Sports",
+        "checked_at": "2027-01-02T12:12:30.763Z",
+        "result": "NOT_ACCESSIBLE",
+        "detail": "FreshpublicChromevisitredirectedtoGoogleunusualtrafficverification;playback,recordingcontext,sourceaudioandreusegrantnotverified.Nochallengebypassandnomediadownload.",
+        "proof": {
+          "kind": "CHROME_CDP_SOURCE_PAGE",
+          "summary": "ActualsourceURLopened;Googleunusualtrafficverification304characters;notfootage/transcript/permissionproof.",
+          "page_sha256": "d9012710638ce90b2d87537a509afaf3ee18f6f1c1c0047f88843a4337ab1dc8"
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=Wbu4cNmszHY",
+        "creator": "iNews Premium Sports",
+        "checked_at": "2027-01-02T12:12:30.763Z",
+        "result": "NOT_ACCESSIBLE",
+        "detail": "FreshpublicChromevisitredirectedtoGoogleunusualtrafficverification;playback,recordingcontext,sourceaudioandreusegrantnotverified.Nochallengebypassandnomediadownload.",
+        "proof": {
+          "kind": "CHROME_CDP_SOURCE_PAGE",
+          "summary": "ActualsourceURLopened;Googleunusualtrafficverification304characters;notfootage/transcript/permissionproof.",
+          "page_sha256": "4e35c5b6c4e21f49b9dc690ed5a8177fbeb389c4dc9bc6f50b71ccd44faadf7c"
+        }
+      },
+      {
+        "page_url": "https://www.youtube.com/watch?v=gdC67CXeIHs",
+        "creator": "GALZ",
+        "checked_at": "2027-01-02T12:12:30.763Z",
+        "result": "NOT_ACCESSIBLE",
+        "detail": "FreshpublicChromevisitredirectedtoGoogleunusualtrafficverification;playback,recordingcontext,sourceaudioandreusegrantnotverified.Nochallengebypassandnomediadownload.",
+        "proof": {
+          "kind": "CHROME_CDP_SOURCE_PAGE",
+          "summary": "ActualsourceURLopened;Googleunusualtrafficverification304characters;notfootage/transcript/permissionproof.",
+          "page_sha256": "3f7a45590580e96214a1d5b14000d5382fe01150d03f5a00de814412cde5690c"
+        }
+      }
+    ],
+    "format_fallback": {
+      "initial": "REEL",
+      "proposed": "CAROUSEL",
+      "reviewed_manifest_digest": "7e2d8de2efa0096cbca1e42e4036165dc45a024a8bacd157b98bc0a9598b8bfa",
+      "issues": [],
+      "reason": "ReviewedREELfallback:3actualYouTubeURLsfrom3creatorsblockedbyverification,noverifiedusablefootage/audio.SameIndonesiapillarand20WIBclock;futureACL2fixturespresentedascalendarpreview."
+    }
+  },
+  "media": {
+    "photo_title": "Indonesia-Brunei 17 October 2023 45 (Sandy Walsh)",
+    "photo_author": "Pangalau",
+    "photo_date": "2023-10-17",
+    "source": "https://commons.wikimedia.org/?curid=156000784",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "licensing": "Metadataown-workauthorandfullCommonsCCBYSA4grantplusCCdeedread.Credit/sourceURI/licenseURI/changesandShareAlikeexplicitincaptionANDcanonicalbody.Selectedphoto/coveranditsQAcontactsheetreproductionprovidedCCBYSA4.0;noendorsement.",
+    "original_download": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Indonesia-Brunei_17_October_2023_45_%28Sandy_Walsh%29.jpg",
+      "http": 200,
+      "original_bytes": 318763,
+      "original_sha256": "217bc18b884db273748162fff6a70943623a9a2bb2e3a941184ecdf4075a73a4",
+      "hero_bytes": 307864,
+      "hero_sha256": "00923b03e161837c1d995a35d8d2a879b26c7f61b4807b5e2976a7f9baf12740",
+      "width": 1086,
+      "height": 1448,
+      "view_b64_characters": 213552
+    },
+    "hero_normalization": {
+      "width": 1086,
+      "height": 1448,
+      "sha256": "00923b03e161837c1d995a35d8d2a879b26c7f61b4807b5e2976a7f9baf12740",
+      "orientation_applied_if_needed": true,
+      "metadata_removed": true
+    },
+    "archive_label": "Foto arsip Sandy bersama Timnas, 2023",
+    "scope": "AuthenticredIndonesia6SandyphotoasreferenceforAIassistededitorialcover;noPersibkitreplacementorFebruarymatchphotograph. Currentrosterverified,nopromisedAFCXI. Heroactualphoto,nooverlay.",
+    "cover_variant": "KLASIK",
+    "previous_variants": [
+      "FOTO_DOMINAN",
+      "KOLOM",
+      "PORTRAIT_MERAH",
+      "JUDUL_UTAMA",
+      "KLASIK",
+      "FOTO_DOMINAN"
+    ],
+    "source_label": "THE-AFC.COM",
+    "page_count": 3,
+    "cover_input_sha256": "737bd749f172d5f59b427ee145f4800ca14c09f5d72b2717f8ca565f685b84bb",
+    "website_attribution": "Existingasset.creditdisplaynotchanged;visiblecanonicalarticlebodycarriesfullcredit/source/license/changes/sharealike.",
+    "audio": "Carouselwithoutaudio,TTS,musicorfootage;nomusiccatalogueattachmentclaimed."
+  },
+  "transport": {
+    "checked_at": "2027-01-02T12:16:17.467Z",
+    "state": "RECOVERED",
+    "first_attempt_http": 413,
+    "reason": "RequestEntityTooLarge;4633244-characterbase64requestrejected;fivepartuploadrecovered",
+    "parts": 5,
+    "base64_characters": 4633244,
+    "png_bytes": 3474933,
+    "png_sha256": "263ba7a63bd6a0c877f3d8ebe5b1acf743b3f55f9fbf6d3ce299c92a2a55d678",
+    "final_cover_sha256": "737bd749f172d5f59b427ee145f4800ca14c09f5d72b2717f8ca565f685b84bb"
+  },
+  "visual_review": {
+    "checked_at": "2027-01-02T12:19:25.209Z",
+    "all_three_actual_JPEGs_contactsheet_opened": true,
+    "original_photo_and_generated_cover_opened": true,
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "count": "1/3through3/3",
+    "safe_wrap": true,
+    "no_overflow_or_clipping": true,
+    "dates_11_and_18_February_and_archive_visible": true,
+    "body_font_sizes": [
+      44,
+      44
+    ],
+    "final_page_credit_and_URIs_readable": true,
+    "render_audit": [
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_collage_cover",
+        "authentic_photo": true,
+        "editorial_background": true,
+        "source_label": "THE-AFC.COM",
+        "cover_input_sha256": "737bd749f172d5f59b427ee145f4800ca14c09f5d72b2717f8ca565f685b84bb",
+        "output_sha256": "46f3383e466a80bf80a68acac9ec501c8e4439959ebab3263a36fb9b6692890b",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "safe_wrap": true,
+        "ok": true
+      },
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_article",
+        "interior_version": "EDITORIAL_READABLE_V2",
+        "paper_tone": "#eee9dd",
+        "authentic_photo": false,
+        "source_label": null,
+        "text_sha256": "f7893e56ee3346c63cc6a67db2649bbcdcade8630812642e2d4aace7fa619dde",
+        "output_sha256": "050fe4da4cf3cf41433393c161b8d3c4db10aa0c58ec2abfbd7ac3fba69617d4",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "headline_height": 140,
+        "body_height": 539,
+        "headline_font_size": 60,
+        "body_font_size": 44,
+        "divider_top": 381,
+        "divider_thickness": 4,
+        "headline_divider_gap": 36,
+        "divider_body_gap": 36,
+        "boxes": [
+          {
+            "x": 72,
+            "y": 205,
+            "width": 777,
+            "height": 140,
+            "font_size": 60
+          },
+          {
+            "x": 72,
+            "y": 421,
+            "width": 934,
+            "height": 539,
+            "font_size": 44
+          }
+        ],
+        "safe_wrap": true,
+        "columns": 1,
+        "ok": true
+      },
+      {
+        "width": 1080,
+        "height": 1350,
+        "style_version": "STADIONE_NEWSPAPER_COLLAGE_V1",
+        "layout": "newspaper_article",
+        "interior_version": "EDITORIAL_READABLE_V2",
+        "paper_tone": "#eee9dd",
+        "authentic_photo": false,
+        "source_label": null,
+        "text_sha256": "133fa36c1021719d66483043bcf65b5754046e5583f9c278fc35fad699c376d3",
+        "output_sha256": "b2c0efe775b23e78a44e04fb2856fc2a1cad861aabc42a3a7dea8da5ce9c0235",
+        "no_edition_label": true,
+        "no_promotional_footer": true,
+        "headline_height": 59,
+        "body_height": 787,
+        "headline_font_size": 60,
+        "body_font_size": 44,
+        "divider_top": 300,
+        "divider_thickness": 4,
+        "headline_divider_gap": 36,
+        "divider_body_gap": 36,
+        "boxes": [
+          {
+            "x": 72,
+            "y": 205,
+            "width": 871,
+            "height": 59,
+            "font_size": 60
+          },
+          {
+            "x": 72,
+            "y": 340,
+            "width": 930,
+            "height": 787,
+            "font_size": 44
+          }
+        ],
+        "safe_wrap": true,
+        "columns": 1,
+        "ok": true
+      }
+    ],
+    "contactsheet_sha256": "bd6a3104ef0341e95288b88c841237c443084a4ce4cb5cdbab0d1cccbd1fe25b"
+  },
+  "references": {
+    "entries": 79,
+    "sha256": "8d806e181d5ebb829ef8aad9b4acfce378365dc0e489228cfff4255cdbcc41b4",
+    "runtime_identical_committed": true,
+    "active_reader_identical": true,
+    "NEWS_brief": [
+      "goal-20270101-moyes-squad-availability-preview-news",
+      "goal-20261230-city-everton-goalless-match-news",
+      "goal-20261229-carragher-arsenal-interview-news"
+    ],
+    "latest_read_at": "2027-01-01T12:07:31.671Z",
+    "application": "Moyespreviewlessonseparatesupcomingfixturefromguaranteedoutcome;CityEvertonlessonverifiesdatesandnumbersagainstprimaryinsteadacceptingheadline.Samejournaltimestampsretained."
+  },
+  "scope": {
+    "checked_at": "2027-01-02T12:19:25.209Z",
+    "baseline_rows": 426,
+    "current_rows": 426,
+    "unchanged_other_rows": 425,
+    "target": {
+      "id": "788a36e6-dc3f-4ed1-bd31-4f983ed64553",
+      "status": "PENDING_REVIEW",
+      "scheduled_at": "2027-01-02T13:00:00+00:00",
+      "format": "REEL",
+      "proposed_format": "CAROUSEL",
+      "pillar": "Sepak Bola Indonesia",
+      "assets": 0,
+      "parent_id": null,
+      "attempts": 0
+    },
+    "weekly_routine_before": 5,
+    "weekly_routine_proposed": 6,
+    "weekly_limit": 12,
+    "instagram_media": 100,
+    "duplicate_matches": 0,
+    "background_transition": {
+      "initial": "DRAFT",
+      "current": "PENDING_REVIEW",
+      "changed": true,
+      "updated_at": "2027-01-02T12:15:05.53299+00:00",
+      "engine_state": "BLOCKED",
+      "source_url": "https://www.cnnindonesia.com/olahraga/20270101175550-142-1445268/persib-bisa-jadi-klub-pertama-indonesia-juara-kontinental-di-2027"
+    }
+  },
+  "full_history_duplicates": {
+    "cms": [],
+    "instagram": []
+  },
+  "metrics": {
+    "checked_at": "2027-01-02T12:19:25.209Z",
+    "target_metrics": null,
+    "posts": [
+      {
+        "id": "18137557288795449",
+        "published_at": "2027-01-02T12:01:25+0000",
+        "format": "REELS",
+        "http": 200,
+        "values": {
+          "views": 0,
+          "reach": 0,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": []
+      },
+      {
+        "id": "18039350513677435",
+        "published_at": "2027-01-02T01:01:29+0000",
+        "format": "FEED",
+        "http": 200,
+        "values": {
+          "views": 5,
+          "reach": 1,
+          "likes": 0,
+          "comments": 0,
+          "saved": 0,
+          "shares": 0,
+          "total_interactions": 0
+        },
+        "unavailable": []
+      }
+    ],
+    "limits": "Actualdifferentagesnapshots;noexact24h/7d,retentionornonfollowerassumptions.Missingmetricsunavailable,notzero."
+  },
+  "rollback_commit": "5bcd5452f7e462d0731f62695462e2435e3b0759",
+  "remaining": "Commitpushreviewbeforeactualsharedschedule;verifypairedARTICLEincludingvisibleCCBYSAcreditandsharealike,sameclock,publicassetSHA,gatesandidempotence. PREVIEW_ONLYisnotscheduledorpublished."
+}

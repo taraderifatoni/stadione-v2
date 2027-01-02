@@ -1,0 +1,7 @@
+# Foto arsip Sandy Walsh
+
+Indonesia-Brunei 17 October 2023 45 (Sandy Walsh), 17 Oktober 2023, Pangalau. Sumber https://commons.wikimedia.org/?curid=156000784 . Lisensi CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ . Metadata, teks lisensi penuh dan deed dibaca; foto aktual dibuka. Data ukuran/hash mengikuti file crop yang diunduh, bukan metadata terwariskan dari file induk.
+
+Raw crop SHA256 217bc18b884db273748162fff6a70943623a9a2bb2e3a941184ecdf4075a73a4. Hero menerapkan orientasi bila perlu serta menyimpan ulang JPEG tanpa metadata, 1086×1448, SHA256 00923b03e161837c1d995a35d8d2a879b26c7f61b4807b5e2976a7f9baf12740. Cover memakai foto sebagai acuan olahan editorial berbantuan image generation: latar kolase dan tipografi, lalu penyesuaian ukuran dengan bingkai charcoal. Kaus Timnas merah nomor6 dipertahankan, tidak diganti kaus Persib. Bukan dokumentasi laga Persib atau Februari2027; daftar pemain klub mengonfirmasi afiliasi Sandy, bukan susunan pemain AFC mendatang. Tanpa dukungan tersirat pembuat/pemain.
+
+Kredit, URI sumber, URI lisensi, perubahan dan ketentuan ShareAlike ada di caption serta badan artikel. Foto, adaptasi cover dan reproduksinya dalam contact sheet QA disediakan dengan CC BY-SA4.0. Atribusi website tidak hanya mengandalkan field asset.credit; tidak ada perubahan kode UI. Hero berupa foto asli tanpa tulisan. Tidak ada video/audio/TTS/musik yang diunduh atau ditambahkan.

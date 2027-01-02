@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "genre": "NEWS",
+  "title": "Dua Leg yang Membuka Jalan Persib",
+  "dek": "BG Pathum menunggu pada 11 dan 18 Februari. Foto arsip Sandy bersama Timnas, 2023.",
+  "caption": "Catat dua tanggal untuk langkah Asia Persib: 11 dan 18 Februari 2027. Kalender resmi AFC yang diperiksa 2 Januari mencantumkan lawatan ke BG Pathum United di Pathum Thani Stadium lebih dahulu, lalu laga kandang di Gelora Bandung Lautan Api.\n\nAFC mencatat Persib menjadi juara Grup E dengan enam kemenangan. Sekarang, duel dua leg babak 16 besar menjadi tahap berikutnya menuju perempatfinal.\n\nDari urutan tandang lalu kandang ini, apa yang paling ingin kamu lihat Persib amankan di Thailand? Jelaskan pilihanmu untuk duel dua leg ini.\n\nSumber: undian dan jadwal resmi AFC; CNN Indonesia, 1 Januari 2027. Rincian tanggal mengikuti jadwal AFC per 2 Januari.\n\nFoto arsip Sandy Walsh, 17 Oktober 2023: Pangalau, https://commons.wikimedia.org/?curid=156000784 . CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ . Crop dan ukuran foto, latar serta tipografi diolah; adaptasi foto/cover CC BY-SA 4.0. Sumber foto adalah laga Timnas Indonesia–Brunei, bukan pertandingan Persib atau laga Februari 2027. Tanpa dukungan tersirat fotografer/pemain.",
+  "paragraphs": [
+    {
+      "id": "lead",
+      "heading": "Thailand Lebih Dahulu, Lalu Bandung",
+      "kind": "FACT",
+      "claim_ids": [
+        "TIE"
+      ],
+      "text": "Persib Bandung akan menghadapi BG Pathum United dalam babak 16 besar AFC Champions League Two 2026/27. Kalender resmi AFC yang diperiksa pada 2 Januari mencantumkan leg pertama di Pathum Thani Stadium, Thailand, pada 11 Februari 2027. Leg kedua tercantum di Gelora Bandung Lautan Api, Bandung, pada 18 Februari."
+    },
+    {
+      "id": "meaning",
+      "heading": "Rekor Grup Menjadi Bekal",
+      "kind": "ANALYSIS",
+      "claim_ids": [
+        "GROUP",
+        "TIE",
+        "PHOTO"
+      ],
+      "text": "AFC mencatat Persib sebagai juara Grup E dengan enam kemenangan, sementara BG Pathum menjadi runner-up Grup F. Capaian grup itu menjadi bekal menuju babak baru: dua pertemuan untuk memperebutkan tempat di perempatfinal.\n\nFoto arsip Sandy Walsh, 17 Oktober 2023: Pangalau, https://commons.wikimedia.org/?curid=156000784 . CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ . Crop dan ukuran foto, latar serta tipografi diolah; adaptasi foto/cover CC BY-SA 4.0."
+    }
+  ],
+  "benchmark_ids": [
+    "goal-20270101-moyes-squad-availability-preview-news",
+    "goal-20261230-city-everton-goalless-match-news"
+  ],
+  "review": {
+    "reviewer_id": "CODEX_EDITOR",
+    "reviewed_at": "2027-01-02T12:12:30.763Z",
+    "article_digest": "f9a1494eab375d8f351689135943988dd15ab66100ea6564030b05fe97f27de8"
+  }
+}
